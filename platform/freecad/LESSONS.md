@@ -574,3 +574,7 @@ runs drop to the dancers (Z ~230; lite-80's stayed above Z 380), and the Z sweep
 triangles whose XY box meets the moving part's footprint bounds where any contact can be. It's found without a
 boolean, because a `common()` with a big box can come back empty on a mesh-made solid and so can't prove "clear".
 On lite-80 the Z sweep's results are identical to main's.
+Keep that cache small: the first version kept every triangle as a Python tuple at 0.05 mm, and `tessellate()` stores
+its mesh on the shape, which a worker keeps for its whole life. The lane's sweep pod was OOMKilled at 30 GiB within
+5 minutes. Now each worker tessellates a copy (the mesh goes with it), at 0.1 mm, keeps the triangles' boxes as numpy
+arrays, and drops the least recently used beyond 4 M triangles (~190 MB).
