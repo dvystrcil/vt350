@@ -182,24 +182,33 @@ def _moved(s, v):
     c = s.copy(False); c.Placement = FreeCAD.Placement(v, FreeCAD.Rotation()).multiply(s.Placement); return c
 
 
-_TRIS = {}
+_TRIS = {}                  # (key, tb) -> numpy (n, 6) triangle boxes: xmin ymin zmin xmax ymax zmax; insertion = LRU order
+_TRIS_MAX = 4_000_000       # triangles kept per worker (48 bytes each, ~190 MB); least recently used dropped first
+_TRIS_N = [0]
 
 
-def _xy_band(key, tb, s, x0, x1, y0, y1, deflection=0.05):
-    """(zmin, zmax) of the triangles of s's tessellation whose XY box meets [x0, x1] x [y0, y1], grown by the
-    deflection, or None. Each triangle is kept as its box, per worker, per shape."""
+def _xy_band(key, tb, s, x0, x1, y0, y1, deflection=0.1):
+    """(zmin, zmax) of the triangles of s's tessellation whose XY box meets [x0, x1] x [y0, y1], grown by twice the
+    deflection, or None. The triangles' boxes are cached per worker as numpy arrays, within _TRIS_MAX in all. s is
+    tessellated as a copy, so the worker's cached shape doesn't keep the mesh (lite-81's first lane run with this
+    held both and was OOMKilled at 30 GiB within 5 minutes)."""
+    import numpy as np
     k = (repr(key), tuple(tb))
-    if k not in _TRIS:
-        pts, tris = s.tessellate(deflection)
-        bx = []
-        for i, j, m in tris:
-            a, b, c = pts[i], pts[j], pts[m]
-            bx.append((min(a.x, b.x, c.x), max(a.x, b.x, c.x), min(a.y, b.y, c.y), max(a.y, b.y, c.y),
-                       min(a.z, b.z, c.z), max(a.z, b.z, c.z)))
-        _TRIS[k] = bx
-    zs = [(b[4], b[5]) for b in _TRIS[k] if b[0] <= x1 and b[1] >= x0 and b[2] <= y1 and b[3] >= y0]
-    if not zs: return None
-    return min(z[0] for z in zs) - 2 * deflection, max(z[1] for z in zs) + 2 * deflection
+    bx = _TRIS.pop(k, None)
+    if bx is None:
+        pts, tris = s.copy().tessellate(deflection)
+        if tris:
+            c = np.array([(q.x, q.y, q.z) for q in pts])[np.array(tris)]          # (n, 3 corners, xyz)
+            bx = np.concatenate([c.min(axis=1), c.max(axis=1)], axis=1)
+        else:
+            bx = np.zeros((0, 6))
+        _TRIS_N[0] += len(bx)
+        while _TRIS and _TRIS_N[0] > _TRIS_MAX:
+            _TRIS_N[0] -= len(_TRIS.pop(next(iter(_TRIS))))
+    _TRIS[k] = bx                                                                 # (re)insert: most recent last
+    m = (bx[:, 0] <= x1) & (bx[:, 3] >= x0) & (bx[:, 1] <= y1) & (bx[:, 4] >= y0)
+    if not m.any(): return None
+    return float(bx[m, 2].min()) - 2 * deflection, float(bx[m, 5].max()) + 2 * deflection
 
 
 def _t_contact(a, b, direction, lo, hi, ta=(0.0, 0.0, 0.0), tb=(0.0, 0.0, 0.0), step=None, eps=None, tol=None):
