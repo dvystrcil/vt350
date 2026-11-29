@@ -36,8 +36,9 @@ HERE = os.path.abspath(__file__)
 _HERE = os.path.dirname(HERE)    # then the checkout's code folders (vt350#122); a gpu-batch pod stages all flat in _HERE
 sys.path[:0] = [_HERE] + [p for p in (os.path.join(os.path.dirname(os.path.dirname(_HERE)), d) for d in ("cad/scripts", "platform/freecad")) if os.path.isdir(p)]
 # gantry dY limits, lite9_rails.log (joint/mount hard stops; Z moves since keep them). lite-78 (vt350#291) moved the
-# front rail mounts -17 (the rear stay): the front stop -277.19 -> -294.19. For lite-77 or older: SWEEP_Y_STRETCH=-17,0
-Y_TRAVEL = (-294.19, 145.43)
+# front rail mounts -17 (the rear stay): the front stop -277.19 -> -294.19. lite-80 (#243) moved them -3 more:
+# -297.19. For lite-78/79: SWEEP_Y_STRETCH=-3,0; for lite-77 or older: SWEEP_Y_STRETCH=-20,0
+Y_TRAVEL = (-297.19, 145.43)
 # SWEEP_Y_STRETCH="front,rear" (mm, vt350#291): a what-if for a deeper frame: the front and rear rail mounts moved out
 # by those amounts, so the hard stops move with them. Studies only; a lite-N pass makes it real.
 _STRETCH = [float(v) for v in os.environ.get("SWEEP_Y_STRETCH", "0,0").split(",")]
@@ -139,7 +140,13 @@ def plan(out):
     for h, d in HEADS.items():
         dock_copies += [o.Name for o in leaves if d["dock"] in P[o.Name] and ("Carriage" in P[o.Name] or "Carriage(Mirror)" in P[o.Name])]
     dock_copies = sorted(set(dock_copies))
-    exclude = sorted(set([o.Name for o in leaves if P[o.Name] & EXCLUDE_PATHS] + dock_copies))
+    # a part with a sweep stand-in (SweepStandIn, lite-81's sheave halves: their spline spokes stalled the booleans) is
+    # checked as that stand-in, an envelope around it: the real part is excluded, the stand-in stays in
+    swept = sorted({getattr(o, "StandInFor", "") for o in doc.Objects if getattr(o, "SweepStandIn", False)} - {""})
+    # a carried head's own tube is left out of its checks by name: when the tube has a sweep stand-in, that's the one
+    sweep_of = {o.StandInFor: o.Name for o in doc.Objects if getattr(o, "SweepStandIn", False) and getattr(o, "StandInFor", "")}
+    if swept: notes.append(f"{len(swept)} parts checked as their sweep stand-ins (SweepStandIn)")
+    exclude = sorted(set([o.Name for o in leaves if P[o.Name] & EXCLUDE_PATHS] + dock_copies + swept))
     bed = [o.Name for o in leaves if rides_with_bed(P[o.Name], o.Label)]
     gantry = [o.Name for o in leaves if P[o.Name] & GANTRY_PATHS or o.Label in GANTRY_LABELS]
     carriage = [o.Name for o in leaves if P[o.Name] & CARRIAGE_PATHS or o.Label in CARRIAGE_LABELS]
@@ -262,7 +269,7 @@ def plan(out):
             if o.Name not in ex:
                 b = bb(o); boxes[o.Name] = [b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax]
     json.dump(dict(carried=carried, boxes=boxes, bed=bed, gantry=gantry, belt=belts, carriage=carriage, heads=heads, tool=tool, exclude=exclude, dock_copies=dock_copies,
-                   tubes={h: t.Name for h, t in tubes.items()}, poses=poses, meta=meta, notes=notes, labels=lab),
+                   tubes={h: sweep_of.get(t.Name, t.Name) for h, t in tubes.items()}, poses=poses, meta=meta, notes=notes, labels=lab),
               open(out, "w"))
 
 

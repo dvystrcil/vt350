@@ -59,11 +59,19 @@ What to print and what to buy for this stage only. The tables are generated from
 | Berserker VINDR 2510A-24V-A axial fan (hotend) | 1 per head | decide | [West3D](https://west3d.com/products/berserker-vindr-ultra-performance-2510-axial-fan-24v-2510a-24v-a-25x10mm) |
 | Phaetus Dragon ACE Volcano hotend | 1 per head | to buy |  |
 | TC Undertaker nozzle, 0.6 mm | 1 per head | to buy |  |
-| Crossbow CNC filament cutter (DW-Tas, aluminium) | 1 per head | decide | [West3D](https://west3d.com/products/crossbow-cnc-filament-cutter-for-a4t-sherpa-mini-orbiter-v2-5-and-other-flat-top-extruders-by-dw-tas) |
+| Crossbow CNC filament cutter (DW-Tas, aluminium) | 1 per head | to buy | [West3D](https://west3d.com/products/crossbow-cnc-filament-cutter-for-a4t-sherpa-mini-orbiter-v2-5-and-other-flat-top-extruders-by-dw-tas) |
 | Neopixel LED PCB (RGBW preferred) | 3 per head | to buy |  |
 | 28 AWG wire, red / black / blue, ~400 mm each per head | 1 per head | to buy |  |
 | O2S USB cable, ~3 m | 1 per head | decide |  |
 | PTFE bowden, OD 4.12 mm, ~0.6 m | 1 per head | decide |  |
+| 625-2RS bearing (5 x 16 x 5), dancer sheaves | 6 | to buy |  |
+| Dowel pin, hardened steel, 5 x 12 mm (m6), dancer axles | 6 | ordered |  |
+| M2x5 socket head cap screw (SHCS), dancer sheave halves | 18 | to buy |  |
+| M2 heat-set insert, short: M2 x 3 mm long, ~3.5 mm OD, dancer sheave halves | 18 | to buy |  |
+| M4 threaded rod, 408 mm, dancer stack tie rods | 4 | to buy |  |
+| M4 hex nut, dancer stack tie rods | 8 | to buy |  |
+| M5 screw + drop-in T-nut (2020), dancer stack caps and leg guide bridges | 4 | decide |  |
+| Steel rod 5 mm x 374 mm, Bowden arm hinge shaft | 1 | to buy |  |
 <!-- step-parts:end -->
 
 ## Dock screws on each head (lite-68, #59)
