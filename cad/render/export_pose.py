@@ -7,6 +7,12 @@
 # clips it), gantry, bed, frame, and the overlap volumes themselves in red.
 # Left out so the cameras can see in: door, roof and side panels, insulation, camera housing, ebox envelope.
 # scene.json gets "views" (close-ups on the clash), which render.py renders instead of its default views.
+# Design studies (#78) may also set:
+#   VT350_POSE_NOZZLE="x,y[,bed dZ]": the head named in VT350_POSE ("Left:<any name>") carried with its nozzle there;
+#   VT350_POSE_ADD=<json>: [{"label", "box": [x0, y0, z0, x1, y1, z1], "color"}] solids to add (a part not modelled
+#     yet), in bucket "added", checked for overlaps like the frame;
+#   VT350_POSE_VIEWS=<json>: the cameras, in place of the clash close-ups.
+# Stand-ins (StandInFor) are left out and the real parts drawn, as in every render.
 import FreeCAD, Mesh, MeshPart, os, sys, json, time, traceback, tempfile
 _HERE = os.path.dirname(os.path.abspath(__file__))   # then the checkout's code folders (vt350#122); a gpu-batch pod stages all flat in _HERE
 sys.path[:0] = [_HERE] + [p for p in (os.path.join(os.path.dirname(os.path.dirname(_HERE)), d) for d in ('cad/studies', 'cad/scripts', 'platform/freecad')) if os.path.isdir(p)]
@@ -25,8 +31,17 @@ try:
     with tempfile.TemporaryDirectory(prefix="pose-") as d:        # the plan JSON is read once, then removed
         pj = os.path.join(d, "plan.json"); sw.plan(pj); plan = json.load(open(pj))
     doc = FreeCAD.ActiveDocument
-    tr = plan["poses"][head][pid]
-    meta = plan["meta"][f"{head}:{pid}"]
+    if os.environ.get("VT350_POSE_NOZZLE"):          # a study's own pose: the head carried with its nozzle at x, y
+        v = [float(x) for x in os.environ["VT350_POSE_NOZZLE"].split(",")]
+        c = plan["carried"][head]; (nx, ny, nz), (tx, ty, tz) = c["nozzle"], c["T"]
+        tc = (v[0] - nx + tx, v[1] - ny + ty, 0.0); th = (tc[0] - tx, tc[1] - ty, tc[2] - tz)
+        dz = v[2] if len(v) > 2 else 0.0
+        tr = {"bed": (0, 0, dz), "gantry": (0, tc[1], 0), "belt": (0, tc[1], 0), "carriage": tc, "head": th}
+        meta = dict(what=f"{head} carried, nozzle over ({v[0]:.2f}, {v[1]:.2f}), bed dZ {dz:+.2f}",
+                    nozzle=(nx + th[0], ny + th[1], nz + th[2]), bed_dz=dz, carriage=tc)
+    else:
+        tr = plan["poses"][head][pid]
+        meta = plan["meta"][f"{head}:{pid}"]
     log("pose", POSE, meta["what"], "translations", tr)
     t = plan["tool"][head]
     role = {}                                        # name -> (bucket, colour, material, transparency, group)
@@ -43,7 +58,8 @@ try:
     clipb = {n: getattr(sw, "BELT_CLIP", None) for n in plan.get("belt", [])}
     other = [h for h in plan["heads"] if h != head][0]
     put([n for n in plan["heads"][other]], "parked_head", (0.6, 0.6, 0.62), "Default", 0.0, None)
-    excl = set(plan["exclude"]) | {plan["tubes"][head]}
+    standin = {o.Name: o.StandInFor for o in doc.Objects if getattr(o, "StandInFor", "")}
+    excl = (set(plan["exclude"]) - set(standin.values())) | {plan["tubes"][head]} | set(standin)
     buckets, moved, n_skip = {}, {}, 0
     for o in doc.Objects:
         if not linkgeo.is_leaf(o): continue          # a Part::Feature, or a link to one (vt350#195)
@@ -53,6 +69,8 @@ try:
         bucket, col, mat, trn, grp = role.get(o.Name, ("frame", (0.62, 0.63, 0.66), "Aluminum", 0.0, None))
         if o.Label.startswith("Bowden"): bucket, col, mat = "bowden", (0.92, 0.92, 0.85), "PTFE"
         if o.Label.startswith(getattr(sw, "BEAM", "\0")): bucket, col = "beacon", (0.1, 0.35, 0.8)
+        if bucket == "frame" and any(l.startswith("Toolhead slot") for l in path): bucket, col, mat = "parked_head", (0.6, 0.6, 0.62), "Default"
+        if grp == "head" and o.Label.startswith("Crossbow"): bucket, col = "crossbow", (0.1, 0.55, 0.75)   # the carried head's cutter
         s = linkgeo.gshape(o)
         if clipb.get(o.Name):
             import Part
@@ -62,6 +80,15 @@ try:
         b = buckets.setdefault(bucket, {"mesh": Mesh.Mesh(), "color": col, "material": mat, "transparency": trn, "labels": []})
         b["mesh"].addMesh(MeshPart.meshFromShape(Shape=s, LinearDeflection=0.08, AngularDeflection=0.35, Relative=False))
         b["labels"].append(o.Label)
+    if os.environ.get("VT350_POSE_ADD"):            # solids a study adds (not modelled yet)
+        import Part
+        for a in json.load(open(os.environ["VT350_POSE_ADD"])):
+            x0, y0, z0, x1, y1, z1 = a["box"]; s = Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
+            moved["added:" + a["label"]] = (s, None, a["label"])
+            b = buckets.setdefault("added", {"mesh": Mesh.Mesh(), "color": tuple(a.get("color", (0.95, 0.45, 0.05))),
+                                             "material": "Default", "transparency": 0.0, "labels": []})
+            b["mesh"].addMesh(MeshPart.meshFromShape(Shape=s, LinearDeflection=0.08, AngularDeflection=0.35, Relative=False))
+            b["labels"].append(a["label"]); log(f"added {a['label']}: box {a['box']}")
     # overlap volumes: carried head + carriage against everything that isn't on the head/carriage
     clash = Mesh.Mesh(); found = []
     mov = [(n, v) for n, v in moved.items() if v[1] in ("head", "carriage")]
@@ -105,6 +132,7 @@ try:
         {"name": "top", "pos": [c.x + side * 30, c.y - 40, c.z + 240], "look": [c.x, c.y, c.z], "lens_mm": 40, **focus},
         {"name": "context", "pos": [c.x - side * 420, c.y - 520, c.z + 330], "look": [c.x - side * 120, c.y + 60, c.z - 40], "lens_mm": 30},
     ]
+    if os.environ.get("VT350_POSE_VIEWS"): scene["views"] = json.load(open(os.environ["VT350_POSE_VIEWS"]))
     scene["pose"] = {"pose": POSE, "what": meta["what"], "translations": tr, "overlaps": [[round(v, 2), la, lb] for v, la, lb in sorted(found, reverse=True)]}
     json.dump(scene, open(os.path.join(OUT, "scene.json"), "w"), indent=1)
     log(f"done: {len(buckets)} buckets, {len(found)} overlaps, {n_skip} solids left out for the view; centre {c}")
