@@ -19,6 +19,10 @@
 # Pairs are split by the non-moving member's index (round-robin), so each fixed solid's bounding box is computed by
 # one worker only. Prefilter: optimalBoundingBox (triangulation) enlarged by BOX_MARGIN, so a chord-short box can't
 # drop a real overlap; then Shape.common().Volume. A common() that throws is reported as an error, not skipped.
+# A part made of many solids (a sweep stand-in: a chain of ~130 cylinders and spheres, ~3 m long) has one box over
+# half the printer, so it passed every box test and cost a full boolean each time, always empty (lite-81: 770 of 771 s
+# in a pose). Above SOLIDS_SPLIT solids, each solid keeps its own box, and common() runs on the ones that meet the
+# other part's box only (`near_solids`); none of them is a box miss.
 import json, os, shutil, subprocess, sys, tempfile, time
 
 if os.path.dirname(os.path.abspath(__file__)) not in sys.path:   # a worker runs as `freecadcmd clashlib.py`
@@ -29,7 +33,16 @@ APP = batchvalues.setting("freecad_appimage", env="FREECAD_APPIMAGE",
                           default="/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage")
 FREECADCMD = os.environ.get("FREECADCMD", f"{APP} freecadcmd").split()
 BOX_MARGIN = 0.1          # mm added to every bounding box before the intersect test
+SOLIDS_SPLIT = 8          # a shape with more solids than this is box-tested solid by solid
 HERE = os.path.abspath(__file__)
+
+
+def near_solids(boxes, box, shift=(0.0, 0.0, 0.0)):
+    """Indexes of `boxes` ((x0, y0, z0, x1, y1, z1), each moved by `shift`) that meet `box`; touching counts."""
+    dx, dy, dz = shift
+    X0, Y0, Z0, X1, Y1, Z1 = box
+    return [i for i, (x0, y0, z0, x1, y1, z1) in enumerate(boxes)
+            if x0 + dx <= X1 and X0 <= x1 + dx and y0 + dy <= Y1 and Y0 <= y1 + dy and z0 + dz <= Z1 and Z0 <= z1 + dz]
 
 
 def maxrss_mb():
@@ -159,7 +172,7 @@ def _worker():
         pairs_total += np_
         if np_ and idx[b.Name] % n == k: mine.append((gb, b, gas))
 
-    shape, box = {}, {}
+    shape, box, parts = {}, {}, {}           # parts: Name -> (solids, their boxes) for a many-solid shape
 
     def gs(o):
         if o.Name not in shape:
@@ -172,12 +185,30 @@ def _worker():
             try: bb = s.optimalBoundingBox(True, False)
             except Exception: bb = s.BoundBox
             bb = FreeCAD.BoundBox(bb); bb.enlarge(BOX_MARGIN); box[o.Name] = bb
+            sol = s.Solids
+            if len(sol) > SOLIDS_SPLIT:
+                bs = []
+                for x in sol:
+                    b = FreeCAD.BoundBox(x.BoundBox); b.enlarge(BOX_MARGIN)
+                    bs.append((b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax))
+                parts[o.Name] = (sol, bs)
         return shape[o.Name]
 
     def moved_box(o, t):
         gs(o)
         if t == zero: return box[o.Name]
         b = FreeCAD.BoundBox(box[o.Name]); b.move(V(*t)); return b
+
+    def _tup(b): return (b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax)
+
+    def _near(o, t, other):                 # o's shape, cut down to its solids that meet `other`; None: none do
+        if o.Name not in parts: return shape[o.Name]
+        sol, bs = parts[o.Name]
+        keep = near_solids(bs, _tup(other), t)
+        if not keep: return None
+        if len(keep) == len(sol): return shape[o.Name]
+        import Part
+        return Part.makeCompound([sol[i] for i in keep])
 
     def _shifted(s, v):                     # copy that shares the geometry, with the placement moved by v
         c = s.copy(False); c.Placement = FreeCAD.Placement(v, FreeCAD.Rotation()).multiply(s.Placement); return c
@@ -204,8 +235,10 @@ def _worker():
                 ta = tr.get(ga, zero)
                 for a, ab in mbox[ga]:
                     if not ab.intersect(bb): continue
+                    gs(a); gs(b)
+                    sa, sb = _near(a, ta, bb), _near(b, tb, ab)
+                    if sa is None or sb is None: continue
                     box_hits += 1
-                    sa, sb = gs(a), gs(b)
                     if ta != zero: sa = _shifted(sa, V(*ta))
                     if tb != zero: sb = _shifted(sb, V(*tb))
                     try: v = sa.common(sb).Volume

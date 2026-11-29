@@ -516,3 +516,15 @@ of parts it never comes near: 9346 pairs, each a full `common()`, some taking 60
 Two more traps from the same runs: a common that is a zero-thickness sheet (a block screwed flush under a bar) can
 report a small non-zero volume, so treat a result under 0.01 mm thick as touching. And `common()` can throw "Null
 shape" on a pair that's 16 mm apart: fall back to `distToShape()` before calling it an overlap.
+
+## A compound's one bounding box hides its solids: box-test them one by one (2026-11-28, lite-81)
+
+lite-81's sweep stand-ins for the Bowden and O2S runs are compounds of about 130 cylinders and spheres, each about 3 m
+long. The toolhead sweep timed out at clashlib's 7200 s (lite-80's whole sweep took 6250 s). A one-pose probe timed every
+box-hit `common()`: 770 of 771 s went to pairs with a stand-in, and every one of them came back empty. The compound's
+single box covers half the printer, so every head and carriage part passed the box test.
+
+`clashlib` now keeps each solid's own box for a shape with more than `SOLIDS_SPLIT` solids. It runs `common()` only on
+the solids that meet the other part's box, and when none do, the pair counts as a box miss. That's exact (a solid whose box
+misses can't add volume) and generic. The same trap applies to any walker that box-tests a compound as one thing.
+Before adding a box prefilter, check how many solids the shape holds.
