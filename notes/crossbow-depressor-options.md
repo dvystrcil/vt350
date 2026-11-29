@@ -87,7 +87,8 @@ halfway on the left Y gantry extrusion". `cad/studies/crossbow_ypost_probe_fc.py
   - A longer throw than 9 mm can't be reached here; the face would have to move +X, and the patch below would grow.
 - **What it costs:** the head can't print at nozzle X −416..−408, Y 201.5..215.5, because the lever touches the post
   there (it would cut). That's 9 × 14 mm at the left edge. The slicer's bed shape, or a Klipper exclusion, has to leave it
-  out.
+  out. The cut itself can cross a part, because a 5 mm z-hop (the bed drops) clears it. But a z-hop doesn't help while
+  printing in the patch: the bed moves in Z, not the head, so the lever stays at the post's height.
 - **What it gives:**
   - no moving part, and no dock change;
   - each tool cuts in the same place;
@@ -173,8 +174,8 @@ The A1/A2 finger in the drawing spans the lever's whole Y depth. A real part wou
 
 ## The cut move (sketch for AC5 and AC8; written properly once an option is chosen)
 
-1. After pickup, travel to nozzle Y at the centre of the print area. Then move X to the finger's contact position
-   + 6 mm (the park).
+1. After pickup, drop the bed 5 mm (z-hop), so the nozzle clears whatever is printed under the cut's path (owner,
+   2026-11-28). Then travel to the post's nozzle Y (G: 205.5), and move X to its first touch + 6 mm (the park).
 2. Push −X to full press:
    - fast (32 mm/s) for 85 % of the throw, then slow (10 mm/s);
    - dwell 50 ms;
