@@ -1,254 +1,242 @@
 {
  "model": "vt350-lite-81.FCStd",
- "throw": 9.0,
+ "push": 9.0,
  "y_cut": 205.5,
  "pivot_rel": [
   -10.0,
   -23.1
  ],
+ "cut_turn": {
+  "sign": 1.0,
+  "stop_side": {
+   "M3x8 Ultra low profile socket head screw": 4.458
+  },
+  "cut_side": {
+   "M3x8 Ultra low profile socket head screw": 0.064,
+   "Crossbow - Blade caddy": 2.855
+  },
+  "at_full_press": {
+   "M3x8 Ultra low profile socket head screw": 0.271,
+   "Crossbow - Blade caddy": 47.599
+  }
+ },
  "swing": [
   {
    "push": 0.0,
-   "nozzle_x": -407.0,
+   "nozzle_y": 205.5,
    "angle": 0.0,
-   "contact_y": [
-    202.49,
-    204.62
+   "contact_x": [
+    -453.67,
+    -452.05
    ]
   },
   {
    "push": 0.5,
-   "nozzle_x": -407.5,
-   "angle": 1.377,
-   "contact_y": [
-    203.15,
-    205.07
+   "nozzle_y": 206.0,
+   "angle": 1.042,
+   "contact_x": [
+    -454.08,
+    -452.11
    ]
   },
   {
    "push": 1.0,
-   "nozzle_x": -408.0,
-   "angle": 2.713,
-   "contact_y": [
-    203.77,
-    205.54
+   "nozzle_y": 206.5,
+   "angle": 2.07,
+   "contact_x": [
+    -454.47,
+    -452.38
    ]
   },
   {
    "push": 1.5,
-   "nozzle_x": -408.5,
-   "angle": 4.011,
-   "contact_y": [
-    204.37,
-    206.02
+   "nozzle_y": 207.0,
+   "angle": 3.083,
+   "contact_x": [
+    -454.85,
+    -452.63
    ]
   },
   {
    "push": 2.0,
-   "nozzle_x": -409.0,
-   "angle": 5.276,
-   "contact_y": [
-    204.94,
-    206.49
+   "nozzle_y": 207.5,
+   "angle": 4.083,
+   "contact_x": [
+    -455.21,
+    -452.86
    ]
   },
   {
    "push": 2.5,
-   "nozzle_x": -409.5,
-   "angle": 6.511,
-   "contact_y": [
-    205.49,
-    206.95
+   "nozzle_y": 208.0,
+   "angle": 5.071,
+   "contact_x": [
+    -455.56,
+    -453.06
    ]
   },
   {
    "push": 3.0,
-   "nozzle_x": -410.0,
-   "angle": 7.717,
-   "contact_y": [
-    206.02,
-    207.41
+   "nozzle_y": 208.5,
+   "angle": 6.047,
+   "contact_x": [
+    -455.9,
+    -453.23
    ]
   },
   {
    "push": 3.5,
-   "nozzle_x": -410.5,
-   "angle": 8.898,
-   "contact_y": [
-    206.52,
-    207.85
+   "nozzle_y": 209.0,
+   "angle": 7.012,
+   "contact_x": [
+    -456.23,
+    -453.37
    ]
   },
   {
    "push": 4.0,
-   "nozzle_x": -411.0,
-   "angle": 10.056,
-   "contact_y": [
-    207.0,
-    208.29
+   "nozzle_y": 209.5,
+   "angle": 7.967,
+   "contact_x": [
+    -456.54,
+    -453.49
    ]
   },
   {
    "push": 4.5,
-   "nozzle_x": -411.5,
-   "angle": 11.192,
-   "contact_y": [
-    207.46,
-    208.71
+   "nozzle_y": 210.0,
+   "angle": 8.912,
+   "contact_x": [
+    -456.85,
+    -453.59
    ]
   },
   {
    "push": 5.0,
-   "nozzle_x": -412.0,
-   "angle": 12.307,
-   "contact_y": [
-    207.91,
-    209.11
+   "nozzle_y": 210.5,
+   "angle": 9.848,
+   "contact_x": [
+    -457.14,
+    -453.66
    ]
   },
   {
    "push": 5.5,
-   "nozzle_x": -412.5,
-   "angle": 13.404,
-   "contact_y": [
-    208.34,
-    209.51
+   "nozzle_y": 211.0,
+   "angle": 10.787,
+   "contact_x": [
+    -457.42,
+    -453.74
    ]
   },
   {
    "push": 6.0,
-   "nozzle_x": -413.0,
-   "angle": 14.484,
-   "contact_y": [
-    208.75,
-    209.89
+   "nozzle_y": 211.5,
+   "angle": 11.725,
+   "contact_x": [
+    -457.7,
+    -453.81
    ]
   },
   {
    "push": 6.5,
-   "nozzle_x": -413.5,
-   "angle": 15.547,
-   "contact_y": [
-    209.14,
-    210.26
+   "nozzle_y": 212.0,
+   "angle": 12.661,
+   "contact_x": [
+    -457.96,
+    -453.87
    ]
   },
   {
    "push": 7.0,
-   "nozzle_x": -414.0,
-   "angle": 16.595,
-   "contact_y": [
-    209.53,
-    210.62
+   "nozzle_y": 212.5,
+   "angle": 13.595,
+   "contact_x": [
+    -458.21,
+    -453.92
    ]
   },
   {
    "push": 7.5,
-   "nozzle_x": -414.5,
-   "angle": 17.629,
-   "contact_y": [
-    209.89,
-    210.96
+   "nozzle_y": 213.0,
+   "angle": 14.528,
+   "contact_x": [
+    -458.45,
+    -453.97
    ]
   },
   {
    "push": 8.0,
-   "nozzle_x": -415.0,
-   "angle": 18.65,
-   "contact_y": [
-    210.24,
-    211.3
+   "nozzle_y": 213.5,
+   "angle": 15.459,
+   "contact_x": [
+    -458.68,
+    -454.0
    ]
   },
   {
    "push": 8.5,
-   "nozzle_x": -415.5,
-   "angle": 19.658,
-   "contact_y": [
-    210.58,
-    211.62
+   "nozzle_y": 214.0,
+   "angle": 16.389,
+   "contact_x": [
+    -458.9,
+    -454.03
    ]
   },
   {
    "push": 9.0,
-   "nozzle_x": -416.0,
-   "angle": 20.654,
-   "contact_y": [
-    210.91,
-    211.93
+   "nozzle_y": 214.5,
+   "angle": 17.319,
+   "contact_x": [
+    -459.1,
+    -454.05
    ]
   }
  ],
  "post": {
   "arm": [
    -480.0,
-   200.99,
+   205.44,
    462.19,
-   -445.06,
-   213.43,
+   -452.06,
+   213.44,
    470.19
   ],
   "base": [
    -510.0,
-   195.5,
+   199.44,
    450.0,
    -480.0,
-   215.5,
+   219.44,
    470.19
   ],
-  "face_x": -445.06,
-  "nozzle_touch": -407.0,
-  "nozzle_full": -416.0,
+  "face_y": 205.44,
+  "arm_end_x": -452.06,
+  "nozzle_x": -416.0,
+  "nozzle_touch_y": 205.5,
+  "nozzle_full_y": 214.5,
   "contact_z": [
    462.19,
    464.19
   ],
-  "contact_y": [
-   202.49,
-   211.93
-  ],
-  "angle_full": 20.654,
+  "angle_full": 17.319,
+  "sign": 1.0,
   "fixed_in_it": []
  },
  "cut": {
   "before_touch": [],
   "full_press_body": [],
   "contact_lost_at": [],
-  "body_gap_at_full": 3.5
+  "body_gap_at_full": null
  },
  "gantry_pass": {
-  "-405.0": [],
+  "-412.0": [],
   "-300.0": [],
   "-100.0": []
  },
  "notch": [
   [
    -416.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
    206.5,
    "Crossbow - Lever"
   ],
@@ -303,56 +291,6 @@
    "Crossbow - Lever"
   ],
   [
-   -416.0,
-   217.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   218.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   219.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   220.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -416.0,
-   221.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
    -415.0,
    206.5,
    "Crossbow - Lever"
@@ -404,629 +342,14 @@
   ],
   [
    -415.0,
-   216.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   217.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   218.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   219.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -415.0,
-   220.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   206.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   207.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   208.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   209.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   210.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   211.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   212.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   213.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   214.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   215.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   216.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   217.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   218.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -414.0,
-   219.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   206.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   207.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   208.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   209.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   210.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   211.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   212.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   213.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   214.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   215.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   216.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   217.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -413.0,
-   218.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   206.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   207.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   208.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   209.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   210.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   211.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   212.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   213.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   214.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   215.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   216.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -412.0,
-   217.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   206.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   207.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   208.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   209.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   210.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   211.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   212.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   213.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   214.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   215.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   216.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -411.0,
-   217.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   206.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   207.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   208.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   209.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   210.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   211.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   212.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   213.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   214.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   215.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -410.0,
-   216.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   206.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   207.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   208.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   209.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   210.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   211.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   212.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   213.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   214.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   215.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -409.0,
-   216.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   201.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   202.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   203.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   204.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   205.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   206.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   207.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   208.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   209.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   210.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   211.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   212.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   213.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   214.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
-   215.5,
-   "Crossbow - Lever"
-  ],
-  [
-   -408.0,
    216.5,
    "Crossbow - Lever"
   ]
  ],
  "notch_box": [
   -416.0,
-  201.5,
-  -408.0,
-  221.5
+  206.5,
+  -415.0,
+  216.5
  ]
 }

@@ -1,23 +1,26 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """vt350#78, option G: a static post fixed partway along the left Y extrusion (owner 2026-11-28: "the depressor can be
-attached halfway on the left Y gantry extrusion"). The head moves -X into it at the left travel limit. Real shapes,
-read-only.
+attached halfway on the left Y gantry extrusion"). Real shapes, read-only.
 
-  1. the post: a base on the 2040's top at mid-Y, an arm reaching +X over the XY left joint's path at the lever's Z;
-  2. the cut: first touch, full press, the head body's clearance at full press;
-  3. the gantry pass: the gantry, XY left joint, carriage and carried head travel the whole Y range at two X positions
-     and must never meet the post;
-  4. the notch: the nozzle positions near the post the head can't use while printing (it would touch the post, or
-     fire the cutter).
+The Crossbow lever pivots (README "Lever Arm Pivot"; the CNC lever's Ø4.58 bore), and it cuts when its tip is pushed
+FORWARD, toward the printer's front (owner, 2026-11-28; the model agrees: turned the other way it runs into a screw at
+once). So the post sits behind the tip and the head moves REARWARD (+Y) into it, at the left travel limit.
+
+  1. which way the lever cuts: turned each way about its pivot, the stop side hits the head's own parts;
+  2. the post: an arm reaching +X over the XY left joint's path, overlapping the tip by YPOST_OVERLAP_X in X and the
+     lever's top YPOST_OVERLAP_Z in Z (owner: ~2 mm), its front face on the tip's rear;
+  3. the swing: the head moves +Y from first touch; at each 0.5 mm the lever turns just enough to stay on the face, and
+     the contact patch is measured (the lever within 0.3 mm of the face);
+  4. the cut, the gantry pass over the whole Y reach, and the notch (nozzle positions the head can't print at).
 
     $APP freecadcmd $PWD/cad/studies/crossbow_ypost_probe_fc.py     # -> cad/data/crossbow_ypost_probe.json + .log
-    VT350_MODEL=<.FCStd> (default vt350-lite-81); CROSSBOW_THROW=9.0; YPOST_Y=205.5 (nozzle Y of the cut)
+    VT350_MODEL=<.FCStd> (default vt350-lite-81); YPOST_PUSH=9.0; YPOST_Y=205.5 (nozzle Y at first touch);
+    YPOST_OVERLAP_X=2.0; YPOST_OVERLAP_Z=2.0
 """
 import json, os, sys, time, tempfile, traceback
 REPO = os.environ.get("VT350_REPO", os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 OUT = REPO + "/cad/data/crossbow_ypost_probe"
 MODEL = os.environ.get("VT350_MODEL", os.path.expanduser("~/Documents/VT350/vt350-lite-81.FCStd"))
-THROW = float(os.environ.get("CROSSBOW_THROW", "9.0"))
 YCUT = float(os.environ.get("YPOST_Y", "205.5"))      # the print square's centre in Y
 sys.path[:0] = [REPO + "/cad/studies", REPO + "/platform/freecad", REPO + "/cad/scripts"]
 HEAD = "Left"
@@ -26,13 +29,14 @@ EXTR = (-520.0, -480.0, 450.0)       # the left Y 2040: X span and its top Z (li
 BASE_HALF = 10.0          # the base's half length in Y on the extrusion (T-nuts in its top slot)
 OVERLAP_Z = float(os.environ.get("YPOST_OVERLAP_Z", "2.0"))   # mm of the lever's height the arm meets (owner: ~2 mm)
 ARM_T = 8.0               # the arm's height (Z), up from its bottom
-Y_MARGIN = 1.5            # mm the post extends past the contact path in Y, each side
+OVERLAP_X = float(os.environ.get("YPOST_OVERLAP_X", "2.0"))   # mm the arm reaches past the tip in X at first touch
+ARM_W = 8.0               # the arm's depth in Y, rearward from its front face
 PUSH = float(os.environ.get("YPOST_PUSH", "9.0"))   # head travel past first touch (AFC's cut_move_dist 8.5 + 0.5)
 FLEX = ("Bowden", "O2S USB cable", "O2S cable")
 t0 = time.time(); logl = []
 def log(*a):
     s = f"[{time.time() - t0:7.1f}s] " + " ".join(str(x) for x in a); logl.append(s); print(s, flush=True)
-res = {"model": os.path.basename(MODEL), "throw": THROW, "y_cut": YCUT}
+res = {"model": os.path.basename(MODEL), "push": PUSH, "y_cut": YCUT}
 try:
     import FreeCAD, Part
     import linkgeo, sweep_toolhead as ST
@@ -75,57 +79,83 @@ try:
     piv_rel = (pc.x - nx, pc.y - ny)
     log(f"pivot: Ø{2 * cyl[0].Surface.Radius:.2f} bore at rel X {piv_rel[0]:+.2f}, Y {piv_rel[1]:+.2f} from the nozzle")
     res["pivot_rel"] = [round(v, 2) for v in piv_rel]
-    face = X_LIMIT + PUSH + tipx               # full press lands at the travel limit
-    x_touch, x_full = face - tipx, face - PUSH - tipx
-    az0 = lz1 - OVERLAP_Z; az1 = az0 + ARM_T
+    #    which way it cuts: turn it 2 deg each way (docked, in its own head) and see what it runs into
+    eb = FreeCAD.BoundBox(lb); eb.enlarge(15)
+    nb_ = [n for n in head if n not in lever and not lab[n].startswith(FLEX) and S(n).BoundBox.intersect(eb)]
+    base0 = {n: lv.common(S(n)).Volume for n in nb_}
+    def turned_docked(ang):
+        l = lv.copy(); l.rotate(V(pc.x, pc.y, 0), V(0, 0, 1), ang); return l
+    def clash(ang):
+        l = turned_docked(ang); out = {}
+        for n in nb_:
+            try: v = l.common(S(n)).Volume - base0[n]
+            except Exception: v = -1.0
+            if v > 0.01: out[lab[n]] = round(v, 3)
+        return out
+    tip0 = min(lv.Vertexes, key=lambda v: v.Point.x).Point
+    turn = {}
+    for sg in (1.0, -1.0):
+        t = min(turned_docked(sg * 2.0).Vertexes, key=lambda v: v.Point.x).Point
+        cl = clash(sg * 2.0)
+        stop = sum(v for k, v in cl.items() if not k.startswith("Crossbow - Blade caddy"))
+        turn[sg] = (stop, t.y - tip0.y, cl)
+        log(f"   turned {sg * 2:+.0f} deg: tip dY {t.y - tip0.y:+.2f}; runs into {cl or 'nothing'}")
+    sign = min(turn, key=lambda k: turn[k][0])
+    if turn[sign][1] >= 0: raise RuntimeError("the free turn moves the tip rearward: not the forward push the owner describes")
+    res["cut_turn"] = dict(sign=sign, stop_side=turn[-sign][2], cut_side=turn[sign][2])
+    log(f"the lever cuts turning {sign:+.0f} (tip forward, -Y); the other way is its stop")
+    # 2. the post, at the travel limit
+    XCUT = X_LIMIT
+    tip_abs = XCUT + tipx
+    arm_end = tip_abs + OVERLAP_X
+    az0, az1 = lz1 - OVERLAP_Z, lz1 - OVERLAP_Z + ARM_T
     contact = (az0, lz1)
-    # 2. the swing: the head moves -X from first touch; the lever turns about its pivot (fixed in the head) just enough
-    #    to stay on the post face. A wide slab (Y +-12 of the cut) stands in for the post while the path is found.
-    def lever_at(x, ang):                       # the carried lever with the nozzle at (x, YCUT), turned by ang deg
-        _, th, _ = moves(x, YCUT); l = lv.copy(); l.translate(th)
+    def lever_at(x, y, ang):                    # the carried lever with the nozzle at (x, y), turned by ang deg
+        _, th, _ = moves(x, y); l = lv.copy(); l.translate(th)
         if ang: l.rotate(V(pc.x, pc.y, 0) + th, V(0, 0, 1), ang)
         return l
-    def xmin_in(l, y0, y1):                     # the lever's min X inside the post's Y-Z band, with its Y
-        band = Part.makeBox(200, y1 - y0, az1 - az0, V(face - 100, y0, az0))
-        cm = l.common(band)
+    def band(y0, y1): return Part.makeBox(arm_end - (tip_abs - 30.0), y1 - y0, az1 - az0, V(tip_abs - 30.0, y0, az0))
+    def ymax_in(l):                             # the lever's max Y inside the arm's X-Z band, and its contact patch in X
+        cm = l.common(band(YCUT - 80.0, YCUT + 80.0))
         if cm.Volume < 1e-6: return None, None
-        xm = cm.BoundBox.XMin                   # the contact patch: the lever within 0.3 mm of its min X
-        pt = cm.common(Part.makeBox(0.3, y1 - y0, az1 - az0, V(xm, y0, az0)))
-        yc = (pt.BoundBox.YMin, pt.BoundBox.YMax) if pt.Volume > 1e-6 else None
-        # (a nearest-point query to a plane picked a wrong point here; the patch is measured, not guessed)
-        return xm, yc
-    W = (YCUT - 12.0, YCUT + 12.0)
-    l0 = lever_at(x_touch - 1.0, 0.0); x_a, _ = xmin_in(l0, *W)
-    l1 = lever_at(x_touch - 1.0, 2.0); x_b, _ = xmin_in(l1, *W)
-    sign = 1.0 if x_b > x_a else -1.0           # the turn that moves the tip +X (pushed in)
+        ym = cm.BoundBox.YMax
+        pt = cm.common(Part.makeBox(200.0, 0.3, az1 - az0, V(tip_abs - 100.0, ym - 0.3, az0)))
+        return ym, ((pt.BoundBox.XMin, pt.BoundBox.XMax) if pt.Volume > 1e-6 else None)
+    yface, _ = ymax_in(lever_at(XCUT, YCUT, 0.0))
+    if yface is None: raise RuntimeError("the lever doesn't reach the arm's band at the cut position")
+    # 3. the swing: the head moves +Y; the lever turns (cut side) just enough to stay behind the face
     path = []
     for k in range(0, int(round(PUSH / 0.5)) + 1):
-        d = k * 0.5; x = x_touch - d
+        d = k * 0.5; y = YCUT + d
         lo, hi = 0.0, 0.0
         if d > 0:
             hi = 2.0
-            while (xmin_in(lever_at(x, sign * hi), *W)[0] or 1e9) < face and hi < 64: hi *= 2.0
+            while (ymax_in(lever_at(XCUT, y, sign * hi))[0] or -1e9) > yface and hi < 64: hi *= 2.0
             for _ in range(22):
                 mid = (lo + hi) / 2
-                if (xmin_in(lever_at(x, sign * mid), *W)[0] or 1e9) < face: lo = mid
+                if (ymax_in(lever_at(XCUT, y, sign * mid))[0] or -1e9) > yface: lo = mid
                 else: hi = mid
-        xm, yc = xmin_in(lever_at(x, sign * hi), *W)
-        path.append(dict(push=d, nozzle_x=round(x, 2), angle=round(hi, 3), contact_y=[round(v, 2) for v in yc] if yc else None))
-        log(f"   push {d:4.1f} mm (nozzle X {x:.2f}): lever turned {hi:6.3f} deg, contact patch Y "
-            + (f"{yc[0]:.2f}..{yc[1]:.2f}" if yc else "NONE"))
+        ym, xc = ymax_in(lever_at(XCUT, y, sign * hi))
+        path.append(dict(push=d, nozzle_y=round(y, 2), angle=round(hi, 3), contact_x=[round(v, 2) for v in xc] if xc else None))
+        log(f"   push {d:4.1f} mm (nozzle Y {y:.2f}): lever turned {hi:6.3f} deg, contact patch X "
+            + (f"{xc[0]:.2f}..{xc[1]:.2f}" if xc else "NONE"))
     res["swing"] = path
-    cy = [v for q in path if q["contact_y"] for v in q["contact_y"]]
-    y0, y1 = min(cy) - Y_MARGIN, max(cy) + Y_MARGIN
-    arm = [EXTR[1], y0, az0, face, y1, az1]
-    base = [EXTR[0] + 10.0, min(y0, YCUT - BASE_HALF), EXTR[2], EXTR[1], max(y1, YCUT + BASE_HALF), az1]
-    res["post"] = dict(arm=[round(v, 2) for v in arm], base=[round(v, 2) for v in base], face_x=round(face, 2),
-                       nozzle_touch=round(x_touch, 2), nozzle_full=round(x_full, 2),
-                       contact_z=[round(v, 2) for v in contact], contact_y=[round(min(cy), 2), round(max(cy), 2)],
-                       angle_full=path[-1]["angle"])
-    log(f"post: arm {res['post']['arm']}, base {res['post']['base']}; face X {face:.2f}; first touch at nozzle X "
-        f"{x_touch:.2f}, full press ({PUSH} mm) at {x_full:.2f}; the contact moves over Y {min(cy):.2f}..{max(cy):.2f}; "
-        f"lever turned {path[-1]['angle']:.2f} deg at full press; it meets the arm over Z {contact[0]:.2f}..{contact[1]:.2f} "
-        f"({OVERLAP_Z} of the lever's {lz1 - lz0:.2f} mm), {az0 - jtop:.2f} mm above the joint's top")
+    cut_clash = clash(sign * (path[-1]["angle"]))
+    res["cut_turn"]["at_full_press"] = cut_clash
+    log(f"   the lever turned {path[-1]['angle']:.2f} deg in its own head runs into: {cut_clash or 'nothing'} "
+        "(the blade caddy is the part it drives)")
+    arm = [EXTR[1], yface, az0, arm_end, yface + ARM_W, az1]
+    base = [EXTR[0] + 10.0, yface - 6.0, EXTR[2], EXTR[1], yface + 14.0, az1]
+    y_touch, y_full = YCUT, YCUT + PUSH
+    res["post"] = dict(arm=[round(v, 2) for v in arm], base=[round(v, 2) for v in base], face_y=round(yface, 2),
+                       arm_end_x=round(arm_end, 2), nozzle_x=XCUT, nozzle_touch_y=round(y_touch, 2),
+                       nozzle_full_y=round(y_full, 2), contact_z=[round(v, 2) for v in contact],
+                       angle_full=path[-1]["angle"], sign=sign)
+    log(f"post: arm {res['post']['arm']}, base {res['post']['base']}; front face Y {yface:.2f}, reaching to X "
+        f"{arm_end:.2f} ({OVERLAP_X} mm past the tip at X {tip_abs:.2f}); nozzle X {XCUT}: first touch at Y {y_touch:.2f}, "
+        f"full press ({PUSH} mm) at Y {y_full:.2f}; lever turned {path[-1]['angle']:.2f} deg; meets the arm over Z "
+        f"{contact[0]:.2f}..{contact[1]:.2f} ({OVERLAP_Z} of the lever's {lz1 - lz0:.2f} mm), {az0 - jtop:.2f} mm above "
+        "the joint's top")
     def bx(b): return Part.makeBox(b[3] - b[0], b[4] - b[1], b[5] - b[2], V(b[0], b[1], b[2]))
     post = bx(arm).fuse(bx(base))
     pb = post.BoundBox
@@ -159,30 +189,32 @@ try:
                 except Exception: v = -1.0
                 if v > 0.01 or v < 0: out.append((round(v, 2), lab[n]))
         if lever_turned is not None:
-            v = lever_at(x, sign * lever_turned).common(post).Volume
+            v = lever_at(x, y, sign * lever_turned).common(post).Volume
             if v > 0.01: out.append((round(v, 2), lab[lever[0]]))
         return sorted(out, reverse=True)
-    # 2. the cut
-    res["cut"] = dict(before_touch=hits(x_touch + 0.5, YCUT),
-                      full_press_body=hits(x_full, YCUT, skip_lever=True, lever_turned=path[-1]["angle"] + 0.05))
+    # 4. the cut
+    res["cut"] = dict(before_touch=hits(XCUT, y_touch - 0.5),
+                      full_press_body=hits(XCUT, y_full, skip_lever=True, lever_turned=path[-1]["angle"] + 0.05))
     log(f"   0.5 mm before first touch, on the post: {res['cut']['before_touch'] or 'nothing'}")
     log(f"   full press, lever turned about its pivot (+0.05 deg): {res['cut']['full_press_body'] or 'nothing'}")
-    lost = []                                   # recheck on the final post's own Y band: the lever must still sit on its face
+    lost = []                                   # on the final post: the lever must still sit on its face, inside its X
     for q in path:
-        xm, yc = xmin_in(lever_at(q["nozzle_x"], sign * q["angle"]), y0, y1)
-        if xm is None or abs(xm - face) > 0.1 or not yc: lost.append(q["push"])
+        cm = lever_at(XCUT, q["nozzle_y"], sign * q["angle"]).common(post)
+        near = lever_at(XCUT, q["nozzle_y"], sign * q["angle"]).common(
+            Part.makeBox(arm_end - EXTR[1], 0.3, az1 - az0, V(EXTR[1], yface - 0.3, az0)))
+        if cm.Volume > 0.05 or near.Volume < 1e-6: lost.append(q["push"])
     res["cut"]["contact_lost_at"] = lost
     log(f"   contact on the final post through the push: {'held at every step' if not lost else 'LOST at ' + str(lost)}")
     gap = None
     for k in range(0, 41):
-        if hits(x_full - k * 0.25, YCUT, skip_lever=True): gap = k * 0.25; break
+        if hits(XCUT, y_full + k * 0.25, skip_lever=True): gap = k * 0.25; break
     res["cut"]["body_gap_at_full"] = gap
     log(f"   head body meets the post {gap} mm beyond full press" if gap is not None
         else "   head body clear of the post for 10 mm beyond full press")
-    # 3. the gantry pass, nozzle Y over the whole reach, 2 mm short of first touch and further right
+    # 5. the gantry pass, nozzle Y over the whole reach, just right of the notch and further right
     ylo, yhi = -50.0, 370.69                  # the carried nozzle's Y reach (front past the docks' pickup, rear)
     passing = {}
-    for x in (x_touch + 2.0, -300.0, -100.0):
+    for x in (XCUT + OVERLAP_X + 2.0, -300.0, -100.0):
         bad = []
         yy = ylo
         while yy <= yhi:
@@ -192,11 +224,11 @@ try:
         passing[round(x, 2)] = bad
         log(f"   gantry pass at nozzle X {x:.2f}, Y {ylo}..{yhi}: {bad[:6] or 'clear'}")
     res["gantry_pass"] = passing
-    # 4. the notch: nozzle positions near the post the head can't print at
+    # 6. the notch: nozzle positions near the post the head can't print at
     notch = []
-    for i in range(0, int(round(x_touch + 6 - X_LIMIT)) + 1):
+    for i in range(0, 13):
         x = X_LIMIT + i
-        for j in range(-20, 21):
+        for j in range(-15, 31):
             yy = YCUT + j
             h = hits(x, yy, parts=("head",))
             if h: notch.append((round(x, 1), round(yy, 1), h[0][1]))
