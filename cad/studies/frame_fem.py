@@ -182,6 +182,25 @@ class Study:
         return dict(material=cfg["material"], pitch=cfg["pitch"], screw_N_per_mm=round(k_s), panels_kg=round(kg, 2),
                     bays=bays)
 
+    def screw_sizes(self, sizes=(4, 5, 6), pitch=100):
+        """How much the screw's diameter matters: one side bay's racking stiffness (N/mm) per aluminium sheet and
+        screw size, at one pitch. Plain arithmetic on platform/fem/panels.py, no solve."""
+        sc = self.panels["screw"]
+        c = [tuple(x) for x in self.panels["panels"][0]["bays"][0]]
+        w, h = math.dist(c[0], c[1]), math.dist(c[1], c[2])
+        out = {"bay": [round(w), round(h)], "panel": self.panels["panels"][0]["name"], "pitch": pitch, "sheets": {}}
+        for name, mat in self.panels["materials"].items():
+            if not name.startswith(("aluminium", "steel")):
+                continue
+            G, t = mat["E"] / (2 * (1 + mat["nu"])), mat["t"]
+            row = {}
+            for d in sizes:
+                k_s = PN.huth_k(d, t, mat["E"], sc["lip_t"], sc["lip_E"], sc["E"])
+                row[f"M{d}"] = dict(screw=round(k_s), sheet=round(PN.sheet_k(G, t, w, h)),
+                                    screws=round(PN.screws_k(k_s, pitch, w, h)), bay=round(PN.bay_k(G, t, w, h, k_s, pitch)))
+            out["sheets"][name] = row
+        return out
+
     def node(self, p):
         return self.mesh.at(*self.snapped[p])
 
@@ -322,6 +341,9 @@ class Study:
                 g = gain[STYLES[0]["name"]]
                 self.log(f"vs bare, {cname}: accel_x_middle x{g['accel_x_middle']}, accel_y x{g['accel_y']}, "
                          f"first mode x{g['modes']} (rigid joints)")
+        res["screw_sizes"] = self.screw_sizes()
+        for name, row in res["screw_sizes"]["sheets"].items():
+            self.log(f"screw size, {name}, bay N/mm: " + ", ".join(f"{d} {v['bay']}" for d, v in row.items()))
         self.res = res
         with open(OUT_JSON, "w") as f:
             json.dump(res, f, indent=1)
@@ -400,6 +422,7 @@ def write_page(st):
     pc = next(c for c in names if c.startswith("polycarbonate"))
     al = next(c for c in names if c.startswith("aluminium 5 mm") and "every 100" in c)
     al3 = next((c for c in names if c.startswith("aluminium 3 mm")), None)
+    stl3 = next((c for c in names if c.startswith("steel")), None)
     # the main table
     th = "<tr><th>Configuration</th>" + "".join(
         f"<th>{h}</th>" for h in ("Head in X<br><small>rails µm</small>", "Gantry in Y<br><small>rails µm</small>",
@@ -456,12 +479,48 @@ def write_page(st):
     al200 = next(c for c in names if c.startswith("aluminium 5 mm") and "every 200" in c)
     acm = next(c for c in names if c.startswith("ACM"))
     al3_li = "" if al3 is None else f"""
-  <li><b>3 mm aluminium does what 5 mm does.</b> In the sheet's own plane, which is all the frame asks of it, 3 mm is
-  already far stiffer than the screws holding it, so the screws set the bay's stiffness either way: gantry in Y
+  <li><b>3 mm aluminium does what 5 mm does.</b> In the sheet's own plane, which is all the frame asks of it, a 3 mm
+  sheet is already about as stiff as the screws holding it, and the bay is the two in series, so a thicker sheet adds
+  little (the screw table below has the numbers): gantry in Y
   {um(al3, "accel_y", rigid):.2f} µm vs {um(al, "accel_y", rigid):.2f}, head in X {um(al3, "accel_x_middle", rigid):.2f} vs
   {um(al, "accel_x_middle", rigid):.2f} µm (rigid joints). Being {cfgs[al]["panels"]["panels_kg"] - cfgs[al3]["panels"]["panels_kg"]:.1f} kg
   lighter, it rings a little faster: {hz(al3, rigid):.1f} Hz vs {fa:.1f}. The cost is the screw heads: 3 mm is too thin to
   countersink an M5 flat head flush, so it takes button heads.</li>"""
+    if stl3 is not None and al3 is not None:
+        al3_li += f"""
+  <li><b>Steel buys nothing here.</b> 3 mm steel is about three times as stiff as 3 mm aluminium, but the screws were
+  already the weaker spring, so the rails barely move less: gantry in Y {um(stl3, "accel_y", rigid):.2f} vs
+  {um(al3, "accel_y", rigid):.2f} µm, head in X {um(stl3, "accel_x_middle", rigid):.2f} vs {um(al3, "accel_x_middle", rigid):.2f} µm.
+  It weighs {cfgs[stl3]["panels"]["panels_kg"]:.1f} kg instead of {cfgs[al3]["panels"]["panels_kg"]:.1f}, so the frame rings
+  slower ({hz(stl3, rigid):.1f} vs {hz(al3, rigid):.1f} Hz). And it expands half as much with heat as the aluminium frame:
+  a 40 °C warm-up leaves a 700 mm panel about 0.3 mm short of its bars, a strain the screws and frame carry every heat
+  cycle.</li>"""
+    ss = r["screw_sizes"]
+    sizes = list(next(iter(ss["sheets"].values())))
+    srows = "".join(f"<tr><td>{e(n)}</td>" + "".join(f"<td class=n>{v[d]['bay']:,}</td>" for d in sizes) + "</tr>"
+                    for n, v in ss["sheets"].items())
+    n5 = next(iter(ss["sheets"]))
+    b = ss["sheets"][n5]
+    step = max(b[sizes[i + 1]]["bay"] / b[sizes[i]]["bay"] - 1 for i in range(len(sizes) - 1)) * 100
+    screws_sec = f"""<p>Not much, for stiffness. Each screw is a small spring between the sheet and its T-nut (Huth's
+  formula, below), and a bay's stiffness is the sheet's and its screws' in series. One {e(ss["panel"])} bay,
+  {ss["bay"][0]}×{ss["bay"][1]} mm, screws every {ss["pitch"]} mm; racking stiffness in N/mm (how hard to push it to shear
+  it 1 mm out of square; bigger is stiffer):</p>
+  <div class="tablewrap"><table><tr><th>Sheet</th>{"".join(f"<th>{d}</th>" for d in sizes)}</tr>{srows}</table></div>
+  <ul>
+  <li><b>Size:</b> each step changes the bay by at most {step:.0f}%. The rails notice even less: halving the pitch
+  roughly doubles a bay's stiffness and moves the gantry-in-Y result only from {um(al200, "accel_y", rigid):.2f} to
+  {um(al50, "accel_y", rigid):.2f} µm.</li>
+  <li><b>The screws never slip.</b> The frame's whole inertial push is a few newtons, under 1 N per screw; a snug M5's
+  clamp holds hundreds of newtons by friction. So nothing slides in its hole, and the model's springs (a screw bearing on
+  the side of its hole) are the softer case: real panels should be at least this stiff.</li>
+  <li><b>Head type</b> (flat or button) doesn't enter. A flat head centres itself in its countersink so the sheet can't
+  shift by the hole's clearance; a button head relies on friction, which is plenty at these loads. 3 mm sheet is too thin
+  to countersink an M5 (about 2.8 mm deep), so it takes button heads.</li>
+  <li><b>What does matter:</b> that the screws stay tight (polycarbonate's creep, ACM's 80 °C rating) and a sturdy
+  T-nut bearing on the full slot lip ({st.panels["screw"]["lip_t"]} mm assumed): the T-nut is the softer part of each
+  screw's spring.</li>
+  </ul>"""
     ratio = lambda c, case, stl: um(c, case, stl) / um(bare, case, stl)
     says = f"""<ol>
   <li><b>On the bare frame, the joints decide.</b> With the head accelerating in X, loose corners let the rails move
@@ -598,6 +657,11 @@ details{{margin:.4rem 0}} summary{{cursor:pointer;font-weight:600}}
   largest movement drawn 60 mm long, ×{scale:,.0f}). The uprights lean as the head pushes the rails sideways; the
   aluminium sides hold them.</p>
   {shapes}
+</section>
+
+<section class="note">
+  <h2>Does the screw matter?</h2>
+  {screws_sec}
 </section>
 
 <section class="note">

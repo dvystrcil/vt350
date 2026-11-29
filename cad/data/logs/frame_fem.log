@@ -7,20 +7,20 @@
 [   0.3s]      accel_x_rear     rails     1.34 um along the load (1.34 total), frame max 1.61 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 0.893 um/N
 [   0.4s]      gravity          rails     8.56 um along the load (9.90 total), frame max 12.17 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   0.4s]      lift             rails    10.76 um along the load (11.14 total), frame max 11.37 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   0.5s]      modes            27.9, 30.0, 44.7, 70.9, 82.5, 83.9 Hz
-[   0.5s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
+[   0.6s]      modes            27.9, 30.0, 44.7, 70.9, 82.5, 83.9 Hz
+[   0.6s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
 [   0.6s]      accel_y          rails     5.64 um along the load (5.64 total), frame max 7.19 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 1.714 um/N
 [   0.7s]      accel_x_front    rails     3.40 um along the load (3.44 total), frame max 4.58 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 2.267 um/N
 [   0.8s]      accel_x_middle   rails     3.07 um along the load (3.07 total), frame max 3.47 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 2.047 um/N
-[   0.8s]      accel_x_rear     rails     3.32 um along the load (3.34 total), frame max 4.57 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 2.213 um/N
+[   0.9s]      accel_x_rear     rails     3.32 um along the load (3.34 total), frame max 4.57 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 2.213 um/N
 [   0.9s]      gravity          rails    11.20 um along the load (15.10 total), frame max 24.27 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   1.0s]      lift             rails    17.11 um along the load (17.53 total), frame max 22.24 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   1.1s]      modes            19.1, 21.4, 28.6, 51.7, 63.8, 71.0 Hz
 [   1.1s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
-[   1.1s]      accel_y          rails    20.57 um along the load (20.61 total), frame max 29.08 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 6.25 um/N
-[   1.2s]      accel_x_front    rails    13.72 um along the load (13.82 total), frame max 20.26 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 9.147 um/N
+[   1.2s]      accel_y          rails    20.57 um along the load (20.61 total), frame max 29.08 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 6.25 um/N
+[   1.3s]      accel_x_front    rails    13.72 um along the load (13.82 total), frame max 20.26 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 9.147 um/N
 [   1.3s]      accel_x_middle   rails    12.32 um along the load (12.32 total), frame max 17.47 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 8.213 um/N
-[   1.3s]      accel_x_rear     rails    14.35 um along the load (14.47 total), frame max 22.08 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 9.567 um/N
+[   1.4s]      accel_x_rear     rails    14.35 um along the load (14.47 total), frame max 22.08 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 9.567 um/N
 [   1.4s]      gravity          rails    16.05 um along the load (24.96 total), frame max 50.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   1.5s]      lift             rails    26.62 um along the load (27.47 total), frame max 45.39 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   1.6s]      modes            8.9, 10.8, 14.8, 27.5, 42.9, 48.6 Hz
@@ -29,7 +29,7 @@
 [   1.7s]      accel_y          rails     0.73 um along the load (0.73 total), frame max 0.81 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.222 um/N
 [   1.7s]      accel_x_front    rails     1.14 um along the load (1.16 total), frame max 1.36 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 0.76 um/N
 [   1.8s]      accel_x_middle   rails     1.00 um along the load (1.01 total), frame max 1.01 um at 2040 (3)001 at Y 169; 0.667 um/N
-[   1.8s]      accel_x_rear     rails     0.68 um along the load (0.68 total), frame max 0.68 um at 2040 (3)001 at Y 325; 0.453 um/N
+[   1.9s]      accel_x_rear     rails     0.68 um along the load (0.68 total), frame max 0.68 um at 2040 (3)001 at Y 325; 0.453 um/N
 [   1.9s]      gravity          rails     8.06 um along the load (8.60 total), frame max 12.11 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   2.0s]      lift             rails    10.57 um along the load (10.69 total), frame max 11.33 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   2.2s]      modes            35.2, 53.9, 68.4, 78.6, 83.2, 92.9 Hz
@@ -43,149 +43,178 @@
 [   2.7s]      modes            27.9, 50.6, 58.3, 63.2, 69.0, 72.7 Hz
 [   2.7s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
 [   2.8s]      accel_y          rails     0.85 um along the load (0.85 total), frame max 0.95 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.258 um/N
-[   2.9s]      accel_x_front    rails     2.88 um along the load (2.92 total), frame max 3.46 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 1.92 um/N
+[   2.8s]      accel_x_front    rails     2.88 um along the load (2.92 total), frame max 3.46 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 1.92 um/N
 [   2.9s]      accel_x_middle   rails     2.35 um along the load (2.37 total), frame max 2.45 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 1.567 um/N
-[   3.0s]      accel_x_rear     rails     1.52 um along the load (1.52 total), frame max 1.52 um at 2040 (3) at Y 250; 1.013 um/N
+[   2.9s]      accel_x_rear     rails     1.52 um along the load (1.52 total), frame max 1.52 um at 2040 (3) at Y 250; 1.013 um/N
 [   3.1s]      gravity          rails    15.28 um along the load (15.98 total), frame max 46.99 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   3.2s]      lift             rails    26.67 um along the load (26.70 total), frame max 45.12 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   3.3s]      modes            22.0, 41.8, 44.8, 45.4, 53.4, 57.6 Hz
 [   3.3s] panels: ACM 3 mm, screws every 100 (screw 22939 N/mm, sheets 6.76 kg; bays left side 600x470 13116 N/mm, left side 600x230 22356 N/mm, right side (chamber / e-box wall) 600x470 13116 N/mm, right side (chamber / e-box wall) 600x230 22356 N/mm, back 510x700 7767 N/mm, roof 510x600 8865 N/mm)
 [   3.3s]   joint style: rigid
 [   3.4s]      accel_y          rails     0.17 um along the load (0.18 total), frame max 0.19 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.052 um/N
-[   3.5s]      accel_x_front    rails     0.70 um along the load (0.71 total), frame max 0.71 um at 2040 (3)001 at Y 0; 0.467 um/N
+[   3.4s]      accel_x_front    rails     0.70 um along the load (0.71 total), frame max 0.71 um at 2040 (3)001 at Y 0; 0.467 um/N
 [   3.5s]      accel_x_middle   rails     0.72 um along the load (0.72 total), frame max 0.72 um at 2040 (3)001 at Y 169; 0.48 um/N
-[   3.6s]      accel_x_rear     rails     0.42 um along the load (0.42 total), frame max 0.42 um at 2040 (3)001 at Y 300; 0.28 um/N
+[   3.5s]      accel_x_rear     rails     0.42 um along the load (0.42 total), frame max 0.42 um at 2040 (3)001 at Y 300; 0.28 um/N
 [   3.6s]      gravity          rails     7.69 um along the load (7.88 total), frame max 12.05 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   3.7s]      lift             rails    10.50 um along the load (10.53 total), frame max 11.31 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
 [   3.8s]      modes            48.3, 78.2, 80.4, 87.5, 92.7, 110.1 Hz
 [   3.8s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
 [   3.9s]      accel_y          rails     0.18 um along the load (0.18 total), frame max 0.20 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.055 um/N
-[   3.9s]      accel_x_front    rails     1.00 um along the load (1.01 total), frame max 1.01 um at 2040 (3)001 at Y 0; 0.667 um/N
-[   4.0s]      accel_x_middle   rails     1.05 um along the load (1.05 total), frame max 1.05 um at 2040 (3)001 at Y 169; 0.7 um/N
-[   4.1s]      accel_x_rear     rails     0.68 um along the load (0.69 total), frame max 0.69 um at 2040 (3) at Y 300; 0.453 um/N
-[   4.1s]      gravity          rails    10.56 um along the load (10.97 total), frame max 23.09 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   4.2s]      lift             rails    17.07 um along the load (17.09 total), frame max 22.06 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   4.3s]      modes            42.2, 63.6, 64.7, 70.0, 77.2, 95.6 Hz
-[   4.3s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
-[   4.4s]      accel_y          rails     0.20 um along the load (0.21 total), frame max 0.24 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.061 um/N
-[   4.5s]      accel_x_front    rails     1.56 um along the load (1.57 total), frame max 1.57 um at 2040 (3)001 at Y 0; 1.04 um/N
-[   4.5s]      accel_x_middle   rails     1.60 um along the load (1.60 total), frame max 1.60 um at 2040 (3) at Y 169; 1.067 um/N
-[   4.6s]      accel_x_rear     rails     1.04 um along the load (1.04 total), frame max 1.04 um at 2040 (3) at Y 275; 0.693 um/N
-[   4.7s]      gravity          rails    15.08 um along the load (15.61 total), frame max 46.92 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   4.7s]      lift             rails    26.60 um along the load (26.61 total), frame max 45.12 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   4.9s]      modes            34.2, 43.8, 45.7, 49.5, 63.4, 67.8 Hz
-[   4.9s] panels: aluminium 5 mm, screws every 200 (screw 33695 N/mm, sheets 20.29 kg; bays left side 600x470 24200 N/mm, left side 600x230 32976 N/mm, right side (chamber / e-box wall) 600x470 24200 N/mm, right side (chamber / e-box wall) 600x230 32976 N/mm, back 510x700 15196 N/mm, roof 510x600 16742 N/mm)
-[   4.9s]   joint style: rigid
-[   4.9s]      accel_y          rails     0.11 um along the load (0.12 total), frame max 0.13 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.033 um/N
-[   5.0s]      accel_x_front    rails     0.62 um along the load (0.62 total), frame max 0.62 um at 2040 (3)001 at Y 24; 0.413 um/N
-[   5.1s]      accel_x_middle   rails     0.67 um along the load (0.67 total), frame max 0.67 um at 2040 (3)001 at Y 169; 0.447 um/N
-[   5.2s]      accel_x_rear     rails     0.38 um along the load (0.38 total), frame max 0.38 um at 2040 (3)001 at Y 300; 0.253 um/N
-[   5.3s]      gravity          rails     7.83 um along the load (8.01 total), frame max 12.46 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   5.4s]      lift             rails    10.70 um along the load (10.73 total), frame max 11.42 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   5.5s]      modes            48.1, 78.2, 80.6, 88.3, 93.0, 110.8 Hz
-[   5.5s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
-[   5.5s]      accel_y          rails     0.12 um along the load (0.12 total), frame max 0.14 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.036 um/N
-[   5.6s]      accel_x_front    rails     0.90 um along the load (0.91 total), frame max 0.91 um at 2040 (3)001 at Y 24; 0.6 um/N
-[   5.7s]      accel_x_middle   rails     0.99 um along the load (0.99 total), frame max 0.99 um at 2040 (3)001 at Y 193; 0.66 um/N
-[   5.7s]      accel_x_rear     rails     0.64 um along the load (0.64 total), frame max 0.64 um at 2040 (3) at Y 300; 0.427 um/N
-[   5.8s]      gravity          rails    10.12 um along the load (10.53 total), frame max 23.70 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   5.9s]      lift             rails    17.22 um along the load (17.23 total), frame max 22.17 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   6.0s]      modes            42.1, 63.1, 64.9, 70.3, 77.7, 95.8 Hz
-[   6.0s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
-[   6.1s]      accel_y          rails     0.14 um along the load (0.16 total), frame max 0.18 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.043 um/N
-[   6.1s]      accel_x_front    rails     1.44 um along the load (1.44 total), frame max 1.44 um at 2040 (3)001 at Y 24; 0.96 um/N
-[   6.2s]      accel_x_middle   rails     1.53 um along the load (1.53 total), frame max 1.53 um at 2040 (3) at Y 169; 1.02 um/N
-[   6.3s]      accel_x_rear     rails     0.99 um along the load (0.99 total), frame max 0.99 um at 2040 (3) at Y 275; 0.66 um/N
-[   6.4s]      gravity          rails    13.59 um along the load (14.25 total), frame max 47.98 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   6.4s]      lift             rails    26.77 um along the load (26.79 total), frame max 45.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   6.6s]      modes            33.7, 43.3, 45.5, 49.5, 63.7, 67.7 Hz
-[   6.6s] panels: aluminium 5 mm, screws every 100 (screw 33695 N/mm, sheets 20.29 kg; bays left side 600x470 42227 N/mm, left side 600x230 60095 N/mm, right side (chamber / e-box wall) 600x470 42227 N/mm, right side (chamber / e-box wall) 600x230 60095 N/mm, back 510x700 26181 N/mm, roof 510x600 29069 N/mm)
-[   6.6s]   joint style: rigid
-[   6.7s]      accel_y          rails     0.08 um along the load (0.09 total), frame max 0.10 um at 2040 (2)001 one piece X -520..140 (lite-53) at X -520; 0.024 um/N
-[   6.7s]      accel_x_front    rails     0.57 um along the load (0.57 total), frame max 0.57 um at 2040 (3)001 at Y 24; 0.38 um/N
-[   6.8s]      accel_x_middle   rails     0.64 um along the load (0.64 total), frame max 0.64 um at 2040 (3)001 at Y 169; 0.427 um/N
-[   6.9s]      accel_x_rear     rails     0.36 um along the load (0.36 total), frame max 0.36 um at 2040 (3)001 at Y 300; 0.24 um/N
-[   7.0s]      gravity          rails     7.76 um along the load (7.91 total), frame max 12.42 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   7.0s]      lift             rails    10.65 um along the load (10.68 total), frame max 11.42 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   7.2s]      modes            51.2, 78.3, 81.0, 89.1, 93.4, 111.7 Hz
-[   7.2s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
-[   7.2s]      accel_y          rails     0.09 um along the load (0.09 total), frame max 0.11 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
-[   7.3s]      accel_x_front    rails     0.84 um along the load (0.85 total), frame max 0.85 um at 2040 (3)001 at Y 24; 0.56 um/N
-[   7.3s]      accel_x_middle   rails     0.96 um along the load (0.96 total), frame max 0.96 um at 2040 (3)001 at Y 193; 0.64 um/N
-[   7.4s]      accel_x_rear     rails     0.62 um along the load (0.62 total), frame max 0.62 um at 2040 (3) at Y 300; 0.413 um/N
-[   7.5s]      gravity          rails    10.08 um along the load (10.45 total), frame max 23.65 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   7.6s]      lift             rails    17.15 um along the load (17.17 total), frame max 22.16 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   7.7s]      modes            44.6, 63.2, 65.0, 70.5, 78.2, 96.4 Hz
-[   7.7s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
-[   7.8s]      accel_y          rails     0.11 um along the load (0.13 total), frame max 0.15 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.033 um/N
-[   7.8s]      accel_x_front    rails     1.37 um along the load (1.38 total), frame max 1.38 um at 2040 (3)001 at Y 24; 0.913 um/N
-[   7.9s]      accel_x_middle   rails     1.49 um along the load (1.49 total), frame max 1.49 um at 2040 (3) at Y 169; 0.993 um/N
-[   8.0s]      accel_x_rear     rails     0.97 um along the load (0.97 total), frame max 0.97 um at 2040 (3) at Y 275; 0.647 um/N
-[   8.0s]      gravity          rails    13.55 um along the load (14.20 total), frame max 47.92 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   8.1s]      lift             rails    26.68 um along the load (26.69 total), frame max 45.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   8.2s]      modes            34.8, 43.5, 45.5, 49.5, 64.0, 67.8 Hz
-[   8.2s] panels: aluminium 5 mm, screws every 50 (screw 33695 N/mm, sheets 20.29 kg; bays left side 600x470 67293 N/mm, left side 600x230 102063 N/mm, right side (chamber / e-box wall) 600x470 67293 N/mm, right side (chamber / e-box wall) 600x230 102063 N/mm, back 510x700 41002 N/mm, roof 510x600 46007 N/mm)
-[   8.2s]   joint style: rigid
-[   8.3s]      accel_y          rails     0.06 um along the load (0.07 total), frame max 0.08 um at 2040 (2)001 one piece X -520..140 (lite-53) at X -520; 0.018 um/N
-[   8.4s]      accel_x_front    rails     0.54 um along the load (0.54 total), frame max 0.54 um at 2040 (3)001 at Y 24; 0.36 um/N
-[   8.4s]      accel_x_middle   rails     0.62 um along the load (0.62 total), frame max 0.62 um at 2040 (3)001 at Y 169; 0.413 um/N
-[   8.5s]      accel_x_rear     rails     0.35 um along the load (0.35 total), frame max 0.35 um at 2040 (3)001 at Y 300; 0.233 um/N
-[   8.5s]      gravity          rails     7.71 um along the load (7.84 total), frame max 12.38 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   8.6s]      lift             rails    10.61 um along the load (10.64 total), frame max 11.41 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   8.7s]      modes            52.4, 78.3, 81.2, 89.5, 93.6, 112.0 Hz
-[   8.7s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
-[   8.8s]      accel_y          rails     0.07 um along the load (0.08 total), frame max 0.09 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.021 um/N
-[   8.9s]      accel_x_front    rails     0.82 um along the load (0.82 total), frame max 0.82 um at 2040 (3)001 at Y 24; 0.547 um/N
-[   8.9s]      accel_x_middle   rails     0.94 um along the load (0.95 total), frame max 0.95 um at 2040 (3)001 at Y 193; 0.627 um/N
-[   9.0s]      accel_x_rear     rails     0.61 um along the load (0.61 total), frame max 0.61 um at 2040 (3) at Y 300; 0.407 um/N
-[   9.1s]      gravity          rails    10.04 um along the load (10.40 total), frame max 23.60 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   9.2s]      lift             rails    17.09 um along the load (17.11 total), frame max 22.16 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   9.3s]      modes            45.3, 63.1, 65.1, 70.6, 78.4, 96.6 Hz
-[   9.3s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
-[   9.4s]      accel_y          rails     0.09 um along the load (0.11 total), frame max 0.14 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
-[   9.5s]      accel_x_front    rails     1.34 um along the load (1.34 total), frame max 1.34 um at 2040 (3)001 at Y 24; 0.893 um/N
-[   9.6s]      accel_x_middle   rails     1.47 um along the load (1.47 total), frame max 1.47 um at 2040 (3) at Y 169; 0.98 um/N
-[   9.6s]      accel_x_rear     rails     0.96 um along the load (0.96 total), frame max 0.96 um at 2040 (3) at Y 275; 0.64 um/N
-[   9.7s]      gravity          rails    13.53 um along the load (14.17 total), frame max 47.86 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   9.7s]      lift             rails    26.59 um along the load (26.61 total), frame max 45.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[   9.9s]      modes            35.0, 43.4, 45.5, 49.5, 64.1, 67.8 Hz
-[   9.9s] panels: aluminium 3 mm, screws every 100 (screw 36127 N/mm, sheets 12.17 kg; bays left side 600x470 37707 N/mm, left side 600x230 56531 N/mm, right side (chamber / e-box wall) 600x470 37707 N/mm, right side (chamber / e-box wall) 600x230 56531 N/mm, back 510x700 23046 N/mm, roof 510x600 25811 N/mm)
-[   9.9s]   joint style: rigid
-[   9.9s]      accel_y          rails     0.09 um along the load (0.09 total), frame max 0.11 um at 2040 (2)001 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
-[  10.0s]      accel_x_front    rails     0.58 um along the load (0.58 total), frame max 0.58 um at 2040 (3)001 at Y 24; 0.387 um/N
-[  10.0s]      accel_x_middle   rails     0.64 um along the load (0.64 total), frame max 0.64 um at 2040 (3)001 at Y 169; 0.427 um/N
-[  10.1s]      accel_x_rear     rails     0.37 um along the load (0.37 total), frame max 0.37 um at 2040 (3)001 at Y 300; 0.247 um/N
-[  10.2s]      gravity          rails     7.65 um along the load (7.79 total), frame max 12.17 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[  10.2s]      lift             rails    10.52 um along the load (10.56 total), frame max 11.35 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[  10.4s]      modes            53.5, 78.6, 81.2, 89.3, 93.6, 111.8 Hz
-[  10.4s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
-[  10.4s]      accel_y          rails     0.09 um along the load (0.10 total), frame max 0.11 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
-[  10.5s]      accel_x_front    rails     0.85 um along the load (0.86 total), frame max 0.86 um at 2040 (3)001 at Y 24; 0.567 um/N
-[  10.6s]      accel_x_middle   rails     0.96 um along the load (0.97 total), frame max 0.97 um at 2040 (3)001 at Y 193; 0.64 um/N
-[  10.6s]      accel_x_rear     rails     0.63 um along the load (0.63 total), frame max 0.63 um at 2040 (3) at Y 300; 0.42 um/N
-[  10.7s]      gravity          rails    10.33 um along the load (10.68 total), frame max 23.27 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[  10.8s]      lift             rails    17.05 um along the load (17.07 total), frame max 22.10 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[  10.9s]      modes            46.6, 63.6, 65.1, 70.5, 78.3, 96.7 Hz
-[  10.9s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
-[  11.0s]      accel_y          rails     0.12 um along the load (0.13 total), frame max 0.16 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.036 um/N
-[  11.1s]      accel_x_front    rails     1.38 um along the load (1.39 total), frame max 1.39 um at 2040 (3)001 at Y 24; 0.92 um/N
-[  11.1s]      accel_x_middle   rails     1.50 um along the load (1.50 total), frame max 1.50 um at 2040 (3) at Y 169; 1.0 um/N
-[  11.2s]      accel_x_rear     rails     0.97 um along the load (0.97 total), frame max 0.97 um at 2040 (3) at Y 275; 0.647 um/N
-[  11.3s]      gravity          rails    14.43 um along the load (14.99 total), frame max 47.28 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[  11.3s]      lift             rails    26.55 um along the load (26.57 total), frame max 45.16 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
-[  11.5s]      modes            36.2, 44.2, 45.6, 49.6, 64.0, 67.9 Hz
-[  11.5s] joint style difference, bare frame, accel_y: rails 3.40 um rigid, 20.57 um loose (x6.0)
-[  11.5s] joint style difference, bare frame, accel_x_front: rails 1.59 um rigid, 13.72 um loose (x8.6)
-[  11.5s] joint style difference, bare frame, accel_x_middle: rails 1.44 um rigid, 12.32 um loose (x8.6)
-[  11.5s] joint style difference, bare frame, accel_x_rear: rails 1.34 um rigid, 14.35 um loose (x10.7)
-[  11.5s] joint style difference, bare frame, gravity: rails 8.56 um rigid, 16.05 um loose (x1.9)
-[  11.5s] joint style difference, bare frame, lift: rails 10.76 um rigid, 26.62 um loose (x2.5)
-[  11.5s] joint style difference, bare frame, modes: first mode 27.9 Hz rigid, 8.9 Hz loose
-[  11.5s] vs bare, polycarbonate 3 mm, screws every 100: accel_x_middle x0.694, accel_y x0.215, first mode x1.26 (rigid joints)
-[  11.5s] vs bare, ACM 3 mm, screws every 100: accel_x_middle x0.5, accel_y x0.05, first mode x1.73 (rigid joints)
-[  11.5s] vs bare, aluminium 5 mm, screws every 200: accel_x_middle x0.465, accel_y x0.032, first mode x1.72 (rigid joints)
-[  11.5s] vs bare, aluminium 5 mm, screws every 100: accel_x_middle x0.444, accel_y x0.024, first mode x1.84 (rigid joints)
-[  11.5s] vs bare, aluminium 5 mm, screws every 50: accel_x_middle x0.431, accel_y x0.018, first mode x1.88 (rigid joints)
-[  11.5s] vs bare, aluminium 3 mm, screws every 100: accel_x_middle x0.444, accel_y x0.026, first mode x1.92 (rigid joints)
-[  11.6s] wrote cad/data/frame_fem.json, notes/reference/frame-fem.html
-[  11.6s] frame_fem: OK
+[   4.0s]      accel_x_front    rails     1.00 um along the load (1.01 total), frame max 1.01 um at 2040 (3)001 at Y 0; 0.667 um/N
+[   4.1s]      accel_x_middle   rails     1.05 um along the load (1.05 total), frame max 1.05 um at 2040 (3)001 at Y 169; 0.7 um/N
+[   4.2s]      accel_x_rear     rails     0.68 um along the load (0.69 total), frame max 0.69 um at 2040 (3) at Y 300; 0.453 um/N
+[   4.2s]      gravity          rails    10.56 um along the load (10.97 total), frame max 23.09 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   4.3s]      lift             rails    17.07 um along the load (17.09 total), frame max 22.06 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   4.5s]      modes            42.2, 63.6, 64.7, 70.0, 77.2, 95.6 Hz
+[   4.5s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
+[   4.5s]      accel_y          rails     0.20 um along the load (0.21 total), frame max 0.24 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.061 um/N
+[   4.6s]      accel_x_front    rails     1.56 um along the load (1.57 total), frame max 1.57 um at 2040 (3)001 at Y 0; 1.04 um/N
+[   4.7s]      accel_x_middle   rails     1.60 um along the load (1.60 total), frame max 1.60 um at 2040 (3) at Y 169; 1.067 um/N
+[   4.7s]      accel_x_rear     rails     1.04 um along the load (1.04 total), frame max 1.04 um at 2040 (3) at Y 275; 0.693 um/N
+[   4.8s]      gravity          rails    15.08 um along the load (15.61 total), frame max 46.92 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   4.9s]      lift             rails    26.60 um along the load (26.61 total), frame max 45.12 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   5.1s]      modes            34.2, 43.8, 45.7, 49.5, 63.4, 67.8 Hz
+[   5.1s] panels: aluminium 5 mm, screws every 200 (screw 33695 N/mm, sheets 20.29 kg; bays left side 600x470 24200 N/mm, left side 600x230 32976 N/mm, right side (chamber / e-box wall) 600x470 24200 N/mm, right side (chamber / e-box wall) 600x230 32976 N/mm, back 510x700 15196 N/mm, roof 510x600 16742 N/mm)
+[   5.1s]   joint style: rigid
+[   5.1s]      accel_y          rails     0.11 um along the load (0.12 total), frame max 0.13 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.033 um/N
+[   5.2s]      accel_x_front    rails     0.62 um along the load (0.62 total), frame max 0.62 um at 2040 (3)001 at Y 24; 0.413 um/N
+[   5.3s]      accel_x_middle   rails     0.67 um along the load (0.67 total), frame max 0.67 um at 2040 (3)001 at Y 169; 0.447 um/N
+[   5.3s]      accel_x_rear     rails     0.38 um along the load (0.38 total), frame max 0.38 um at 2040 (3)001 at Y 300; 0.253 um/N
+[   5.4s]      gravity          rails     7.83 um along the load (8.01 total), frame max 12.46 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   5.5s]      lift             rails    10.70 um along the load (10.73 total), frame max 11.42 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   5.6s]      modes            48.1, 78.2, 80.6, 88.3, 93.0, 110.8 Hz
+[   5.6s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
+[   5.7s]      accel_y          rails     0.12 um along the load (0.12 total), frame max 0.14 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.036 um/N
+[   5.7s]      accel_x_front    rails     0.90 um along the load (0.91 total), frame max 0.91 um at 2040 (3)001 at Y 24; 0.6 um/N
+[   5.8s]      accel_x_middle   rails     0.99 um along the load (0.99 total), frame max 0.99 um at 2040 (3)001 at Y 193; 0.66 um/N
+[   5.9s]      accel_x_rear     rails     0.64 um along the load (0.64 total), frame max 0.64 um at 2040 (3) at Y 300; 0.427 um/N
+[   6.0s]      gravity          rails    10.12 um along the load (10.53 total), frame max 23.70 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   6.0s]      lift             rails    17.22 um along the load (17.23 total), frame max 22.17 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   6.2s]      modes            42.1, 63.1, 64.9, 70.3, 77.7, 95.8 Hz
+[   6.2s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
+[   6.2s]      accel_y          rails     0.14 um along the load (0.16 total), frame max 0.18 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.043 um/N
+[   6.3s]      accel_x_front    rails     1.44 um along the load (1.44 total), frame max 1.44 um at 2040 (3)001 at Y 24; 0.96 um/N
+[   6.4s]      accel_x_middle   rails     1.53 um along the load (1.53 total), frame max 1.53 um at 2040 (3) at Y 169; 1.02 um/N
+[   6.4s]      accel_x_rear     rails     0.99 um along the load (0.99 total), frame max 0.99 um at 2040 (3) at Y 275; 0.66 um/N
+[   6.5s]      gravity          rails    13.59 um along the load (14.25 total), frame max 47.98 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   6.6s]      lift             rails    26.77 um along the load (26.79 total), frame max 45.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   6.7s]      modes            33.7, 43.3, 45.5, 49.5, 63.7, 67.7 Hz
+[   6.7s] panels: aluminium 5 mm, screws every 100 (screw 33695 N/mm, sheets 20.29 kg; bays left side 600x470 42227 N/mm, left side 600x230 60095 N/mm, right side (chamber / e-box wall) 600x470 42227 N/mm, right side (chamber / e-box wall) 600x230 60095 N/mm, back 510x700 26181 N/mm, roof 510x600 29069 N/mm)
+[   6.7s]   joint style: rigid
+[   6.8s]      accel_y          rails     0.08 um along the load (0.09 total), frame max 0.10 um at 2040 (2)001 one piece X -520..140 (lite-53) at X -520; 0.024 um/N
+[   6.9s]      accel_x_front    rails     0.57 um along the load (0.57 total), frame max 0.57 um at 2040 (3)001 at Y 24; 0.38 um/N
+[   7.0s]      accel_x_middle   rails     0.64 um along the load (0.64 total), frame max 0.64 um at 2040 (3)001 at Y 169; 0.427 um/N
+[   7.1s]      accel_x_rear     rails     0.36 um along the load (0.36 total), frame max 0.36 um at 2040 (3)001 at Y 300; 0.24 um/N
+[   7.1s]      gravity          rails     7.76 um along the load (7.91 total), frame max 12.42 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   7.2s]      lift             rails    10.65 um along the load (10.68 total), frame max 11.42 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   7.4s]      modes            51.2, 78.3, 81.0, 89.1, 93.4, 111.7 Hz
+[   7.4s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
+[   7.4s]      accel_y          rails     0.09 um along the load (0.09 total), frame max 0.11 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
+[   7.5s]      accel_x_front    rails     0.84 um along the load (0.85 total), frame max 0.85 um at 2040 (3)001 at Y 24; 0.56 um/N
+[   7.5s]      accel_x_middle   rails     0.96 um along the load (0.96 total), frame max 0.96 um at 2040 (3)001 at Y 193; 0.64 um/N
+[   7.6s]      accel_x_rear     rails     0.62 um along the load (0.62 total), frame max 0.62 um at 2040 (3) at Y 300; 0.413 um/N
+[   7.7s]      gravity          rails    10.08 um along the load (10.45 total), frame max 23.65 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   7.7s]      lift             rails    17.15 um along the load (17.17 total), frame max 22.16 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   7.9s]      modes            44.6, 63.2, 65.0, 70.5, 78.2, 96.4 Hz
+[   7.9s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
+[   7.9s]      accel_y          rails     0.11 um along the load (0.13 total), frame max 0.15 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.033 um/N
+[   8.0s]      accel_x_front    rails     1.37 um along the load (1.38 total), frame max 1.38 um at 2040 (3)001 at Y 24; 0.913 um/N
+[   8.1s]      accel_x_middle   rails     1.49 um along the load (1.49 total), frame max 1.49 um at 2040 (3) at Y 169; 0.993 um/N
+[   8.1s]      accel_x_rear     rails     0.97 um along the load (0.97 total), frame max 0.97 um at 2040 (3) at Y 275; 0.647 um/N
+[   8.2s]      gravity          rails    13.55 um along the load (14.20 total), frame max 47.92 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   8.4s]      lift             rails    26.68 um along the load (26.69 total), frame max 45.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   8.5s]      modes            34.8, 43.5, 45.5, 49.5, 64.0, 67.8 Hz
+[   8.5s] panels: aluminium 5 mm, screws every 50 (screw 33695 N/mm, sheets 20.29 kg; bays left side 600x470 67293 N/mm, left side 600x230 102063 N/mm, right side (chamber / e-box wall) 600x470 67293 N/mm, right side (chamber / e-box wall) 600x230 102063 N/mm, back 510x700 41002 N/mm, roof 510x600 46007 N/mm)
+[   8.5s]   joint style: rigid
+[   8.6s]      accel_y          rails     0.06 um along the load (0.07 total), frame max 0.08 um at 2040 (2)001 one piece X -520..140 (lite-53) at X -520; 0.018 um/N
+[   8.6s]      accel_x_front    rails     0.54 um along the load (0.54 total), frame max 0.54 um at 2040 (3)001 at Y 24; 0.36 um/N
+[   8.7s]      accel_x_middle   rails     0.62 um along the load (0.62 total), frame max 0.62 um at 2040 (3)001 at Y 169; 0.413 um/N
+[   8.8s]      accel_x_rear     rails     0.35 um along the load (0.35 total), frame max 0.35 um at 2040 (3)001 at Y 300; 0.233 um/N
+[   8.8s]      gravity          rails     7.71 um along the load (7.84 total), frame max 12.38 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   8.9s]      lift             rails    10.61 um along the load (10.64 total), frame max 11.41 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   9.1s]      modes            52.4, 78.3, 81.2, 89.5, 93.6, 112.0 Hz
+[   9.1s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
+[   9.1s]      accel_y          rails     0.07 um along the load (0.08 total), frame max 0.09 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.021 um/N
+[   9.2s]      accel_x_front    rails     0.82 um along the load (0.82 total), frame max 0.82 um at 2040 (3)001 at Y 24; 0.547 um/N
+[   9.3s]      accel_x_middle   rails     0.94 um along the load (0.95 total), frame max 0.95 um at 2040 (3)001 at Y 193; 0.627 um/N
+[   9.4s]      accel_x_rear     rails     0.61 um along the load (0.61 total), frame max 0.61 um at 2040 (3) at Y 300; 0.407 um/N
+[   9.4s]      gravity          rails    10.04 um along the load (10.40 total), frame max 23.60 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   9.5s]      lift             rails    17.09 um along the load (17.11 total), frame max 22.16 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   9.6s]      modes            45.3, 63.1, 65.1, 70.6, 78.4, 96.6 Hz
+[   9.6s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
+[   9.7s]      accel_y          rails     0.09 um along the load (0.11 total), frame max 0.14 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
+[   9.8s]      accel_x_front    rails     1.34 um along the load (1.34 total), frame max 1.34 um at 2040 (3)001 at Y 24; 0.893 um/N
+[   9.8s]      accel_x_middle   rails     1.47 um along the load (1.47 total), frame max 1.47 um at 2040 (3) at Y 169; 0.98 um/N
+[   9.9s]      accel_x_rear     rails     0.96 um along the load (0.96 total), frame max 0.96 um at 2040 (3) at Y 275; 0.64 um/N
+[  10.0s]      gravity          rails    13.53 um along the load (14.17 total), frame max 47.86 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  10.1s]      lift             rails    26.59 um along the load (26.61 total), frame max 45.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  10.2s]      modes            35.0, 43.4, 45.5, 49.5, 64.1, 67.8 Hz
+[  10.2s] panels: aluminium 3 mm, screws every 100 (screw 36127 N/mm, sheets 12.17 kg; bays left side 600x470 37707 N/mm, left side 600x230 56531 N/mm, right side (chamber / e-box wall) 600x470 37707 N/mm, right side (chamber / e-box wall) 600x230 56531 N/mm, back 510x700 23046 N/mm, roof 510x600 25811 N/mm)
+[  10.2s]   joint style: rigid
+[  10.3s]      accel_y          rails     0.09 um along the load (0.09 total), frame max 0.11 um at 2040 (2)001 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
+[  10.3s]      accel_x_front    rails     0.58 um along the load (0.58 total), frame max 0.58 um at 2040 (3)001 at Y 24; 0.387 um/N
+[  10.4s]      accel_x_middle   rails     0.64 um along the load (0.64 total), frame max 0.64 um at 2040 (3)001 at Y 169; 0.427 um/N
+[  10.5s]      accel_x_rear     rails     0.37 um along the load (0.37 total), frame max 0.37 um at 2040 (3)001 at Y 300; 0.247 um/N
+[  10.5s]      gravity          rails     7.65 um along the load (7.79 total), frame max 12.17 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  10.6s]      lift             rails    10.52 um along the load (10.56 total), frame max 11.35 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  10.7s]      modes            53.5, 78.6, 81.2, 89.3, 93.6, 111.8 Hz
+[  10.7s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
+[  10.8s]      accel_y          rails     0.09 um along the load (0.10 total), frame max 0.11 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.027 um/N
+[  10.9s]      accel_x_front    rails     0.85 um along the load (0.86 total), frame max 0.86 um at 2040 (3)001 at Y 24; 0.567 um/N
+[  11.0s]      accel_x_middle   rails     0.96 um along the load (0.97 total), frame max 0.97 um at 2040 (3)001 at Y 193; 0.64 um/N
+[  11.1s]      accel_x_rear     rails     0.63 um along the load (0.63 total), frame max 0.63 um at 2040 (3) at Y 300; 0.42 um/N
+[  11.2s]      gravity          rails    10.33 um along the load (10.68 total), frame max 23.27 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  11.2s]      lift             rails    17.05 um along the load (17.07 total), frame max 22.10 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  11.4s]      modes            46.6, 63.6, 65.1, 70.5, 78.3, 96.7 Hz
+[  11.4s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
+[  11.4s]      accel_y          rails     0.12 um along the load (0.13 total), frame max 0.16 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.036 um/N
+[  11.5s]      accel_x_front    rails     1.38 um along the load (1.39 total), frame max 1.39 um at 2040 (3)001 at Y 24; 0.92 um/N
+[  11.6s]      accel_x_middle   rails     1.50 um along the load (1.50 total), frame max 1.50 um at 2040 (3) at Y 169; 1.0 um/N
+[  11.6s]      accel_x_rear     rails     0.97 um along the load (0.97 total), frame max 0.97 um at 2040 (3) at Y 275; 0.647 um/N
+[  11.7s]      gravity          rails    14.43 um along the load (14.99 total), frame max 47.28 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  11.8s]      lift             rails    26.55 um along the load (26.57 total), frame max 45.16 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  12.0s]      modes            36.2, 44.2, 45.6, 49.6, 64.0, 67.9 Hz
+[  12.0s] panels: steel 3 mm, screws every 100 (screw 45745 N/mm, sheets 35.4 kg; bays left side 600x470 61016 N/mm, left side 600x230 85170 N/mm, right side (chamber / e-box wall) 600x470 61016 N/mm, right side (chamber / e-box wall) 600x230 85170 N/mm, back 510x700 38042 N/mm, roof 510x600 42094 N/mm)
+[  12.0s]   joint style: rigid
+[  12.1s]      accel_y          rails     0.07 um along the load (0.08 total), frame max 0.09 um at 2040 (2)001 one piece X -520..140 (lite-53) at X -520; 0.021 um/N
+[  12.2s]      accel_x_front    rails     0.55 um along the load (0.55 total), frame max 0.55 um at 2040 (3)001 at Y 24; 0.367 um/N
+[  12.2s]      accel_x_middle   rails     0.62 um along the load (0.63 total), frame max 0.63 um at 2040 (3)001 at Y 169; 0.413 um/N
+[  12.3s]      accel_x_rear     rails     0.35 um along the load (0.35 total), frame max 0.35 um at 2040 (3)001 at Y 300; 0.233 um/N
+[  12.4s]      gravity          rails     7.93 um along the load (8.10 total), frame max 12.87 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  12.5s]      lift             rails    10.86 um along the load (10.90 total), frame max 11.54 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  12.6s]      modes            47.9, 77.9, 81.0, 89.0, 93.4, 111.6 Hz
+[  12.6s]   joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
+[  12.7s]      accel_y          rails     0.07 um along the load (0.08 total), frame max 0.09 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.021 um/N
+[  12.8s]      accel_x_front    rails     0.82 um along the load (0.82 total), frame max 0.82 um at 2040 (3)001 at Y 24; 0.547 um/N
+[  12.9s]      accel_x_middle   rails     0.95 um along the load (0.95 total), frame max 0.95 um at 2040 (3)001 at Y 193; 0.633 um/N
+[  12.9s]      accel_x_rear     rails     0.61 um along the load (0.62 total), frame max 0.62 um at 2040 (3) at Y 300; 0.407 um/N
+[  13.0s]      gravity          rails     9.77 um along the load (10.18 total), frame max 24.34 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  13.1s]      lift             rails    17.31 um along the load (17.32 total), frame max 22.28 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  13.2s]      modes            41.6, 62.6, 65.0, 70.5, 78.2, 94.2 Hz
+[  13.2s]   joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
+[  13.3s]      accel_y          rails     0.10 um along the load (0.12 total), frame max 0.14 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 0.03 um/N
+[  13.4s]      accel_x_front    rails     1.34 um along the load (1.35 total), frame max 1.35 um at 2040 (3)001 at Y 24; 0.893 um/N
+[  13.5s]      accel_x_middle   rails     1.48 um along the load (1.48 total), frame max 1.48 um at 2040 (3) at Y 169; 0.987 um/N
+[  13.5s]      accel_x_rear     rails     0.96 um along the load (0.96 total), frame max 0.96 um at 2040 (3) at Y 275; 0.64 um/N
+[  13.6s]      gravity          rails    12.38 um along the load (13.84 total), frame max 49.10 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  13.7s]      lift             rails    26.86 um along the load (26.88 total), frame max 45.34 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[  13.9s]      modes            32.5, 42.6, 45.5, 49.5, 64.0, 67.4 Hz
+[  13.9s] joint style difference, bare frame, accel_y: rails 3.40 um rigid, 20.57 um loose (x6.0)
+[  13.9s] joint style difference, bare frame, accel_x_front: rails 1.59 um rigid, 13.72 um loose (x8.6)
+[  13.9s] joint style difference, bare frame, accel_x_middle: rails 1.44 um rigid, 12.32 um loose (x8.6)
+[  13.9s] joint style difference, bare frame, accel_x_rear: rails 1.34 um rigid, 14.35 um loose (x10.7)
+[  13.9s] joint style difference, bare frame, gravity: rails 8.56 um rigid, 16.05 um loose (x1.9)
+[  13.9s] joint style difference, bare frame, lift: rails 10.76 um rigid, 26.62 um loose (x2.5)
+[  13.9s] joint style difference, bare frame, modes: first mode 27.9 Hz rigid, 8.9 Hz loose
+[  13.9s] vs bare, polycarbonate 3 mm, screws every 100: accel_x_middle x0.694, accel_y x0.215, first mode x1.26 (rigid joints)
+[  13.9s] vs bare, ACM 3 mm, screws every 100: accel_x_middle x0.5, accel_y x0.05, first mode x1.73 (rigid joints)
+[  13.9s] vs bare, aluminium 5 mm, screws every 200: accel_x_middle x0.465, accel_y x0.032, first mode x1.72 (rigid joints)
+[  13.9s] vs bare, aluminium 5 mm, screws every 100: accel_x_middle x0.444, accel_y x0.024, first mode x1.84 (rigid joints)
+[  13.9s] vs bare, aluminium 5 mm, screws every 50: accel_x_middle x0.431, accel_y x0.018, first mode x1.88 (rigid joints)
+[  13.9s] vs bare, aluminium 3 mm, screws every 100: accel_x_middle x0.444, accel_y x0.026, first mode x1.92 (rigid joints)
+[  13.9s] vs bare, steel 3 mm, screws every 100: accel_x_middle x0.431, accel_y x0.021, first mode x1.72 (rigid joints)
+[  13.9s] screw size, aluminium 5 mm, bay N/mm: M4 37720, M5 42227, M6 46163
+[  13.9s] screw size, aluminium 3 mm, bay N/mm: M4 34294, M5 37707, M6 40589
+[  13.9s] screw size, steel 3 mm, bay N/mm: M4 54131, M5 61016, M6 67105
+[  14.0s] wrote cad/data/frame_fem.json, notes/reference/frame-fem.html
+[  14.0s] frame_fem: OK

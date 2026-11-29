@@ -10,7 +10,9 @@
   "aluminium 5 mm": {"t": 5.0, "E": 69000, "nu": 0.33, "rho": 2.7e-9,
                      "about": "6061-T6 (or 5083) cut sheet, the owner's choice for structural sides (#331: no less than 5 mm, flush FHCS)."},
   "aluminium 3 mm": {"t": 3.0, "E": 69000, "nu": 0.33, "rho": 2.7e-9,
-                     "about": "6061-T6 or 5052 cut sheet, 3 mm: the lighter, cheaper aluminium option. Too thin to countersink an M5 flat head flush (its head is about 2.8 mm deep), so it takes button heads, which stand proud. In-plane only: the model says nothing about how flat it stays or whether it drums."}
+                     "about": "6061-T6 or 5052 cut sheet, 3 mm: the lighter, cheaper aluminium option. Too thin to countersink an M5 flat head flush (its head is about 2.8 mm deep), so it takes button heads, which stand proud. In-plane only: the model says nothing about how flat it stays or whether it drums."},
+  "steel 3 mm": {"t": 3.0, "E": 200000, "nu": 0.3, "rho": 7.85e-9,
+                 "about": "Mild steel (or stainless) cut sheet, 3 mm: about three times as stiff as aluminium and three times as heavy. It expands about half as much with heat as the aluminium frame (12 vs 23 um/m per C), so heating the chamber 40 C pulls a 700 mm panel about 0.3 mm short of its bars; the screws and frame take that strain. Button heads, as for 3 mm aluminium."}
  },
  "panels": [
   {"name": "left side", "bays": [[[-500, -100, -30], [-500, 500, -30], [-500, 500, 440], [-500, -100, 440]],
@@ -27,6 +29,7 @@
   {"name": "aluminium 5 mm, screws every 200", "material": "aluminium 5 mm", "pitch": 200},
   {"name": "aluminium 5 mm, screws every 100", "material": "aluminium 5 mm", "pitch": 100},
   {"name": "aluminium 5 mm, screws every 50", "material": "aluminium 5 mm", "pitch": 50},
-  {"name": "aluminium 3 mm, screws every 100", "material": "aluminium 3 mm", "pitch": 100}
+  {"name": "aluminium 3 mm, screws every 100", "material": "aluminium 3 mm", "pitch": 100},
+  {"name": "steel 3 mm, screws every 100", "material": "steel 3 mm", "pitch": 100}
  ]
 }

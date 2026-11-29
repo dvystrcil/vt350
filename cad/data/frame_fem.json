@@ -1,7 +1,7 @@
 {
  "model": "vt350-lite-81",
  "index": "vt350-lite-81.parts.json",
- "generated": "2026-11-29 14:19 PST",
+ "generated": "2026-11-29 14:29 PST",
  "max_accel": 3000.0,
  "frame": {
   "bars": 28,
@@ -2178,6 +2178,395 @@
      "gravity": 0.899,
      "lift": 0.997,
      "modes": 4.07
+    }
+   }
+  },
+  "steel 3 mm, screws every 100": {
+   "panels": {
+    "material": "steel 3 mm",
+    "pitch": 100,
+    "screw_N_per_mm": 45745,
+    "panels_kg": 35.4,
+    "bays": [
+     {
+      "panel": "left side",
+      "w": 600,
+      "h": 470,
+      "sheet_N_per_mm": 294599,
+      "screws_N_per_mm": 76954,
+      "bay_N_per_mm": 61016
+     },
+     {
+      "panel": "left side",
+      "w": 600,
+      "h": 230,
+      "sheet_N_per_mm": 602007,
+      "screws_N_per_mm": 99205,
+      "bay_N_per_mm": 85170
+     },
+     {
+      "panel": "right side (chamber / e-box wall)",
+      "w": 600,
+      "h": 470,
+      "sheet_N_per_mm": 294599,
+      "screws_N_per_mm": 76954,
+      "bay_N_per_mm": 61016
+     },
+     {
+      "panel": "right side (chamber / e-box wall)",
+      "w": 600,
+      "h": 230,
+      "sheet_N_per_mm": 602007,
+      "screws_N_per_mm": 99205,
+      "bay_N_per_mm": 85170
+     },
+     {
+      "panel": "back",
+      "w": 510,
+      "h": 700,
+      "sheet_N_per_mm": 168132,
+      "screws_N_per_mm": 49166,
+      "bay_N_per_mm": 38042
+     },
+     {
+      "panel": "roof",
+      "w": 510,
+      "h": 600,
+      "sheet_N_per_mm": 196154,
+      "screws_N_per_mm": 53595,
+      "bay_N_per_mm": 42094
+     }
+    ]
+   },
+   "cases": {
+    "accel_y": {
+     "about": "gantry + head (1.10 kg) accelerating in Y at 3000 mm/s^2: 3.29 N into the XY motors through the belts",
+     "by_style": {
+      "rigid": {
+       "max_um": 0.09,
+       "max_at": "2040 (2)001 one piece X -520..140 (lite-53) at X -520",
+       "rails_max_um": 0.08,
+       "rails_max_along_um": 0.07,
+       "rails_ends_along_um": 0.07,
+       "at_load_um": 0.07,
+       "compliance_um_per_N": 0.021
+      },
+      "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+       "max_um": 0.09,
+       "max_at": "4040 (1)004 one piece X -520..140 (lite-53) at X -520",
+       "rails_max_um": 0.08,
+       "rails_max_along_um": 0.07,
+       "rails_ends_along_um": 0.07,
+       "at_load_um": 0.07,
+       "compliance_um_per_N": 0.021
+      },
+      "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+       "max_um": 0.14,
+       "max_at": "4040 (1)004 one piece X -520..140 (lite-53) at X -520",
+       "rails_max_um": 0.12,
+       "rails_max_along_um": 0.1,
+       "rails_ends_along_um": 0.1,
+       "at_load_um": 0.1,
+       "compliance_um_per_N": 0.03
+      }
+     }
+    },
+    "accel_x_front": {
+     "about": "head (0.50 kg) accelerating in X at 3000 mm/s^2, gantry at Y 0: 1.50 N across the Y rails",
+     "by_style": {
+      "rigid": {
+       "max_um": 0.55,
+       "max_at": "2040 (3)001 at Y 24",
+       "rails_max_um": 0.55,
+       "rails_max_along_um": 0.55,
+       "rails_ends_along_um": 0.49,
+       "at_load_um": 0.54,
+       "compliance_um_per_N": 0.367
+      },
+      "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+       "max_um": 0.82,
+       "max_at": "2040 (3)001 at Y 24",
+       "rails_max_um": 0.82,
+       "rails_max_along_um": 0.82,
+       "rails_ends_along_um": 0.74,
+       "at_load_um": 0.81,
+       "compliance_um_per_N": 0.547
+      },
+      "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+       "max_um": 1.35,
+       "max_at": "2040 (3)001 at Y 24",
+       "rails_max_um": 1.35,
+       "rails_max_along_um": 1.34,
+       "rails_ends_along_um": 1.26,
+       "at_load_um": 1.34,
+       "compliance_um_per_N": 0.893
+      }
+     }
+    },
+    "accel_x_middle": {
+     "about": "head (0.50 kg) accelerating in X at 3000 mm/s^2, gantry at Y 200: 1.50 N across the Y rails",
+     "by_style": {
+      "rigid": {
+       "max_um": 0.63,
+       "max_at": "2040 (3)001 at Y 169",
+       "rails_max_um": 0.63,
+       "rails_max_along_um": 0.62,
+       "rails_ends_along_um": 0.31,
+       "at_load_um": 0.62,
+       "compliance_um_per_N": 0.413
+      },
+      "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+       "max_um": 0.95,
+       "max_at": "2040 (3)001 at Y 193",
+       "rails_max_um": 0.95,
+       "rails_max_along_um": 0.95,
+       "rails_ends_along_um": 0.49,
+       "at_load_um": 0.94,
+       "compliance_um_per_N": 0.633
+      },
+      "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+       "max_um": 1.48,
+       "max_at": "2040 (3) at Y 169",
+       "rails_max_um": 1.48,
+       "rails_max_along_um": 1.48,
+       "rails_ends_along_um": 0.85,
+       "at_load_um": 1.47,
+       "compliance_um_per_N": 0.987
+      }
+     }
+    },
+    "accel_x_rear": {
+     "about": "head (0.50 kg) accelerating in X at 3000 mm/s^2, gantry at Y 400: 1.50 N across the Y rails",
+     "by_style": {
+      "rigid": {
+       "max_um": 0.35,
+       "max_at": "2040 (3)001 at Y 300",
+       "rails_max_um": 0.35,
+       "rails_max_along_um": 0.35,
+       "rails_ends_along_um": 0.26,
+       "at_load_um": 0.32,
+       "compliance_um_per_N": 0.233
+      },
+      "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+       "max_um": 0.62,
+       "max_at": "2040 (3) at Y 300",
+       "rails_max_um": 0.62,
+       "rails_max_along_um": 0.61,
+       "rails_ends_along_um": 0.47,
+       "at_load_um": 0.57,
+       "compliance_um_per_N": 0.407
+      },
+      "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+       "max_um": 0.96,
+       "max_at": "2040 (3) at Y 275",
+       "rails_max_um": 0.96,
+       "rails_max_along_um": 0.96,
+       "rails_ends_along_um": 0.72,
+       "at_load_um": 0.88,
+       "compliance_um_per_N": 0.64
+      }
+     }
+    },
+    "gravity": {
+     "about": "every mass and the bars' own weight, standing on the feet",
+     "by_style": {
+      "rigid": {
+       "max_um": 12.87,
+       "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+       "rails_max_um": 8.1,
+       "rails_max_along_um": 7.93,
+       "rails_ends_along_um": 3.58
+      },
+      "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+       "max_um": 24.34,
+       "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+       "rails_max_um": 10.18,
+       "rails_max_along_um": 9.77,
+       "rails_ends_along_um": 5.62
+      },
+      "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+       "max_um": 49.1,
+       "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+       "rails_max_um": 13.84,
+       "rails_max_along_um": 12.38,
+       "rails_ends_along_um": 11.02
+      }
+     }
+    },
+    "lift": {
+     "about": "picked up by the four top corners, the EMU off",
+     "by_style": {
+      "rigid": {
+       "max_um": 11.54,
+       "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+       "rails_max_um": 10.9,
+       "rails_max_along_um": 10.86,
+       "rails_ends_along_um": 1.13
+      },
+      "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+       "max_um": 22.28,
+       "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+       "rails_max_um": 17.32,
+       "rails_max_along_um": 17.31,
+       "rails_ends_along_um": 1.42
+      },
+      "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+       "max_um": 45.34,
+       "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+       "rails_max_um": 26.88,
+       "rails_max_along_um": 26.86,
+       "rails_ends_along_um": 2.67
+      }
+     }
+    },
+    "modes": {
+     "about": "natural frequencies, every mass on, gantry in the middle",
+     "by_style": {
+      "rigid": {
+       "freq_hz": [
+        47.9,
+        77.9,
+        81.0,
+        89.0,
+        93.4,
+        111.6,
+        117.1,
+        129.6
+       ]
+      },
+      "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+       "freq_hz": [
+        41.6,
+        62.6,
+        65.0,
+        70.5,
+        78.2,
+        94.2,
+        96.9,
+        99.2
+       ]
+      },
+      "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+       "freq_hz": [
+        32.5,
+        42.6,
+        45.5,
+        49.5,
+        64.0,
+        67.4,
+        72.8,
+        79.4
+       ]
+      }
+     }
+    }
+   },
+   "style_difference": {
+    "accel_y": "rails 0.07 um rigid, 0.10 um loose (x1.4)",
+    "accel_x_front": "rails 0.55 um rigid, 1.34 um loose (x2.4)",
+    "accel_x_middle": "rails 0.62 um rigid, 1.48 um loose (x2.4)",
+    "accel_x_rear": "rails 0.35 um rigid, 0.96 um loose (x2.7)",
+    "gravity": "rails 7.93 um rigid, 12.38 um loose (x1.6)",
+    "lift": "rails 10.86 um rigid, 26.86 um loose (x2.5)",
+    "modes": "first mode 47.9 Hz rigid, 32.5 Hz loose"
+   },
+   "vs_bare": {
+    "rigid": {
+     "accel_y": 0.021,
+     "accel_x_front": 0.346,
+     "accel_x_middle": 0.431,
+     "accel_x_rear": 0.261,
+     "gravity": 0.926,
+     "lift": 1.009,
+     "modes": 1.72
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "accel_y": 0.012,
+     "accel_x_front": 0.241,
+     "accel_x_middle": 0.309,
+     "accel_x_rear": 0.184,
+     "gravity": 0.872,
+     "lift": 1.012,
+     "modes": 2.18
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "accel_y": 0.005,
+     "accel_x_front": 0.098,
+     "accel_x_middle": 0.12,
+     "accel_x_rear": 0.067,
+     "gravity": 0.771,
+     "lift": 1.009,
+     "modes": 3.65
+    }
+   }
+  }
+ },
+ "screw_sizes": {
+  "bay": [
+   600,
+   470
+  ],
+  "panel": "left side",
+  "pitch": 100,
+  "sheets": {
+   "aluminium 5 mm": {
+    "M4": {
+     "screw": 29038,
+     "sheet": 165574,
+     "screws": 48849,
+     "bay": 37720
+    },
+    "M5": {
+     "screw": 33695,
+     "sheet": 165574,
+     "screws": 56684,
+     "bay": 42227
+    },
+    "M6": {
+     "screw": 38050,
+     "sheet": 165574,
+     "screws": 64010,
+     "bay": 46163
+    }
+   },
+   "aluminium 3 mm": {
+    "M4": {
+     "screw": 31133,
+     "sheet": 99344,
+     "screws": 52374,
+     "bay": 34294
+    },
+    "M5": {
+     "screw": 36127,
+     "sheet": 99344,
+     "screws": 60775,
+     "bay": 37707
+    },
+    "M6": {
+     "screw": 40796,
+     "sheet": 99344,
+     "screws": 68629,
+     "bay": 40589
+    }
+   },
+   "steel 3 mm": {
+    "M4": {
+     "screw": 39422,
+     "sheet": 294599,
+     "screws": 66317,
+     "bay": 54131
+    },
+    "M5": {
+     "screw": 45745,
+     "sheet": 294599,
+     "screws": 76954,
+     "bay": 61016
+    },
+    "M6": {
+     "screw": 51657,
+     "sheet": 294599,
+     "screws": 86899,
+     "bay": 67105
     }
    }
   }
