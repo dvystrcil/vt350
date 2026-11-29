@@ -19,6 +19,15 @@ jobs:
         run: python3 platform/chain/test_fingerprint.py 2>&1 | tee test-fingerprint.log
       - name: Confirm every fingerprint test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-fingerprint.log && tail -1 test-fingerprint.log | grep -qx 'OK'
+      - name: Test the frame beam model and shear panels (#322, #331; plain python3, no solver in CI)
+        run: |
+          python3 platform/fem/test_frame.py 2>&1 | tee test-fem-frame.log
+          python3 platform/fem/test_panels.py 2>&1 | tee test-fem-panels.log
+      - name: Confirm every FEM test ran
+        run: |
+          for f in test-fem-frame.log test-fem-panels.log; do
+            grep -qE '^Ran [1-9][0-9]* tests' $f && tail -1 $f | grep -qx 'OK' || exit 1
+          done
       - name: Test where derive_stls reads its models from (the batch lane sets VT350_MODELS)
         run: python3 cad/scripts/test_derive_stls.py 2>&1 | tee test-derive.log
       - name: Confirm every derive_stls test ran
