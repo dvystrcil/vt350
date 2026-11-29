@@ -103,6 +103,8 @@ halfway on the left Y gantry extrusion". `cad/studies/crossbow_ypost_probe_fc.py
   - each tool cuts in the same place;
   - the cut move is short: from anywhere, go to Y 205.5, then −X to the limit.
 
+![Option G on the print-area drawing](../cad/renders/c78-depressor/print-area-ypost.png)
+
 | approach (nozzle X −395) | first touch (−407.0) | full press (−416.0) | first touch, from behind |
 |---|---|---|---|
 | ![approach](../cad/renders/c78-depressor/ypost-approach.jpg) | ![first touch](../cad/renders/c78-depressor/ypost-touch.jpg) | ![full press](../cad/renders/c78-depressor/ypost-press.jpg) | ![from behind](../cad/renders/c78-depressor/ypost-touch-rear.jpg) |
