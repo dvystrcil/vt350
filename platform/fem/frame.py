@@ -177,6 +177,7 @@ class Mesh:
     def __init__(self, bars, jts, stations=(), max_elem=MAX_ELEM):
         """stations: [(bar index, t)] that must be nodes."""
         self.bars, self.nodes, self.elems, self.links = bars, [], [], []
+        self.braces = []                               # [(node, node, area mm^2)]: axial-only members (shear panels)
         self._at = {}
         jts = [tuple(x) + ("touch",) * (5 - len(x)) for x in jts]
         for i, ti, j, tj, _ in jts:                    # centre lines that meet: one node, no link
@@ -269,6 +270,9 @@ def deck(mesh, profiles, material, style, case):
     for name, rows in list(sets.items()) + list(links.items()):
         L.append(f"*ELEMENT, TYPE=U1, ELSET={name}")
         L += [f"{n}, {a}, {b}" for n, a, b in rows]
+    for k, (a, b, _) in enumerate(mesh.braces):        # a brace: a beam with its area and no bending to speak of
+        e += 1
+        L += [f"*ELEMENT, TYPE=U1, ELSET=BRACES{k}", f"{e}, {a}, {b}"]
     names = list(sets)
     L += ["*ELSET, ELSET=EBARS"] + [", ".join(names[k:k + 8]) for k in range(0, len(names), 8)]   # ccx: short lines
     masses = case.get("masses", [])
@@ -298,6 +302,12 @@ def deck(mesh, profiles, material, style, case):
         I, J = (k_rot * l / E, k_rot * l / G) if k_rot else (100 * stiff,) * 2
         L += [f"*BEAM SECTION, ELSET={name}, MATERIAL=LINK, SECTION=GENERAL", f"{A:g}, {I:g}, 0., {I:g}, {J:g}",
               "1, 0, 0" if name.endswith("_Z") else "0, 0, 1"]
+    for k, (a, b, area) in enumerate(mesh.braces):
+        d = [q - p for p, q in zip(mesh.nodes[a - 1], mesh.nodes[b - 1])]
+        n1 = [0.0, 0.0, 1.0] if abs(d[2]) < 0.9 * math.hypot(*d) else [1.0, 0.0, 0.0]
+        tiny = 1e-6 * area * area                       # bending and torsion negligible: the sheet works in shear only
+        L += [f"*BEAM SECTION, ELSET=BRACES{k}, MATERIAL=FRAME, SECTION=GENERAL",
+              f"{area:g}, {tiny:g}, 0., {tiny:g}, {tiny:g}", ", ".join(f"{v:g}" for v in n1)]
     for k, (node, m) in enumerate(masses):
         L += [f"*MASS, ELSET=M{k}", f"{m:g}"]
     L += ["*BOUNDARY"] + [f"{n}, 1, 6" if isinstance(n, int) else f"{n[0]}, {n[1]}, {n[2]}" for n in case["fixed"]]

@@ -163,7 +163,7 @@ python3 cad/studies/test_print_area.py          # CI fails if the drawing is sta
 ### `cad/studies/frame_fem.py`: the frame FEM (#322)
 
 ```bash
-python3 cad/studies/frame_fem.py 81     # ~2 s; Y-rail deflection per load case and joint style, first frequencies
+python3 cad/studies/frame_fem.py 81     # ~16 s; Y-rail deflection per load case, joint style and panel set, first frequencies
 tail -1 cad/data/logs/frame_fem.log      # "frame_fem: OK"; numbers in cad/data/frame_fem.json, page notes/reference/frame-fem.html
 ```
 
@@ -178,6 +178,8 @@ tail -1 cad/data/logs/frame_fem.log      # "frame_fem: OK"; numbers in cad/data/
   printf '#!/bin/sh\nD=$(dirname "$(readlink -f "$0")")\nLD_LIBRARY_PATH="$D/../lib" exec "$D/ccx" "$@"\n' > bin/ccx.sh && chmod +x bin/ccx.sh
   CCX=~/.cache/vt350-ccx/bin/ccx.sh python3 -m pytest -q platform/fem/test_frame.py   # 24 passed, solver tests included
   ```
+- The panel sets to compare (materials, screw pitch, the bays each panel is screwed to) are in
+  `cad/data/frame_fem_panels.json`; add a line under `configs` to try another.
 - The masses are in `cad/data/frame_fem_masses.json`: published figures and estimates, each with its source. Weigh a
   part and change its line; the results are linear in each mass, so the page's µm/N figures scale without a rerun.
 - `cad/studies/frame_fem_volumes_fc.py` (FreeCAD, headless) writes `<model>.volumes.json`: each part's CAD volume and
