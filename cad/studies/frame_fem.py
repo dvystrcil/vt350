@@ -398,7 +398,8 @@ def write_page(st):
     ch_f = bar_chart([(c, {rigid: hz(c, rigid), loose: hz(c, loose)}) for c in names], series, "Hz", "{:.1f}",
                      "first natural frequency")
     pc = next(c for c in names if c.startswith("polycarbonate"))
-    al = next(c for c in names if c.startswith("aluminium") and "every 100" in c)
+    al = next(c for c in names if c.startswith("aluminium 5 mm") and "every 100" in c)
+    al3 = next((c for c in names if c.startswith("aluminium 3 mm")), None)
     # the main table
     th = "<tr><th>Configuration</th>" + "".join(
         f"<th>{h}</th>" for h in ("Head in X<br><small>rails µm</small>", "Gantry in Y<br><small>rails µm</small>",
@@ -451,9 +452,16 @@ def write_page(st):
     fb, fp, fa = hz(bare, rigid), hz(pc, rigid), hz(al, rigid)
     fbl, fpl, fal = hz(bare, loose), hz(pc, loose), hz(al, loose)
     ends = lambda c, case, stl: val(c, case, stl)["rails_ends_along_um"]
-    al50 = next(c for c in names if c.startswith("aluminium") and "every 50" in c)
-    al200 = next(c for c in names if c.startswith("aluminium") and "every 200" in c)
+    al50 = next(c for c in names if c.startswith("aluminium 5 mm") and "every 50" in c)
+    al200 = next(c for c in names if c.startswith("aluminium 5 mm") and "every 200" in c)
     acm = next(c for c in names if c.startswith("ACM"))
+    al3_li = "" if al3 is None else f"""
+  <li><b>3 mm aluminium does what 5 mm does.</b> In the sheet's own plane, which is all the frame asks of it, 3 mm is
+  already far stiffer than the screws holding it, so the screws set the bay's stiffness either way: gantry in Y
+  {um(al3, "accel_y", rigid):.2f} µm vs {um(al, "accel_y", rigid):.2f}, head in X {um(al3, "accel_x_middle", rigid):.2f} vs
+  {um(al, "accel_x_middle", rigid):.2f} µm (rigid joints). Being {cfgs[al]["panels"]["panels_kg"] - cfgs[al3]["panels"]["panels_kg"]:.1f} kg
+  lighter, it rings a little faster: {hz(al3, rigid):.1f} Hz vs {fa:.1f}. The cost is the screw heads: 3 mm is too thin to
+  countersink an M5 flat head flush, so it takes button heads.</li>"""
     ratio = lambda c, case, stl: um(c, case, stl) / um(bare, case, stl)
     says = f"""<ol>
   <li><b>On the bare frame, the joints decide.</b> With the head accelerating in X, loose corners let the rails move
@@ -479,7 +487,8 @@ def write_page(st):
   {cfgs[pc]["panels"]["panels_kg"]:.1f} kg), and the frame still rings faster: {fa:.1f} Hz vs {fb:.1f} Hz bare,
   rigid joints.</li>
   <li><b>Polycarbonate</b> already does most of the Y-direction work and little in X, when new; it creeps at chamber
-  heat. <b>ACM</b> sits between it and aluminium.</li>
+  heat. <b>ACM</b> sits between it and aluminium, but it is rated to 80 °C, so at 60–70 °C its result is a best case
+  too.</li>{al3_li}
 </ol>"""
     page = f"""<!doctype html>
 <html lang="en">

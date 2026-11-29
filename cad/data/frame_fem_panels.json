@@ -6,9 +6,11 @@
   "polycarbonate 3 mm": {"t": 3.0, "E": 2300, "nu": 0.37, "rho": 1.2e-9,
                          "about": "Polycarbonate, typical E 2.3 GPa (one of #4's two options; SendCutSend cuts 3.0 mm). Creeps under load at the chamber's 60-70 C, so its screws loosen over time: its result is the best a plastic sheet does when new."},
   "ACM 3 mm": {"t": 3.0, "E": 69000, "nu": 0.33, "rho": 1.5e-9, "shear_t": 0.6, "bearing_t": 0.6,
-               "about": "Aluminium composite: two 0.3 mm aluminium skins on a 2.4 mm polyethylene core (typical; #4's other option). In its own plane the skins do the work, so shear and screw bearing use the skins' 0.6 mm; the soft core is ignored (a conservative, rough model)."},
+               "about": "Aluminium composite: two 0.3 mm aluminium skins on a 2.4 mm polyethylene core (typical; #4's other option). In its own plane the skins do the work, so shear and screw bearing use the skins' 0.6 mm; the soft core is ignored (a conservative, rough model). Rated to 80 C (SendCutSend): the PE core softens near there, so at the chamber's 60-70 C the screws' clamp can relax over time, as polycarbonate's does, though less. Its result is the best case."},
   "aluminium 5 mm": {"t": 5.0, "E": 69000, "nu": 0.33, "rho": 2.7e-9,
-                     "about": "6061-T6 (or 5083) cut sheet, the owner's choice for structural sides (#331: no less than 5 mm, flush FHCS)."}
+                     "about": "6061-T6 (or 5083) cut sheet, the owner's choice for structural sides (#331: no less than 5 mm, flush FHCS)."},
+  "aluminium 3 mm": {"t": 3.0, "E": 69000, "nu": 0.33, "rho": 2.7e-9,
+                     "about": "6061-T6 or 5052 cut sheet, 3 mm: the lighter, cheaper aluminium option. Too thin to countersink an M5 flat head flush (its head is about 2.8 mm deep), so it takes button heads, which stand proud. In-plane only: the model says nothing about how flat it stays or whether it drums."}
  },
  "panels": [
   {"name": "left side", "bays": [[[-500, -100, -30], [-500, 500, -30], [-500, 500, 440], [-500, -100, 440]],
@@ -24,6 +26,7 @@
   {"name": "ACM 3 mm, screws every 100", "material": "ACM 3 mm", "pitch": 100},
   {"name": "aluminium 5 mm, screws every 200", "material": "aluminium 5 mm", "pitch": 200},
   {"name": "aluminium 5 mm, screws every 100", "material": "aluminium 5 mm", "pitch": 100},
-  {"name": "aluminium 5 mm, screws every 50", "material": "aluminium 5 mm", "pitch": 50}
+  {"name": "aluminium 5 mm, screws every 50", "material": "aluminium 5 mm", "pitch": 50},
+  {"name": "aluminium 3 mm, screws every 100", "material": "aluminium 3 mm", "pitch": 100}
  ]
 }
