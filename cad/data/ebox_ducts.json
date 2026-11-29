@@ -1,0 +1,816 @@
+{
+ "model": "vt350-ebox-4.FCStd",
+ "out": "/home/dan/Documents/VT350/renders/ebox-ducts-study",
+ "problems": [],
+ "hardware": {
+  "M3x6 FHCS (ISO 10642), duct floor to hanger": 21,
+  "M3 heat-set insert, hanger": 21,
+  "M5x12 SHCS (ISO 4762), duct 3 hanger to the inner top 2020": 3,
+  "M5 drop-in T-nut, inner top 2020": 3
+ },
+ "section": {
+  "floor": 2.4,
+  "wall": 2.0,
+  "inset": 1.4,
+  "cover": 2.0,
+  "lip": 1.2,
+  "slot": [
+   4.0,
+   10.0,
+   8.0
+  ]
+ },
+ "runs": [
+  {
+   "name": "front trunk",
+   "stand_in": "Duct, front trunk: frame wiring [c 40 x 40]",
+   "length": 551.0,
+   "width": 24.0,
+   "segments": [
+    [
+     85.0,
+     249.9
+    ],
+    [
+     250.1,
+     444.9
+    ],
+    [
+     445.1,
+     636.0
+    ]
+   ]
+  },
+  {
+   "name": "rear trunk",
+   "stand_in": "Duct, rear trunk: toolhead USB [c 40 x 40]",
+   "length": 551.0,
+   "width": 34.0,
+   "segments": [
+    [
+     85.0,
+     249.9
+    ],
+    [
+     250.1,
+     444.9
+    ],
+    [
+     445.1,
+     636.0
+    ]
+   ]
+  },
+  {
+   "name": "duct 1",
+   "stand_in": "Duct 1: mains below its divider, DC above [c 40 x 40]",
+   "length": 480.0,
+   "width": 40.0,
+   "segments": [
+    [
+     -34.0,
+     125.9
+    ],
+    [
+     126.1,
+     285.9
+    ],
+    [
+     286.1,
+     446.0
+    ]
+   ]
+  },
+  {
+   "name": "centre",
+   "stand_in": "Duct, centre: PSU terminals, clipped to the PSU rail [c 40 x 40]",
+   "length": 133.0,
+   "width": 40.0,
+   "segments": [
+    [
+     125.0,
+     258.0
+    ]
+   ]
+  },
+  {
+   "name": "duct 3",
+   "stand_in": "Duct 3: signal [c 40 x 40]",
+   "length": 480.0,
+   "width": 40.0,
+   "segments": [
+    [
+     -34.0,
+     125.9
+    ],
+    [
+     126.1,
+     285.9
+    ],
+    [
+     286.1,
+     446.0
+    ]
+   ]
+  }
+ ],
+ "pieces": [
+  {
+   "name": "Duct body, front trunk 1/3",
+   "kind": "body",
+   "volume_cm3": 23.31,
+   "footprint": [
+    21.2,
+    164.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 174,
+    "skipped": 87,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, front trunk 1/3",
+   "kind": "cover",
+   "volume_cm3": 10.11,
+   "footprint": [
+    24.0,
+    164.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 2,
+    "top": 12,
+    "skipped": 14,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, front trunk 2/3",
+   "kind": "body",
+   "volume_cm3": 29.35,
+   "footprint": [
+    21.2,
+    194.8
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 226,
+    "skipped": 114,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, front trunk 2/3",
+   "kind": "cover",
+   "volume_cm3": 12.25,
+   "footprint": [
+    24.0,
+    194.8
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 2,
+    "top": 8,
+    "skipped": 10,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, front trunk 3/3",
+   "kind": "body",
+   "volume_cm3": 26.94,
+   "footprint": [
+    21.2,
+    190.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 213,
+    "skipped": 108,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, front trunk 3/3",
+   "kind": "cover",
+   "volume_cm3": 11.74,
+   "footprint": [
+    24.0,
+    190.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 2,
+    "top": 12,
+    "skipped": 14,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, rear trunk 1/3",
+   "kind": "body",
+   "volume_cm3": 27.26,
+   "footprint": [
+    31.2,
+    164.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 174,
+    "skipped": 87,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, rear trunk 1/3",
+   "kind": "cover",
+   "volume_cm3": 13.4,
+   "footprint": [
+    34.0,
+    164.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 12,
+    "skipped": 12,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, rear trunk 2/3",
+   "kind": "body",
+   "volume_cm3": 34.02,
+   "footprint": [
+    31.2,
+    194.8
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 226,
+    "skipped": 114,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, rear trunk 2/3",
+   "kind": "cover",
+   "volume_cm3": 16.14,
+   "footprint": [
+    34.0,
+    194.8
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 8,
+    "skipped": 8,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, rear trunk 3/3",
+   "kind": "body",
+   "volume_cm3": 31.52,
+   "footprint": [
+    31.2,
+    190.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 213,
+    "skipped": 108,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, rear trunk 3/3",
+   "kind": "cover",
+   "volume_cm3": 15.55,
+   "footprint": [
+    34.0,
+    190.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 12,
+    "skipped": 12,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, duct 1 1/3",
+   "kind": "body",
+   "volume_cm3": 41.47,
+   "footprint": [
+    37.2,
+    159.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 196,
+    "skipped": 96,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, duct 1 1/3",
+   "kind": "cover",
+   "volume_cm3": 15.16,
+   "footprint": [
+    40.0,
+    159.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 8,
+    "skipped": 8,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, duct 1 2/3",
+   "kind": "body",
+   "volume_cm3": 39.74,
+   "footprint": [
+    37.2,
+    159.8
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 179,
+    "skipped": 94,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, duct 1 2/3",
+   "kind": "cover",
+   "volume_cm3": 14.89,
+   "footprint": [
+    40.0,
+    159.8
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 12,
+    "skipped": 12,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, duct 1 3/3",
+   "kind": "body",
+   "volume_cm3": 41.47,
+   "footprint": [
+    37.2,
+    159.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 196,
+    "skipped": 96,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, duct 1 3/3",
+   "kind": "cover",
+   "volume_cm3": 15.16,
+   "footprint": [
+    40.0,
+    159.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 8,
+    "skipped": 8,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, centre 1/1",
+   "kind": "body",
+   "volume_cm3": 25.27,
+   "footprint": [
+    37.2,
+    133.0
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 154,
+    "skipped": 78,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, centre 1/1",
+   "kind": "cover",
+   "volume_cm3": 12.61,
+   "footprint": [
+    40.0,
+    133.0
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 8,
+    "skipped": 8,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, duct 3 1/3",
+   "kind": "body",
+   "volume_cm3": 30.11,
+   "footprint": [
+    37.2,
+    159.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 190,
+    "skipped": 96,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, duct 3 1/3",
+   "kind": "cover",
+   "volume_cm3": 15.16,
+   "footprint": [
+    40.0,
+    159.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 8,
+    "skipped": 8,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, duct 3 2/3",
+   "kind": "body",
+   "volume_cm3": 30.09,
+   "footprint": [
+    37.2,
+    159.8
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 190,
+    "skipped": 96,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, duct 3 2/3",
+   "kind": "cover",
+   "volume_cm3": 15.15,
+   "footprint": [
+    40.0,
+    159.8
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 8,
+    "skipped": 8,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct body, duct 3 3/3",
+   "kind": "body",
+   "volume_cm3": 30.11,
+   "footprint": [
+    37.2,
+    159.9
+   ],
+   "height": 38.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 190,
+    "skipped": 96,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct cover, duct 3 3/3",
+   "kind": "cover",
+   "volume_cm3": 15.16,
+   "footprint": [
+    40.0,
+    159.9
+   ],
+   "height": 8.0,
+   "chamfer": {
+    "bottom": 4,
+    "top": 8,
+    "skipped": 8,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, front trunk, PSUs rail",
+   "kind": "hanger",
+   "volume_cm3": 1.7,
+   "footprint": [
+    17.8,
+    19.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, front trunk, DC fuses + buck rail",
+   "kind": "hanger",
+   "volume_cm3": 1.7,
+   "footprint": [
+    17.8,
+    19.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, front trunk, logic, lower rail",
+   "kind": "hanger",
+   "volume_cm3": 1.7,
+   "footprint": [
+    17.8,
+    19.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, front trunk, logic, upper rail",
+   "kind": "hanger",
+   "volume_cm3": 1.7,
+   "footprint": [
+    17.8,
+    19.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, rear trunk, PSUs rail",
+   "kind": "hanger",
+   "volume_cm3": 2.61,
+   "footprint": [
+    17.8,
+    29.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, rear trunk, DC fuses + buck rail",
+   "kind": "hanger",
+   "volume_cm3": 2.61,
+   "footprint": [
+    17.8,
+    29.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, rear trunk, logic, lower rail",
+   "kind": "hanger",
+   "volume_cm3": 2.61,
+   "footprint": [
+    17.8,
+    29.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, rear trunk, logic, upper rail",
+   "kind": "hanger",
+   "volume_cm3": 2.61,
+   "footprint": [
+    17.8,
+    29.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, centre, PSUs rail",
+   "kind": "hanger",
+   "volume_cm3": 3.16,
+   "footprint": [
+    17.8,
+    35.2
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, duct 1 at Y 46",
+   "kind": "hanger",
+   "volume_cm3": 9.06,
+   "footprint": [
+    20.0,
+    85.3
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, duct 1 at Y 150",
+   "kind": "hanger",
+   "volume_cm3": 9.06,
+   "footprint": [
+    20.0,
+    85.3
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, duct 1 at Y 366",
+   "kind": "hanger",
+   "volume_cm3": 9.06,
+   "footprint": [
+    20.0,
+    85.3
+   ],
+   "height": 5.5,
+   "chamfer": {
+    "bottom": 4,
+    "top": 7,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, duct 3 at Y 46",
+   "kind": "hanger",
+   "volume_cm3": 14.12,
+   "footprint": [
+    18.3,
+    69.8
+   ],
+   "height": 24.0,
+   "chamfer": {
+    "bottom": 6,
+    "top": 6,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, duct 3 at Y 206",
+   "kind": "hanger",
+   "volume_cm3": 14.12,
+   "footprint": [
+    18.3,
+    69.8
+   ],
+   "height": 24.0,
+   "chamfer": {
+    "bottom": 6,
+    "top": 6,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  },
+  {
+   "name": "Duct hanger, duct 3 at Y 366",
+   "kind": "hanger",
+   "volume_cm3": 14.12,
+   "footprint": [
+    18.3,
+    69.8
+   ],
+   "height": 24.0,
+   "chamfer": {
+    "bottom": 6,
+    "top": 6,
+    "skipped": 0,
+    "failed": 0,
+    "missed": 0
+   }
+  }
+ ]
+}
