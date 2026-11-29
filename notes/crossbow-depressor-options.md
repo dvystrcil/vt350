@@ -69,7 +69,16 @@ printer, and to remix with attribution under the same licence. Neither is copied
 
 The owner, 2026-11-28: "make the depressor static, and move the head to cut instead", and "the depressor can be attached
 halfway on the left Y gantry extrusion". `cad/studies/crossbow_ypost_probe_fc.py` →
-`cad/data/crossbow_ypost_probe.{json,log}`, on lite-81:
+`cad/data/crossbow_ypost_probe.{json,log}`, on lite-81. The numbers below are model coordinates. In printer coordinates
+(origin at the print square's front-left corner, `cad/klipper/printer.cfg`: X = model X + 420.0, Y = model Y − 30.5):
+
+| | model | printer |
+|---|---|---|
+| the cut's nozzle Y | 205.5 | **Y 175.0** |
+| first touch / full press, nozzle X | −407.0 / −416.0 | **X 13.0 / X 4.0** (X 4.0 is `position_min`) |
+| the patch the head can't print in | X −416..−408, Y 201.5..215.5 | **X 4–12, Y 171–185** |
+| the post face | X −445.06 | X −25.1 (outside the print square) |
+| the base on the 2040 | X −510..−480, Y 195.5..215.5 | X −90..−60, Y 165–185 |
 
 - **The post:**
   - A base on the 2040's top at Y 195.5–215.5, X −510..−480, screwed into the top slot with T-nuts (sizes not chosen yet).
