@@ -1,0 +1,4 @@
+[    0.0s] model /home/dan/Documents/VT350/vt350-lite-81.FCStd
+[   63.0s] 1603 parts, 549 without a solid volume; total 53.25 L
+[   63.0s] wrote /home/dan/Documents/VT350/vt350-lite-81.volumes.json
+[   63.0s] frame_fem_volumes: OK

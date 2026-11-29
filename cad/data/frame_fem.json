@@ -1,0 +1,248 @@
+{
+ "model": "vt350-lite-81",
+ "index": "vt350-lite-81.parts.json",
+ "generated": "2026-11-29 10:25 PST",
+ "max_accel": 3000.0,
+ "frame": {
+  "bars": 28,
+  "joints": 64,
+  "extrusion_kg": 14.6
+ },
+ "masses_kg": {
+  "toolhead (carried)": 0.4,
+  "tool-changer carriage + X carriage block": 0.1,
+  "X beam (Carbonara CF 20x20 430)": 0.077,
+  "X rail (MGN12, 400 mm)": 0.27,
+  "XY joints (Monolith VC9, both) + MGN9 Y blocks": 0.22,
+  "belts (share that moves)": 0.03,
+  "bed, kinematic mounts, bed frame, PEI sheet": 4.5,
+  "Z motors and leadscrews (3)": 1.5,
+  "XY motors + Monolith rear blocks": 1.5,
+  "front idlers (Monolith)": 0.26,
+  "Y rails (MGN9, 490, both)": 0.42,
+  "parked toolheads (3) + docks (5)": 1.45,
+  "front door": 2.2,
+  "e-box door": 2.2,
+  "e-box contents": 5.0,
+  "EMU on the roof": 8.0
+ },
+ "styles": [
+  "rigid",
+  "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)",
+  "bolted, loose (k_rot 1e6 N mm/rad, placeholder)"
+ ],
+ "cases": {
+  "accel_y": {
+   "about": "gantry + head (1.10 kg) accelerating in Y at 3000 mm/s^2: 3.29 N into the XY motors through the belts",
+   "by_style": {
+    "rigid": {
+     "max_um": 4.1,
+     "max_at": "4040 (1)004 one piece X -520..140 (lite-53) at X -520",
+     "rails_max_um": 3.4,
+     "rails_max_along_um": 3.4,
+     "at_load_um": 3.4,
+     "compliance_um_per_N": 1.033
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "max_um": 7.19,
+     "max_at": "4040 (1)004 one piece X -520..140 (lite-53) at X -520",
+     "rails_max_um": 5.64,
+     "rails_max_along_um": 5.64,
+     "at_load_um": 5.64,
+     "compliance_um_per_N": 1.714
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "max_um": 29.08,
+     "max_at": "4040 (1)004 one piece X -520..140 (lite-53) at X -520",
+     "rails_max_um": 20.61,
+     "rails_max_along_um": 20.57,
+     "at_load_um": 20.57,
+     "compliance_um_per_N": 6.25
+    }
+   }
+  },
+  "accel_x_front": {
+   "about": "head (0.50 kg) accelerating in X at 3000 mm/s^2, gantry at Y 0: 1.50 N across the Y rails",
+   "by_style": {
+    "rigid": {
+     "max_um": 2.02,
+     "max_at": "2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 1.62,
+     "rails_max_along_um": 1.59,
+     "at_load_um": 1.57,
+     "compliance_um_per_N": 1.06
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "max_um": 4.58,
+     "max_at": "2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 3.44,
+     "rails_max_along_um": 3.4,
+     "at_load_um": 3.33,
+     "compliance_um_per_N": 2.267
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "max_um": 20.26,
+     "max_at": "2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 13.82,
+     "rails_max_along_um": 13.72,
+     "at_load_um": 13.43,
+     "compliance_um_per_N": 9.147
+    }
+   }
+  },
+  "accel_x_middle": {
+   "about": "head (0.50 kg) accelerating in X at 3000 mm/s^2, gantry at Y 200: 1.50 N across the Y rails",
+   "by_style": {
+    "rigid": {
+     "max_um": 1.45,
+     "max_at": "2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 1.44,
+     "rails_max_along_um": 1.44,
+     "at_load_um": 1.44,
+     "compliance_um_per_N": 0.96
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "max_um": 3.47,
+     "max_at": "2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 3.07,
+     "rails_max_along_um": 3.07,
+     "at_load_um": 3.07,
+     "compliance_um_per_N": 2.047
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "max_um": 17.47,
+     "max_at": "2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 12.32,
+     "rails_max_along_um": 12.32,
+     "at_load_um": 12.3,
+     "compliance_um_per_N": 8.213
+    }
+   }
+  },
+  "accel_x_rear": {
+   "about": "head (0.50 kg) accelerating in X at 3000 mm/s^2, gantry at Y 400: 1.50 N across the Y rails",
+   "by_style": {
+    "rigid": {
+     "max_um": 1.61,
+     "max_at": "2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 1.34,
+     "rails_max_along_um": 1.34,
+     "at_load_um": 1.33,
+     "compliance_um_per_N": 0.893
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "max_um": 4.57,
+     "max_at": "2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 3.34,
+     "rails_max_along_um": 3.32,
+     "at_load_um": 3.29,
+     "compliance_um_per_N": 2.213
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "max_um": 22.08,
+     "max_at": "2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690",
+     "rails_max_um": 14.47,
+     "rails_max_along_um": 14.35,
+     "at_load_um": 14.17,
+     "compliance_um_per_N": 9.567
+    }
+   }
+  },
+  "gravity": {
+   "about": "every mass and the bars' own weight, standing on the feet",
+   "by_style": {
+    "rigid": {
+     "max_um": 12.17,
+     "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+     "rails_max_um": 9.9,
+     "rails_max_along_um": 8.56
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "max_um": 24.27,
+     "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+     "rails_max_um": 15.1,
+     "rails_max_along_um": 11.2
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "max_um": 50.22,
+     "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+     "rails_max_um": 24.96,
+     "rails_max_along_um": 16.05
+    }
+   }
+  },
+  "lift": {
+   "about": "picked up by the four top corners, the EMU off",
+   "by_style": {
+    "rigid": {
+     "max_um": 11.37,
+     "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+     "rails_max_um": 11.14,
+     "rails_max_along_um": 10.76
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "max_um": 22.24,
+     "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+     "rails_max_um": 17.53,
+     "rails_max_along_um": 17.11
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "max_um": 45.39,
+     "max_at": "2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252",
+     "rails_max_um": 27.47,
+     "rails_max_along_um": 26.62
+    }
+   }
+  },
+  "modes": {
+   "about": "natural frequencies, every mass on, gantry in the middle",
+   "by_style": {
+    "rigid": {
+     "freq_hz": [
+      27.9,
+      30.0,
+      44.7,
+      70.9,
+      82.5,
+      83.9,
+      96.4,
+      99.3
+     ]
+    },
+    "bolted, stiff (k_rot 1e7 N mm/rad, placeholder)": {
+     "freq_hz": [
+      19.1,
+      21.4,
+      28.6,
+      51.7,
+      63.8,
+      71.0,
+      72.6,
+      83.5
+     ]
+    },
+    "bolted, loose (k_rot 1e6 N mm/rad, placeholder)": {
+     "freq_hz": [
+      8.9,
+      10.8,
+      14.8,
+      27.5,
+      42.9,
+      48.6,
+      51.2,
+      67.1
+     ]
+    }
+   }
+  }
+ },
+ "style_difference": {
+  "accel_y": "rails 3.40 um rigid, 20.57 um loose (x6.0)",
+  "accel_x_front": "rails 1.59 um rigid, 13.72 um loose (x8.6)",
+  "accel_x_middle": "rails 1.44 um rigid, 12.32 um loose (x8.6)",
+  "accel_x_rear": "rails 1.34 um rigid, 14.35 um loose (x10.7)",
+  "gravity": "rails 8.56 um rigid, 16.05 um loose (x1.9)",
+  "lift": "rails 10.76 um rigid, 26.62 um loose (x2.5)",
+  "modes": "first mode 27.9 Hz rigid, 8.9 Hz loose"
+ }
+}
