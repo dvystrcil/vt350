@@ -604,3 +604,12 @@ single box covers half the printer, so every head and carriage part passed the b
 the solids that meet the other part's box, and when none do, the pair counts as a box miss. That's exact (a solid whose box
 misses can't add volume) and generic. The same trap applies to any walker that box-tests a compound as one thing.
 Before adding a box prefilter, check how many solids the shape holds.
+
+## Where a part touches a face: measure the patch, don't ask for a nearest point (2026-11-28, vt350#78)
+
+To find where a pivoting lever meets a post face, I first averaged the vertices near the lever's min X. That works only
+while a vertex happens to sit there. Then I tried `distToShape()` against a plane just short of the face, but where the
+contact is a flat or curved stretch, it returns any point on it. It put the contact 6 mm away, on the wrong side, and
+the post it sized for that point passed its own "contact holds" check, because the check reused the same wrong points.
+What works: `common()` of the part with a thin slab (0.3 mm) at the face, then read the result's `BoundBox`. That gives
+the whole contact patch. Check the final shape against the geometry itself, never against a number derived the same way.
