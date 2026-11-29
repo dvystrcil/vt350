@@ -52,7 +52,8 @@ printer, and to remix with attribution under the same licence. Neither is copied
 | **A2** | same finger, docks unchanged; face X −448.8 (1 mm clear of slot 1's lever) | 6.3 mm (342.0 → 335.7) | none, **only if the measured throw is ≤ 5.3 mm** | printed finger + 2 screws |
 | **C** | finger on the joint, *beyond* the print area; the cut alone travels past the print limit | **none** | needs about 10 mm more carriage travel to the left (nozzle −426), so first clear the SpeedClip / MadMax plate against the XY left joint, which today hits at −417 | carriage-side change |
 | **D** | finger on the joint that swings in only for the cut (servo; spring-back so it fails retracted) | **none** | none while retracted | servo, cable, Klipper `[servo]`, a sensed position |
-| **F** | **a static post by the slot 2 dock; the head moves −X onto it** (owner, 2026-11-28). Measured on real shapes, below | **none** (the cut lane is in front of the print area, nozzle Y 16.8) | none, with the lever modelled as stopping at the post | printed post + arm to the slot 2 dock bracket |
+| **G** | **a static post halfway along the left Y 2040; the head moves −X into it at the travel limit** (owner, 2026-11-28). Measured on real shapes, below | **a 9 × 14 mm patch** at the left edge, mid-Y (nozzle X −416..−408, Y 201.5..215.5): the lever, nothing else | none: the gantry and XY joint pass under the arm at every Y | printed post (base on the 2040's top slot + arm) |
+| F | a static post by the slot 2 dock, cut in a lane in front of the parked heads (my first reading of the owner's idea) | none | the lane is 1 mm from slot 2's parked head | printed post + arm to the slot 2 dock bracket |
 | ~~E~~ | at each dock, cut during drop-off | — | — | ruled out by the owner, 2026-11-18 |
 | ~~B~~ | fixed to the frame, in front, between the docks | — | the five docks fill the front | — |
 
@@ -64,9 +65,46 @@ printer, and to remix with attribution under the same licence. Neither is copied
 - C is the cleanest result but the biggest job. It only makes sense if #53-style clearance work at the left end is
   happening anyway.
 
-## Option F: the static post, measured on real shapes
+## Option G: a static post on the left Y extrusion, measured on real shapes
 
-The owner's idea (2026-11-28): "make the depressor static, and move the head to cut instead". A first try from
+The owner, 2026-11-28: "make the depressor static, and move the head to cut instead", and "the depressor can be attached
+halfway on the left Y gantry extrusion". `cad/studies/crossbow_ypost_probe_fc.py` →
+`cad/data/crossbow_ypost_probe.{json,log}`, on lite-81:
+
+- **The post:**
+  - A base on the 2040's top at Y 195.5–215.5, X −510..−480, screwed into the top slot with T-nuts (sizes not chosen yet).
+  - An arm from the base, 6 mm wide in Y (200.65–206.65, the lever's tip strip for a cut at nozzle Y 205.5), reaching
+    +X to a face at X −445.06, at Z 459.0–465.7.
+  - It touches nothing fixed.
+- **It has to pass over the XY left joint.** The joint (and everything on the gantry under the arm) tops out at Z 458.5,
+  and the arm starts 0.5 mm above that. So the lever meets the post over **Z 459.0–464.2: 5.2 of the lever's 5.7 mm**.
+  The gantry, joint, carriage and head travel the whole Y reach (nozzle Y −50 to 370.7) at X −405, −300 and −100 without
+  touching it.
+- **The cut:** first touch at nozzle X −407.0, and full press (9 mm) at −416.0, the carriage's travel limit.
+  - Nothing touches the post before first touch.
+  - At full press, with the lever held at the face, nothing but the lever touches it.
+  - The body would meet the post 3.75 mm further on, but the travel limit stops it before that.
+  - A longer throw than 9 mm can't be reached here; the face would have to move +X, and the patch below would grow.
+- **What it costs:** the head can't print at nozzle X −416..−408, Y 201.5..215.5, because the lever touches the post
+  there (it would cut). That's 9 × 14 mm at the left edge. The slicer's bed shape, or a Klipper exclusion, has to leave it
+  out.
+- **What it gives:**
+  - no moving part, and no dock change;
+  - each tool cuts in the same place;
+  - the cut move is short: from anywhere, go to Y 205.5, then −X to the limit.
+
+| approach (nozzle X −395) | first touch (−407.0) | full press (−416.0) | first touch, from behind |
+|---|---|---|---|
+| ![approach](../cad/renders/c78-depressor/ypost-approach.jpg) | ![first touch](../cad/renders/c78-depressor/ypost-touch.jpg) | ![full press](../cad/renders/c78-depressor/ypost-press.jpg) | ![from behind](../cad/renders/c78-depressor/ypost-touch-rear.jpg) |
+
+In these renders, the post is orange boxes, the lever is teal, and the XY left joint is blue. The model's lever is rigid, so at
+full press it is drawn 9 mm into the post. The real lever stops at the face.
+
+The yaw moment (AC7, below) is the same as for A: the post meets the lever's tip.
+
+## Option F (my first reading): a post by the slot 2 dock
+
+I first read "move the head to cut" as a post near the docks. A first try from
 bounding boxes put the lane at nozzle Y 13. A render of it showed the carried head's extruder inside slot 2's parked O2S
 heat sink, and the lever passing beside the post. So every number below comes from the real solids:
 `cad/studies/crossbow_post_probe_fc.py` → `cad/data/crossbow_post_probe.{json,log}`, run on lite-81.
@@ -145,7 +183,7 @@ The A1/A2 finger in the drawing spans the lever's whole Y depth. A real part wou
 
 ## Next
 
-- [ ] Owner: measure the throw and force on a cutter, and whether the lever slides or pivots; choose A1, A2, C, D or F.
+- [ ] Owner: measure the throw and force on a cutter, and whether the lever slides or pivots. G needs a throw of 9 mm or less at this face.
 - [ ] MadMax magnet data for AC7 (the MadMax BOM).
 - [ ] The chosen brace in a lite-N pass, then a refresh (AC4). Note: `sweep_toolhead.py` checks only the Left and Right heads
       (the outer docks), not the middle three.

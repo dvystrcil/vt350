@@ -1,0 +1,544 @@
+{
+ "model": "vt350-lite-81.FCStd",
+ "throw": 9.0,
+ "y_cut": 205.5,
+ "post": {
+  "arm": [
+   -480.0,
+   200.65,
+   459.0,
+   -445.06,
+   206.65,
+   465.69
+  ],
+  "base": [
+   -510.0,
+   195.5,
+   450.0,
+   -480.0,
+   215.5,
+   465.69
+  ],
+  "face_x": -445.06,
+  "nozzle_touch": -407.0,
+  "nozzle_full": -416.0,
+  "contact_z": [
+   459.0,
+   464.19
+  ],
+  "fixed_in_it": []
+ },
+ "cut": {
+  "before_touch": [],
+  "full_press_body": [],
+  "body_gap_at_full": 3.75
+ },
+ "gantry_pass": {
+  "-405.0": [],
+  "-300.0": [],
+  "-100.0": []
+ },
+ "notch": [
+  [
+   -416.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   210.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   211.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   212.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   213.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   214.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -416.0,
+   215.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   210.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   211.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   212.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -415.0,
+   213.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   210.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   211.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -414.0,
+   212.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   210.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -413.0,
+   211.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   210.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -412.0,
+   211.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -411.0,
+   210.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -410.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -409.0,
+   209.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   201.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   202.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   203.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   204.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   205.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   206.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   207.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   208.5,
+   "Crossbow - Lever"
+  ],
+  [
+   -408.0,
+   209.5,
+   "Crossbow - Lever"
+  ]
+ ],
+ "notch_box": [
+  -416.0,
+  201.5,
+  -408.0,
+  215.5
+ ]
+}
