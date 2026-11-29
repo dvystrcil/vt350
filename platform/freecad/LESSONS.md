@@ -604,3 +604,21 @@ single box covers half the printer, so every head and carriage part passed the b
 the solids that meet the other part's box, and when none do, the pair counts as a box miss. That's exact (a solid whose box
 misses can't add volume) and generic. The same trap applies to any walker that box-tests a compound as one thing.
 Before adding a box prefilter, check how many solids the shape holds.
+
+## Cutting a compound whose solids overlap: cut each solid on its own (2026-11-29, lite-82)
+
+lite-81 stored each O2S cable as a compound of the old run's kept pieces and its new run, and two of those pieces
+overlap (the "above the ceiling" piece and the "behind the frame" piece both hold the channel's corner). OCC's booleans
+assume an argument's own sub-shapes don't interfere, so `compound.common(half_space)` on such a compound isn't to be
+trusted. lite-82 cuts each solid of the compound by itself (`cut_run`): a solid wholly on one side is kept or dropped
+from its box corners without a boolean, only the ones the plane crosses get a `common()`, and the pieces are filtered by
+where they must be (in front of the frame's back). Then check the result has the one end face you expect at the cut
+(lite-82: one planar face, normal along the clamp axis, centred within 0.05 mm of the clamp's end).
+
+## A boss that pokes past a plate's edge breaks that edge's chamfer (2026-11-29, lite-82)
+
+The Hexa holder's plate ended at the board's top edge (by 31) while the top bosses (centre by 28, radius 3.5) stood 0.5
+past it. `printchamfer.chamfer` came back valid with the plate's whole top front edge still sharp, in three pieces:
+the bosses split that edge, and the pieces between them were never chamfered. `printchamfer.unchamfered` found it (the
+pass's "none missed" check). Fix in the design, not the chamfer: take the plate's edge 4 mm past the bosses (by 35).
+Keep a plate's outline clear of what stands on it before chamfering.

@@ -29,6 +29,7 @@
   {"label_prefix": "Dock pair ", "licence": "GPL-3.0-or-later", "credit": "own", "source": "this repo: slots 3+4 filler and hanger designed by lite32_dock_brackets.py"},
   {"label_prefix": "Dock bar end bracket", "licence": "GPL-3.0-or-later", "credit": "own", "source": "this repo: designed by lite32_dock_brackets.py / lite33_dock_saddles.py"},
   {"label_prefix": "Printed bracket 20x25x25 (stand-in)", "licence": "GPL-3.0-or-later", "credit": "own", "source": "this repo: an outside-size box standing in for a downloaded bracket that can't be shared (lite53_ebox_inner_frame.py)"},
+  {"group_prefix": "Nitehawk Hexa, rear", "licence": "GPL-3.0-or-later", "credit": "own", "source": "this repo: lite82_hexa_rear.py draws an outside-size stand-in of the Hexa from measurements of LDO's STEP (MotorDynamicsLab/Nitehawk-Hexa has no licence, so the STEP is not imported or shared) and the holder"},
   {"group_prefix": "O2S cables + channel", "licence": "GPL-3.0-or-later", "credit": "own", "source": "this repo: cables, zip ties and the printed channel drawn by lite40_o2s_cables.py, lite70, lite71"},
   {"group_prefix": "E-box panels and front grille", "licence": "GPL-3.0-or-later", "credit": "own", "source": "this repo: panels and grille designed by lite59_ebox_panels.py / lite60_grille_ears.py"},
   {"group_prefix": "Nozzle offset probe", "licence": "GPL-3.0-or-later", "credit": "own", "source": "this repo: the Mellow MultiHead Zero drawn from Mellow's drawing and photo, and its bracket, by lite61_offset_probe.py, rebuilt low by lite78_front17.py"},

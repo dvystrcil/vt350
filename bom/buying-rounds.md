@@ -8,7 +8,7 @@ What is still to buy, round by round in build order, for **2 heads** ('per head'
 |---|---|---|---|---|---|
 | 1. Frame | #7, #8, #9 | 21 | - | 21 | 11 |
 | 2. Motion | #10, #11 | 14 | USD 179.97 | 13 | 5 |
-| 3. Electronics | #13 | 4 | - | 4 | 4 |
+| 3. Electronics | #13 | 5 | - | 5 | 4 |
 | 4. Toolheads | #12 | 28 | USD 3.51 | 27 | 6 |
 | 5. Enclosure and calibration | #14, #15 | 4 | - | 4 | 16 |
 
@@ -91,7 +91,7 @@ To decide before buying this round:
 
 Boards, supplies and wiring: the axes can be homed and tested with no toolhead fitted.
 
-Stages #13. Priced cost: **no priced rows yet**, plus 4 unpriced row(s).
+Stages #13. Priced cost: **no priced rows yet**, plus 5 unpriced row(s).
 
 | Item | To buy | Unit price | Cost | Stage | Vendor |
 |---|---|---|---|---|---|
@@ -99,6 +99,7 @@ Stages #13. Priced cost: **no priced rows yet**, plus 4 unpriced row(s).
 | M3 drop-in T-nut, 6 mm slot | 18 | - | - | #13 | West3D |
 | DIN rail TS35 x 7.5, 538 mm | 5 | - | - | #13 | - |
 | C14 mains inlet with fuse and EMI filter | 1 | - | - | #13 | - |
+| Nitehawk Hexa holder hardware: 4 x M5x10 SHCS + 4 x M5 drop-in T-nut (6 mm slot), 4 x M3x6 + 4 x M3x10 SHCS, 8 x M3 heat-set insert | 1 | - | - | #13 | - |
 
 To decide before buying this round:
 
@@ -149,7 +150,7 @@ To decide before buying this round:
 - Dock bar fixings: M5 screws (#12)
 - Dock keyslot-plate screws: M3 SHCS (#12)
 - Berserker VINDR 2510A-24V-A axial fan (hotend) (#12)
-- O2S USB cable, ~3 m (#12)
+- O2S USB cable, lock to the Nitehawk Hexa (2.13 m Nitehawk-36 type) (#12)
 - PTFE bowden, OD 4.12 mm, ~0.6 m (#12)
 - M5 screw + drop-in T-nut (2020), dancer stack caps and leg guide bridges (#12)
 
