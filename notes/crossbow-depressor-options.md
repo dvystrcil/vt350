@@ -122,9 +122,9 @@ tip +X, toward the head: the stop direction. They're replaced here.)
 
 ![Option G on the print-area drawing](../cad/renders/c78-depressor/print-area-ypost.png)
 
-| approach (nozzle X −395) | first touch (−407.0) | full press (−416.0) | first touch, from behind |
+| approaching (nozzle Y 165.0, printer) | first touch (Y 175.0) | approaching, from above | first touch, from above |
 |---|---|---|---|
-| ![approach](../cad/renders/c78-depressor/ypost-approach.jpg) | ![first touch](../cad/renders/c78-depressor/ypost-touch.jpg) | ![full press](../cad/renders/c78-depressor/ypost-press.jpg) | ![from behind](../cad/renders/c78-depressor/ypost-touch-rear.jpg) |
+| ![approach](../cad/renders/c78-depressor/ypost-approach-contact.jpg) | ![first touch](../cad/renders/c78-depressor/ypost-touch-contact.jpg) | ![approach, above](../cad/renders/c78-depressor/ypost-approach-above.jpg) | ![first touch, above](../cad/renders/c78-depressor/ypost-touch-above.jpg) |
 
 In these renders, the post is orange boxes, the lever is teal, and the XY left joint is blue.
 
