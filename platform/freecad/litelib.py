@@ -182,6 +182,35 @@ def _moved(s, v):
     c = s.copy(False); c.Placement = FreeCAD.Placement(v, FreeCAD.Rotation()).multiply(s.Placement); return c
 
 
+_TRIS = {}                  # (key, tb) -> numpy (n, 6) triangle boxes: xmin ymin zmin xmax ymax zmax; insertion = LRU order
+_TRIS_MAX = 4_000_000       # triangles kept per worker (48 bytes each, ~190 MB); least recently used dropped first
+_TRIS_N = [0]
+
+
+def _xy_band(key, tb, s, x0, x1, y0, y1, deflection=0.1):
+    """(zmin, zmax) of the triangles of s's tessellation whose XY box meets [x0, x1] x [y0, y1], grown by twice the
+    deflection, or None. The triangles' boxes are cached per worker as numpy arrays, within _TRIS_MAX in all. s is
+    tessellated as a copy, so the worker's cached shape doesn't keep the mesh (lite-81's first lane run with this
+    held both and was OOMKilled at 30 GiB within 5 minutes)."""
+    import numpy as np
+    k = (repr(key), tuple(tb))
+    bx = _TRIS.pop(k, None)
+    if bx is None:
+        pts, tris = s.copy().tessellate(deflection)
+        if tris:
+            c = np.array([(q.x, q.y, q.z) for q in pts])[np.array(tris)]          # (n, 3 corners, xyz)
+            bx = np.concatenate([c.min(axis=1), c.max(axis=1)], axis=1)
+        else:
+            bx = np.zeros((0, 6))
+        _TRIS_N[0] += len(bx)
+        while _TRIS and _TRIS_N[0] > _TRIS_MAX:
+            _TRIS_N[0] -= len(_TRIS.pop(next(iter(_TRIS))))
+    _TRIS[k] = bx                                                                 # (re)insert: most recent last
+    m = (bx[:, 0] <= x1) & (bx[:, 3] >= x0) & (bx[:, 1] <= y1) & (bx[:, 4] >= y0)
+    if not m.any(): return None
+    return float(bx[m, 2].min()) - 2 * deflection, float(bx[m, 5].max()) + 2 * deflection
+
+
 def _t_contact(a, b, direction, lo, hi, ta=(0.0, 0.0, 0.0), tb=(0.0, 0.0, 0.0), step=None, eps=None, tol=None):
     """#82: `a` moved by ta, then `direction` (-1 down, +1 up) * d along Z, against `b` moved by tb: contact.py's
     first_contact over d in [lo, hi], each probe a common() volume. -> {"kind": "contact"|"clear"|"start", ...}"""
@@ -192,7 +221,22 @@ def _t_contact(a, b, direction, lo, hi, ta=(0.0, 0.0, 0.0), tb=(0.0, 0.0, 0.0), 
     def probe(d):
         return _moved(sa, t + V(0, 0, direction * d)).common(sb).Volume
     kw = {k: v for k, v in (("step", step), ("eps", eps), ("tol", tol)) if v is not None}
-    return contact.first_contact(probe, lo, hi, **kw)
+    # Narrow the scan first (vt350#312), without a boolean (a common() with a big box can come back empty on a mesh-made
+    # solid, so it can't prove clear): b's material under a's footprint lies between the triangles of b's surface whose
+    # XY box meets that footprint, so their Z range is a safe band (contact.narrow); none of them means clear.
+    ab = _moved(sa, t).BoundBox
+    g = 0.5
+    try:
+        band = _xy_band(b, tb, sb, ab.XMin - g, ab.XMax + g, ab.YMin - g, ab.YMax + g)
+    except Exception:                                # no tessellation: scan the whole window, as before
+        band = (-1e9, 1e9)
+    w = contact.narrow((ab.XMin, ab.YMin, ab.ZMin, ab.XMax, ab.YMax, ab.ZMax), band, direction, lo, hi,
+                       step=kw.get("step", contact.STEP))
+    if w is None: return {"kind": "clear", "d": None}
+    r = contact.first_contact(probe, w[0], w[1], **kw)
+    if r["kind"] == "start" and w[0] > lo:          # not expected (the band is conservative): fall back to the full scan
+        r = contact.first_contact(probe, lo, hi, **kw)
+    return r
 
 
 def _t_zspan(s, pts, z0, z1):
