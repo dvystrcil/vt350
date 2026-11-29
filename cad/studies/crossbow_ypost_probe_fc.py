@@ -23,9 +23,11 @@ sys.path[:0] = [REPO + "/cad/studies", REPO + "/platform/freecad", REPO + "/cad/
 HEAD = "Left"
 X_LIMIT = -416.0          # nozzle X: the carriage's SpeedClip meets the XY left joint at -417 (sweep)
 EXTR = (-520.0, -480.0, 450.0)       # the left Y 2040: X span and its top Z (lite-81 part index, "2040 (3)001")
-POST_Y = (-4.85, 1.15)    # the post's Y span relative to the cut's nozzle Y: the lever's tip strip, 6 mm
 BASE_HALF = 10.0          # the base's half length in Y on the extrusion (T-nuts in its top slot)
-ARM_Z = 0.5               # mm kept above the XY left joint's top
+OVERLAP_Z = float(os.environ.get("YPOST_OVERLAP_Z", "2.0"))   # mm of the lever's height the arm meets (owner: ~2 mm)
+ARM_T = 8.0               # the arm's height (Z), up from its bottom
+Y_MARGIN = 1.5            # mm the post extends past the contact path in Y, each side
+PUSH = float(os.environ.get("YPOST_PUSH", "9.0"))   # head travel past first touch (AFC's cut_move_dist 8.5 + 0.5)
 FLEX = ("Bowden", "O2S USB cable", "O2S cable")
 t0 = time.time(); logl = []
 def log(*a):
@@ -65,20 +67,65 @@ try:
     jtop = max(S(n).BoundBox.ZMax for n in gantry if S(n).BoundBox.XMax > EXTR[1] and S(n).BoundBox.XMin < -420.0
                and S(n).BoundBox.ZMax < lz1)
     log(f"XY left joint and gantry top under the arm: Z {jtop:.2f}")
-    # 1. the post
-    face = X_LIMIT + THROW + tipx              # full press lands at the travel limit
-    x_touch, x_full = face - tipx, face - tipx - THROW
-    y0, y1 = YCUT + POST_Y[0], YCUT + POST_Y[1]
-    az0, az1 = jtop + ARM_Z, lz1 + 1.5
+    # 1. the lever's pivot: the Ø4.58 bore (Crossbow "Lever arm" drawing), a cylinder face of radius ~2.29
+    cyl = [f for f in lv.Faces if f.Surface.__class__.__name__ == "Cylinder" and abs(f.Surface.Radius - 2.29) < 0.1]
+    if not cyl: raise RuntimeError("no Ø4.58 pivot bore on the lever")
+    ax = cyl[0].Surface.Axis; pc = cyl[0].Surface.Center
+    if abs(abs(ax.z) - 1.0) > 1e-3: raise RuntimeError(f"pivot axis is not vertical: {ax}")
+    piv_rel = (pc.x - nx, pc.y - ny)
+    log(f"pivot: Ø{2 * cyl[0].Surface.Radius:.2f} bore at rel X {piv_rel[0]:+.2f}, Y {piv_rel[1]:+.2f} from the nozzle")
+    res["pivot_rel"] = [round(v, 2) for v in piv_rel]
+    face = X_LIMIT + PUSH + tipx               # full press lands at the travel limit
+    x_touch, x_full = face - tipx, face - PUSH - tipx
+    az0 = lz1 - OVERLAP_Z; az1 = az0 + ARM_T
+    contact = (az0, lz1)
+    # 2. the swing: the head moves -X from first touch; the lever turns about its pivot (fixed in the head) just enough
+    #    to stay on the post face. A wide slab (Y +-12 of the cut) stands in for the post while the path is found.
+    def lever_at(x, ang):                       # the carried lever with the nozzle at (x, YCUT), turned by ang deg
+        _, th, _ = moves(x, YCUT); l = lv.copy(); l.translate(th)
+        if ang: l.rotate(V(pc.x, pc.y, 0) + th, V(0, 0, 1), ang)
+        return l
+    def xmin_in(l, y0, y1):                     # the lever's min X inside the post's Y-Z band, with its Y
+        band = Part.makeBox(200, y1 - y0, az1 - az0, V(face - 100, y0, az0))
+        cm = l.common(band)
+        if cm.Volume < 1e-6: return None, None
+        xm = cm.BoundBox.XMin                   # the contact patch: the lever within 0.3 mm of its min X
+        pt = cm.common(Part.makeBox(0.3, y1 - y0, az1 - az0, V(xm, y0, az0)))
+        yc = (pt.BoundBox.YMin, pt.BoundBox.YMax) if pt.Volume > 1e-6 else None
+        # (a nearest-point query to a plane picked a wrong point here; the patch is measured, not guessed)
+        return xm, yc
+    W = (YCUT - 12.0, YCUT + 12.0)
+    l0 = lever_at(x_touch - 1.0, 0.0); x_a, _ = xmin_in(l0, *W)
+    l1 = lever_at(x_touch - 1.0, 2.0); x_b, _ = xmin_in(l1, *W)
+    sign = 1.0 if x_b > x_a else -1.0           # the turn that moves the tip +X (pushed in)
+    path = []
+    for k in range(0, int(round(PUSH / 0.5)) + 1):
+        d = k * 0.5; x = x_touch - d
+        lo, hi = 0.0, 0.0
+        if d > 0:
+            hi = 2.0
+            while (xmin_in(lever_at(x, sign * hi), *W)[0] or 1e9) < face and hi < 64: hi *= 2.0
+            for _ in range(22):
+                mid = (lo + hi) / 2
+                if (xmin_in(lever_at(x, sign * mid), *W)[0] or 1e9) < face: lo = mid
+                else: hi = mid
+        xm, yc = xmin_in(lever_at(x, sign * hi), *W)
+        path.append(dict(push=d, nozzle_x=round(x, 2), angle=round(hi, 3), contact_y=[round(v, 2) for v in yc] if yc else None))
+        log(f"   push {d:4.1f} mm (nozzle X {x:.2f}): lever turned {hi:6.3f} deg, contact patch Y "
+            + (f"{yc[0]:.2f}..{yc[1]:.2f}" if yc else "NONE"))
+    res["swing"] = path
+    cy = [v for q in path if q["contact_y"] for v in q["contact_y"]]
+    y0, y1 = min(cy) - Y_MARGIN, max(cy) + Y_MARGIN
     arm = [EXTR[1], y0, az0, face, y1, az1]
-    base = [EXTR[0] + 10.0, YCUT - BASE_HALF, EXTR[2], EXTR[1], YCUT + BASE_HALF, az1]
-    contact = (max(az0, lz0), lz1)
+    base = [EXTR[0] + 10.0, min(y0, YCUT - BASE_HALF), EXTR[2], EXTR[1], max(y1, YCUT + BASE_HALF), az1]
     res["post"] = dict(arm=[round(v, 2) for v in arm], base=[round(v, 2) for v in base], face_x=round(face, 2),
                        nozzle_touch=round(x_touch, 2), nozzle_full=round(x_full, 2),
-                       contact_z=[round(v, 2) for v in contact])
+                       contact_z=[round(v, 2) for v in contact], contact_y=[round(min(cy), 2), round(max(cy), 2)],
+                       angle_full=path[-1]["angle"])
     log(f"post: arm {res['post']['arm']}, base {res['post']['base']}; face X {face:.2f}; first touch at nozzle X "
-        f"{x_touch:.2f}, full press at {x_full:.2f}; lever contact over Z {contact[0]:.2f}..{contact[1]:.2f} "
-        f"({contact[1] - contact[0]:.2f} of the lever's {lz1 - lz0:.2f} mm)")
+        f"{x_touch:.2f}, full press ({PUSH} mm) at {x_full:.2f}; the contact moves over Y {min(cy):.2f}..{max(cy):.2f}; "
+        f"lever turned {path[-1]['angle']:.2f} deg at full press; it meets the arm over Z {contact[0]:.2f}..{contact[1]:.2f} "
+        f"({OVERLAP_Z} of the lever's {lz1 - lz0:.2f} mm), {az0 - jtop:.2f} mm above the joint's top")
     def bx(b): return Part.makeBox(b[3] - b[0], b[4] - b[1], b[5] - b[2], V(b[0], b[1], b[2]))
     post = bx(arm).fuse(bx(base))
     pb = post.BoundBox
@@ -96,7 +143,7 @@ try:
         if v > 0.01: fx.append((round(v, 2), o.Label))
     res["post"]["fixed_in_it"] = sorted(fx, reverse=True)
     log(f"   fixed parts in the post: {fx or 'none'}")
-    def hits(x, y, parts=("head", "carriage", "gantry"), skip_lever=False, lever_at=None):
+    def hits(x, y, parts=("head", "carriage", "gantry"), skip_lever=False, lever_turned=None):
         """[(volume, part)] of the moving parts in the post with the carried nozzle at (x, y)"""
         tc, th, tg = moves(x, y)
         grp = dict(head=(head, th), carriage=(carriage, tc), gantry=(gantry, tg))
@@ -111,15 +158,21 @@ try:
                 try: v = s.common(post).Volume
                 except Exception: v = -1.0
                 if v > 0.01 or v < 0: out.append((round(v, 2), lab[n]))
-        if lever_at is not None:
-            _, th2, _ = moves(lever_at, y); s = lv.copy(); s.translate(th2); v = s.common(post).Volume
+        if lever_turned is not None:
+            v = lever_at(x, sign * lever_turned).common(post).Volume
             if v > 0.01: out.append((round(v, 2), lab[lever[0]]))
         return sorted(out, reverse=True)
     # 2. the cut
     res["cut"] = dict(before_touch=hits(x_touch + 0.5, YCUT),
-                      full_press_body=hits(x_full, YCUT, skip_lever=True, lever_at=x_touch))
+                      full_press_body=hits(x_full, YCUT, skip_lever=True, lever_turned=path[-1]["angle"] + 0.05))
     log(f"   0.5 mm before first touch, on the post: {res['cut']['before_touch'] or 'nothing'}")
-    log(f"   full press, lever held at the face (it stops, the head moves on): {res['cut']['full_press_body'] or 'nothing'}")
+    log(f"   full press, lever turned about its pivot (+0.05 deg): {res['cut']['full_press_body'] or 'nothing'}")
+    lost = []                                   # recheck on the final post's own Y band: the lever must still sit on its face
+    for q in path:
+        xm, yc = xmin_in(lever_at(q["nozzle_x"], sign * q["angle"]), y0, y1)
+        if xm is None or abs(xm - face) > 0.1 or not yc: lost.append(q["push"])
+    res["cut"]["contact_lost_at"] = lost
+    log(f"   contact on the final post through the push: {'held at every step' if not lost else 'LOST at ' + str(lost)}")
     gap = None
     for k in range(0, 41):
         if hits(x_full - k * 0.25, YCUT, skip_lever=True): gap = k * 0.25; break

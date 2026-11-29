@@ -1,11 +1,32 @@
-[   45.7s] lever tip rel X -38.06 at rel Y -2.35; carried Z 458.49..464.19
-[   45.8s] XY left joint and gantry top under the arm: Z 458.50
-[   45.8s] post: arm [-480.0, 200.65, 459.0, -445.06, 206.65, 465.69], base [-510.0, 195.5, 450.0, -480.0, 215.5, 465.69]; face X -445.06; first touch at nozzle X -407.00, full press at -416.00; lever contact over Z 459.00..464.19 (5.19 of the lever's 5.70 mm)
-[   52.6s]    fixed parts in the post: none
-[   55.2s]    0.5 mm before first touch, on the post: nothing
-[   55.2s]    full press, lever held at the face (it stops, the head moves on): nothing
-[   62.7s]    head body meets the post 3.75 mm beyond full press
-[  106.3s]    gantry pass at nozzle X -405.00, Y -50.0..370.69: clear
-[  150.7s]    gantry pass at nozzle X -300.00, Y -50.0..370.69: clear
-[  194.5s]    gantry pass at nozzle X -100.00, Y -50.0..370.69: clear
-[  279.4s]    notch: 99 of the 1 mm nozzle grid points; nozzle X -416.0..-408.0, Y 201.5..215.5; parts: ['Crossbow - Lever']
+[   44.1s] lever tip rel X -38.06 at rel Y -2.35; carried Z 458.49..464.19
+[   44.2s] XY left joint and gantry top under the arm: Z 458.50
+[   44.2s] pivot: Ø4.58 bore at rel X -10.00, Y -23.10 from the nozzle
+[   44.3s]    push  0.0 mm (nozzle X -407.00): lever turned  0.000 deg, contact patch Y 202.49..204.62
+[   45.2s]    push  0.5 mm (nozzle X -407.50): lever turned  1.377 deg, contact patch Y 203.15..205.07
+[   46.1s]    push  1.0 mm (nozzle X -408.00): lever turned  2.713 deg, contact patch Y 203.77..205.54
+[   47.1s]    push  1.5 mm (nozzle X -408.50): lever turned  4.011 deg, contact patch Y 204.37..206.02
+[   48.0s]    push  2.0 mm (nozzle X -409.00): lever turned  5.276 deg, contact patch Y 204.94..206.49
+[   49.0s]    push  2.5 mm (nozzle X -409.50): lever turned  6.511 deg, contact patch Y 205.49..206.95
+[   49.9s]    push  3.0 mm (nozzle X -410.00): lever turned  7.717 deg, contact patch Y 206.02..207.41
+[   50.8s]    push  3.5 mm (nozzle X -410.50): lever turned  8.898 deg, contact patch Y 206.52..207.85
+[   51.8s]    push  4.0 mm (nozzle X -411.00): lever turned 10.056 deg, contact patch Y 207.00..208.29
+[   52.7s]    push  4.5 mm (nozzle X -411.50): lever turned 11.192 deg, contact patch Y 207.46..208.71
+[   53.7s]    push  5.0 mm (nozzle X -412.00): lever turned 12.307 deg, contact patch Y 207.91..209.11
+[   54.7s]    push  5.5 mm (nozzle X -412.50): lever turned 13.404 deg, contact patch Y 208.34..209.51
+[   55.7s]    push  6.0 mm (nozzle X -413.00): lever turned 14.484 deg, contact patch Y 208.75..209.89
+[   56.6s]    push  6.5 mm (nozzle X -413.50): lever turned 15.547 deg, contact patch Y 209.14..210.26
+[   57.6s]    push  7.0 mm (nozzle X -414.00): lever turned 16.595 deg, contact patch Y 209.53..210.62
+[   58.6s]    push  7.5 mm (nozzle X -414.50): lever turned 17.629 deg, contact patch Y 209.89..210.96
+[   59.6s]    push  8.0 mm (nozzle X -415.00): lever turned 18.650 deg, contact patch Y 210.24..211.30
+[   60.6s]    push  8.5 mm (nozzle X -415.50): lever turned 19.658 deg, contact patch Y 210.58..211.62
+[   61.6s]    push  9.0 mm (nozzle X -416.00): lever turned 20.654 deg, contact patch Y 210.91..211.93
+[   61.6s] post: arm [-480.0, 200.99, 462.19, -445.06, 213.43, 470.19], base [-510.0, 195.5, 450.0, -480.0, 215.5, 470.19]; face X -445.06; first touch at nozzle X -407.00, full press (9.0 mm) at -416.00; the contact moves over Y 202.49..211.93; lever turned 20.65 deg at full press; it meets the arm over Z 462.19..464.19 (2.0 of the lever's 5.70 mm), 3.69 mm above the joint's top
+[   68.3s]    fixed parts in the post: none
+[   71.4s]    0.5 mm before first touch, on the post: nothing
+[   71.4s]    full press, lever turned about its pivot (+0.05 deg): nothing
+[   72.2s]    contact on the final post through the push: held at every step
+[   89.5s]    head body meets the post 3.5 mm beyond full press
+[  131.3s]    gantry pass at nozzle X -405.00, Y -50.0..370.69: clear
+[  173.8s]    gantry pass at nozzle X -300.00, Y -50.0..370.69: clear
+[  215.1s]    gantry pass at nozzle X -100.00, Y -50.0..370.69: clear
+[  348.8s]    notch: 160 of the 1 mm nozzle grid points; nozzle X -416.0..-408.0, Y 201.5..221.5; parts: ['Crossbow - Lever']

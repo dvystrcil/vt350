@@ -52,7 +52,7 @@ printer, and to remix with attribution under the same licence. Neither is copied
 | **A2** | same finger, docks unchanged; face X −448.8 (1 mm clear of slot 1's lever) | 6.3 mm (342.0 → 335.7) | none, **only if the measured throw is ≤ 5.3 mm** | printed finger + 2 screws |
 | **C** | finger on the joint, *beyond* the print area; the cut alone travels past the print limit | **none** | needs about 10 mm more carriage travel to the left (nozzle −426), so first clear the SpeedClip / MadMax plate against the XY left joint, which today hits at −417 | carriage-side change |
 | **D** | finger on the joint that swings in only for the cut (servo; spring-back so it fails retracted) | **none** | none while retracted | servo, cable, Klipper `[servo]`, a sensed position |
-| **G** | **a static post halfway along the left Y 2040; the head moves −X into it at the travel limit** (owner, 2026-11-28). Measured on real shapes, below | **a 9 × 14 mm patch** at the left edge, mid-Y (nozzle X −416..−408, Y 201.5..215.5): the lever, nothing else | none: the gantry and XY joint pass under the arm at every Y | printed post (base on the 2040's top slot + arm) |
+| **G** | **a static post halfway along the left Y 2040; the head moves −X into it at the travel limit** (owner, 2026-11-28). Measured on real shapes, below | **a 9 × 21 mm patch** at the left edge, mid-Y (printer X 4–12, Y 171–191): the lever, nothing else | none: the gantry and XY joint pass under the arm at every Y | printed post (base on the 2040's top slot + arm) |
 | F | a static post by the slot 2 dock, cut in a lane in front of the parked heads (my first reading of the owner's idea) | none | the lane is 1 mm from slot 2's parked head | printed post + arm to the slot 2 dock bracket |
 | ~~E~~ | at each dock, cut during drop-off | — | — | ruled out by the owner, 2026-11-18 |
 | ~~B~~ | fixed to the frame, in front, between the docks | — | the five docks fill the front | — |
@@ -76,28 +76,39 @@ halfway on the left Y gantry extrusion". `cad/studies/crossbow_ypost_probe_fc.py
 |---|---|---|
 | the cut's nozzle Y | 205.5 | **Y 175.0** |
 | first touch / full press, nozzle X | −407.0 / −416.0 | **X 13.0 / X 4.0** (X 4.0 is `position_min`) |
-| the patch the head can't print in | X −416..−408, Y 201.5..215.5 | **X 4–12, Y 171–185** |
+| the patch the head can't print in | X −416..−408, Y 201.5..221.5 | **X 4–12, Y 171–191** |
 | the post face | X −445.06 | X −25.1 (outside the print square) |
+| the post arm (Y) | 200.99..213.43 | Y 170.5–182.9 |
+| where the lever touches it, first touch → full press | Y 202.5–204.6 → 210.9–211.9 | Y 172.0 → 181.4 |
 | the base on the 2040 | X −510..−480, Y 195.5..215.5 | X −90..−60, Y 165–185 |
 
+- **The lever pivots** (Crossbow README, "Lever Arm Pivot"; the CNC lever's drawing: a Ø4.58 bore). In the model the
+  bore is 10.0 mm left of the nozzle and 23.1 mm in front of it, on a vertical axis. The probe moves the head −X from
+  first touch and, at each 0.5 mm, turns the lever about that bore just enough to stay on the post face. Then it measures
+  where the lever touches: the part of it within 0.3 mm of the face.
+  - Over a 9 mm push, the lever turns **20.7°** and the contact rides **9.4 mm along the face, toward the rear** (+Y).
+    The curved tip (R10/R13 on the drawing) rolls on the post. That's why the post needs to be 12.4 mm wide in Y, not
+    just the tip's width.
+  - The contact holds at every step on the final post.
+  - The 9 mm push is AFC's default (8.5 mm) + 0.5 mm, not a Crossbow figure: neither the README nor the drawings give the
+    lever's travel or force. Measure the push that cuts.
 - **The post:**
   - A base on the 2040's top at Y 195.5–215.5, X −510..−480, screwed into the top slot with T-nuts (sizes not chosen yet).
-  - An arm from the base, 6 mm wide in Y (200.65–206.65, the lever's tip strip for a cut at nozzle Y 205.5), reaching
-    +X to a face at X −445.06, at Z 459.0–465.7.
+  - An arm, Y 200.99–213.43 (the contact path ± 1.5 mm), reaching +X to a face at X −445.06, at Z 462.19–470.19.
   - It touches nothing fixed.
-- **It has to pass over the XY left joint.** The joint (and everything on the gantry under the arm) tops out at Z 458.5,
-  and the arm starts 0.5 mm above that. So the lever meets the post over **Z 459.0–464.2: 5.2 of the lever's 5.7 mm**.
-  The gantry, joint, carriage and head travel the whole Y reach (nozzle Y −50 to 370.7) at X −405, −300 and −100 without
-  touching it.
-- **The cut:** first touch at nozzle X −407.0, and full press (9 mm) at −416.0, the carriage's travel limit.
+- **It overlaps the lever by 2 mm in height** (owner: about 2 mm is enough). The arm meets the lever's top 2 mm, Z
+  462.19–464.19, so it sits **3.69 mm above** the XY left joint's top (Z 458.5), which passes under it. The gantry, joint,
+  carriage and head travel the whole Y reach (nozzle Y −50 to 370.7) at X −405, −300 and −100 without touching it.
+- **The cut:** first touch at nozzle X −407.0, full press at −416.0, the carriage's travel limit.
   - Nothing touches the post before first touch.
-  - At full press, with the lever held at the face, nothing but the lever touches it.
-  - The body would meet the post 3.75 mm further on, but the travel limit stops it before that.
-  - A longer throw than 9 mm can't be reached here; the face would have to move +X, and the patch below would grow.
-- **What it costs:** the head can't print at nozzle X −416..−408, Y 201.5..215.5, because the lever touches the post
-  there (it would cut). That's 9 × 14 mm at the left edge. The slicer's bed shape, or a Klipper exclusion, has to leave it
-  out. The cut itself can cross a part, because a 5 mm z-hop (the bed drops) clears it. But a z-hop doesn't help while
-  printing in the patch: the bed moves in Z, not the head, so the lever stays at the post's height.
+  - At full press, with the lever turned, nothing touches it but the lever.
+  - The body would meet the post 3.5 mm further on, but the travel limit stops it first.
+  - A push longer than 9 mm can't be reached here: the face would have to move +X, and the patch would grow.
+- **What it costs:** the head can't print at nozzle X −416..−408, Y 201.5..221.5 (printer X 4–12, Y 171–191), because the
+  lever would touch the post there and cut. That's 9 × 21 mm at the left edge (wider than the first estimate, since the
+  post is wider). The slicer's bed shape, or a Klipper exclusion, has to leave it out. The cut itself can cross a part,
+  because a 5 mm z-hop (the bed drops) clears it. But a z-hop doesn't help while printing in the patch: the bed moves in
+  Z, not the head, so the lever stays at the post's height.
 - **What it gives:**
   - no moving part, and no dock change;
   - each tool cuts in the same place;
@@ -109,8 +120,9 @@ halfway on the left Y gantry extrusion". `cad/studies/crossbow_ypost_probe_fc.py
 |---|---|---|---|
 | ![approach](../cad/renders/c78-depressor/ypost-approach.jpg) | ![first touch](../cad/renders/c78-depressor/ypost-touch.jpg) | ![full press](../cad/renders/c78-depressor/ypost-press.jpg) | ![from behind](../cad/renders/c78-depressor/ypost-touch-rear.jpg) |
 
-In these renders, the post is orange boxes, the lever is teal, and the XY left joint is blue. The model's lever is rigid, so at
-full press it is drawn 9 mm into the post. The real lever stops at the face.
+In these renders, the post is orange boxes, the lever is teal, and the XY left joint is blue. They're from the first
+version of the post (6 mm wide, Z 459.0–465.7), and the model's lever is rigid, so at full press it is drawn 9 mm into the
+post. The print-area drawing above shows the corrected post and the lever turned about its pivot.
 
 The yaw moment (AC7, below) is the same as for A: the post meets the lever's tip.
 

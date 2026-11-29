@@ -56,12 +56,22 @@ for y, s, px, py in calls:
 # two close-ups (6 px/mm), top view: at first touch, and fully engaged. The lever's outline is its real plan shape
 # (cad/data/crossbow_post_probe.json "lever_profile": per 1 mm of Y from the nozzle, its X span, through its Z band)
 prof = json.load(open(REPO + "/cad/data/crossbow_post_probe.json"))["lever_profile"]
-def lever_pts(nxp):                    # plate coords of the lever outline, with the head's nozzle at plate X nxp
+import math
+piv = P.get("pivot_rel")                # the lever's pivot (its Ø4.58 bore), relative to the nozzle
+ang = P["post"].get("angle_full", 0.0)  # how far the lever turns about it at full press (deg)
+def lever_pts(nxp, turn=0.0):          # plate coords of the lever outline, nozzle at plate X nxp, turned `turn` deg
     a = [(nxp + q["xmin"], ycut + q["y"] - 0.5) for q in prof] + [(nxp + prof[-1]["xmin"], ycut + prof[-1]["y"] + 0.5)]
     b = [(nxp + q["xmax"], ycut + q["y"] + 0.5) for q in reversed(prof)] + [(nxp + prof[0]["xmax"], ycut + prof[0]["y"] - 0.5)]
-    return a + b
-K, WX0, WX1, WY0, WY1 = 5.5, -34.0, 44.0, ycut - 31.0, ycut + 5.0
-def inset(ox, oy, title, nxp, solid_at, ghost_at=None, note=""):
+    pts = a + b
+    if not turn or not piv: return pts
+    cx, cy = nxp + piv[0], ycut + piv[1]
+    def rot(t):
+        c, s_ = math.cos(math.radians(t)), math.sin(math.radians(t))
+        return [(cx + (x - cx) * c - (y - cy) * s_, cy + (x - cx) * s_ + (y - cy) * c) for x, y in pts]
+    tip = lambda q: min(x for x, _ in q)
+    return max(rot(turn), rot(-turn), key=tip)   # the direction that pushes the tip +X
+K, WX0, WX1, WY0, WY1 = 5.5, -34.0, 44.0, ycut - 31.0, ycut + 15.0
+def inset(ox, oy, title, nxp, solid_at, ghost_at=None, note="", turn=0.0):
     X = lambda x: ox + K * (x - WX0); Y = lambda y: oy + K * (WY1 - y)
     w, h = K * (WX1 - WX0), K * (WY1 - WY0)
     cid = f"c{int(ox)}"
@@ -79,8 +89,11 @@ def inset(ox, oy, title, nxp, solid_at, ghost_at=None, note=""):
     if ghost_at is not None:
         pts = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in lever_pts(ghost_at))
         o.append(f'<polygon points="{pts}" fill="none" stroke="#2bb0a8" stroke-width="1.5" stroke-dasharray="4 3"/>')
-    pts = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in lever_pts(solid_at))
+    pts = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in lever_pts(solid_at, turn))
     o.append(f'<polygon points="{pts}" fill="#2bb0a8" fill-opacity="0.85" stroke="#1a7a74" stroke-width="1.2"/>')
+    if piv:
+        o.append(f'<circle cx="{X(solid_at + piv[0]):.1f}" cy="{Y(ycut + piv[1]):.1f}" r="{K * 2.29:.1f}" fill="#ffffff" stroke="#1a7a74" stroke-width="1.2"/>')
+        o.append(f'<text x="{X(solid_at + piv[0]) + 14:.1f}" y="{Y(ycut + piv[1]) + 4:.1f}" font-size="10" fill="#1a7a74">pivot</text>')
     o.append(f'<circle cx="{X(nxp):.1f}" cy="{Y(ycut):.1f}" r="5" fill="#111"/>')
     o.append(f'<text x="{X(nxp) + 8:.1f}" y="{Y(ycut) + 4:.1f}" font-size="12" font-weight="bold">nozzle X {nxp - 2.5:.1f}, Y {ycut - 2.5:.1f}</text>')
     o.append("</g>")
@@ -93,16 +106,16 @@ def inset(ox, oy, title, nxp, solid_at, ghost_at=None, note=""):
 lx0, ly0 = 40, 1000                    # below the print-area drawing
 ins = (inset(lx0, ly0, "1. First touch (printer coordinates)", xt, xt,
              note="The lever's tip just meets the post face.|The nozzle is 13.0 mm inside the print square.")
-       + inset(lx0 + K * (WX1 - WX0) + 40, ly0, "2. Fully engaged: cutting", xf, xt, ghost_at=xf,
-             note="The head moved 9 mm further (-X). The lever stopped at the post,|so it is pushed 9 mm into the head (dashed: where it|sits unpressed). The nozzle is at X 4.0, the travel limit."))
+       + inset(lx0 + K * (WX1 - WX0) + 40, ly0, "2. Fully engaged: cutting", xf, xf, ghost_at=xf, turn=ang,
+             note=f"The head moved {xt - xf:.0f} mm further (-X). The post turned the lever {ang:.1f} deg|about its pivot (dashed: where it sits unpressed).|The nozzle is at X {xf - 2.5:.1f}, the travel limit."))
 src = open(SRC).read()
 m = re.match(r'(<svg[^>]*>)(.*)</svg>\s*$', src, re.S)
 head, body = m.group(1), m.group(2)
-W, H = 850 + SHIFT, 1370
+W, H = 850 + SHIFT, 1430
 head = re.sub(r'width="\d+" height="\d+" viewBox="0 0 \d+ \d+"', f'width="{W:.0f}" height="{H}" viewBox="0 0 {W:.0f} {H}"', head)
-legend = [text(20, 1318, "Option G (vt350#78): orange = the Crossbow post on the left Y 2040 (base + arm), from cad/data/crossbow_ypost_probe.json.", fill="#111"),
-          text(20, 1336, "Black arrow = the cut stroke at nozzle Y " + f"{ycut - 2.5:.1f}" + " (printer), z-hop 5 mm first. Red = nozzle positions the head can't print at.", fill="#111"),
-          text(20, 1354, "Plate coordinates as the drawing above (plate corner 0,0); printer (Klipper) X/Y = plate - 2.5 (cad/klipper/printer.cfg).", fill="#555")]
+legend = [text(20, 1378, "Option G (vt350#78): orange = the Crossbow post on the left Y 2040 (base + arm), from cad/data/crossbow_ypost_probe.json.", fill="#111"),
+          text(20, 1396, "Black arrow = the cut stroke at nozzle Y " + f"{ycut - 2.5:.1f}" + " (printer), z-hop 5 mm first. Red = nozzle positions the head can't print at.", fill="#111"),
+          text(20, 1414, "Plate coordinates as the drawing above (plate corner 0,0); printer (Klipper) X/Y = plate - 2.5 (cad/klipper/printer.cfg).", fill="#555")]
 out = (head + '<rect width="100%" height="100%" fill="#ffffff"/>'
        + '<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker></defs>'
        + f'<g transform="translate({SHIFT},0)">' + body + "".join(g) + "</g>" + ins + "".join(legend) + "</svg>\n")
