@@ -592,3 +592,15 @@ Keep that cache small: the first version kept every triangle as a Python tuple a
 its mesh on the shape, which a worker keeps for its whole life. The lane's sweep pod was OOMKilled at 30 GiB within
 5 minutes. Now each worker tessellates a copy (the mesh goes with it), at 0.1 mm, keeps the triangles' boxes as numpy
 arrays, and drops the least recently used beyond 4 M triangles (~190 MB).
+
+## A compound's one bounding box hides its solids: box-test them one by one (2026-11-28, lite-81)
+
+lite-81's sweep stand-ins for the Bowden and O2S runs are compounds of about 130 cylinders and spheres, each about 3 m
+long. The toolhead sweep timed out at clashlib's 7200 s (lite-80's whole sweep took 6250 s). A one-pose probe timed every
+box-hit `common()`: 770 of 771 s went to pairs with a stand-in, and every one of them came back empty. The compound's
+single box covers half the printer, so every head and carriage part passed the box test.
+
+`clashlib` now keeps each solid's own box for a shape with more than `SOLIDS_SPLIT` solids. It runs `common()` only on
+the solids that meet the other part's box, and when none do, the pair counts as a box miss. That's exact (a solid whose box
+misses can't add volume) and generic. The same trap applies to any walker that box-tests a compound as one thing.
+Before adding a box prefilter, check how many solids the shape holds.
