@@ -252,6 +252,10 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
 - **A segfault in `freecadcmd` loses everything the script printed** (stdout is buffered): the run ends with no
   output at all. When a call might crash, write to a file of your own and flush before each risky call, so the log
   shows where it died. (A syntax error shows only as "Exception while processing file: ... [message]".)
+  - **`os._exit(0)` loses it too** (2026-11-27): it skips the flush, so a probe that ends that way (to dodge the
+    GUI's exit handler, as `litelib.Pass.run` does) prints nothing at all. Write results to a file and flush.
+  - **"Exception while processing file: <path> [Unknown file: <path>]"** means the script isn't there: check the
+    path (a heredoc that wrote it may have been blocked), not the code.
 - **Notch a panel round what the overlap check finds** (lite-59): build the plain slab, list the parts it overlaps
   (`common().Volume`), and cut each one's box + clearance through the panel. Then no part is missed or hard-coded,
   but gate every hit with a predicate ("only in the latch band", "only the cable arms"): an unexpected hit fails
@@ -433,3 +437,170 @@ run catches this in minutes. A pass that adds bed parts should do the same. When
   For a fair before, export the old lite-N from main. lite-79's first "before" showed both parts already orange that way.
 - A part's colour in the FreeCAD file and in the renders can differ: the renders go by `colours.json` roles. lite-79's
   camera housing was dark grey in the file and white in the renders.
+
+## A pass that reshapes a part it has already moved must carry the move into the new shape (2026-11-25, lite-80)
+
+lite-80 moved the front uprights −3 in Y (by Placement), then re-drilled their gantry-joint holes from the shape it
+had read at the start, and assigned it back with `o.Shape = ...`. Assigning a shape sets the Placement from it (see
+"Assigning `o.Shape` also sets `o.Placement`"), so the uprights went back to their old Y and the dry run found 28
+new collisions with the gantry bars. Its box check passed because it compared against the *old* box. Fix: when a
+part is reshaped after a step has moved it, build the new shape from the moved one (or translate it by the move), and
+check its box against the box the plan expects, never "unchanged".
+
+## `Wire.makePipe` can segfault; sweep with `makePipeShell` (2026-11-25, lite-81)
+
+Sweeping a circle along a long approximated B-spline (a bowden route, ~400 points smoothed and fitted) with
+`path.makePipe(face)` crashed FreeCAD with SIGSEGV inside `BRepFill_Pipe::MakeShape`: the process dies, no exception,
+and a pass's `try` can't catch it (the log just stops after the last check). `path.makePipeShell([profile], True, True)`
+on the same path raises `Part.OCCError` instead, which a pass can catch and fall back from (lite-81 falls back to a
+chain of cylinders and spheres along the resampled points). If a headless run's log stops with no `FAILED` line, run
+it again with stdout kept: the crash trace names the OCC call.
+
+## A clip round two touching runs: fuse the bodies first, then cut every bore (2026-11-26, lite-81)
+
+- **Bore each sleeve for its own run, fuse the sleeves, and the walls sit inside the neighbour.** The PTFE tube and the
+  O2S cable touch, so the tube sleeve's 1.6 mm wall ran through the cable. Dry run 10 found 80–140 mm³ per clip.
+  Build it this way instead: fuse the outer cylinders into one body, fuse the bores, then `body.cut(bores)` once.
+- **Cutting the swept runs out of the clip fails silently.** `clip.cut(run_solid)` on the chain-of-cylinders runs left
+  two of the five clips unchanged, and dry run 11 still found the overlaps. Don't rely on a boolean with a sweep for a
+  part's shape.
+- **Many small spheres and cylinders fused into one part make OCC fail:** `multiFuse` then `cut` returned a Null shape
+  or an invalid solid on 3 of 5 tools. A straight 12 mm clip on a run with R > 50 sags only ~0.2 mm, so it needs no
+  curve. Keep a part's solid simple.
+- **Check one part fast before the full pass.** A probe that imports the pass (`LITE81_AS_LIB=1`), builds one bundle
+  and reports `common` volumes takes 45 s. A dry run takes ~40 min.
+
+## Replacing a Link by a solid copy: carry ShapeMaterial over too (2026-11-26, lite-81)
+
+lite-78's `unlink()` swapped five frame bars (App::Links made by `dupes.py`) for `Part::Feature` copies so they could be
+spliced longer. It copied the label and the colour (`ShapeAppearance`) but not `ShapeMaterial`, so the copies came out
+`Default`. Nothing failed: the pass's checks were all geometry. Three lites later the owner saw two frame bars render
+grey (the render's frame rule wants an aluminium material), and their density was gone from the mass numbers too.
+
+- When a pass replaces an object, copy everything that isn't geometry: `Label`, `ShapeMaterial`, the view's
+  `ShapeAppearance`/`Transparency`/`Visibility`, and its group.
+- Setting `ShapeMaterial` can repaint the part: save `ShapeAppearance` first and put it back (as `lite12_materials.py`).
+- A cheap guard: compare `part_index`'s `material` column before and after a pass (no label should turn `Default`).
+  lite-81 checks that every frame extrusion is aluminium.
+
+## makePipeShell: try Frenet off before giving up on a pipe (2026-11-26, lite-81)
+
+The dock lever's cable housing (#312) is a 700-point route that climbs and turns about 600 mm in 3D. On it,
+`Wire.makePipeShell([profile], True, True)` (Frenet on) throws `BRepOffsetAPI_MakePipeShell::MakeSolid`, and the
+pass fell back to a chain of 231 cylinders and spheres per housing. The same call with Frenet **off**
+(`makePipeShell([profile], True, False)`) makes one valid solid with the right volume. The pass's `sweep()` tries
+Frenet first and then, **for the housing only** (`frenet_off=True`), without it, before the chain.
+
+Not everywhere: with Frenet off for every run, the tubes and cables whose Frenet pipe failed became no-Frenet pipes
+instead of chains. Dry run 16 then found 8 overlaps (0.7-70 mm³) with the split clips, a sheave groove, an arm loop and a
+leg guide, all sized round the chain with 0.4-0.6 mm of clearance. Every overlap involved a no-Frenet pipe, and the tool
+whose runs were both chains had none. A fallback that changes a shape changes what the checks see: re-run every
+check, not only the one the fallback was for.
+
+Don't fuse the chain instead: `multiFuse` of those 231 pieces returned one valid solid of 4743 mm³ where the pipe is
+about 12300. It reported success and quietly lost most of the volume. Always check a fused result's volume against
+what it should be.
+
+## A long diagonal sweep's bounding box meets everything: filter on its spine (2026-11-26, lite-81)
+
+Dry run 13 of the lite-81 pass sat 5.5 h in its collision check with no output, and the parent process was at 10 cores. The
+dock lever's cable housings are 695 mm pipes running diagonally up and back, so each one's bounding box met thousands
+of parts it never comes near: 9346 pairs, each a full `common()`, some taking 60 s. Two fixes, both in the pass's
+`solid_overlaps()`:
+
+- Keep each pipe's spine (its points and radius) and skip a part whose box no spine point comes within r plus a margin
+  of (the spline's tolerance + half the sample step). That's conservative, and it cut 9346 pairs to 780.
+- Name each pair in `<log>.progress` before it starts, and log any pair over 20 s. A silent hour then becomes one line
+  naming the pair.
+
+Two more traps from the same runs: a common that is a zero-thickness sheet (a block screwed flush under a bar) can
+report a small non-zero volume, so treat a result under 0.01 mm thick as touching. And `common()` can throw "Null
+shape" on a pair that's 16 mm apart: fall back to `distToShape()` before calling it an overlap.
+
+## A section drawing: `Shape.slice` gives the cut outlines, no GUI or TechDraw needed (2026-11-27, lite-81)
+
+The dancer's hatched section drawing (`cad/render/dancer_section_fc.py` then `dancer_section.py`) cuts each part with
+`shape.slice(normal, d)`. It returns the closed wires where the plane meets the solid: one per loop, holes as their
+own wires. A plane that misses the part returns `[]` and doesn't throw. Map each wire's `discretize(Deflection=0.02)`
+points to the plane's 2D axes, write them to JSON, and draw in plain python: an even-odd fill puts the holes back.
+That beats TechDraw's section view here because it runs headless under `freecadcmd`, needs no model file (the pass's
+own builders give the parts), and the drawing step can be tested in CI against a saved export.
+
+## Run a worktree's pass with `VT350_REPO=$PWD`, or it logs into the main checkout (2026-11-27, lite-81)
+
+A pass finds its repo through `VT350_REPO`, defaulting to `~/Code/vt350`. Run from a git worktree without it, the pass
+imports `platform/` from the main checkout (whatever branch that has out) and writes its log and JSON there. The
+worktree's own `cad/data/logs/` keeps the old run's log, so reading it after the run shows the previous result: here
+the same timing to a tenth of a second gave it away, and the real run's one failure was only in the other checkout.
+Start every worktree run as `VT350_REPO=$PWD $APP freecadcmd $PWD/cad/passes/<pass>.py`.
+
+## Two 45-degree windows meeting at a wall can leave a floating corner: check with `floating.py` (2026-11-27, lite-81)
+
+A window with a 45-degree chevron top prints without support, but its top comes down to a corner (half its width
+below the peak) at each end. That corner must land on solid wall. In the dancer stacks, the plates' windows (chevrons
+in X) ended at the post, and the post had its own window there (a chevron in Y) between the tie rods. So in the middle
+plate's band the rung ended in a corner with air under it. Orca warned "It seems object rig_1 has floating regions",
+and the 45-degree support check didn't show it, because the faces were all at 45. Two overlapping chevrons are no fix
+either: their union leaves a V-notch tooth hanging from the ceiling. Give each band one window: there, the plates'
+chevron runs on through the post.
+
+`platform/freecad/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
+above the bed that is lower than everything it touches and has a downward face. Pits and hole floors don't count. Give
+it a shape's `tessellate(0.05)` or an STL (`stl_triangles`). The lite-81 pass checks every stack section with it, and
+the wear rig checks its STLs.
+
+## A slow sweep: trace the pairs before guessing which part is slow (2026-11-28, lite-81)
+
+lite-81's Z sweep timed out (1 h step limit on the lane; the "bed down" search had taken 3.5 min on lite-80). I first
+blamed the new dancer sheave halves (spline spokes) and gave each a sweep stand-in. The next lane run timed out the
+same way. A trace (each `_t_contact` pair's start and end, with both parts' boxes and face counts, written to a file by
+the workers) found the real cost in 15 minutes: the bed against the Bowden tubes and O2S cables, whose boxes now cover
+the bed's travel (see "Narrow each contact scan" below). Trace first, then fix.
+
+The stand-in pattern itself stays, as a tool for a part whose booleans are truly slow: in the pass, beside the part, a
+plain envelope (here an annulus) with `StandInFor` (renders draw the real part) and `SweepStandIn = True`;
+`sweep_toolhead.plan` excludes the real part and keeps the envelope, so the Z sweep and clashlib check the envelope.
+The pass checks that the envelope holds the part whole (`part.cut(envelope).Volume < 1e-3`), so any contact it
+reports comes no later than the real part's. Don't use a prism `common()` as a pre-filter: on a mesh-made solid
+([a]_Duct-4010-right) it came back empty where the real probe found a contact.
+
+
+## Sweep stand-ins for spline pipes: a cylinder chain; and a worker's caches never reach the parent (2026-11-28, lite-81)
+
+With the Z sweep fixed, lite-81's toolhead sweep still timed out on the lane (3.5 h; lite-80's took 1 h 45 min): every
+`common()` against the new Bowden and O2S pipes (`makePipeShell` along a B-spline) failed with `Null shape`, 1883
+times in the first 15 poses, and slowly. A failed boolean is also an unchecked pair. The pass now gives each run a
+sweep stand-in (`SweepStandIn`): its old kept pieces plus straight cylinders (radius r + 0.5) and joint spheres along
+the spline, each cylinder as long as the spline stays within 0.25 mm of its axis (62-68 per run). The pass checks
+that the spline, sampled every 0.25 mm, stays within 0.45 mm of the chain's axis.
+
+The first dry run "passed" with 0 cylinders: the pass builds the runs in litepool workers, and the splines were
+cached in a module dict there, which the parent never sees. The parent fell back to the real pipe and the check had
+nothing to fail on. Send what the parent needs back in the worker's return value, and make a check fail when the
+thing it checks is missing (`n > 0`), not only when it's wrong.
+## Narrow each contact scan to where the fixed part's mesh really is (2026-11-28, #312)
+
+`contact.window` works from bounding boxes. A long flexible run (a Bowden tube or a USB cable, a ~1000-face swept
+pipe) that drops from the gantry down to the bed's level has a box covering the bed's whole Z travel, so every bed
+part got a 20–60 mm scan against it in 0.5 mm steps, and each probe (a `common()` with that pipe) took 4–6 s. lite-81's
+runs drop to the dancers (Z ~230; lite-80's stayed above Z 380), and the Z sweep no longer finished in an hour.
+`litelib._t_contact` now narrows the scan first (`contact.narrow`): the Z range of the fixed part's tessellation
+triangles whose XY box meets the moving part's footprint bounds where any contact can be. It's found without a
+boolean, because a `common()` with a big box can come back empty on a mesh-made solid and so can't prove "clear".
+On lite-80 the Z sweep's results are identical to main's.
+Keep that cache small: the first version kept every triangle as a Python tuple at 0.05 mm, and `tessellate()` stores
+its mesh on the shape, which a worker keeps for its whole life. The lane's sweep pod was OOMKilled at 30 GiB within
+5 minutes. Now each worker tessellates a copy (the mesh goes with it), at 0.1 mm, keeps the triangles' boxes as numpy
+arrays, and drops the least recently used beyond 4 M triangles (~190 MB).
+
+## A compound's one bounding box hides its solids: box-test them one by one (2026-11-28, lite-81)
+
+lite-81's sweep stand-ins for the Bowden and O2S runs are compounds of about 130 cylinders and spheres, each about 3 m
+long. The toolhead sweep timed out at clashlib's 7200 s (lite-80's whole sweep took 6250 s). A one-pose probe timed every
+box-hit `common()`: 770 of 771 s went to pairs with a stand-in, and every one of them came back empty. The compound's
+single box covers half the printer, so every head and carriage part passed the box test.
+
+`clashlib` now keeps each solid's own box for a shape with more than `SOLIDS_SPLIT` solids. It runs `common()` only on
+the solids that meet the other part's box, and when none do, the pair counts as a box miss. That's exact (a solid whose box
+misses can't add volume) and generic. The same trap applies to any walker that box-tests a compound as one thing.
+Before adding a box prefilter, check how many solids the shape holds.

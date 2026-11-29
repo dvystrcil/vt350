@@ -103,5 +103,29 @@ class PeakRss(unittest.TestCase):
         self.assertEqual(r["stats"]["peak_rss_mb"]["worker_max"], None)
 
 
+class NearSolids(unittest.TestCase):
+    """A many-solid part (a sweep stand-in) is box-tested solid by solid: only the solids near the other part go to
+    common(), and none near is a box miss (lite-81: 770 of 771 s of a pose went to empty booleans on such chains)."""
+    CHAIN = [(10.0 * i, 0.0, 0.0, 10.0 * i + 10.0, 5.0, 5.0) for i in range(20)]   # 20 boxes along X, 0..200
+
+    def test_only_the_solids_under_the_other_box_are_kept(self):
+        self.assertEqual(clashlib.near_solids(self.CHAIN, (42.0, 1.0, 1.0, 48.0, 2.0, 2.0)), [4])
+
+    def test_a_box_across_a_joint_keeps_both_solids(self):
+        self.assertEqual(clashlib.near_solids(self.CHAIN, (55.0, 1.0, 1.0, 65.0, 2.0, 2.0)), [5, 6])
+
+    def test_touching_counts(self):
+        self.assertEqual(clashlib.near_solids(self.CHAIN, (200.0, 5.0, 5.0, 210.0, 9.0, 9.0)), [19])
+
+    def test_inside_the_whole_box_but_clear_of_every_solid_is_none(self):
+        # two solids at opposite corners: the other box sits in the gap between them, inside the whole box
+        chain = [(0.0, 0.0, 0.0, 10.0, 10.0, 10.0), (90.0, 90.0, 0.0, 100.0, 100.0, 10.0)]
+        self.assertEqual(clashlib.near_solids(chain, (40.0, 40.0, 2.0, 60.0, 60.0, 8.0)), [])
+
+    def test_the_shift_moves_the_solids_not_the_other_box(self):
+        self.assertEqual(clashlib.near_solids(self.CHAIN, (42.0, 1.0, 1.0, 48.0, 2.0, 2.0), (-20.0, 0.0, 0.0)), [6])
+        self.assertEqual(clashlib.near_solids(self.CHAIN, (42.0, 1.0, 1.0, 48.0, 2.0, 2.0), (0.0, 0.0, 10.0)), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
