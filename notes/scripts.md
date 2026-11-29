@@ -60,9 +60,9 @@ python3 cad/scripts/refresh.py 26 --from sweep   # start part-way
 python3 cad/scripts/refresh.py 26 --dry-run      # plan + which parts/printed copies would change
 ```
 
-- **What it runs, in order:** `part_index` (the model's box index and its companions', below; skipped if fresh) → `derive_stls` → `sync_printed` → `check_printed` → `orca_projects` (regenerates the print projects whose STLs changed, #217) → `sweep` → `print_area` → `test_print_area`.
+- **What it runs, in order:** `part_index` (the model's box index and its companions', below; skipped if fresh) → `derive_stls` → `sync_printed` → `check_printed` → `orca_projects` (regenerates the print projects whose STLs changed, #217) → `sweep` → `print_area` → `test_print_area` → `frame_fem` (the frame FEM on the model's part index, ~15 s, #322; needs ccx, below; `--no-fem` leaves it out). On the lane, `frame_fem` runs here in `--collect`, after the chain's part index is adopted. Like the other links it's reused when its inputs (the index's labels and boxes, its code, sections, masses, panels and printer.cfg) are unchanged.
 - **When a step fails:** it stops and prints `refresh: FAILED: step X …`, naming the log to read. A missing completion line also counts as a failure.
-- **On success:** it prints `refresh: OK` and a summary: STLs re-copied, reach vs the committed sweep, and print area. The summary is also saved to `cad/data/logs/refresh.log`.
+- **On success:** it prints `refresh: OK` and a summary: STLs re-copied, reach vs the committed sweep, print area, and the frame FEM's Y-rail movement and first frequency vs the committed `frame_fem.json`. The summary is also saved to `cad/data/logs/refresh.log`.
 - **On the batch lane (the default):** the chain runs the Z sweep first (~8 min), and its `z-guard` stops the chain when
   print height moved more than 5 mm from the committed `z_sweep.log`, before the 2 h toolhead sweep (#291). If the
   change is meant, add `--z-change-ok`. A step whose inputs match an earlier chain's succeeded step is reused (copied

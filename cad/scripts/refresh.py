@@ -32,6 +32,10 @@ Steps of --local, in order. It stops at the first failure and names the step and
                    boolean contact, with the documents the model's envelopes name (envelope_docs) -> cad/data/logs/z_sweep.log
   print_area       cad/studies/print_area.py -> cad/data/print-area.svg
   test_print_area  cad/studies/test_print_area.py
+  frame_fem        cad/studies/frame_fem.py (plain python + CalculiX ccx, ~15 s, #322): the frame's deflection and
+                   natural frequencies from the model's part index -> cad/data/frame_fem.json, its log and
+                   notes/reference/frame-fem.html. Needs ccx (CCX, notes/scripts.md); --no-fem leaves it out. On the
+                   lane it runs here in --collect, once the chain's part index is beside the model
 
 SKIPPING UNCHANGED LINKS (#324, --local): each step declares what it reads (inputs(): code, config, earlier logs, and the
 model's part index: labels and boxes, so a pass that only recolours or hides parts changes nothing a sweep sees). A step
@@ -72,7 +76,7 @@ THIS_REPO = "dvystrcil/vt350"
 TOOLS = {"part_index": "platform/freecad/part_index.py", "derive_stls": "cad/scripts/derive_stls.py",
          "check_printed": "platform/parts/check-printed.py", "orca_projects": "platform/parts/orca_projects.py", "sweep": "cad/studies/sweep_toolhead.py",
          "z_sweep": "cad/studies/z_sweep.py", "print_area": "cad/studies/print_area.py",
-         "test_print_area": "cad/studies/test_print_area.py"}
+         "test_print_area": "cad/studies/test_print_area.py", "frame_fem": "cad/studies/frame_fem.py"}
 # Code folders, searched after this file's own folder (where a gpu-batch pod stages everything flat).
 CODE_DIRS = ("cad/scripts", "cad/studies", "platform/freecad", "platform/chain")
 MANIFEST = "parts/printed/manifest.csv"
@@ -80,7 +84,11 @@ PRINTED = "parts/printed"
 SETS = "parts/slice/sets.json"                                      # the print sets for orca_projects (#217)
 SWEEP_LOG = "cad/data/logs/sweep_toolhead.log"
 Z_LOG = "cad/data/logs/z_sweep.log"
-ORDER = ["part_index", "derive_stls", "sync_printed", "check_printed", "orca_projects", "sweep", "z_sweep", "print_area", "test_print_area"]
+FEM_LOG = "cad/data/logs/frame_fem.log"
+FEM_JSON = "cad/data/frame_fem.json"
+FEM_DONE = r"(?m)frame_fem: OK$"
+ORDER = ["part_index", "derive_stls", "sync_printed", "check_printed", "orca_projects", "sweep", "z_sweep", "print_area",
+         "test_print_area", "frame_fem"]
 # The batch lane (homelab#2257): homelab's submit command and the laptop path of its NFS work share.
 SUBMIT = os.environ.get("VT350_GPU_BATCH_SUBMIT", "/home/dan/Code/homelab/bin/gpu-batch-submit.py")
 WORK_ROOT = os.environ.get("GPU_BATCH_WORK_ROOT", "/mnt/nfs/media/gpu-batch")
@@ -200,7 +208,7 @@ STUDY_CODE = ["cad/studies/*.py", "cad/scripts/*.py", "platform/freecad/*.py", "
 NOT_CODE = ["test_*", "refresh.py"]           # tests, and this driver, don't change a link's result
 DEPS = {"part_index": [], "derive_stls": [], "sync_printed": ["derive_stls"], "check_printed": ["sync_printed"],
         "orca_projects": ["sync_printed"], "sweep": ["part_index"], "z_sweep": ["part_index"],
-        "print_area": ["sweep", "z_sweep"], "test_print_area": ["print_area"]}
+        "print_area": ["sweep", "z_sweep"], "test_print_area": ["print_area"], "frame_fem": ["part_index"]}
 
 
 def inputs(n, root=REPO, models=MODELS_DIR):
@@ -226,6 +234,10 @@ def inputs(n, root=REPO, models=MODELS_DIR):
                                  "cad/data/front_reach_*.json"]},
         "test_print_area": {"files": [TOOLS["test_print_area"], TOOLS["print_area"], "cad/data/print-area.svg",
                                       SWEEP_LOG, Z_LOG]},
+        # the frame bars, plates and feet come from the index; the page borrows printer_dimensions' CSS
+        "frame_fem": {"files": [TOOLS["frame_fem"], "cad/studies/printer_dimensions.py", "platform/fem/*.py",
+                                "cad/data/extrusion_sections.json", "cad/data/frame_fem_*.json", "cad/klipper/printer.cfg"],
+                      "exclude": NOT_CODE, "indexes": [ix(model)]},
     }
 
 
@@ -294,8 +306,16 @@ def plan(n, root=REPO, app=APP, start=None, models=MODELS_DIR):
              log=os.path.join(logs, "refresh_print_area.out"), marker=r"printable [\d.]+ x [\d.]+ mm"),
         Step("test_print_area", cmd=[sys.executable, os.path.join(root, TOOLS["test_print_area"])],
              log=os.path.join(logs, "refresh_test_print_area.out"), marker=r"(?m)^Ran [1-9]\d* tests? in [\d.]+s\n\nOK$"),
+        fem_step(n, root, models),
     ]
     return steps[ORDER.index(start):] if start else steps
+
+
+def fem_step(n, root=REPO, models=MODELS_DIR):
+    logs = os.path.join(root, "cad", "data", "logs")
+    return Step("frame_fem", cmd=[sys.executable, os.path.join(root, TOOLS["frame_fem"]), str(n)],
+                env=dict(VT350_MODELS=models), log=os.path.join(logs, "refresh_frame_fem.out"),
+                marker=FEM_DONE, marker_in=os.path.join(root, FEM_LOG))
 
 
 def lane_plan(n, root=REPO, app=APP, models=MODELS_DIR, notify=None, submit=SUBMIT, z_change_ok=False, fresh=False):
@@ -361,13 +381,14 @@ def collect(n, cid, root=REPO, work_root=WORK_ROOT):
     return dict(copied=list(copies), index=index, printable=printable)
 
 
-def collect_plan(index, root=REPO, models=MODELS_DIR):
-    """After collect(): the chain's part index beside the models it describes (only onto the same bytes), and the
-    print-area test against the copied log and SVG."""
+def collect_plan(index, root=REPO, models=MODELS_DIR, n=None, fem=True):
+    """After collect(): the chain's part index beside the models it describes (only onto the same bytes), the
+    print-area test against the copied log and SVG, and (n given, fem) the frame FEM on that index."""
     logs = os.path.join(root, "cad", "data", "logs")
     adopt = Step("adopt_index", cmd=[sys.executable, os.path.join(root, TOOLS["part_index"]), "--adopt", "--models", models,
                                      *index], log=os.path.join(logs, "refresh_adopt_index.out"))
-    return [adopt] + [s for s in plan(0, root=root, models=models) if s.name == "test_print_area"]
+    return [adopt] + [s for s in plan(0, root=root, models=models) if s.name == "test_print_area"] \
+        + ([fem_step(n, root, models)] if fem and n is not None else [])
 
 
 def run(steps, cwd=REPO, root=REPO, on_step=None, gate=None):
@@ -414,7 +435,33 @@ def stl_lines(changed):
         [f"  {c['path']}: {c['old'][:12]} -> {c['new'][:12]}" for c in changed]
 
 
-def summary(changed, sweep_log, prev_sweep_log, area_line=None, index=None, z_log=None, prev_z_log=None):
+def fem_line(fem_json, prev_json=None):
+    """The chain summary's FEM line: the bare frame with rigid joints (and a panel set's, when the study has them)."""
+    def pick(text):
+        d = json.loads(text)
+        if "configs" in d:                              # with side panels (#331): the first is the bare frame
+            name, c = next(iter(d["configs"].items()))
+            cases = c["cases"]
+        else:
+            name, cases = "bare frame", d["cases"]
+        st = d["styles"][0]
+        g = lambda k: cases[k]["by_style"][st]
+        return name, st, g("accel_x_middle")["rails_max_along_um"], g("accel_y")["rails_max_along_um"], \
+            g("modes")["freq_hz"][0], d.get("model", "?")
+    name, st, x, y, f, model = pick(fem_json)
+    line = (f"frame FEM ({model}, {name}, {st} joints): Y rails {x:.2f} um (head in X), {y:.2f} um (gantry in Y), "
+            f"first mode {f:.1f} Hz")
+    try:
+        _, _, px, py, pf, pm = pick(prev_json) if prev_json else (None,) * 6
+    except (ValueError, KeyError, StopIteration):
+        px = None
+    if px is not None:
+        line += f" (was {px:.2f}, {py:.2f} um, {pf:.1f} Hz, {pm})"
+    return line
+
+
+def summary(changed, sweep_log, prev_sweep_log, area_line=None, index=None, z_log=None, prev_z_log=None,
+            fem_json=None, prev_fem_json=None):
     out = []
     if index:
         out.append("part index: " + ", ".join(f"{os.path.basename(m)[:-len('.FCStd')]} {st}" for m, st in index))
@@ -449,6 +496,8 @@ def summary(changed, sweep_log, prev_sweep_log, area_line=None, index=None, z_lo
         out.append(line)
     if area_line:
         out.append("print area: " + area_line)
+    if fem_json:
+        out.append(fem_line(fem_json, prev_fem_json))
     return "\n".join(out)
 
 
@@ -475,6 +524,7 @@ def parse_args(argv=None):
                          "by default a step whose inputs match its last successful run is reused (#324)")
     ap.add_argument("--from", dest="start", choices=ORDER, help="--local: start at this step")
     ap.add_argument("--dry-run", action="store_true", help="print the steps and what sync_printed would change")
+    ap.add_argument("--no-fem", action="store_true", help="leave out the frame FEM step (frame_fem, #322; needs ccx)")
     a = ap.parse_args(argv)
     if a.fresh and not a.local:
         ap.error("--fresh STEP needs --local (the lane's --fresh reruns its whole chain)")
@@ -491,6 +541,10 @@ def _show(steps):
         print(f"{s.name:16s} {' '.join(s.cmd) if s.cmd else 'sync_printed()'}  {s.env or ''}")
     for c in sync_printed(REPO, write=False):
         print(f"would re-copy {c['path']} ({c['old'][:12]} -> {c['new'][:12]})")
+
+
+def _read(rel):
+    return open(os.path.join(REPO, rel), encoding="utf-8").read()
 
 
 def _git_head(rel):
@@ -514,17 +568,18 @@ def main_collect(a):
     model = MODELS.format(a.lite)
     try:
         cid = a.collect or last_chain_id()
-        prev, prev_z = _git_head(SWEEP_LOG), _git_head(Z_LOG)
+        prev, prev_z, prev_fem = _git_head(SWEEP_LOG), _git_head(Z_LOG), _git_head(FEM_JSON)
         got = collect(a.lite, cid)
         print(f"collected chain {cid}: " + ", ".join(got["copied"]), flush=True)
-        steps = collect_plan(got["index"])
+        steps = collect_plan(got["index"], n=a.lite, fem=not a.no_fem)
         run(steps, on_step=lambda s: print(f"[{time.time() - t0:6.0f}s] {s.name}", flush=True))
     except StepError as e:
         print(f"refresh: FAILED: {e}"); return 1
     sweep = open(os.path.join(REPO, SWEEP_LOG), encoding="utf-8").read()
     z_log = open(os.path.join(REPO, Z_LOG), encoding="utf-8").read()
     area = f"vt350-lite-{a.lite}: printable {got['printable'][0]} x {got['printable'][1]} mm (chain {cid})"
-    s = summary(None, sweep, prev, area, _index_status([model] + companions(model)), z_log, prev_z)
+    fem = _read(FEM_JSON) if any(x.name == "frame_fem" for x in steps) else None
+    s = summary(None, sweep, prev, area, _index_status([model] + companions(model)), z_log, prev_z, fem, prev_fem)
     return _finish(s, ["collect " + cid] + [x.name for x in steps], t0)
 
 
@@ -555,7 +610,7 @@ def main(argv=None):
         return main_collect(a)
     if not a.local:
         return main_lane(a)
-    steps = plan(a.lite, start=a.start)
+    steps = [s for s in plan(a.lite, start=a.start) if not (a.no_fem and s.name == "frame_fem")]
     gate = Gate(a.lite, fresh=a.fresh)
     if a.dry_run:
         _show(steps)
@@ -563,7 +618,7 @@ def main(argv=None):
         return 0
     if any(s.name in ("part_index", "sweep", "z_sweep") for s in steps) and not os.path.isfile(MODELS.format(a.lite)):
         print(f"refresh: FAILED: no model {MODELS.format(a.lite)}"); return 1
-    prev, prev_z = _git_head(SWEEP_LOG), _git_head(Z_LOG)
+    prev, prev_z, prev_fem = _git_head(SWEEP_LOG), _git_head(Z_LOG), _git_head(FEM_JSON)
     t0 = time.time()
     try:
         run(steps, on_step=lambda s, v=None: print(f"[{time.time() - t0:6.0f}s] {s.name}{' (reused)' if v else ''}", flush=True),
@@ -578,7 +633,8 @@ def main(argv=None):
     if "print_area" in by and os.path.isfile(by["print_area"].log):
         area = open(by["print_area"].log, encoding="utf-8").read().strip().splitlines()[-1]
     index = _index_status(by["part_index"].env["VT350_INDEX_MODELS"].split(":")) if "part_index" in by else None
-    s = summary(changed or [], sweep, prev, area, index, z_log, prev_z) + "\nlinks:\n" + "\n".join("  " + x for x in gate.lines())
+    fem = _read(FEM_JSON) if "frame_fem" in by else None
+    s = summary(changed or [], sweep, prev, area, index, z_log, prev_z, fem, prev_fem) + "\nlinks:\n" + "\n".join("  " + x for x in gate.lines())
     return _finish(s, list(by), t0)
 
 

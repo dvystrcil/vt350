@@ -104,7 +104,7 @@ class Steps(unittest.TestCase):
     def test_plan_order_and_model(self):
         names = [s.name for s in rf.plan(26, root="/r", app="/app")]
         self.assertEqual(names, ["part_index", "derive_stls", "sync_printed", "check_printed", "orca_projects", "sweep", "z_sweep",
-                                 "print_area", "test_print_area"])
+                                 "print_area", "test_print_area", "frame_fem"])
         sweep = next(s for s in rf.plan(26, root="/r", app="/app") if s.name == "sweep")
         self.assertEqual(sweep.env["VT350_MODEL"], "/home/dan/Documents/VT350/vt350-lite-26.FCStd")
 
@@ -130,7 +130,14 @@ class Steps(unittest.TestCase):
 
     def test_from_step_skips_earlier_steps(self):
         names = [s.name for s in rf.plan(26, root="/r", app="/app", start="sweep")]
-        self.assertEqual(names, ["sweep", "z_sweep", "print_area", "test_print_area"])
+        self.assertEqual(names, ["sweep", "z_sweep", "print_area", "test_print_area", "frame_fem"])
+
+    def test_frame_fem_step_reads_the_models_folder_and_checks_its_own_log(self):     # #322
+        f = next(s for s in rf.plan(26, root="/r", app="/app", models="/m") if s.name == "frame_fem")
+        self.assertEqual(f.cmd, [sys.executable, "/r/cad/studies/frame_fem.py", "26"])
+        self.assertEqual(f.env["VT350_MODELS"], "/m")
+        self.assertEqual(f.marker_in, "/r/cad/data/logs/frame_fem.log")
+        self.assertEqual(rf.DEPS["frame_fem"], ["part_index"])
 
     def test_z_sweep_step_runs_headless_on_the_model_into_the_repo_log(self):        # #82
         z = next(s for s in rf.plan(26, root="/r", app="/app") if s.name == "z_sweep")
@@ -290,6 +297,36 @@ started chain vt350-refresh vt350-lite-35-20261114t170000-ab12
 CID = "vt350-lite-35-20261114t170000-ab12"
 
 
+class FemLine(unittest.TestCase):
+    """the chain summary's FEM line, from the study's JSON before and after #331 added the panel sets"""
+    ROOT = os.path.dirname(os.path.dirname(HERE))
+
+    @staticmethod
+    def cases(x, y, f):
+        return {"accel_x_middle": {"by_style": {"rigid": {"rails_max_along_um": x}}},
+                "accel_y": {"by_style": {"rigid": {"rails_max_along_um": y}}},
+                "modes": {"by_style": {"rigid": {"freq_hz": [f, f + 2]}}}}
+
+    def test_committed_json_reads(self):
+        line = rf.fem_line(open(os.path.join(self.ROOT, "cad/data/frame_fem.json"), encoding="utf-8").read())
+        self.assertRegex(line, r"^frame FEM \(vt350-lite-\d+, bare frame, rigid joints\): Y rails [\d.]+ um")
+
+    def test_panel_sets_read_the_bare_frame_and_compare(self):
+        import json
+        old = json.dumps({"model": "vt350-lite-80", "styles": ["rigid"], "cases": self.cases(1.5, 3.5, 27.0)})
+        new = json.dumps({"model": "vt350-lite-81", "styles": ["rigid"],
+                          "configs": {"bare frame": {"cases": self.cases(1.44, 3.4, 27.9)},
+                                      "aluminium": {"cases": self.cases(0.6, 0.1, 51.0)}}})
+        self.assertEqual(rf.fem_line(new, old),
+                         "frame FEM (vt350-lite-81, bare frame, rigid joints): Y rails 1.44 um (head in X), 3.40 um "
+                         "(gantry in Y), first mode 27.9 Hz (was 1.50, 3.50 um, 27.0 Hz, vt350-lite-80)")
+
+    def test_no_previous_json(self):
+        import json
+        new = json.dumps({"model": "m", "styles": ["rigid"], "cases": self.cases(1, 2, 3)})
+        self.assertNotIn("was", rf.fem_line(new, ""))
+
+
 class Lane(unittest.TestCase):
     """homelab#2257: the model-reading steps (part_index, sweep, z_sweep, print_area) run on the vt350-refresh
     batch-lane chain; the laptop keeps the steps whose output is committed (derive_stls's STLs: the lane's
@@ -445,6 +482,13 @@ class Collect(unittest.TestCase):
         self.assertEqual(steps[0].cmd, [sys.executable, "/r/platform/freecad/part_index.py", "--adopt", "--models", "/m",
                                         "/w/x.parts.json"])
 
+    def test_collect_plan_runs_the_frame_fem_on_the_adopted_index(self):     # #322: the lane's index, here
+        steps = rf.collect_plan(["/w/x.parts.json"], root="/r", models="/m", n=81)
+        self.assertEqual([s.name for s in steps], ["adopt_index", "test_print_area", "frame_fem"])
+        self.assertEqual(steps[-1].cmd[-1], "81")
+        self.assertEqual([s.name for s in rf.collect_plan(["/w/x.parts.json"], root="/r", models="/m", n=81, fem=False)],
+                         ["adopt_index", "test_print_area"])
+
 
 class Cli(unittest.TestCase):
     def run_cli(self, *argv):
@@ -464,6 +508,10 @@ class Cli(unittest.TestCase):
         # --from picks among the all-local steps; the lane run has its own fixed four
         self.assertIn("--local", self.parse_error("35", "--from", "sweep"))
         self.assertEqual(rf.parse_args(["35", "--local", "--from", "sweep"]).start, "sweep")
+
+    def test_no_fem_flag(self):                     # #322 AC2
+        self.assertTrue(rf.parse_args(["35", "--local", "--no-fem"]).no_fem)
+        self.assertFalse(rf.parse_args(["35"]).no_fem)
 
     def test_collect_and_local_are_exclusive(self):
         self.parse_error("35", "--local", "--collect", CID)
@@ -496,6 +544,10 @@ class ToolModules(unittest.TestCase):
 class MarkersMatchTheRealTools(unittest.TestCase):
     """the markers in plan() against the output of the real scripts, not a transcription of it"""
     ROOT = os.path.dirname(os.path.dirname(HERE))
+
+    def test_frame_fem_marker_matches_its_committed_log(self):
+        log = open(os.path.join(self.ROOT, "cad/data/logs/frame_fem.log"), encoding="utf-8").read()
+        self.assertRegex(log, next(s for s in rf.plan(26, root=self.ROOT, app="/app") if s.name == "frame_fem").marker)
 
     def marker_of(self, name):
         return next(s for s in rf.plan(26, root=self.ROOT, app="/app") if s.name == name).marker
