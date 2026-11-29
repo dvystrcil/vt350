@@ -246,7 +246,8 @@ def _link_length(mesh, a, b):
 
 def deck(mesh, profiles, material, style, case):
     """-> the .inp text. material: {"E", "nu", "rho"} (MPa, -, t/mm^3). style: {"name", "k_rot": N mm/rad or None}.
-    case: {"name", "kind": "static"|"frequency", "fixed": [node], "loads": [(node, dof 1..6, N or N mm)],
+    case: {"name", "kind": "static"|"frequency", "fixed": [node: clamped, or (node, first dof, last dof): e.g. (n, 1, 3)
+           pins it], "loads": [(node, dof 1..6, N or N mm)],
            "masses": [(node, t)], "accel": (ax, ay, az) mm/s^2, the masses' acceleration (static: each mass loads
            its node with -m a), "gravity": True (the bars' own weight), "modes": n (frequency)}."""
     E, nu, rho = material["E"], material["nu"], material["rho"]
@@ -299,7 +300,7 @@ def deck(mesh, profiles, material, style, case):
               "1, 0, 0" if name.endswith("_Z") else "0, 0, 1"]
     for k, (node, m) in enumerate(masses):
         L += [f"*MASS, ELSET=M{k}", f"{m:g}"]
-    L += ["*BOUNDARY"] + [f"{n}, 1, 6" for n in case["fixed"]]
+    L += ["*BOUNDARY"] + [f"{n}, 1, 6" if isinstance(n, int) else f"{n[0]}, {n[1]}, {n[2]}" for n in case["fixed"]]
     L += ["*STEP"]
     if case["kind"] == "static":
         L += ["*STATIC"]
@@ -308,15 +309,25 @@ def deck(mesh, profiles, material, style, case):
         if ax:                                          # d'Alembert: a mass m accelerating at a feels -m a
             for node, m in masses:
                 loads += [(node, d + 1, -m * ax[d]) for d in range(3) if ax[d]]
+        if case.get("gravity"):                         # U1 takes no body forces (ccx: "no body forces"):
+            loads += self_weight(mesh, profiles, material)   # each element's weight, half on each end node
         if loads:
             L += ["*CLOAD"] + [f"{n}, {d}, {v:.6g}" for n, d, v in loads]
-        if case.get("gravity"):
-            L += ["*DLOAD", "EBARS, GRAV, 9810., 0., 0., -1."]
         L += ["*NODE PRINT, NSET=NALL", "U"]
     else:
         L += ["*FREQUENCY", f"{case.get('modes', 6)}"]
     L += ["*END STEP"]
     return "\n".join(x for x in L if x != "") + "\n"
+
+
+def self_weight(mesh, profiles, material, g=9810.0):
+    """The bars' own weight as nodal loads (N, -Z): rho A L g per element, half on each end."""
+    out = {}
+    for a, b, i in mesh.elems:
+        w = material["rho"] * profiles[mesh.bars[i].profile]["A"] * math.dist(mesh.nodes[a - 1], mesh.nodes[b - 1]) * g
+        for n in (a, b):
+            out[n] = out.get(n, 0.0) + w / 2
+    return [(n, 3, -w) for n, w in sorted(out.items())]
 
 
 def read_dat(text):

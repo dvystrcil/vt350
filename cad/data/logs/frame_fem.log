@@ -1,0 +1,34 @@
+[   0.0s] lite-81: 28 frame bars (14.6 kg of extrusion), 62 touching joints, 2 plate joints, 4 feet; 720 nodes, 692 beam elements, 64 joint links
+[   0.0s] joint style: rigid
+[   0.1s]    accel_y          rails     3.40 um along the load (3.40 total), frame max 4.10 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 1.033 um/N
+[   0.1s]    accel_x_front    rails     1.59 um along the load (1.62 total), frame max 2.02 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 1.06 um/N
+[   0.2s]    accel_x_middle   rails     1.44 um along the load (1.44 total), frame max 1.45 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 0.96 um/N
+[   0.3s]    accel_x_rear     rails     1.34 um along the load (1.34 total), frame max 1.61 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 0.893 um/N
+[   0.3s]    gravity          rails     8.56 um along the load (9.90 total), frame max 12.17 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   0.4s]    lift             rails    10.76 um along the load (11.14 total), frame max 11.37 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   0.5s]    modes            27.9, 30.0, 44.7, 70.9, 82.5, 83.9 Hz
+[   0.5s] joint style: bolted, stiff (k_rot 1e7 N mm/rad, placeholder)
+[   0.6s]    accel_y          rails     5.64 um along the load (5.64 total), frame max 7.19 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 1.714 um/N
+[   0.7s]    accel_x_front    rails     3.40 um along the load (3.44 total), frame max 4.58 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 2.267 um/N
+[   0.7s]    accel_x_middle   rails     3.07 um along the load (3.07 total), frame max 3.47 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 2.047 um/N
+[   0.8s]    accel_x_rear     rails     3.32 um along the load (3.34 total), frame max 4.57 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 2.213 um/N
+[   0.8s]    gravity          rails    11.20 um along the load (15.10 total), frame max 24.27 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   0.9s]    lift             rails    17.11 um along the load (17.53 total), frame max 22.24 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   1.0s]    modes            19.1, 21.4, 28.6, 51.7, 63.8, 71.0 Hz
+[   1.0s] joint style: bolted, loose (k_rot 1e6 N mm/rad, placeholder)
+[   1.1s]    accel_y          rails    20.57 um along the load (20.61 total), frame max 29.08 um at 4040 (1)004 one piece X -520..140 (lite-53) at X -520; 6.25 um/N
+[   1.1s]    accel_x_front    rails    13.72 um along the load (13.82 total), frame max 20.26 um at 2020 e-box front outer upright, Z -50..690 (lite-47) at Z 690; 9.147 um/N
+[   1.2s]    accel_x_middle   rails    12.32 um along the load (12.32 total), frame max 17.47 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 8.213 um/N
+[   1.2s]    accel_x_rear     rails    14.35 um along the load (14.47 total), frame max 22.08 um at 2040 e-box rear outer upright, Y 480..520, Z -50..690 (lite-47) at Z 690; 9.567 um/N
+[   1.3s]    gravity          rails    16.05 um along the load (24.96 total), frame max 50.22 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   1.4s]    lift             rails    26.62 um along the load (27.47 total), frame max 45.39 um at 2020 dock bar (front; holds the 5 keyslot plates, #19) at X -252
+[   1.5s]    modes            8.9, 10.8, 14.8, 27.5, 42.9, 48.6 Hz
+[   1.5s] joint style difference, accel_y: rails 3.40 um rigid, 20.57 um loose (x6.0)
+[   1.5s] joint style difference, accel_x_front: rails 1.59 um rigid, 13.72 um loose (x8.6)
+[   1.5s] joint style difference, accel_x_middle: rails 1.44 um rigid, 12.32 um loose (x8.6)
+[   1.5s] joint style difference, accel_x_rear: rails 1.34 um rigid, 14.35 um loose (x10.7)
+[   1.5s] joint style difference, gravity: rails 8.56 um rigid, 16.05 um loose (x1.9)
+[   1.5s] joint style difference, lift: rails 10.76 um rigid, 26.62 um loose (x2.5)
+[   1.5s] joint style difference, modes: first mode 27.9 Hz rigid, 8.9 Hz loose
+[   1.6s] wrote cad/data/frame_fem.json, notes/reference/frame-fem.html
+[   1.6s] frame_fem: OK

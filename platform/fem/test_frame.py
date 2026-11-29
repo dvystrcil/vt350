@@ -145,6 +145,22 @@ class Deck(unittest.TestCase):
         i = inp.splitlines().index("*BEAM SECTION, ELSET=B0, MATERIAL=FRAME, SECTION=GENERAL")
         self.assertEqual(inp.splitlines()[i + 1:i + 3], ["324, 51300, 0., 13580, 6000", "0, 0, 1"])
 
+    def test_self_weight_is_the_bars_mass(self):
+        bars = F.bars_from_index(cantilever(), PROF); m = F.Mesh(bars, [])
+        w = F.self_weight(m, PROF, AL)
+        L = sum(b.hi - b.lo for b in bars)
+        self.assertAlmostEqual(-sum(v for _, _, v in w), AL["rho"] * PROF["2040"]["A"] * L * 9810.0, places=9)
+        inp = F.deck(m, PROF, AL, {"name": "rigid", "k_rot": None},
+                     {"name": "g", "kind": "static", "fixed": [1], "gravity": True})
+        self.assertNotIn("GRAV", inp)
+
+    def test_fixed_node_clamped_or_pinned(self):
+        bars = F.bars_from_index(cantilever(), PROF); m = F.Mesh(bars, [])
+        inp = F.deck(m, PROF, AL, {"name": "rigid", "k_rot": None},
+                     {"name": "t", "kind": "static", "fixed": [1, (2, 1, 3)], "loads": []})
+        b = inp.split("*BOUNDARY\n")[1].splitlines()
+        self.assertEqual(b[:2], ["1, 1, 6", "2, 1, 3"])
+
     def test_inertial_load_opposes_the_acceleration(self):
         bars = F.bars_from_index(cantilever(), PROF)
         m = F.Mesh(bars, [])
@@ -197,6 +213,16 @@ class Solver(unittest.TestCase if CCX else object):     # defined only with CCX:
         f = lambda I: 1.875 ** 2 / (2 * math.pi * 500 ** 2) * math.sqrt(AL["E"] * I / (AL["rho"] * 324))
         for got, want in zip(r["freq_hz"], (f(1.358e4), f(5.13e4))):
             self.assertAlmostEqual(got / want, 1, delta=0.01)
+
+    def test_cantilever_own_weight(self):
+        ix = cantilever(); bars = F.bars_from_index(ix, PROF)
+        m = F.Mesh(bars, [])
+        r = F.run(F.deck(m, PROF, AL, {"name": "rigid", "k_rot": None},
+                         {"name": "own", "kind": "static", "fixed": [m.at(0, bars[0].lo)], "gravity": True}),
+                  self._tmp.name, CCX, "own")
+        L = bars[0].hi - bars[0].lo; q = AL["rho"] * PROF["2040"]["A"] * 9810.0
+        want = q * L ** 4 / (8 * AL["E"] * PROF["2040"]["Iw"])
+        self.assertAlmostEqual(-r["u"][m.at(0, bars[0].hi)][2] / want, 1.0, delta=0.02)
 
     def test_spring_joint_adds_m_over_k(self):
         k, w = 2e6, 9.81
