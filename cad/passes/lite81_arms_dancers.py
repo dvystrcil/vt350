@@ -547,6 +547,44 @@ def near_spine(s, box):
     return any(x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1 for x, y, z in pts)
 
 
+CURVES = {}                                   # a pipe's box key -> (its spline, r): see run_envelope()
+ENV_TOL, ENV_PAD = 0.25, 0.5                  # the chain's axis within ENV_TOL of the spline; its radius r + ENV_PAD
+
+
+def run_envelope(s, sm=None, r=None):
+    """The sweeps' stand-in for a pipe from sweep(): straight cylinders (radius r + ENV_PAD) and joint spheres along
+    its spline, each cylinder as long as the spline stays within ENV_TOL of its axis. Booleans against lite-81's
+    spline pipes fail ('Null shape') and are slow: the toolhead sweep timed out on the lane (2026-11-28) with 1883
+    errors on them. -> (envelope, worst distance from the spline to the axis, n cylinders); a chain from sweep() is
+    returned as it is. sm, r: the pipe's smoothed points and radius (as sweep() fitted them), for a pipe built in a
+    worker process, whose CURVES the parent doesn't have."""
+    import numpy as np
+    cv = CURVES.get(_bkey(s))
+    if cv is None and sm is not None:
+        c = Part.BSplineCurve(); c.approximate(Points=[V(*q) for q in sm], DegMin=3, DegMax=3, Tolerance=0.2)
+        cv = (c, r)
+    if cv is None: return s, 0.0, 0
+    c, r = cv
+    e = c.toShape()
+    P = np.array([(q.x, q.y, q.z) for q in e.discretize(Distance=1.0)])
+    def dseg(Q, a, b):                              # distances of points Q to the segment a-b
+        ab = b - a; L2 = float(ab @ ab)
+        t = np.clip(((Q - a) @ ab) / L2, 0.0, 1.0) if L2 > 0 else np.zeros(len(Q))
+        return np.linalg.norm(Q - (a + t[:, None] * ab), axis=1)
+    keep, i = [0], 0
+    while i < len(P) - 1:
+        j = i + 1
+        while j + 1 < len(P) and dseg(P[i + 1:j + 2], P[i], P[j + 1]).max() <= ENV_TOL: j += 1
+        keep.append(j); i = j
+    A = P[keep]
+    D = np.array([(q.x, q.y, q.z) for q in e.discretize(Distance=0.25)])
+    worst = float(np.min(np.stack([dseg(D, A[k], A[k + 1]) for k in range(len(A) - 1)]), axis=0).max())
+    R = r + ENV_PAD
+    segs = [Part.makeCylinder(R, float(np.linalg.norm(b - a)), V(*a), unit(V(*(b - a)))) for a, b in zip(A[:-1], A[1:])]
+    balls = [Part.makeSphere(R, V(*q)) for q in A]
+    return Part.makeCompound(segs + balls), worst, len(segs)
+
+
 def sweep(pts, r, t0=None, t1=None, frenet_off=False):
     """A round run of radius r along pts: a pipe along the smoothed points' spline; if OCC can't make that solid,
     a chain of cylinders and spheres along them. -> (shape, length, how)"""
@@ -562,7 +600,7 @@ def sweep(pts, r, t0=None, t1=None, frenet_off=False):
             prof = Part.Wire([Part.makeCircle(r, e0.valueAt(e0.FirstParameter), e0.tangentAt(e0.FirstParameter))])
             s = path.makePipeShell([prof], True, frenet)   # never Wire.makePipe: it segfaults on these (LESSONS.md)
             if s.isValid() and s.Volume > 0.9 * math.pi * r * r * length:
-                SPINES[_bkey(s)] = spine
+                SPINES[_bkey(s)] = spine; CURVES[_bkey(s)] = (c, r)
                 return s, length, "pipe" if frenet else "pipe (no Frenet)"
         except Exception:
             # lint-allow-silent: the next mode, then the chain below, is the fallback; the caller logs which ("how")
@@ -628,7 +666,9 @@ def bundle(t, tube_top, cable_top, inlet, inlet_dir):
     clip = clip_at(tan[j], [(toff[j], TUBE_R), (pts[j] + n[j] * CABLE_OFF, CABLE_R)])
     return c, t_, clip, dict(split_z=round(pts[split].z, 1), split_y=round(pts[split].y, 1), branch_r=round(R, 1),
                              clip_at=tuple(round(x, 1) for x in pts[j]), n_pts=len(pts), cable_len=round(lc),
-                             tube_len=round(lt), how=(hc, ht))
+                             tube_len=round(lt), how=(hc, ht),
+                             spines=dict(cable=([(q.x, q.y, q.z) for q in resample(chaikin(cab))], CABLE_R),
+                                         tube=([(q.x, q.y, q.z) for q in resample(chaikin(tub))], TUBE_R)))
 
 
 def slot_arm(s, t, x, hinge, loop):
@@ -907,7 +947,7 @@ def main(p):
     p.check(total < 1150, f"printed volume {total:.0f} cm3, under 1150 (905 + the chevron rungs + the post's band; "
             f"the first draft 1810)")
     # ---- the bundles: new runs from the ceiling to the head, the old pieces above the roof / outside / in the head kept
-    runs, routes = {}, {}
+    runs, routes, pieces = {}, {}, {}
     for t in range(5):
         ot, oc = m.shapes[tubes[t].Name], m.shapes[cables[t].Name]
         tube_top = centre_at(ot, CEIL, lambda c: c.y > 300)
@@ -929,7 +969,8 @@ def main(p):
         kc = keep_of(oc, [(-big, big, -big, big, CEIL, big), (-big, big, 505.0, big, -big, big),
                           (-big, big, -big, 0.0, -big, LOCK_TOP)])
         runs[t] = (Part.makeCompound(kt + [new_t]), Part.makeCompound(kc + [new_c]))
-        routes[t] = dict(r, tube_top=tuple(round(x, 2) for x in tube_top), cable_top=tuple(round(x, 2) for x in cable_top),
+        pieces[t] = (kt, new_t, kc, new_c, r.get("spines", {}))
+        routes[t] = dict({k: v for k, v in r.items() if k != "spines"}, tube_top=tuple(round(x, 2) for x in tube_top), cable_top=tuple(round(x, 2) for x in cable_top),
                          )
         p.log(f"   T{t}: route {r['n_pts']} points, tube splits at Y {r['split_y']} Z {r['split_z']}, branch R {r['branch_r']}, clip at {r['clip_at']} ({r['how']}); new in-chamber tube ~{routes[t]['tube_len']:.0f}"
               f" mm, cable ~{routes[t]['cable_len']:.0f} mm; kept {len(kt)} tube / {len(kc)} cable pieces")
@@ -1012,6 +1053,19 @@ def main(p):
             o = doc.addObject("Part::Feature", "AD81_sheave" + str(t) + ab + "_sweep"); grp.addObject(o)
             o.Placement = FreeCAD.Placement(); o.Shape = l78.to_local(o, ring)
             o.Label = f"Sweep stand-in for Dancer sheave T{t} half {'12'['ab'.index(ab)]}/2 (annulus R {SHEAVE_R:.1f}) [lite-81, #312]"
+            o.addProperty("App::PropertyString", "StandInFor", "StandIn", "the real part this stands in for")
+            o.StandInFor = real.Name
+            o.addProperty("App::PropertyBool", "SweepStandIn", "StandIn", "the sweeps check this instead of the real part")
+            o.SweepStandIn = True
+            o.Visibility = False
+    for t, (kt, new_t, kc, new_c, sp) in pieces.items():        # the runs' sweep stand-ins (owner 2026-11-28)
+        for kind, real, kept, new in (("tube", tubes[t], kt, new_t), ("cable", cables[t], kc, new_c)):
+            env, worst, n = run_envelope(new, *sp.get(kind, (None, None)))
+            p.check(n > 0 and worst <= ENV_PAD - 0.05, f"T{t} {kind}: its sweep stand-in holds the new run ({n} cylinders, the "
+                    f"spline within {worst:.3f} mm of their axis, radius + {ENV_PAD})")
+            o = doc.addObject("Part::Feature", f"AD81_{kind}{t}_sweep"); grp.addObject(o)
+            o.Placement = FreeCAD.Placement(); o.Shape = l78.to_local(o, Part.makeCompound(kept + [env]))
+            o.Label = f"Sweep stand-in for {real.Label} (cylinder chain, radius + {ENV_PAD}) [lite-81, #312]"
             o.addProperty("App::PropertyString", "StandInFor", "StandIn", "the real part this stands in for")
             o.StandInFor = real.Name
             o.addProperty("App::PropertyBool", "SweepStandIn", "StandIn", "the sweeps check this instead of the real part")

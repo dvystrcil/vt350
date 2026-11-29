@@ -143,6 +143,8 @@ def plan(out):
     # a part with a sweep stand-in (SweepStandIn, lite-81's sheave halves: their spline spokes stalled the booleans) is
     # checked as that stand-in, an envelope around it: the real part is excluded, the stand-in stays in
     swept = sorted({getattr(o, "StandInFor", "") for o in doc.Objects if getattr(o, "SweepStandIn", False)} - {""})
+    # a carried head's own tube is left out of its checks by name: when the tube has a sweep stand-in, that's the one
+    sweep_of = {o.StandInFor: o.Name for o in doc.Objects if getattr(o, "SweepStandIn", False) and getattr(o, "StandInFor", "")}
     if swept: notes.append(f"{len(swept)} parts checked as their sweep stand-ins (SweepStandIn)")
     exclude = sorted(set([o.Name for o in leaves if P[o.Name] & EXCLUDE_PATHS] + dock_copies + swept))
     bed = [o.Name for o in leaves if rides_with_bed(P[o.Name], o.Label)]
@@ -267,7 +269,7 @@ def plan(out):
             if o.Name not in ex:
                 b = bb(o); boxes[o.Name] = [b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax]
     json.dump(dict(carried=carried, boxes=boxes, bed=bed, gantry=gantry, belt=belts, carriage=carriage, heads=heads, tool=tool, exclude=exclude, dock_copies=dock_copies,
-                   tubes={h: t.Name for h, t in tubes.items()}, poses=poses, meta=meta, notes=notes, labels=lab),
+                   tubes={h: sweep_of.get(t.Name, t.Name) for h, t in tubes.items()}, poses=poses, meta=meta, notes=notes, labels=lab),
               open(out, "w"))
 
 

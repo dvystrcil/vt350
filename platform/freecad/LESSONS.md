@@ -564,6 +564,20 @@ The pass checks that the envelope holds the part whole (`part.cut(envelope).Volu
 reports comes no later than the real part's. Don't use a prism `common()` as a pre-filter: on a mesh-made solid
 ([a]_Duct-4010-right) it came back empty where the real probe found a contact.
 
+
+## Sweep stand-ins for spline pipes: a cylinder chain; and a worker's caches never reach the parent (2026-11-28, lite-81)
+
+With the Z sweep fixed, lite-81's toolhead sweep still timed out on the lane (3.5 h; lite-80's took 1 h 45 min): every
+`common()` against the new Bowden and O2S pipes (`makePipeShell` along a B-spline) failed with `Null shape`, 1883
+times in the first 15 poses, and slowly. A failed boolean is also an unchecked pair. The pass now gives each run a
+sweep stand-in (`SweepStandIn`): its old kept pieces plus straight cylinders (radius r + 0.5) and joint spheres along
+the spline, each cylinder as long as the spline stays within 0.25 mm of its axis (62-68 per run). The pass checks
+that the spline, sampled every 0.25 mm, stays within 0.45 mm of the chain's axis.
+
+The first dry run "passed" with 0 cylinders: the pass builds the runs in litepool workers, and the splines were
+cached in a module dict there, which the parent never sees. The parent fell back to the real pipe and the check had
+nothing to fail on. Send what the parent needs back in the worker's return value, and make a check fail when the
+thing it checks is missing (`n > 0`), not only when it's wrong.
 ## Narrow each contact scan to where the fixed part's mesh really is (2026-11-28, #312)
 
 `contact.window` works from bounding boxes. A long flexible run (a Bowden tube or a USB cable, a ~1000-face swept
