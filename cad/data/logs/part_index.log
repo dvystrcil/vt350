@@ -1,6 +1,4 @@
-[    2.0s] opened /work/vt350-lite-84-20261130t153639-7f8b-sweep/in/vt350-lite-84.FCStd
-[   23.2s] written /work/vt350-lite-84-20261130t153639-7f8b-sweep/in/vt350-lite-84.parts.json  1603 parts, headless boxes in 21.1 s, 665325 bytes
-[   24.0s] opened /work/vt350-lite-84-20261130t153639-7f8b-sweep/in/vt350-ebox-6.FCStd
-[   27.1s] written /work/vt350-lite-84-20261130t153639-7f8b-sweep/in/vt350-ebox-6.parts.json  130 parts, headless boxes in 3.08 s, 49767 bytes
-[   27.2s] part_index: done (2 models)
-[   27.3s] litepool: peak RSS: workers max 1783 MB, sum 7132 MB; parent 1792 MB
+[    2.0s] opened /work/vt350-lite-85-20261130t204739-51f0-sweep/in/vt350-lite-85.FCStd
+[   23.2s] written /work/vt350-lite-85-20261130t204739-51f0-sweep/in/vt350-lite-85.parts.json  1817 parts, headless boxes in 21.06 s, 746319 bytes
+[   23.4s] part_index: done (1 models)
+[   23.5s] litepool: peak RSS: workers max 1801 MB, sum 7204 MB; parent 1810 MB
