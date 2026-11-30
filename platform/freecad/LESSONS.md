@@ -628,3 +628,27 @@ Keep a plate's outline clear of what stands on it before chamfering.
 `on_face` keeps a face only if the face's own centre of mass is inside it. For a U-shaped bottom face (the Hexa
 holder: a plate plus two arm beams on one plane), the centre of mass falls in the gap, so it finds no face and the check
 fails on a good part. For a part like that, check the faces at that Z yourself: exactly one face, with the area you expect.
+
+## A rim fillet runs on along tangent blends (2026-11-29, lite-83)
+
+The Hexa holder's plate rim (R 1.95, the edges of the plate's back face) was filleted *after* the R 2 blends where the
+arms' beams meet the plate and the feet. `makeFillet` rounds the whole tangent chain an edge belongs to, so that one
+call also rounded the beams' top edges and the feet's front rims. Two later steps meant for those edges then failed
+with "There are no suitable edges for chamfer or fillet": the edges they picked were already the seams of fillets.
+Before adding a rounding step, list the faces (`Surface` type and box) to see what an earlier fillet already did.
+Pick edges by plane and position (as LESSONS says above), and expect a blend to carry the next rim fillet along with it.
+
+## A diamond boss meets its plate square (2026-11-29, lite-83)
+
+A boss whose section is a diamond (45 degree faces, so it prints standing) is still a prism standing *out of* the
+plate: its faces meet the plate at 90 degrees, an unblended inside corner. Blend it like any other web (lite-83: R 1,
+the edges on the plate's face round each boss). A pass can catch these with a check over every straight edge where
+two planes meet: report the angle between their normals (`acos |n1·n2|`) and flag 60 degrees or more. Chamfers and
+tapers come out at 45 degrees; a 90 degree edge left anywhere is a miss.
+
+## Booleans against a compound of overlapping solids can return a null shape (2026-11-29, lite-83)
+
+`Pass.no_overlap` of the cast holder against an O2S cable (lite-82 stores each one as a compound of its kept run and
+its new tail, and those overlap) logged "boolean failed: Null shape" and counted the cable as a hit. The cable was
+9.6 mm away. For such a compound, check `distToShape` instead (or cut it one solid at a time, as in the entry above on
+cutting such a compound).

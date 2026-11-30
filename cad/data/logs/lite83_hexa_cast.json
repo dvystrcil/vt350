@@ -1,0 +1,23 @@
+{
+ "holder": {
+  "volume_mm3": 69356,
+  "lite82_volume_mm3": 64175,
+  "arm_w": 14.0,
+  "box": [
+   -339.56,
+   -184.56,
+   520.0,
+   589.15,
+   632.0,
+   690.0
+  ],
+  "steps": [
+   "inside blends R2",
+   "feet's backs: 0.5 chamfer",
+   "plate front rim",
+   "plate back rim (on round the beams and feet)",
+   "bosses blended R1 into the plate"
+  ]
+ },
+ "src": "vt350-lite-82.FCStd"
+}
