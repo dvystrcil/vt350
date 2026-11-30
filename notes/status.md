@@ -39,7 +39,7 @@ See [What this printer will be](../README.md#what-this-printer-will-be) in the R
 
 | Issue | Question |
 |---|---|
-| #4 | Panel material (polycarbonate vs aluminium/ACM; acrylic is marginal at the 70 °C peak) |
+| #4 | Panel material: **the structural sides (left, right, back) are settled, 5 mm 5052 aluminium** (owner 2026-11-29, #331; supplier and price still to source). Still open: the roof, the e-box panels and the clear door windows (polycarbonate vs acrylic; acrylic is marginal at the 70 °C peak) |
 | #5 | **Side pack vs DOOMCube-style top pack** for the electronics; fan model and how the 70 °C peak is bounded at the ceiling (stock NF-A14 is rated to exactly 70 °C) |
 | #3 | Bowden + USB routing through the new headroom, and where they exit |
 | #11 | 2WD vs AWD: the model mixes both |

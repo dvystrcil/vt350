@@ -171,9 +171,9 @@ To decide before buying this round:
 
 - T-nuts for panels, wiring and anything else on the frame (#14)
 - 24 V COB LED strip, warm white, + channel (#14)
-- Left side panel, 3 mm, 613 x 740 (#14)
-- Right side panel, 3 mm, 613 x 660 (#14)
-- Back panel, 3 mm, 482 x 675 (#14)
+- Left side panel, 5 mm 5052 aluminium, 613 x 740 (3 mm model size) (#14)
+- Right side panel, 5 mm 5052 aluminium, 613 x 660 (3 mm model size) (#14)
+- Back panel, 5 mm 5052 aluminium, 482 x 675 (3 mm model size) (#14)
 - Roof panel, 3 mm, 550 x 627 (#14)
 - E-box top panel, 3 mm, 130 x 627 (#14)
 - E-box rear panel, 3 mm, 116 x 740 (#14)
