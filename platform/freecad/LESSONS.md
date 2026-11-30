@@ -666,3 +666,13 @@ leave out small rounds. Ignore slivers under about 0.25 mm2. Test the check on t
 before trusting it: the first version excluded the boss's R 1 round as if it were a hole, and passed the bad part.
 Where the rib's round front meets the diamond, `makeFillet` failed at R 1 and R 0.5. That seam stays unblended
 (it sits behind the board).
+
+## A deleted object can't be read, even for its Name (2026-11-29, lite-84)
+
+lite-84 removed the five duct stand-ins with `doc.removeObject(o.Name)` and then checked they were gone with
+`{o.Name for o in standins}`. The Python wrappers outlive the objects, but any attribute read raises
+`ReferenceError: Cannot access attribute 'Name' of deleted object`. The pass had run 22 minutes to get there (the
+chamfers on 41 pieces), all its checks before the edit green. Take the names you need (`names = {o.Name for o in
+objs}`) before removing anything, and use only those afterwards. When a pass spends that long building shapes before
+it edits the model, cache them: lite-84's `LITE84_CACHE=<dir>` writes each piece as a BREP under a key of the
+builder's source and its inputs, so the next dry run or GUI save reuses them.

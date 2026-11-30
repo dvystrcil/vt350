@@ -1,0 +1,138 @@
+[    0.8s] opened /home/dan/Documents/VT350/vt350-ebox-5.FCStd
+[    1.9s] ok   ebox-5: the 5 duct stand-ins (5), nothing uses them ([])
+[    1.9s] ok   the stand-ins share one container (E-box layout, concept C on the inner frame (lite-54))
+[    2.2s] ok   the study's builder: no problem ([])
+[    2.2s] ok   41 pieces (want 41: 13 bodies, 13 covers, 15 hangers)
+[    2.3s] ok   Duct body, front trunk 1/3: one valid solid (1)
+[    2.3s] ok   Duct body, front trunk 1/3: footprint 21.2 x 164.9 in the 220 x 220 bed, 5.0 margin
+[    2.3s] ok   Duct body, front trunk 1/3: inside its stand-in's box
+[    2.3s] ok   Duct cover, front trunk 1/3: one valid solid (1)
+[    2.3s] ok   Duct cover, front trunk 1/3: footprint 24.0 x 164.9 in the 220 x 220 bed, 5.0 margin
+[    2.3s] ok   Duct cover, front trunk 1/3: inside its stand-in's box
+[    2.4s] ok   Duct body, front trunk 2/3: one valid solid (1)
+[    2.4s] ok   Duct body, front trunk 2/3: footprint 21.2 x 194.8 in the 220 x 220 bed, 5.0 margin
+[    2.4s] ok   Duct body, front trunk 2/3: inside its stand-in's box
+[    2.4s] ok   Duct cover, front trunk 2/3: one valid solid (1)
+[    2.4s] ok   Duct cover, front trunk 2/3: footprint 24.0 x 194.8 in the 220 x 220 bed, 5.0 margin
+[    2.4s] ok   Duct cover, front trunk 2/3: inside its stand-in's box
+[    2.5s] ok   Duct body, front trunk 3/3: one valid solid (1)
+[    2.5s] ok   Duct body, front trunk 3/3: footprint 21.2 x 190.9 in the 220 x 220 bed, 5.0 margin
+[    2.5s] ok   Duct body, front trunk 3/3: inside its stand-in's box
+[    2.5s] ok   Duct cover, front trunk 3/3: one valid solid (1)
+[    2.5s] ok   Duct cover, front trunk 3/3: footprint 24.0 x 190.9 in the 220 x 220 bed, 5.0 margin
+[    2.5s] ok   Duct cover, front trunk 3/3: inside its stand-in's box
+[    2.6s] ok   Duct body, rear trunk 1/3: one valid solid (1)
+[    2.6s] ok   Duct body, rear trunk 1/3: footprint 31.2 x 164.9 in the 220 x 220 bed, 5.0 margin
+[    2.6s] ok   Duct body, rear trunk 1/3: inside its stand-in's box
+[    2.6s] ok   Duct cover, rear trunk 1/3: one valid solid (1)
+[    2.6s] ok   Duct cover, rear trunk 1/3: footprint 34.0 x 164.9 in the 220 x 220 bed, 5.0 margin
+[    2.6s] ok   Duct cover, rear trunk 1/3: inside its stand-in's box
+[    2.7s] ok   Duct body, rear trunk 2/3: one valid solid (1)
+[    2.7s] ok   Duct body, rear trunk 2/3: footprint 31.2 x 194.8 in the 220 x 220 bed, 5.0 margin
+[    2.7s] ok   Duct body, rear trunk 2/3: inside its stand-in's box
+[    2.7s] ok   Duct cover, rear trunk 2/3: one valid solid (1)
+[    2.7s] ok   Duct cover, rear trunk 2/3: footprint 34.0 x 194.8 in the 220 x 220 bed, 5.0 margin
+[    2.7s] ok   Duct cover, rear trunk 2/3: inside its stand-in's box
+[    2.8s] ok   Duct body, rear trunk 3/3: one valid solid (1)
+[    2.8s] ok   Duct body, rear trunk 3/3: footprint 31.2 x 190.9 in the 220 x 220 bed, 5.0 margin
+[    2.8s] ok   Duct body, rear trunk 3/3: inside its stand-in's box
+[    2.8s] ok   Duct cover, rear trunk 3/3: one valid solid (1)
+[    2.8s] ok   Duct cover, rear trunk 3/3: footprint 34.0 x 190.9 in the 220 x 220 bed, 5.0 margin
+[    2.8s] ok   Duct cover, rear trunk 3/3: inside its stand-in's box
+[    2.9s] ok   Duct body, duct 1 1/3: one valid solid (1)
+[    2.9s] ok   Duct body, duct 1 1/3: footprint 37.2 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    2.9s] ok   Duct body, duct 1 1/3: inside its stand-in's box
+[    2.9s] ok   Duct cover, duct 1 1/3: one valid solid (1)
+[    3.0s] ok   Duct cover, duct 1 1/3: footprint 40.0 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    3.0s] ok   Duct cover, duct 1 1/3: inside its stand-in's box
+[    3.0s] ok   Duct body, duct 1 2/3: one valid solid (1)
+[    3.0s] ok   Duct body, duct 1 2/3: footprint 37.2 x 159.8 in the 220 x 220 bed, 5.0 margin
+[    3.0s] ok   Duct body, duct 1 2/3: inside its stand-in's box
+[    3.0s] ok   Duct cover, duct 1 2/3: one valid solid (1)
+[    3.0s] ok   Duct cover, duct 1 2/3: footprint 40.0 x 159.8 in the 220 x 220 bed, 5.0 margin
+[    3.0s] ok   Duct cover, duct 1 2/3: inside its stand-in's box
+[    3.1s] ok   Duct body, duct 1 3/3: one valid solid (1)
+[    3.1s] ok   Duct body, duct 1 3/3: footprint 37.2 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    3.1s] ok   Duct body, duct 1 3/3: inside its stand-in's box
+[    3.2s] ok   Duct cover, duct 1 3/3: one valid solid (1)
+[    3.2s] ok   Duct cover, duct 1 3/3: footprint 40.0 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    3.2s] ok   Duct cover, duct 1 3/3: inside its stand-in's box
+[    3.2s] ok   Duct body, centre 1/1: one valid solid (1)
+[    3.2s] ok   Duct body, centre 1/1: footprint 37.2 x 133.0 in the 220 x 220 bed, 5.0 margin
+[    3.2s] ok   Duct body, centre 1/1: inside its stand-in's box
+[    3.2s] ok   Duct cover, centre 1/1: one valid solid (1)
+[    3.2s] ok   Duct cover, centre 1/1: footprint 40.0 x 133.0 in the 220 x 220 bed, 5.0 margin
+[    3.2s] ok   Duct cover, centre 1/1: inside its stand-in's box
+[    3.3s] ok   Duct body, duct 3 1/3: one valid solid (1)
+[    3.3s] ok   Duct body, duct 3 1/3: footprint 37.2 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    3.3s] ok   Duct body, duct 3 1/3: inside its stand-in's box
+[    3.3s] ok   Duct cover, duct 3 1/3: one valid solid (1)
+[    3.3s] ok   Duct cover, duct 3 1/3: footprint 40.0 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    3.3s] ok   Duct cover, duct 3 1/3: inside its stand-in's box
+[    3.4s] ok   Duct body, duct 3 2/3: one valid solid (1)
+[    3.4s] ok   Duct body, duct 3 2/3: footprint 37.2 x 159.8 in the 220 x 220 bed, 5.0 margin
+[    3.4s] ok   Duct body, duct 3 2/3: inside its stand-in's box
+[    3.4s] ok   Duct cover, duct 3 2/3: one valid solid (1)
+[    3.4s] ok   Duct cover, duct 3 2/3: footprint 40.0 x 159.8 in the 220 x 220 bed, 5.0 margin
+[    3.4s] ok   Duct cover, duct 3 2/3: inside its stand-in's box
+[    3.5s] ok   Duct body, duct 3 3/3: one valid solid (1)
+[    3.5s] ok   Duct body, duct 3 3/3: footprint 37.2 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    3.5s] ok   Duct body, duct 3 3/3: inside its stand-in's box
+[    3.5s] ok   Duct cover, duct 3 3/3: one valid solid (1)
+[    3.5s] ok   Duct cover, duct 3 3/3: footprint 40.0 x 159.9 in the 220 x 220 bed, 5.0 margin
+[    3.5s] ok   Duct cover, duct 3 3/3: inside its stand-in's box
+[    3.5s] ok   Duct hanger, front trunk, PSUs rail: one valid solid (1)
+[    3.5s] ok   Duct hanger, front trunk, PSUs rail: footprint 17.8 x 19.2 in the 220 x 220 bed, 5.0 margin
+[    3.5s] ok   Duct hanger, front trunk, DC fuses + buck rail: one valid solid (1)
+[    3.5s] ok   Duct hanger, front trunk, DC fuses + buck rail: footprint 17.8 x 19.2 in the 220 x 220 bed, 5.0 margin
+[    3.5s] ok   Duct hanger, front trunk, logic, lower rail: one valid solid (1)
+[    3.5s] ok   Duct hanger, front trunk, logic, lower rail: footprint 17.8 x 19.2 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, front trunk, logic, upper rail: one valid solid (1)
+[    3.6s] ok   Duct hanger, front trunk, logic, upper rail: footprint 17.8 x 19.2 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, rear trunk, PSUs rail: one valid solid (1)
+[    3.6s] ok   Duct hanger, rear trunk, PSUs rail: footprint 17.8 x 29.2 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, rear trunk, DC fuses + buck rail: one valid solid (1)
+[    3.6s] ok   Duct hanger, rear trunk, DC fuses + buck rail: footprint 17.8 x 29.2 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, rear trunk, logic, lower rail: one valid solid (1)
+[    3.6s] ok   Duct hanger, rear trunk, logic, lower rail: footprint 17.8 x 29.2 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, rear trunk, logic, upper rail: one valid solid (1)
+[    3.6s] ok   Duct hanger, rear trunk, logic, upper rail: footprint 17.8 x 29.2 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, centre, PSUs rail: one valid solid (1)
+[    3.6s] ok   Duct hanger, centre, PSUs rail: footprint 17.8 x 35.2 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, duct 1 at Y 46: one valid solid (1)
+[    3.6s] ok   Duct hanger, duct 1 at Y 46: footprint 20.0 x 85.3 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, duct 1 at Y 150: one valid solid (1)
+[    3.6s] ok   Duct hanger, duct 1 at Y 150: footprint 20.0 x 85.3 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, duct 1 at Y 366: one valid solid (1)
+[    3.6s] ok   Duct hanger, duct 1 at Y 366: footprint 20.0 x 85.3 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, duct 3 at Y 46: one valid solid (1)
+[    3.6s] ok   Duct hanger, duct 3 at Y 46: footprint 18.3 x 69.8 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, duct 3 at Y 206: one valid solid (1)
+[    3.6s] ok   Duct hanger, duct 3 at Y 206: footprint 18.3 x 69.8 in the 220 x 220 bed, 5.0 margin
+[    3.6s] ok   Duct hanger, duct 3 at Y 366: one valid solid (1)
+[    3.6s] ok   Duct hanger, duct 3 at Y 366: footprint 18.3 x 69.8 in the 220 x 220 bed, 5.0 margin
+[   10.3s] ok   the pieces vs ebox-5 (the stand-ins aside): []
+[   13.6s] opened /home/dan/Documents/VT350/vt350-lite-83.FCStd
+[   90.8s] ok   the pieces vs lite-83 (the envelopes aside): []
+[   93.6s] ok   the pieces don't overlap each other ([])
+[   93.6s] ok   lite-83: the e-box envelope labelled for ebox-5 (1)
+[   96.2s] ok   the stand-ins are gone
+[   96.7s] ok   the pieces in place, in their container's frame ([])
+[   96.7s] ok   ebox-6 solids: 94 - 5 + 41 = 130
+[   96.9s] e-box box before BoundBox (64.2, -58, -9, 146, 545, 636)
+  after BoundBox (64.2, -58, -9, 146, 545, 669.8)
+[   97.0s]   XMin 64.20: DIN rail holder (owner's Neptune DIN_frame_mount), mains rail, front u
+[   97.1s]   XMax 146.00: K1: TBT7-C1 time relay, delays the 24 V supply [a 36 wide, 90 tall]
+[   97.2s]   YMin -58.00: Duct cover, front trunk 2/3 (orange, printed plate down, lite-84)
+[   97.4s]   YMax 545.00: Inlet: C14 with fuse and EMI filter, in the rear panel [a]
+[   97.5s]   ZMin -9.00: K1: TBT7-C1 time relay, delays the 24 V supply [a 36 wide, 90 tall]
+[   97.6s]   ZMax 669.80: Duct hanger, duct 3 at Y 46 (white, printed, lite-84)
+[   97.6s] e-box envelope BoundBox (64.2, -78, -9, 146, 545, 636) -> BoundBox (64.2, -78, -9, 146, 545, 669.8) (ebox-6's contents BoundBox (64.2, -58, -9, 146, 545, 669.8); duct 3's hangers reach the inner top 2020)
+[   97.6s] ok   colour roles: bodies and hangers printed, covers accent ([])
+[   97.6s] envelope: BoundBox (64.2, -78, -9, 146, 545, 669.8)
+[  109.5s] ok   lite-84's e-box envelope = lite-83's grown to hold ebox-6 (0.00e+00; top Z 636.0 -> 669.8)
+[  109.5s] ok   lite-84 solids = lite-83's (1603)
+[  109.5s] ok   the envelope names ebox-6: Ebox envelope (contents in vt350-ebox-6.FCStd)
+[  109.8s] verify: 0 problems
+[  109.8s] DRY RUN (headless): all checks passed, not saved
+[  109.8s] litepool: peak RSS: workers max 1102 MB, sum 3192 MB; parent 3508 MB

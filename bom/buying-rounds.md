@@ -8,7 +8,7 @@ What is still to buy, round by round in build order, for **2 heads** ('per head'
 |---|---|---|---|---|---|
 | 1. Frame | #7, #8, #9 | 21 | - | 21 | 11 |
 | 2. Motion | #10, #11 | 14 | USD 179.97 | 13 | 5 |
-| 3. Electronics | #13 | 5 | - | 5 | 4 |
+| 3. Electronics | #13 | 6 | - | 6 | 4 |
 | 4. Toolheads | #12 | 28 | USD 3.51 | 27 | 6 |
 | 5. Enclosure and calibration | #14, #15 | 4 | - | 4 | 16 |
 
@@ -91,7 +91,7 @@ To decide before buying this round:
 
 Boards, supplies and wiring: the axes can be homed and tested with no toolhead fitted.
 
-Stages #13. Priced cost: **no priced rows yet**, plus 5 unpriced row(s).
+Stages #13. Priced cost: **no priced rows yet**, plus 6 unpriced row(s).
 
 | Item | To buy | Unit price | Cost | Stage | Vendor |
 |---|---|---|---|---|---|
@@ -100,6 +100,7 @@ Stages #13. Priced cost: **no priced rows yet**, plus 5 unpriced row(s).
 | DIN rail TS35 x 7.5, 538 mm | 5 | - | - | #13 | - |
 | C14 mains inlet with fuse and EMI filter | 1 | - | - | #13 | - |
 | Nitehawk Hexa holder hardware: 4 x M5x10 SHCS + 4 x M5 drop-in T-nut (6 mm slot), 4 x M3x6 SHCS + 4 x M3 heat-set insert | 1 | - | - | #13 | - |
+| E-box wiring duct hardware: 21 x M3x6 FHCS (ISO 10642) + 21 x M3 heat-set insert, 3 x M5x12 SHCS (ISO 4762) + 3 x M5 drop-in T-nut (6 mm slot) | 1 | - | - | #13 | - |
 
 To decide before buying this round:
 
