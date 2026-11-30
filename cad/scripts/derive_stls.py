@@ -17,9 +17,11 @@ DUCTS = f"{REPO}/cad/derived/a4tv2-duct-4010-madmax-dock"
 ARMS = f"{REPO}/cad/derived/madmax-andrewmcgr-dock-arm"
 CARRIAGE = f"{REPO}/cad/derived/madmax-andrewmcgr-carriage-beacon"
 KEYPLATES = f"{REPO}/cad/derived/madmax-andrewmcgr-dock-keyslot-pads"
-# Parts of our own, with no upstream to register to: each printed on its largest planar face. (model, output, label +
-# group.) A separate table: the cluster's submitter (homelab gpu-batch-submit.py) reads JOBS to stage each job's old
-# model and upstream STL, and these have neither. Their model must be one a JOBS row already uses (lite-72 is).
+DOCKCAST = f"{REPO}/cad/derived/vt350-dock-cast"
+# Parts of our own, with no upstream to register to: each printed on its largest planar face, or, with a 4th field,
+# with that model direction up (the pass settled the part's print orientation). (model, output, label + group[, up].)
+# A separate table: the cluster's submitter (homelab gpu-batch-submit.py) reads JOBS to stage each job's old model and
+# upstream STL, and these have neither. derive_stls runs on the laptop (refresh.py's LANE_LOCAL), where every lite-N is.
 FLAT = [
     # lite-68 (vt350#59): the dock reaches to the cowl. The keyslot plate gets a pad per keyslot (and the moved
     # rear-bottom keyslot a wing); printed on its outer face, pads up. lite-67's spacers are gone. lite-72 fills the old
@@ -28,6 +30,15 @@ FLAT = [
      ("Dock Asembly, standoff pads left (MadMax remix, GPL-3.0)", "Left Dock")),
     (72, f"{KEYPLATES}/Dock Asembly standoff pads right.stl",
      ("Dock Asembly, standoff pads right (MadMax remix, GPL-3.0)", "Right Dock")),
+    # lite-86 (vt350#330): the dock brackets of our own in the cast style, each in the print orientation the pass
+    # settled (owner 2026-11-30): the side brackets on their front face, the end brackets standing as fitted, the pair
+    # hanger upside down (a support patch under its block below the bar)
+    (86, f"{DOCKCAST}/Dock bracket slot 1 (L).stl", ("Dock bracket slot 1 (L) (keyslot plate to bar)", "Left Dock"), (0, 1, 0)),
+    (86, f"{DOCKCAST}/Dock bracket slot 2 (L).stl", ("Dock bracket slot 2 (L) (keyslot plate to bar)", "Dock slot 2 (L)"), (0, 1, 0)),
+    (86, f"{DOCKCAST}/Dock bracket slot 5 (R).stl", ("Dock bracket slot 5 (R) (keyslot plate to bar)", "Right Dock"), (0, 1, 0)),
+    (86, f"{DOCKCAST}/Dock pair hanger slots 3+4.stl", ("Dock pair hanger slots 3+4 (keyslot pair to bar)", "Dock slot 3 (R)"), (0, 0, -1)),
+    (86, f"{DOCKCAST}/Dock bar end bracket (left).stl", ("Dock bar end bracket (left)", "Horizontals"), (0, 0, 1)),
+    (86, f"{DOCKCAST}/Dock bar end bracket (right).stl", ("Dock bar end bracket (right)", "Horizontals"), (0, 0, 1)),
 ]
 ONLY = os.environ.get("VT350_ONLY")          # write only the jobs whose output name contains this
 # (old model, new model, output, upstream STL, old label + group, new label + group, which solid: "low" = lowest Z)
@@ -68,6 +79,12 @@ def flat(s):
     r.rotate(f.CenterOfMass, *rot_to(n, V(0, 0, -1)))
     b = r.BoundBox; r.translate(V(-b.XMin, -b.YMin, -b.ZMin))
     return r
+def upright(s, up):
+    """s turned so the model direction `up` points to +Z, its lowest point on Z = 0 (a part printed that way up)"""
+    r = s.copy()
+    r.rotate(r.BoundBox.Center, *rot_to(V(*up).normalize(), V(0, 0, 1)))
+    b = r.BoundBox; r.translate(V(-b.XMin, -b.YMin, -b.ZMin))
+    return r
 def rot_to(a, b):
     """(axis, degrees) turning unit vector a onto b."""
     import math
@@ -103,14 +120,14 @@ try:
         b = r.BoundBox
         log(f"   wrote {os.path.relpath(out, REPO)}: {msh.CountFacets} facets, {b.XLength:.2f} x {b.YLength:.2f} x {b.ZLength:.2f} mm, volume {r.Volume:.1f} (old {so.Volume:.1f}); solid valid {r.isValid()}")
         res.append((out, dict(volume=r.Volume, size=(b.XLength, b.YLength, b.ZLength), old_volume=so.Volume)))
-    for mn, out, (nl, ng) in FLAT:
+    for mn, out, (nl, ng), *up in FLAT:
         if ONLY and ONLY not in out: continue
         sn, nlab = part(model(mn), nl, ng, None)
-        r = flat(sn.Solids[0])
+        r = upright(sn.Solids[0], up[0]) if up else flat(sn.Solids[0])
         msh = MeshPart.meshFromShape(Shape=r, LinearDeflection=0.01, AngularDeflection=0.1)
         os.makedirs(os.path.dirname(out), exist_ok=True); msh.write(out)
         b = r.BoundBox
-        log(f"{os.path.basename(out)}: our own part, flat on its largest planar face (lite-{mn})")
+        log(f"{os.path.basename(out)}: our own part, " + (f"model {up[0]} up (lite-{mn})" if up else f"flat on its largest planar face (lite-{mn})"))
         log(f"   wrote {os.path.relpath(out, REPO)}: {msh.CountFacets} facets, {b.XLength:.2f} x {b.YLength:.2f} x {b.ZLength:.2f} mm, "
             f"volume {r.Volume:.1f}; solid valid {r.isValid()}")
         res.append((out, dict(volume=r.Volume, size=(b.XLength, b.YLength, b.ZLength))))

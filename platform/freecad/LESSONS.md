@@ -688,3 +688,26 @@ A 5 mm panel modelled as a box whose inside face is exactly the 4040's outside f
 collision. Contact between parts that are meant to touch over a large face needs a tolerance scaled to that face
 (lite-85 uses 0.05 mm³, `CONTACT_TOL`), and a check that a real overlap still fails it: lite-85's red run pushes a
 felt pad 5 mm into the Z post and reads 10,631 mm³.
+
+## Booleans between a part and its own near-copy come back whole or empty (2026-11-30, lite-86)
+
+lite-86 checks that each cast dock part gains nothing outside its old self but its inside blends: `new.cut(old)`.
+For two of the six parts it returned 9,942 mm³, the whole part, and `new.common(old)` returned 0; a fuzzy cut
+(`new.cut(old, 1e-4)`) did the same. The two solids share most of their faces exactly (the milled faces don't move),
+and OCC's general fuse gives up on that. Moving the old part 1e-5 mm off the shared faces (`old.translated(V(d, d,
+d))`) makes the boolean work (2.8 mm³); lite-86's `grown()` takes the smaller of two opposite shifts, each off by about
+area × 1e-5. Any check that compares a reworked part with its old self needs this.
+
+## A rigid move with transformGeometry turns planes into B-splines (2026-11-30, lite-86)
+
+`shape.transformGeometry(m)` rebuilds the surfaces as NURBS even for a pure rotation, so every
+`isinstance(f.Surface, Part.Plane)` test after it is False (lite-86's first harness found no mating, bed or downward
+face on any part). For a rotation or move, copy and `transformShape(m, True, False)`: the planes stay planes.
+
+## A coplanar Face.common can come back empty; sample instead (2026-11-30, lite-86)
+
+lite-86 checks that each screw head's seat (a ring round the clearance hole) is still flat: `face.common(disc)` with
+the disc on the face's plane gave 0.0 on faces where it plainly lies. The ring's centre came from the hole's
+cylinder and sat 0.0004 mm off the face's plane: enough for `common` and for `Face.isInside(p, 1e-4, True)`. Project
+each sample point onto the face's plane first, then `isInside`; lite-86's `seat_flat()` samples 24 × 4 points on the
+ring. Its red run (`LITE86_RED=seat`: the rounds ignore the seats) reads 75 % and 84 % and fails.
