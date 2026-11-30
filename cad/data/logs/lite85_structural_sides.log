@@ -1,87 +1,87 @@
-[   68.0s] opened /home/dan/Documents/VT350/vt350-lite-84.FCStd
-[   80.0s] ok   the 3 mm panels and their paint found: [] missing
-[   80.0s] ok   the right wall and back felt stacks found (3 + 3)
-[   80.0s] ok   the Hexa holder found (1)
-[   80.0s] ok   left: bar '4040 (1)001' found once (['4040 (1)001'])
-[   80.0s] ok   left: bar '4040 (1)002' found once (['4040 (1)002'])
-[  115.5s] ok   left: bar '4040(Mirror) upright' found once (['4040(Mirror) upright Z -10..650 (lite-46)'])
-[  115.5s] ok   left: bar '2040(Mirror) Z post' found once (['2040(Mirror) Z post (L)'])
-[  115.5s] ok   left: bar '2040 (3)001' found once (['2040 (3)001'])
-[  115.5s] ok   right: bar '4040 (1)' found once (['4040 (1)'])
-[  115.5s] ok   right: bar '4040 (1)003' found once (['4040 (1)003'])
-[  115.5s] ok   right: bar '4040 upright' found once (['4040 upright Z -10..650 (lite-46)'])
-[  115.5s] ok   right: bar '2040 Z post (R)' found once (['2040 Z post (R)'])
-[  115.5s] ok   right: bar '2040 (3)' found once (['2040 (3)'])
-[  115.5s] ok   back: bar '4040 (2) one piece' found once (['4040 (2) one piece X -520..140 (lite-53)'])
-[  115.5s] ok   back: bar '4040 (1)004 one piece' found once (['4040 (1)004 one piece X -520..140 (lite-53)'])
-[  115.5s] ok   back: bar '4040(Mirror) upright' found once (['4040(Mirror) upright Z -10..650 (lite-46)'])
-[  115.5s] ok   back: bar '4040 upright' found once (['4040 upright Z -10..650 (lite-46)'])
-[  129.9s] ok   Hexa holder foot 1: its M5 hole at X -332.56 Z 660, the foot solid round the head (front Y 531.0)
-[  130.0s] ok   holder M5x16 at X -332.6 Z 660: tip 5.0 into the slot, as the panel screws
-[  130.0s] ok   Hexa holder foot 1: its M5 hole at X -332.56 Z 680, the foot solid round the head (front Y 531.0)
-[  130.1s] ok   holder M5x16 at X -332.6 Z 680: tip 5.0 into the slot, as the panel screws
-[  130.1s] ok   Hexa holder foot 2: its M5 hole at X -191.56 Z 660, the foot solid round the head (front Y 531.0)
-[  130.1s] ok   holder M5x16 at X -191.6 Z 660: tip 5.0 into the slot, as the panel screws
-[  130.1s] ok   Hexa holder foot 2: its M5 hole at X -191.56 Z 680, the foot solid round the head (front Y 531.0)
-[  130.1s] ok   holder M5x16 at X -191.6 Z 680: tip 5.0 into the slot, as the panel screws
-[  130.1s] ok   the Hexa holder meets the back face by 2 arm tabs: X -339.9..-325.2 Z 632.0..690.3; X -198.9..-184.2 Z 632.0..690.3 (back panel: onto)
-[  172.0s] left: 35 screws: 4040 (1)001: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040 (1)002: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040(Mirror) upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0; 2040(Mirror) Z post: 5.0, 87.0, 169.0, 251.0, 333.0, 415.0; 2040 (3)001: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0
-[  172.0s] right: 35 screws: 4040 (1): -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040 (1)003: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040 upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0; 2040 Z post (R): 5.0, 87.0, 169.0, 251.0, 333.0, 415.0; 2040 (3): -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0
-[  172.0s] back: 30 screws: 4040 (2) one piece: -475.0, -418.3, -331.7, -245.0, -158.3, -71.7, -15.0; 4040 (1)004 one piece: -475.0, -418.3, -311.7, -245.0, -158.3, -71.7, -15.0; 4040(Mirror) upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0; 4040 upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0
-[  172.0s] slid along the slot: [('back', '4040 (2) one piece', -505.0, 30.0), ('back', '4040 (2) one piece', 15.0, -30.0), ('back', '4040 (1)004 one piece', -505.0, 30.0), ('back', '4040 (1)004 one piece', -331.7, 20.0), ('back', '4040 (1)004 one piece', 15.0, -30.0)]
-[  172.0s] dropped (no clear spot within 30 mm): []
-[  172.0s] ok   every panel has >= 12 screws: {'left': 35, 'right': 35, 'back': 30}
-[  172.0s] ok   at most 4 screws dropped: []
-[  172.0s] ok   each screw: tip 5.0 into the slot, 3.0 mm in its T-nut, 1.0 under the ceiling
-[  173.2s] ok   left: sheet and paint are each one valid solid (1, 1)
-[  173.2s] left: 5.0 x 616.0 x 740.0, 35 countersunk holes, 6.09 kg (5052, 2.68 g/cc)
-[  173.2s] ok   right: sheet and paint are each one valid solid (1, 1)
-[  173.2s] right: 5.0 x 616.0 x 740.0, 35 countersunk holes, 6.04 kg (5052, 2.68 g/cc)
-[  173.2s] ok   back: sheet and paint are each one valid solid (1, 1)
-[  173.2s] back: 555.0 x 5.0 x 740.0, 30 countersunk holes, 5.49 kg (5052, 2.68 g/cc)
-[  173.2s] back felt stack moves +15.01 in Y onto the back panel's inside face
-[  173.7s] ok   slot 1: Bowden Left cut by Z 690.0 in one loop (1)
-[  174.0s] ok   slot 1: Bowden Left cut by Z 700.0 in one loop (1)
-[  174.4s] ok   slot 2: Bowden slot 2 cut by Z 690.0 in one loop (1)
-[  174.7s] ok   slot 2: Bowden slot 2 cut by Z 700.0 in one loop (1)
-[  175.0s] ok   slot 3: Bowden slot 3 cut by Z 690.0 in one loop (1)
-[  175.3s] ok   slot 3: Bowden slot 3 cut by Z 700.0 in one loop (1)
-[  175.7s] ok   slot 4: Bowden slot 4 cut by Z 690.0 in one loop (1)
-[  176.0s] ok   slot 4: Bowden slot 4 cut by Z 700.0 in one loop (1)
-[  176.4s] ok   slot 5: Bowden Right cut by Z 690.0 in one loop (1)
-[  176.7s] ok   slot 5: Bowden Right cut by Z 700.0 in one loop (1)
-[  241.2s] opened /home/dan/Documents/VT350/vt350-emu-4.FCStd
-[  261.6s] ok   the plugs' tops at Z 687.0 (lite-82's plug top)
-[  265.3s] ok   every tail found to the moved plugs (cable Y 597.0, plug tops Z 687.0; fails: slot None)
-[  280.9s] ok   slot 1: the new tail one valid pipe, 238 mm
-[  281.0s] ok   slot 1 -> port 5: lock to Hexa 1718 mm (lite-82: 1715), tail 238 (was 236), R min 52.6; with 50 slack fits: ['Nitehawk-36 spare cable']
-[  281.2s] ok   slot 1: the tail's sweep stand-in, 19 cylinders
-[  281.2s] ok   slot 2: the new tail one valid pipe, 178 mm
-[  281.3s] ok   slot 2 -> port 4: lock to Hexa 1545 mm (lite-82: 1541), tail 178 (was 174), R min 51.9; with 50 slack fits: ['Nitehawk-36 spare cable']
-[  281.5s] ok   slot 2: the tail's sweep stand-in, 16 cylinders
-[  281.5s] ok   slot 3: the new tail one valid pipe, 154 mm
-[  281.6s] ok   slot 3 -> port 3: lock to Hexa 1518 mm (lite-82: 1512), tail 154 (was 148), R min 51.4; with 50 slack fits: ['Nitehawk-36 spare cable']
-[  281.7s] ok   slot 3: the tail's sweep stand-in, 15 cylinders
-[  281.7s] ok   slot 4: the new tail one valid pipe, 176 mm
-[  281.8s] ok   slot 4 -> port 2: lock to Hexa 1558 mm (lite-82: 1555), tail 176 (was 173), R min 51.3; with 50 slack fits: ['Nitehawk-36 spare cable']
-[  281.9s] ok   slot 4: the tail's sweep stand-in, 16 cylinders
-[  282.0s] ok   slot 5: the new tail one valid pipe, 238 mm
-[  282.1s] ok   slot 5 -> port 1: lock to Hexa 1723 mm (lite-82: 1721), tail 238 (was 236), R min 52.6; with 50 slack fits: ['Nitehawk-36 spare cable']
-[  282.2s] ok   slot 5: the tail's sweep stand-in, 19 cylinders
-[  335.4s]   boolean failed: Null shape
-[  335.4s]   boolean failed: Null shape
-[  335.5s] ok   0 new collisions vs lite-84 (370 pairs checked, 2 redone solid by solid): []
-[  374.0s] opened /home/dan/Documents/VT350/vt350-ebox-6.FCStd
-[  380.4s] ok   0 new collisions vs ebox-6 (0 pairs checked, 0 redone solid by solid): []
-[  383.7s] ok   the new parts overlap each other nowhere (381 touching pairs): []
-[  399.7s] ok   the Hexa holder clear of the back panel (onto)
-[  399.7s] 0 new collisions
-[  401.0s] felt: [('Right wall felt liner, inner', 'Part::Feature'), ('Right wall felt (pad 3)', 'Part::Feature'), ('Right wall felt liner, outer', 'Part::Feature'), ('Back felt liner, inner', 'Part::Feature'), ('Back felt (pad 2)', 'Part::Feature'), ('Back felt liner, outer', 'Part::Feature')] in Insulation: carbon felt sealed in aluminium
-[  425.6s] ok   solids: 1817 (lite-84 1603 + 6 felt + 100 screws + 100 T-nuts + 8 holder screws and T-nuts = 1817)
-[  425.6s] ok   the holder 5 mm back, on the panel (Y 525.0)
-[  425.6s] ok   left: paint in place
-[  425.6s] ok   right: paint in place
-[  425.6s] ok   back: paint in place
-[  425.6s] verify: 0 problems
-[  453.1s] SAVED /home/dan/Documents/VT350/preview/vt350-lite-85-preview.FCStd 47662731
-[  453.3s] litepool: peak RSS: workers max 7289 MB, sum 14578 MB; parent 11379 MB
+[   66.2s] opened /home/dan/Documents/VT350/vt350-lite-84.FCStd
+[   78.4s] ok   the 3 mm panels and their paint found: [] missing
+[   78.4s] ok   the right wall and back felt stacks found (3 + 3)
+[   78.4s] ok   the Hexa holder found (1)
+[   78.4s] ok   left: bar '4040 (1)001' found once (['4040 (1)001'])
+[   78.4s] ok   left: bar '4040 (1)002' found once (['4040 (1)002'])
+[  112.0s] ok   left: bar '4040(Mirror) upright' found once (['4040(Mirror) upright Z -10..650 (lite-46)'])
+[  112.0s] ok   left: bar '2040(Mirror) Z post' found once (['2040(Mirror) Z post (L)'])
+[  112.0s] ok   left: bar '2040 (3)001' found once (['2040 (3)001'])
+[  112.0s] ok   right: bar '4040 (1)' found once (['4040 (1)'])
+[  112.0s] ok   right: bar '4040 (1)003' found once (['4040 (1)003'])
+[  112.0s] ok   right: bar '4040 upright' found once (['4040 upright Z -10..650 (lite-46)'])
+[  112.0s] ok   right: bar '2040 Z post (R)' found once (['2040 Z post (R)'])
+[  112.0s] ok   right: bar '2040 (3)' found once (['2040 (3)'])
+[  112.0s] ok   back: bar '4040 (2) one piece' found once (['4040 (2) one piece X -520..140 (lite-53)'])
+[  112.0s] ok   back: bar '4040 (1)004 one piece' found once (['4040 (1)004 one piece X -520..140 (lite-53)'])
+[  112.0s] ok   back: bar '4040(Mirror) upright' found once (['4040(Mirror) upright Z -10..650 (lite-46)'])
+[  112.0s] ok   back: bar '4040 upright' found once (['4040 upright Z -10..650 (lite-46)'])
+[  126.4s] ok   Hexa holder foot 1: its M5 hole at X -332.56 Z 660, the foot solid round the head (front Y 531.0)
+[  126.4s] ok   holder M5x16 at X -332.6 Z 660: tip 5.0 into the slot, as the panel screws
+[  126.5s] ok   Hexa holder foot 1: its M5 hole at X -332.56 Z 680, the foot solid round the head (front Y 531.0)
+[  126.5s] ok   holder M5x16 at X -332.6 Z 680: tip 5.0 into the slot, as the panel screws
+[  126.5s] ok   Hexa holder foot 2: its M5 hole at X -191.56 Z 660, the foot solid round the head (front Y 531.0)
+[  126.6s] ok   holder M5x16 at X -191.6 Z 660: tip 5.0 into the slot, as the panel screws
+[  126.6s] ok   Hexa holder foot 2: its M5 hole at X -191.56 Z 680, the foot solid round the head (front Y 531.0)
+[  126.6s] ok   holder M5x16 at X -191.6 Z 680: tip 5.0 into the slot, as the panel screws
+[  126.6s] ok   the Hexa holder meets the back face by 2 arm tabs: X -339.9..-325.2 Z 632.0..690.3; X -198.9..-184.2 Z 632.0..690.3 (back panel: onto)
+[  169.2s] left: 35 screws: 4040 (1)001: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040 (1)002: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040(Mirror) upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0; 2040(Mirror) Z post: 5.0, 87.0, 169.0, 251.0, 333.0, 415.0; 2040 (3)001: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0
+[  169.2s] right: 35 screws: 4040 (1): -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040 (1)003: -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0; 4040 upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0; 2040 Z post (R): 5.0, 87.0, 169.0, 251.0, 333.0, 415.0; 2040 (3): -75.0, 15.0, 105.0, 195.0, 285.0, 375.0, 465.0
+[  169.2s] back: 30 screws: 4040 (2) one piece: -475.0, -418.3, -331.7, -245.0, -158.3, -71.7, -15.0; 4040 (1)004 one piece: -475.0, -418.3, -311.7, -245.0, -158.3, -71.7, -15.0; 4040(Mirror) upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0; 4040 upright: 5.0, 95.0, 185.0, 275.0, 365.0, 455.0, 545.0, 635.0
+[  169.2s] slid along the slot: [('back', '4040 (2) one piece', -505.0, 30.0), ('back', '4040 (2) one piece', 15.0, -30.0), ('back', '4040 (1)004 one piece', -505.0, 30.0), ('back', '4040 (1)004 one piece', -331.7, 20.0), ('back', '4040 (1)004 one piece', 15.0, -30.0)]
+[  169.2s] dropped (no clear spot within 30 mm): []
+[  169.2s] ok   every panel has >= 12 screws: {'left': 35, 'right': 35, 'back': 30}
+[  169.2s] ok   at most 4 screws dropped: []
+[  169.2s] ok   each screw: tip 5.0 into the slot, 3.0 mm in its T-nut, 1.0 under the ceiling
+[  170.5s] ok   left: sheet and paint are each one valid solid (1, 1)
+[  170.5s] left: 5.0 x 616.0 x 740.0, 35 countersunk holes, 6.09 kg (5052, 2.68 g/cc)
+[  170.5s] ok   right: sheet and paint are each one valid solid (1, 1)
+[  170.5s] right: 5.0 x 616.0 x 740.0, 35 countersunk holes, 6.04 kg (5052, 2.68 g/cc)
+[  170.5s] ok   back: sheet and paint are each one valid solid (1, 1)
+[  170.5s] back: 555.0 x 5.0 x 740.0, 30 countersunk holes, 5.49 kg (5052, 2.68 g/cc)
+[  170.5s] back felt stack moves +15.01 in Y onto the back panel's inside face
+[  171.0s] ok   slot 1: Bowden Left cut by Z 690.0 in one loop (1)
+[  171.3s] ok   slot 1: Bowden Left cut by Z 700.0 in one loop (1)
+[  171.7s] ok   slot 2: Bowden slot 2 cut by Z 690.0 in one loop (1)
+[  172.0s] ok   slot 2: Bowden slot 2 cut by Z 700.0 in one loop (1)
+[  172.4s] ok   slot 3: Bowden slot 3 cut by Z 690.0 in one loop (1)
+[  172.7s] ok   slot 3: Bowden slot 3 cut by Z 700.0 in one loop (1)
+[  173.1s] ok   slot 4: Bowden slot 4 cut by Z 690.0 in one loop (1)
+[  173.5s] ok   slot 4: Bowden slot 4 cut by Z 700.0 in one loop (1)
+[  173.8s] ok   slot 5: Bowden Right cut by Z 690.0 in one loop (1)
+[  174.2s] ok   slot 5: Bowden Right cut by Z 700.0 in one loop (1)
+[  240.4s] opened /home/dan/Documents/VT350/vt350-emu-4.FCStd
+[  262.3s] ok   the plugs' tops at Z 687.0 (lite-82's plug top)
+[  266.3s] ok   every tail found to the moved plugs (cable Y 597.0, plug tops Z 687.0; fails: slot None)
+[  282.1s] ok   slot 1: the new tail one valid pipe, 238 mm
+[  282.2s] ok   slot 1 -> port 5: lock to Hexa 1718 mm (lite-82: 1715), tail 238 (was 236), R min 52.6; with 50 slack fits: ['Nitehawk-36 spare cable']
+[  282.4s] ok   slot 1: the tail's sweep stand-in, 19 cylinders
+[  282.4s] ok   slot 2: the new tail one valid pipe, 178 mm
+[  282.5s] ok   slot 2 -> port 4: lock to Hexa 1545 mm (lite-82: 1541), tail 178 (was 174), R min 51.9; with 50 slack fits: ['Nitehawk-36 spare cable']
+[  282.6s] ok   slot 2: the tail's sweep stand-in, 16 cylinders
+[  282.7s] ok   slot 3: the new tail one valid pipe, 154 mm
+[  282.7s] ok   slot 3 -> port 3: lock to Hexa 1518 mm (lite-82: 1512), tail 154 (was 148), R min 51.4; with 50 slack fits: ['Nitehawk-36 spare cable']
+[  282.8s] ok   slot 3: the tail's sweep stand-in, 15 cylinders
+[  282.9s] ok   slot 4: the new tail one valid pipe, 176 mm
+[  283.0s] ok   slot 4 -> port 2: lock to Hexa 1558 mm (lite-82: 1555), tail 176 (was 173), R min 51.3; with 50 slack fits: ['Nitehawk-36 spare cable']
+[  283.1s] ok   slot 4: the tail's sweep stand-in, 16 cylinders
+[  283.1s] ok   slot 5: the new tail one valid pipe, 238 mm
+[  283.2s] ok   slot 5 -> port 1: lock to Hexa 1723 mm (lite-82: 1721), tail 238 (was 236), R min 52.6; with 50 slack fits: ['Nitehawk-36 spare cable']
+[  283.4s] ok   slot 5: the tail's sweep stand-in, 19 cylinders
+[  336.6s]   boolean failed: Null shape
+[  336.6s]   boolean failed: Null shape
+[  336.7s] ok   0 new collisions vs lite-84 (370 pairs checked, 2 redone solid by solid): []
+[  375.6s] opened /home/dan/Documents/VT350/vt350-ebox-6.FCStd
+[  382.1s] ok   0 new collisions vs ebox-6 (0 pairs checked, 0 redone solid by solid): []
+[  385.6s] ok   the new parts overlap each other nowhere (381 touching pairs): []
+[  401.6s] ok   the Hexa holder clear of the back panel (onto)
+[  401.6s] 0 new collisions
+[  402.8s] felt: [('Right wall felt liner, inner', 'Part::Feature'), ('Right wall felt (pad 3)', 'Part::Feature'), ('Right wall felt liner, outer', 'Part::Feature'), ('Back felt liner, inner', 'Part::Feature'), ('Back felt (pad 2)', 'Part::Feature'), ('Back felt liner, outer', 'Part::Feature')] in Insulation: carbon felt sealed in aluminium
+[  427.1s] ok   solids: 1817 (lite-84 1603 + 6 felt + 100 screws + 100 T-nuts + 8 holder screws and T-nuts = 1817)
+[  427.1s] ok   the holder 5 mm back, on the panel (Y 525.0)
+[  427.1s] ok   left: paint in place
+[  427.1s] ok   right: paint in place
+[  427.1s] ok   back: paint in place
+[  427.1s] verify: 0 problems
+[  454.8s] SAVED /home/dan/Documents/VT350/vt350-lite-85.FCStd 47661730
+[  454.9s] litepool: peak RSS: workers max 7105 MB, sum 14210 MB; parent 11734 MB
