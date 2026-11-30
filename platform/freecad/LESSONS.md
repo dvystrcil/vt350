@@ -653,6 +653,10 @@ its new tail, and those overlap) logged "boolean failed: Null shape" and counted
 9.6 mm away. For such a compound, check `distToShape` instead (or cut it one solid at a time, as in the entry above on
 cutting such a compound).
 
+lite-85 hit it again (five cables, the same "Null shape") and redoes a failed pair solid by solid: each of the
+compound's solids whose box meets the part, `common()` summed. That is a volume check like the others, so a real
+overlap still fails; `collisions()` in `cad/passes/lite85_structural_sides.py`.
+
 ## A diamond boss on a wall still needs building up from the bed (2026-11-29, lite-83)
 
 A diamond boss (45 degree faces) standing out of a vertical plate looks self-supporting, but its lowest edge is a
@@ -676,3 +680,11 @@ chamfers on 41 pieces), all its checks before the edit green. Take the names you
 objs}`) before removing anything, and use only those afterwards. When a pass spends that long building shapes before
 it edits the model, cache them: lite-84's `LITE84_CACHE=<dir>` writes each piece as a BREP under a key of the
 builder's source and its inputs, so the next dry run or GUI save reuses them.
+
+## A sheet lying on a bar's face reads as a sliver of overlap (2026-11-30, lite-85)
+
+A 5 mm panel modelled as a box whose inside face is exactly the 4040's outside face (X -520) overlapped the bar by
+0.016 mm³ in `common()` (the bar's face sits a hair proud over its 570 mm), and a 1e-3 tolerance failed it as a
+collision. Contact between parts that are meant to touch over a large face needs a tolerance scaled to that face
+(lite-85 uses 0.05 mm³, `CONTACT_TOL`), and a check that a real overlap still fails it: lite-85's red run pushes a
+felt pad 5 mm into the Z post and reads 10,631 mm³.

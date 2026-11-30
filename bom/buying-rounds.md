@@ -10,7 +10,7 @@ What is still to buy, round by round in build order, for **2 heads** ('per head'
 | 2. Motion | #10, #11 | 14 | USD 179.97 | 13 | 5 |
 | 3. Electronics | #13 | 6 | - | 6 | 4 |
 | 4. Toolheads | #12 | 28 | USD 3.51 | 27 | 6 |
-| 5. Enclosure and calibration | #14, #15 | 4 | - | 4 | 16 |
+| 5. Enclosure and calibration | #14, #15 | 5 | - | 5 | 16 |
 
 ## Round 1: Frame
 
@@ -99,7 +99,7 @@ Stages #13. Priced cost: **no priced rows yet**, plus 6 unpriced row(s).
 | M3 drop-in T-nut, 6 mm slot | 18 | - | - | #13 | West3D |
 | DIN rail TS35 x 7.5, 538 mm | 5 | - | - | #13 | - |
 | C14 mains inlet with fuse and EMI filter | 1 | - | - | #13 | - |
-| Nitehawk Hexa holder hardware: 4 x M5x10 SHCS + 4 x M5 drop-in T-nut (6 mm slot), 4 x M3x6 SHCS + 4 x M3 heat-set insert | 1 | - | - | #13 | - |
+| Nitehawk Hexa holder hardware: 4 x M5x16 SHCS (ISO 4762) + 4 x M5 drop-in T-nut (6 mm slot), 4 x M3x6 SHCS + 4 x M3 heat-set insert | 1 | - | - | #13 | - |
 | E-box wiring duct hardware: 21 x M3x6 FHCS (ISO 10642) + 21 x M3 heat-set insert, 3 x M5x12 SHCS (ISO 4762) + 3 x M5 drop-in T-nut (6 mm slot) | 1 | - | - | #13 | - |
 
 To decide before buying this round:
@@ -159,22 +159,23 @@ To decide before buying this round:
 
 Panels, doors, roof, chamber fans and heater, then first power-on and calibration: the printer prints before it's closed in.
 
-Stages #14, #15. Priced cost: **no priced rows yet**, plus 4 unpriced row(s).
+Stages #14, #15. Priced cost: **no priced rows yet**, plus 5 unpriced row(s).
 
 | Item | To buy | Unit price | Cost | Stage | Vendor |
 |---|---|---|---|---|---|
 | M5x50 socket head (SHCS, ISO 4762) + M5 washer, door frames | 16 | - | - | #14 | - |
 | M3x8 socket head (SHCS, ISO 4762), door hinges and latch | 32 | - | - | #14 | - |
 | M3x20 socket head (SHCS, ISO 4762), door hinge and handle | 8 | - | - | #14 | - |
+| Structural side panel hardware: 100 x M5x10 FHCS (ISO 10642) + 100 x M5 drop-in T-nut (6 mm slot) | 1 | - | - | #14 | - |
 | 6x3 mm magnet, door latches | 24 | - | - | #14 | - |
 
 To decide before buying this round:
 
 - T-nuts for panels, wiring and anything else on the frame (#14)
 - 24 V COB LED strip, warm white, + channel (#14)
-- Left side panel, 5 mm 5052 aluminium, 613 x 740 (3 mm model size) (#14)
-- Right side panel, 5 mm 5052 aluminium, 613 x 660 (3 mm model size) (#14)
-- Back panel, 5 mm 5052 aluminium, 482 x 675 (3 mm model size) (#14)
+- Left side panel, 5 mm 5052 aluminium, 616 x 740, 35 countersunk M5 holes (lite-85) (#14)
+- Right side panel, 5 mm 5052 aluminium, 616 x 740 with its corners cut 6/40 x 40, 35 countersunk M5 holes (lite-85) (#14)
+- Back panel, 5 mm 5052 aluminium, 555 x 740, 30 countersunk M5 holes + 4 plain for the Hexa holder (lite-85) (#14)
 - Roof panel, 3 mm, 550 x 627 (#14)
 - E-box top panel, 3 mm, 130 x 627 (#14)
 - E-box rear panel, 3 mm, 116 x 740 (#14)
