@@ -628,3 +628,41 @@ Keep a plate's outline clear of what stands on it before chamfering.
 `on_face` keeps a face only if the face's own centre of mass is inside it. For a U-shaped bottom face (the Hexa
 holder: a plate plus two arm beams on one plane), the centre of mass falls in the gap, so it finds no face and the check
 fails on a good part. For a part like that, check the faces at that Z yourself: exactly one face, with the area you expect.
+
+## A rim fillet runs on along tangent blends (2026-11-29, lite-83)
+
+The Hexa holder's plate rim (R 1.95, the edges of the plate's back face) was filleted *after* the R 2 blends where the
+arms' beams meet the plate and the feet. `makeFillet` rounds the whole tangent chain an edge belongs to, so that one
+call also rounded the beams' top edges and the feet's front rims. Two later steps meant for those edges then failed
+with "There are no suitable edges for chamfer or fillet": the edges they picked were already the seams of fillets.
+Before adding a rounding step, list the faces (`Surface` type and box) to see what an earlier fillet already did.
+Pick edges by plane and position (as LESSONS says above), and expect a blend to carry the next rim fillet along with it.
+
+## A diamond boss meets its plate square (2026-11-29, lite-83)
+
+A boss whose section is a diamond (45 degree faces, so it prints standing) is still a prism standing *out of* the
+plate: its faces meet the plate at 90 degrees, an unblended inside corner. Blend it like any other web (lite-83: R 1,
+the edges on the plate's face round each boss). A pass can catch these with a check over every straight edge where
+two planes meet: report the angle between their normals (`acos |n1·n2|`) and flag 60 degrees or more. Chamfers and
+tapers come out at 45 degrees; a 90 degree edge left anywhere is a miss.
+
+## Booleans against a compound of overlapping solids can return a null shape (2026-11-29, lite-83)
+
+`Pass.no_overlap` of the cast holder against an O2S cable (lite-82 stores each one as a compound of its kept run and
+its new tail, and those overlap) logged "boolean failed: Null shape" and counted the cable as a hit. The cable was
+9.6 mm away. For such a compound, check `distToShape` instead (or cut it one solid at a time, as in the entry above on
+cutting such a compound).
+
+## A diamond boss on a wall still needs building up from the bed (2026-11-29, lite-83)
+
+A diamond boss (45 degree faces) standing out of a vertical plate looks self-supporting, but its lowest edge is a
+horizontal line cantilevered off the plate. Rounded R 1 for the cast look, it faces straight down, so a slicer puts
+supports under it. The owner caught it on a side render. lite-83 now builds each pair of bosses up from the bed with
+a rib, 6 wide, with a fully round front, stopping 0.5 short of the board's back. The 0.5 equals the seat's chamfer,
+so the boss's lowest edge sits on the rib its whole length. A pass can catch this: sample each face's normals on a
+grid and flag any point facing down steeper than 45 degrees above the first-layer band. Leave out small round holes
+on a horizontal axis: they print as bridged arcs, and a hole's face faces its axis while a round's faces away. Don't
+leave out small rounds. Ignore slivers under about 0.25 mm2. Test the check on the shape without the fix (red)
+before trusting it: the first version excluded the boss's R 1 round as if it were a hole, and passed the bad part.
+Where the rib's round front meets the diamond, `makeFillet` failed at R 1 and R 0.5. That seam stays unblended
+(it sits behind the board).
