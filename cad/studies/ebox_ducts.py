@@ -77,7 +77,10 @@ FRAME = {
 TOP_MEMBER_FACE_X, TOP_MEMBER_SLOT_Z = 65.0, 660.0
 
 lines, problems = [], []
+LOG_TO = None                # a pass that imports this (EBOX_DUCTS_AS_LIB=1) sets its own log function here
+T0 = time.time()
 def log(s=""):
+    if LOG_TO is not None: LOG_TO(s); return
     lines.append(s)
     with open(LOG, "w") as f: f.write("\n".join(lines) + "\n")
 def bad(s): problems.append(s); log("PROBLEM: " + s)
@@ -230,30 +233,9 @@ def segments(r):
     return [(cuts[i] + (0.1 if i else 0.0), cuts[i + 1] - (0.1 if i + 1 < len(cuts) - 1 else 0.0)) for i in range(len(cuts) - 1)]
 
 
-def main():
-    global T0
-    T0 = time.time()
-    os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    log(f"ebox ducts study, {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}; model {os.path.basename(EBOX)}")
-    doc = FreeCAD.openDocument(EBOX)
-    parts, stand = {}, {}
-    for o in doc.Objects:
-        if not o.TypeId.startswith("Part::"): continue
-        try:
-            s = o.Shape.copy()
-            if s.isNull() or not s.Solids: continue
-            s.Placement = o.getGlobalPlacement()
-        except Exception: continue
-        if o.Label.startswith("Duct"):
-            b = s.BoundBox; stand[o.Label] = (b.XMin, b.XMax, b.YMin, b.YMax, b.ZMin, b.ZMax, s.Volume)
-        else: parts[o.Label + "  [" + o.Name + "]"] = s
-    log(f"{len(stand)} duct stand-ins, {len(parts)} other e-box solids")
-    if len(stand) != 5: bad(f"expected 5 duct stand-ins, found {len(stand)}")
-    rails = {k: next(s for L, s in parts.items() if "DIN rail TS35" in L and k in L) for k in RAILS}
-    for k, zc in RAILS.items():
-        b = rails[k].BoundBox
-        if abs(b.ZMin - (zc - 17.5)) > 0.01 or abs(b.XMax - X0) > 0.01: bad(f"rail {k} not where assumed: {b}")
-
+def build_pieces(stand):
+    """the 41 pieces from the five stand-ins' boxes {label: (x0, x1, y0, y1, z0, z1, volume)}, chamfered as printed:
+    (pieces, hardware, runs, R). Also used by cad/passes/lite84_ebox_ducts.py, so the pass puts in these shapes."""
     runs, R = runs_from(stand)
     win = windows(R)
     pieces = []          # dict(name, run, kind, shape (world), up, colour role)
@@ -329,6 +311,34 @@ def main():
         if left or info.get("failed"): bad(f"{p['name']}: {len(left)} chamfers missed, {len(info.get('failed', []))} failed")
         log(f"chamfered {p['name']}: {len(s0.Edges)} edges, {time.time() - t:.0f} s")
 
+    return pieces, hw, runs, R
+
+
+def main():
+    global T0
+    T0 = time.time()
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    log(f"ebox ducts study, {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}; model {os.path.basename(EBOX)}")
+    doc = FreeCAD.openDocument(EBOX)
+    parts, stand = {}, {}
+    for o in doc.Objects:
+        if not o.TypeId.startswith("Part::"): continue
+        try:
+            s = o.Shape.copy()
+            if s.isNull() or not s.Solids: continue
+            s.Placement = o.getGlobalPlacement()
+        except Exception: continue
+        if o.Label.startswith("Duct"):
+            b = s.BoundBox; stand[o.Label] = (b.XMin, b.XMax, b.YMin, b.YMax, b.ZMin, b.ZMax, s.Volume)
+        else: parts[o.Label + "  [" + o.Name + "]"] = s
+    log(f"{len(stand)} duct stand-ins, {len(parts)} other e-box solids")
+    if len(stand) != 5: bad(f"expected 5 duct stand-ins, found {len(stand)}")
+    rails = {k: next(s for L, s in parts.items() if "DIN rail TS35" in L and k in L) for k in RAILS}
+    for k, zc in RAILS.items():
+        b = rails[k].BoundBox
+        if abs(b.ZMin - (zc - 17.5)) > 0.01 or abs(b.XMax - X0) > 0.01: bad(f"rail {k} not where assumed: {b}")
+
+    pieces, hw, runs, R = build_pieces(stand)
     # ---- checks
     log("\n== pieces")
     for p in pieces:
@@ -406,7 +416,8 @@ def main():
     log("ebox ducts: OK" if not problems else f"ebox ducts: FAILED ({len(problems)})")
 
 
-try:
-    main()
-except Exception:
-    import traceback; log(traceback.format_exc()); log("ebox ducts: FAILED (exception)")
+if not os.environ.get("EBOX_DUCTS_AS_LIB"):
+    try:
+        main()
+    except Exception:
+        import traceback; log(traceback.format_exc()); log("ebox ducts: FAILED (exception)")
