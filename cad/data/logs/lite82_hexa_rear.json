@@ -1,0 +1,121 @@
+{
+ "hexa": {
+  "x0": -197.564,
+  "y_cable": 592.0,
+  "z_plug": 687.0,
+  "board_face_y": 590.75,
+  "board_z0": 646.0,
+  "box": [
+   -339.56,
+   -184.56,
+   520.0,
+   609.05,
+   632.0,
+   690.0
+  ]
+ },
+ "slots": {
+  "1": {
+   "port": 5,
+   "tail_mm": 236,
+   "r_min": 53.1,
+   "handles": [
+    115,
+    70
+   ],
+   "lock_to_hexa_mm": 1715,
+   "ceiling_to_clamp_end_mm": 47,
+   "fits": [
+    "Nitehawk-36 spare cable"
+   ],
+   "start_on_plug": 0.0
+  },
+  "2": {
+   "port": 4,
+   "tail_mm": 174,
+   "r_min": 51.8,
+   "handles": [
+    85,
+    55
+   ],
+   "lock_to_hexa_mm": 1541,
+   "ceiling_to_clamp_end_mm": 47,
+   "fits": [
+    "Nitehawk-36 spare cable"
+   ],
+   "start_on_plug": 0.0
+  },
+  "3": {
+   "port": 3,
+   "tail_mm": 148,
+   "r_min": 51.1,
+   "handles": [
+    75,
+    45
+   ],
+   "lock_to_hexa_mm": 1512,
+   "ceiling_to_clamp_end_mm": 47,
+   "fits": [
+    "Nitehawk-36 spare cable"
+   ],
+   "start_on_plug": 0.0
+  },
+  "4": {
+   "port": 2,
+   "tail_mm": 173,
+   "r_min": 53.0,
+   "handles": [
+    85,
+    55
+   ],
+   "lock_to_hexa_mm": 1555,
+   "ceiling_to_clamp_end_mm": 47,
+   "fits": [
+    "Nitehawk-36 spare cable"
+   ],
+   "start_on_plug": 0.0
+  },
+  "5": {
+   "port": 1,
+   "tail_mm": 236,
+   "r_min": 53.0,
+   "handles": [
+    115,
+    70
+   ],
+   "lock_to_hexa_mm": 1721,
+   "ceiling_to_clamp_end_mm": 47,
+   "fits": [
+    "Nitehawk-36 spare cable"
+   ],
+   "start_on_plug": 0.0
+  }
+ },
+ "feed_mm_to_ebox_panel": 408,
+ "removed": [
+  "Cable_channel_arm_1",
+  "Cable_channel_arm_2",
+  "Cable_channel_body_segment_1_of_5__roof_",
+  "Cable_channel_body_segment_2_of_5__roof_",
+  "Cable_channel_body_segment_3_of_5__roof_",
+  "Cable_channel_body_segment_4_of_5__the_c",
+  "Cable_channel_body_segment_5_of_5__the_d",
+  "Cable_channel_cover_segment_1_of_5__roof",
+  "Cable_channel_cover_segment_2_of_5__roof",
+  "Cable_channel_cover_segment_3_of_5__roof",
+  "Cable_channel_cover_segment_4_of_5__the_",
+  "Cable_channel_cover_segment_5_of_5__the_",
+  "Cable_channel_post_1",
+  "Cable_channel_post_2",
+  "Cable_channel_post_3",
+  "Cable_channel_post_4"
+ ],
+ "fasteners": {
+  "M3x6 + M3 insert (board)": 4,
+  "M5x10 + M5 drop-in T-nut (holder to the 4040)": 4
+ },
+ "src": [
+  "vt350-lite-81.FCStd",
+  "vt350-ebox-4.FCStd"
+ ]
+}

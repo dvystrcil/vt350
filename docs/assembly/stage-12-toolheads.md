@@ -62,7 +62,7 @@ What to print and what to buy for this stage only. The tables are generated from
 | Crossbow CNC filament cutter (DW-Tas, aluminium) | 1 per head | to buy | [West3D](https://west3d.com/products/crossbow-cnc-filament-cutter-for-a4t-sherpa-mini-orbiter-v2-5-and-other-flat-top-extruders-by-dw-tas) |
 | Neopixel LED PCB (RGBW preferred) | 3 per head | to buy |  |
 | 28 AWG wire, red / black / blue, ~400 mm each per head | 1 per head | to buy |  |
-| O2S USB cable, ~3 m | 1 per head | decide |  |
+| O2S USB cable, lock to the Nitehawk Hexa (2.13 m Nitehawk-36 type) | 1 per head | decide |  |
 | PTFE bowden, OD 4.12 mm, ~0.6 m | 1 per head | decide |  |
 | 625-2RS bearing (5 x 16 x 5), dancer sheaves | 6 | to buy |  |
 | Dowel pin, hardened steel, 5 x 12 mm (m6), dancer axles | 6 | ordered |  |

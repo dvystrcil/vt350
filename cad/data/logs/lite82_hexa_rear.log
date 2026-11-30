@@ -1,0 +1,104 @@
+[   70.9s] opened /home/dan/Documents/VT350/vt350-lite-81.FCStd
+[   82.7s] ok   lite-40/71's channel: 16 parts (body + cover segments, posts, arms; want 16)
+[   82.7s] ok   nothing else uses the channel's parts (links, features): []
+[   82.7s] ok   the 5 O2S cables, one Part::Feature each
+[   82.8s] ok   each cable's sweep stand-in (lite-81): [1, 1, 1, 1, 1]
+[   82.8s] ok   the e-box envelope labelled for ebox-4 (1)
+[   82.8s] ok   the e-box rear panel and its paint, plain Part::Features
+[   83.2s] ok   slot 1: Bowden Left cut by Z 690.0 in one loop (1)
+[   83.5s] ok   slot 1: Bowden Left cut by Z 700.0 in one loop (1)
+[   83.5s] ok   slot 1: exit axis 45 deg up and back in X = const (Vector (-5.099008149045403e-08, 10.00207344550347, 10.0))
+[   83.8s] ok   slot 2: Bowden slot 2 cut by Z 690.0 in one loop (1)
+[   84.2s] ok   slot 2: Bowden slot 2 cut by Z 700.0 in one loop (1)
+[   84.2s] ok   slot 2: exit axis 45 deg up and back in X = const (Vector (-5.104357114760205e-08, 10.002073445479311, 10.0))
+[   84.5s] ok   slot 3: Bowden slot 3 cut by Z 690.0 in one loop (1)
+[   84.9s] ok   slot 3: Bowden slot 3 cut by Z 700.0 in one loop (1)
+[   84.9s] ok   slot 3: exit axis 45 deg up and back in X = const (Vector (-5.098289079796814e-08, 10.002073445489543, 10.0))
+[   85.2s] ok   slot 4: Bowden slot 4 cut by Z 690.0 in one loop (1)
+[   85.5s] ok   slot 4: Bowden slot 4 cut by Z 700.0 in one loop (1)
+[   85.5s] ok   slot 4: exit axis 45 deg up and back in X = const (Vector (-5.1051586069661425e-08, 10.002073445482324, 10.0))
+[   85.9s] ok   slot 5: Bowden Right cut by Z 690.0 in one loop (1)
+[   86.3s] ok   slot 5: Bowden Right cut by Z 700.0 in one loop (1)
+[   86.3s] ok   slot 5: exit axis 45 deg up and back in X = const (Vector (-5.1018062663388264e-08, 10.002073445465214, 10.0))
+[  135.8s] opened /home/dan/Documents/VT350/vt350-emu-4.FCStd
+[  141.6s] ok   emu-4: the 5 tubes from the roof exits (5)
+[  160.9s] ok   every tail found at cable Y 592.0, plug tops Z 687.0 (fails: slot None)
+[  160.9s] slot 1 -> port 5 (X -282.92): tail 236 mm, handles 115/70, R min 53.1
+[  160.9s] slot 2 -> port 4 (X -264.02): tail 174 mm, handles 85/55, R min 51.8
+[  160.9s] slot 3 -> port 3 (X -245.12): tail 148 mm, handles 75/45, R min 51.1
+[  160.9s] slot 4 -> port 2 (X -226.22): tail 173 mm, handles 85/55, R min 53.0
+[  160.9s] slot 5 -> port 1 (X -207.32): tail 236 mm, handles 115/70, R min 53.0
+[  176.6s] ok   slot 1: the tail one valid pipe, 236 mm, 4813 mm3 (pi r^2 L 4813)
+[  176.8s] ok   slot 1: the kept run ends on the clamp axis at the clamp's end (1 end face(s); 479 kept pieces)
+[  176.8s] slot 1: lock to Hexa port 5: 1715 mm (lite-81's lock to ceiling 1433 + ceiling to the clamp's end 47 + tail 236); with 50 slack it fits: ['Nitehawk-36 spare cable']
+[  177.0s] ok   slot 1: the tail's sweep stand-in: 19 cylinders, the spline within 0.246 mm of their axis
+[  177.0s] ok   slot 2: the tail one valid pipe, 174 mm, 3562 mm3 (pi r^2 L 3562)
+[  177.2s] ok   slot 2: the kept run ends on the clamp axis at the clamp's end (1 end face(s); 441 kept pieces)
+[  177.2s] slot 2: lock to Hexa port 4: 1541 mm (lite-81's lock to ceiling 1320 + ceiling to the clamp's end 47 + tail 174); with 50 slack it fits: ['Nitehawk-36 spare cable']
+[  177.4s] ok   slot 2: the tail's sweep stand-in: 16 cylinders, the spline within 0.247 mm of their axis
+[  177.4s] ok   slot 3: the tail one valid pipe, 148 mm, 3022 mm3 (pi r^2 L 3022)
+[  177.5s] ok   slot 3: the kept run ends on the clamp axis at the clamp's end (1 end face(s); 441 kept pieces)
+[  177.6s] slot 3: lock to Hexa port 3: 1512 mm (lite-81's lock to ceiling 1317 + ceiling to the clamp's end 47 + tail 148); with 50 slack it fits: ['Nitehawk-36 spare cable']
+[  177.7s] ok   slot 3: the tail's sweep stand-in: 14 cylinders, the spline within 0.249 mm of their axis
+[  177.7s] ok   slot 4: the tail one valid pipe, 173 mm, 3531 mm3 (pi r^2 L 3531)
+[  177.8s] ok   slot 4: the kept run ends on the clamp axis at the clamp's end (1 end face(s); 447 kept pieces)
+[  177.9s] slot 4: lock to Hexa port 2: 1555 mm (lite-81's lock to ceiling 1335 + ceiling to the clamp's end 47 + tail 173); with 50 slack it fits: ['Nitehawk-36 spare cable']
+[  178.0s] ok   slot 4: the tail's sweep stand-in: 16 cylinders, the spline within 0.250 mm of their axis
+[  178.1s] ok   slot 5: the tail one valid pipe, 236 mm, 4816 mm3 (pi r^2 L 4816)
+[  178.2s] ok   slot 5: the kept run ends on the clamp axis at the clamp's end (1 end face(s); 481 kept pieces)
+[  178.2s] slot 5: lock to Hexa port 1: 1721 mm (lite-81's lock to ceiling 1438 + ceiling to the clamp's end 47 + tail 236); with 50 slack it fits: ['Nitehawk-36 spare cable']
+[  178.4s] ok   slot 5: the tail's sweep stand-in: 19 cylinders, the spline within 0.246 mm of their axis
+[  178.5s] ok   the holder (plate + 2 arms, one part): one valid solid, 64541 mm3
+[  178.5s] ok   the holder's bottom is one plane at Z 632.00 (the arms' and the plate's)
+[  178.5s] ok   the holder stands on one flat bottom face, 2036 mm2 (plate + 2 arms 2036; 1 face)
+[  178.5s] ok   the holder clear of the ports' pins behind the board (0.000 mm3)
+[  179.9s] ok   holder: chamfered (bed 8, top 16, reduced 0, skipped 0), none missed (0), 64175 mm3
+[  179.9s] ok   holder: its footprint 155 x 69 (printed bottom down) fits the 220 x 220 bed
+[  179.9s] ok   E-box rear panel (3 mm): lite-59's notches round lite-40's arms filled (2 pieces, +6746 mm3); one valid solid, box unchanged
+[  180.0s] ok   E-box rear panel (3 mm) paint, outside: lite-59's notches round lite-40's arms filled (2 pieces, +482 mm3); one valid solid, box unchanged
+[  217.4s] opened /home/dan/Documents/VT350/vt350-ebox-4.FCStd
+[  218.5s] ok   ebox-4: the Hexa's block (1), nothing uses it
+[  219.6s] ok   ebox-5: 95 - 1 = 94 solids
+[  243.0s] ok   the channel's parts are gone
+[  243.0s] ok   the new parts in place, in their container's frame ([])
+[  244.1s] ok   the new cables in place ([])
+[  314.6s] ok   the Hexa, its plugs and holder vs the printer: []
+[  314.8s] ok   the new parts don't overlap each other ([])
+[  314.9s] ok   the panel's filled notches vs the printer: []
+[  326.1s] ok   slot 1: its tail's centre line keeps >= RC + 0.3 off every part near it, the EMU tubes and the other cables ([])
+[  326.1s] ok   slot 1: the tail ends on its plug's top, over port 5
+[  336.3s] ok   slot 2: its tail's centre line keeps >= RC + 0.3 off every part near it, the EMU tubes and the other cables ([])
+[  336.3s] ok   slot 2: the tail ends on its plug's top, over port 4
+[  342.7s] ok   slot 3: its tail's centre line keeps >= RC + 0.3 off every part near it, the EMU tubes and the other cables ([])
+[  342.7s] ok   slot 3: the tail ends on its plug's top, over port 3
+[  352.9s] ok   slot 4: its tail's centre line keeps >= RC + 0.3 off every part near it, the EMU tubes and the other cables ([])
+[  352.9s] ok   slot 4: the tail ends on its plug's top, over port 2
+[  365.8s] ok   slot 5: its tail's centre line keeps >= RC + 0.3 off every part near it, the EMU tubes and the other cables ([])
+[  365.8s] ok   slot 5: the tail ends on its plug's top, over port 1
+[  365.8s] ok   Nitehawk Hexa board (LDO, V1.3; outside-size stand: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa port 1, Microfit 3.0 2x3 (stand-in) : role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa port 2, Microfit 3.0 2x3 (stand-in) : role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa port 3, Microfit 3.0 2x3 (stand-in) : role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa port 4, Microfit 3.0 2x3 (stand-in) : role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa port 5, Microfit 3.0 2x3 (stand-in) : role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa port 6, Microfit 3.0 2x3 (stand-in) : role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa terminal, 24 V in, M4 screws (stand-: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa USB-C, upstream to the Pi (stand-in): role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa USB-A, aux (stand-in) [lite-82, #336: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa plug, port 5 <- O2S slot 1 (Microfit: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa plug, port 4 <- O2S slot 2 (Microfit: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa plug, port 3 <- O2S slot 3 (Microfit: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa plug, port 2 <- O2S slot 4 (Microfit: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa plug, port 1 <- O2S slot 5 (Microfit: role black_plastic (want black_plastic)
+[  365.8s] ok   Nitehawk Hexa holder (plate + 2 arms in one; M5 to: role printed (want printed)
+[  365.8s] ok   O2S USB cable slot 1 (Ø5.1; modelled loc: role black_plastic
+[  365.8s] ok   O2S USB cable slot 2 (Ø5.1; modelled loc: role black_plastic
+[  365.8s] ok   O2S USB cable slot 3 (Ø5.1; modelled loc: role black_plastic
+[  365.8s] ok   O2S USB cable slot 4 (Ø5.1; modelled loc: role black_plastic
+[  365.8s] ok   O2S USB cable slot 5 (Ø5.1; modelled loc: role black_plastic
+[  365.8s] ok   solids: 1603 - 16 + 16 = 1603 (want 1603)
+[  365.8s] feed (AC3, a follow-up): from the terminal at (-236, 600, 636) to the e-box rear panel at X 60 Z 600: ~408 mm behind the frame (Manhattan), plus the run inside the e-box to F7 and to the Pi's USB; not modelled
+[  365.8s] verify: 0 problems
+[  368.6s] SAVED /home/dan/Documents/VT350/vt350-ebox-5.FCStd 11618912
+[  397.6s] SAVED /home/dan/Documents/VT350/vt350-lite-82.FCStd 47041812
+[  397.8s] litepool: peak RSS: workers max 11569 MB, sum 23138 MB; parent 11837 MB
