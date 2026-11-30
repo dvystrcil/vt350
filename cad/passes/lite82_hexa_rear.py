@@ -24,16 +24,17 @@
 # plug. The handles are searched per cable (shortest tail with bend R >= MIN_R (51), clear of the roof and the 4040's
 # corner, of the EMU's tubes (emu-4) and of the tails already placed, centre slot first). The Hexa's height and depth
 # come from the same search over the board's position (LITE82_POSITION_SEARCH=1 re-runs it and logs the table; the
-# pick is the shortest total that every tail reaches: cable axis Y 574, plug tops Z 674, 2026-11-29).
+# pick is the shortest total that every tail reaches; the height is set by the holder (below): cable axis Y 592,
+# plug tops Z 687, 2026-11-29).
 #
-# The HOLDER (printed, two kinds of part, each printing without supports):
-#  - the PLATE: 4 thick, the board's outline + 10 at each end, flat on the bed (its back face), with 4 bosses up to the
-#    board's back (6.15 tall: the ports' through-hole pins reach 4.7 behind the board, 1.5 clear of the plate) and an
-#    M3 heat-set insert in each; 2 x M3 at each end through the plate into the arms.
-#  - 2 ARMS: an L in Y-Z (a foot on the rear top 4040's back face with 2 x M5 into drop-in T-nuts in its slots at
-#    Z 660 and 680, and a beam back to the plate), 12 wide in X; printed on their side (a prism, nothing hangs).
-#  Hardware (listed, not modelled): 4 M3x6 + 4 M3 inserts (board), 4 M3x10 + 4 M3 inserts (plate to arms), 4 M5x10 +
-#  4 M5 drop-in T-nuts (arms to the 4040).
+# The HOLDER (printed, ONE part, no supports; owner 2026-11-29: raise the plate until its bottom is flush with the
+# arms', so the bottom is the print bed side):
+#  - the PLATE: 4 thick, the board's outline + 10 at each end, its bottom at Z 632 (the arms' bottom), with 4 bosses
+#    to the board's back (6.15 tall: the ports' through-hole pins reach 4.7 behind the board, 1.5 clear of the plate),
+#    diamond-shaped (45 degree faces, so they print standing) with an M3 heat-set insert in each.
+#  - 2 ARMS, one at each end: a foot on the rear top 4040's back face with 2 x M5 into drop-in T-nuts in its slots at
+#    Z 660 and 680, and a beam back to the plate, 12 wide in X, its bottom on the same plane as the plate's.
+#  Hardware (listed, not modelled): 4 M3x6 + 4 M3 inserts (board), 4 M5x10 + 4 M5 drop-in T-nuts (to the 4040).
 #
 # REMOVED: lite-40/71's channel (5 body + 5 cover segments, 4 posts, 2 arms). The e-box rear panel's notches round
 # lite-40's first arms (lite-59, at Z 460 / 620) are filled. ebox-5 = ebox-4 without the Hexa's block; F7 (24 V) stays
@@ -92,7 +93,7 @@ USB_A = (111.36, 126.04, -3.70, 10.61, 0.0, 6.80)
 PLUG = (-6.3, 6.3, 31.0, 41.0, -3.75, 6.25)              # a Microfit 3.0 2x3 plug (stand-in), on the board's edge
 CABLE_BZ, CABLE_BY = 1.25, 41.0                          # the cable leaves the plug here, along +by
 # ---- where (the position search's pick; see the header)
-Y_CABLE, Z_PLUG = 574.0, 674.0                           # the cable's axis behind the board; the plugs' tops
+Y_CABLE = 592.0                                          # the cable's axis behind the board (Z_PLUG: below)
 # ---- the holder
 PLATE_T, MARGIN, BOSS_GAP = 4.0, 10.0, 6.15              # plate thickness; past the board's ends; boss height
 BOSS_R, INSERT_R, INSERT_D = 3.5, 2.0, 5.0               # boss radius; M3 heat-set insert hole (4.0) and depth
@@ -101,7 +102,8 @@ BAR_Y, BAR_Z = 520.0, (650.0, 690.0)                     # the rear top 4040's b
 FOOT_T, ARM_W = 6.0, 12.0
 ARM_BEAM_Z = (632.0, 652.0)                              # the beam's height (below the 4040's lower slot)
 M5_Z, M5_R, M3_R = (660.0, 680.0), 2.75, 1.7
-ARM_M3_Z = (637.0, 647.0)
+Z_PLUG = ARM_BEAM_Z[0] - PLATE_Z[0] + CABLE_BY           # 687: the plate's bottom flush with the arms' (owner
+                                                         # 2026-11-29), so the board sits 13 higher than the first draft
 # ---- clearances
 CLR = 0.3                                                # a tail's surface to any part
 CLR_SEARCH = 0.6                                         # the search's margin (sampled points)
@@ -112,7 +114,7 @@ CABLES_OWNED = {"O2S's own cable": 1520.0, "Nitehawk-36 spare cable": 2130.0}
 HEXA_E = "Nitehawk Hexa on the owner's printed holder, upright [m 44 x 139, a 57 deep]"
 ENV = "Ebox envelope (contents in vt350-ebox-4.FCStd)"
 OLD_ARM_Z = ((452.0, 468.0), (612.0, 628.0))             # lite-40's arms (ARM_Z 460 / 620, 12 tall) + lite-59's 1 mm
-ROLE = {"board": "black_plastic", "conn": "black_plastic", "plug": "black_plastic", "plate": "printed", "arm": "printed"}
+ROLE = {"board": "black_plastic", "conn": "black_plastic", "plug": "black_plastic", "holder": "printed"}
 RGB = {"black_plastic": (0.09, 0.09, 0.09), "printed": (0.9, 0.89, 0.87)}
 
 
@@ -326,59 +328,57 @@ def main(p):
         bx = PORT_BX[port_of[n] - 1]
         parts.append((f"plug{n}", f"Nitehawk Hexa plug, port {port_of[n]} <- O2S slot {n} (Microfit 3.0 2x3, stand-in) [lite-82, #336]",
                       F.box(bx + PLUG[0], bx + PLUG[1], *PLUG[2:]), "plug"))
-    # holder: the plate (printed back face down, +Y up)
+    # holder (owner 2026-11-29, from a side render: raise the plate until its bottom is flush with the arms'): ONE part,
+    # the plate and both arms standing on one flat bottom (Z ARM_BEAM_Z[0]), printed on it (+Z up); everything rises
+    # straight from the bed but the bosses, which are diamonds (45 degree faces) sticking out of the plate's front
     bz_back = PCB[4]                                      # -1.6: the board's back
     bz_plate = bz_back - BOSS_GAP                         # the plate's front face
     pbx = (PCB[0] - MARGIN, PCB[1] + MARGIN)
-    plate = F.box(pbx[0], pbx[1], PLATE_Z[0], PLATE_Z[1], bz_plate - PLATE_T, bz_plate)
+    holder = F.box(pbx[0], pbx[1], PLATE_Z[0], PLATE_Z[1], bz_plate - PLATE_T, bz_plate)
+    h = BOSS_R * math.sqrt(2)
     for x, y in HOLES:
-        plate = plate.fuse(F.cyl_bz(x, y, BOSS_R, bz_plate - 0.01, bz_back))
-    plate = plate.removeSplitter()
-    for x, y in HOLES:
-        plate = plate.cut(F.cyl_bz(x, y, INSERT_R, bz_back - INSERT_D, bz_back + 1))
+        c = F.pt(x, y, bz_plate - 0.01)
+        sq = Part.Face(Part.makePolygon([c + V(h, 0, 0), c + V(0, 0, h), c + V(-h, 0, 0), c + V(0, 0, -h), c + V(h, 0, 0)]))
+        holder = holder.fuse(sq.extrude(V(0, bz_back - bz_plate + 0.01, 0)))
+    y_plate_back = F.yf + bz_plate - PLATE_T
     arm_bx = [(pbx[0], pbx[0] + ARM_W), (pbx[1] - ARM_W, pbx[1])]
     for b0, b1 in arm_bx:
-        for z in ARM_M3_Z:
-            plate = plate.cut(Part.makeCylinder(M3_R, PLATE_T + 2, V(F.x0 - (b0 + b1) / 2, F.yf + bz_plate - PLATE_T - 1, z), V(0, 1, 0)))
-    # a boss next to a port (the hole at bx 0, by 28 is 3.18 from port 1's header) gets a flat where the pins are
-    plate = plate.cut(Part.makeCompound([F.box(bx + HEADER[0] - 0.3, bx + HEADER[1] + 0.3, HEADER[2] - 0.3, HEADER[3] + 0.3,
-                                               PIN_BZ - 0.3, 0.0) for bx in PORT_BX]))
-    plate = plate.removeSplitter()
-    p.check(plate.isValid() and len(plate.Solids) == 1, f"the holder plate: one valid solid, {plate.Volume:.0f} mm3")
-    y_plate_back = F.yf + bz_plate - PLATE_T
-    arms = []
-    for i, (b0, b1) in enumerate(arm_bx):
         xa, xb = F.x0 - b1, F.x0 - b0
-        foot = litelib.box(xa, xb, BAR_Y, BAR_Y + FOOT_T, ARM_BEAM_Z[0], BAR_Z[1])
-        beam = litelib.box(xa, xb, BAR_Y, y_plate_back, ARM_BEAM_Z[0], ARM_BEAM_Z[1])
-        arm = foot.fuse(beam).removeSplitter()
+        holder = holder.fuse(litelib.box(xa, xb, BAR_Y, BAR_Y + FOOT_T, ARM_BEAM_Z[0], BAR_Z[1]))
+        holder = holder.fuse(litelib.box(xa, xb, BAR_Y, y_plate_back + 0.01, ARM_BEAM_Z[0], ARM_BEAM_Z[1]))
+    holder = holder.removeSplitter()
+    for x, y in HOLES:
+        holder = holder.cut(F.cyl_bz(x, y, INSERT_R, bz_back - INSERT_D, bz_back + 1))
+    for b0, b1 in arm_bx:
         for z in M5_Z:
-            arm = arm.cut(Part.makeCylinder(M5_R, FOOT_T + 2, V((xa + xb) / 2, BAR_Y - 1, z), V(0, 1, 0)))
-        for z in ARM_M3_Z:
-            arm = arm.cut(Part.makeCylinder(INSERT_R, INSERT_D, V((xa + xb) / 2, y_plate_back - INSERT_D, z), V(0, 1, 0)))
-        arms.append(arm.removeSplitter())
-    p.check(all(a.isValid() and len(a.Solids) == 1 for a in arms), f"the 2 holder arms: one valid solid each, {[round(a.Volume) for a in arms]} mm3")
-    # the ports' through-hole pins reach PIN_BZ behind the board: the plate keeps clear of them
-    pins = Part.makeCompound([F.box(bx + HEADER[0], bx + HEADER[1], HEADER[2], HEADER[3], PIN_BZ, PCB[4]) for bx in PORT_BX])
-    pv = plate.common(pins).Volume
-    p.check(pv < TOL, f"the plate clear of the ports' pins ({pv:.3f} mm3; plate face {bz_plate - PIN_BZ:+.2f} mm from the pins' ends)")
-    # chamfers: the plate printed back face down (+Y up); the arms on their side (+X up)
-    made = {}
-    for key, shp, up in [("plate", plate, V(0, 1, 0))] + [(f"arm{i + 1}", a, V(1, 0, 0)) for i, a in enumerate(arms)]:
-        c, info = printchamfer.chamfer(shp, up, **CHAMFER)
-        left = printchamfer.unchamfered(shp, c, up, CHAMFER["bottom"], CHAMFER["top"], CHAMFER["step"])
-        p.check(c.isValid() and len(c.Solids) == 1 and not left and not info.get("failed"),
-                f"{key}: chamfered (bed {info['bottom']}, top {info['top']}, reduced {len(info['reduced'])}, skipped {len(info['skipped'])}), "
-                f"none missed ({len(left)}), {c.Volume:.0f} mm3")
-        if left: p.log(f"  {key}: edges left sharp: {left}")
-        made[key] = c
-        bb = litelib.obb(c); dims = sorted((bb.XLength, bb.YLength, bb.ZLength), reverse=True)
-        foot = [d for d, ax in zip((bb.XLength, bb.YLength, bb.ZLength), "XYZ") if abs(up.dot(V(*[float(a == ax) for a in "XYZ"]))) < 0.5]
-        p.check(max(foot) <= BED[0] - 10 and min(foot) <= BED[1] - 10, f"{key}: its footprint as printed {foot[0]:.0f} x {foot[1]:.0f} fits the {BED[0]:.0f} x {BED[1]:.0f} bed (5 mm margin)")
-    parts.append(("plate", "Nitehawk Hexa holder plate (printed, back face down; vt350, GPL-3.0-or-later) [lite-82, #336]", made["plate"], "plate"))
-    for i in range(2):
-        parts.append((f"arm{i + 1}", f"Nitehawk Hexa holder arm {i + 1}, M5 to the rear top 4040 (printed on its side; vt350, "
-                      f"GPL-3.0-or-later) [lite-82, #336]", made[f"arm{i + 1}"], "arm"))
+            holder = holder.cut(Part.makeCylinder(M5_R, FOOT_T + 2, V(F.x0 - (b0 + b1) / 2, BAR_Y - 1, z), V(0, 1, 0)))
+    # the boss next to port 1 (hole bx 0, by 28, 3.18 from its header) gets a flat where the ports' pins are
+    behind = [F.box(bx + HEADER[0], bx + HEADER[1], HEADER[2], HEADER[3], PIN_BZ, PCB[4]) for bx in PORT_BX]
+    holder = holder.cut(Part.makeCompound([litelib.box(b.BoundBox.XMin - 0.3, b.BoundBox.XMax + 0.3, b.BoundBox.YMin - 0.3,
+                                                       b.BoundBox.YMax, b.BoundBox.ZMin - 0.3, b.BoundBox.ZMax + 0.3)
+                                           for b in behind])).removeSplitter()
+    p.check(holder.isValid() and len(holder.Solids) == 1, f"the holder (plate + 2 arms, one part): one valid solid, {holder.Volume:.0f} mm3")
+    zs = [v.Point.z for v in holder.Vertexes]
+    p.check(abs(min(zs) - ARM_BEAM_Z[0]) < 1e-6, f"the holder's bottom is one plane at Z {min(zs):.2f} (the arms' and the plate's)")
+    # (not p.on_face: the bottom is a U, plate + 2 beams, so its centre of mass is off the face)
+    bot = [f for f in holder.Faces if abs(f.BoundBox.ZMin - ARM_BEAM_Z[0]) < 1e-6 and abs(f.BoundBox.ZMax - ARM_BEAM_Z[0]) < 1e-6]
+    want_a = (pbx[1] - pbx[0]) * PLATE_T + 2 * ARM_W * (y_plate_back - BAR_Y)
+    p.check(len(bot) == 1 and abs(bot[0].Area - want_a) < 1.0,
+            f"the holder stands on one flat bottom face, {sum(f.Area for f in bot):.0f} mm2 (plate + 2 arms {want_a:.0f}; {len(bot)} face)")
+    pv = holder.common(Part.makeCompound(behind)).Volume
+    p.check(pv < TOL, f"the holder clear of the ports' pins behind the board ({pv:.3f} mm3)")
+    up = V(0, 0, 1)
+    c, info = printchamfer.chamfer(holder, up, **CHAMFER)
+    left = printchamfer.unchamfered(holder, c, up, CHAMFER["bottom"], CHAMFER["top"], CHAMFER["step"])
+    p.check(c.isValid() and len(c.Solids) == 1 and not left and not info.get("failed"),
+            f"holder: chamfered (bed {info['bottom']}, top {info['top']}, reduced {len(info['reduced'])}, skipped {len(info['skipped'])}), "
+            f"none missed ({len(left)}), {c.Volume:.0f} mm3")
+    if left: p.log(f"  holder: edges left sharp: {left}")
+    bb = litelib.obb(c)
+    p.check(bb.XLength <= BED[0] - 10 and bb.YLength <= BED[1] - 10,
+            f"holder: its footprint {bb.XLength:.0f} x {bb.YLength:.0f} (printed bottom down) fits the {BED[0]:.0f} x {BED[1]:.0f} bed")
+    parts.append(("holder", "Nitehawk Hexa holder (plate + 2 arms in one; M5 to the rear top 4040; printed on its flat bottom; "
+                  "vt350, GPL-3.0-or-later) [lite-82, #336]", c, "holder"))
     if p.errs: return p.finish([])
     # ---- the e-box rear panel: fill lite-59's notches round lite-40's first arms
     fills = {}
@@ -507,7 +507,7 @@ def main(p):
                      "box": [round(v, 2) for v in (hb.XMin, hb.XMax, hb.YMin, hb.YMax, hb.ZMin, hb.ZMax)]},
             "slots": {str(n): v for n, v in data.items()},
             "feed_mm_to_ebox_panel": round(feed), "removed": sorted(o for o in names),
-            "fasteners": {"M3x6 + M3 insert (board)": 4, "M3x10 + M3 insert (plate to arms)": 4, "M5x10 + M5 drop-in T-nut (arms)": 4},
+            "fasteners": {"M3x6 + M3 insert (board)": 4, "M5x10 + M5 drop-in T-nut (holder to the 4040)": 4},
             "src": [os.path.basename(SRC), os.path.basename(EBOX4)]})
     return p.finish([(ed, EBOX5), (doc, DST)])
 

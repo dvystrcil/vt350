@@ -622,3 +622,9 @@ past it. `printchamfer.chamfer` came back valid with the plate's whole top front
 the bosses split that edge, and the pieces between them were never chamfered. `printchamfer.unchamfered` found it (the
 pass's "none missed" check). Fix in the design, not the chamfer: take the plate's edge 4 mm past the bosses (by 35).
 Keep a plate's outline clear of what stands on it before chamfering.
+
+## `Pass.on_face` misses a U-shaped bottom (2026-11-29, lite-82)
+
+`on_face` keeps a face only if the face's own centre of mass is inside it. For a U-shaped bottom face (the Hexa
+holder: a plate plus two arm beams on one plane), the centre of mass falls in the gap, so it finds no face and the check
+fails on a good part. For a part like that, check the faces at that Z yourself: exactly one face, with the area you expect.

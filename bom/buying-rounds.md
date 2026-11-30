@@ -99,7 +99,7 @@ Stages #13. Priced cost: **no priced rows yet**, plus 5 unpriced row(s).
 | M3 drop-in T-nut, 6 mm slot | 18 | - | - | #13 | West3D |
 | DIN rail TS35 x 7.5, 538 mm | 5 | - | - | #13 | - |
 | C14 mains inlet with fuse and EMI filter | 1 | - | - | #13 | - |
-| Nitehawk Hexa holder hardware: 4 x M5x10 SHCS + 4 x M5 drop-in T-nut (6 mm slot), 4 x M3x6 + 4 x M3x10 SHCS, 8 x M3 heat-set insert | 1 | - | - | #13 | - |
+| Nitehawk Hexa holder hardware: 4 x M5x10 SHCS + 4 x M5 drop-in T-nut (6 mm slot), 4 x M3x6 SHCS + 4 x M3 heat-set insert | 1 | - | - | #13 | - |
 
 To decide before buying this round:
 
