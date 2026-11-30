@@ -1,3 +1,4 @@
-[    0.0s] fresh   /work/vt350-lite-82-20261130t014226-d760-sweep/in/vt350-lite-82.parts.json
-[    0.0s] fresh   /work/vt350-lite-82-20261130t014226-d760-sweep/in/vt350-ebox-5.parts.json
-[    0.0s] part_index: done (2 models)
+[    2.1s] opened /work/vt350-lite-83-20261130t025435-5734-sweep/in/vt350-lite-83.FCStd
+[   25.9s] written /work/vt350-lite-83-20261130t025435-5734-sweep/in/vt350-lite-83.parts.json  1603 parts, headless boxes in 23.5 s, 665325 bytes
+[   26.2s] part_index: done (1 models)
+[   26.2s] litepool: peak RSS: workers max 1784 MB, sum 7136 MB; parent 1792 MB
