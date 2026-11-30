@@ -1,21 +1,22 @@
-[   73.1s] opened /home/dan/Documents/VT350/vt350-lite-82.FCStd
-[   85.4s] ok   lite-82's Hexa holder, one Part::Feature (1)
-[  101.3s] ok   lite-82's holder rebuilt from its numbers has the saved one's box (worst 0.0004 mm)
-[  119.1s] cast steps: ['inside blends R2', "feet's backs: 0.5 chamfer", 'plate front rim', 'plate back rim (on round the beams and feet)', 'bosses blended R1 into the plate']
-[  119.1s] ok   every cast step valid ([])
-[  119.2s] ok   the cast holder: one valid solid, 69356 mm3 (lite-82: 64175)
-[  119.5s] ok   its bottom at Z 632.000 (the arms' and the plate's, 632.0)
-[  119.5s] ok   one flat bottom face, 1998 mm2 (1)
-[  119.6s] ok   the feet's backs: 2 flat faces on Y 520.0 (the 4040's back), flat round each M5 ([])
-[  119.6s] ok   each M5 head (circle R 4.5) sits on the foot's flat front ([])
-[  119.6s] ok   the 4 boss seats flat at the board's back (Y 589.15), one on each board hole ([1, 1, 1, 1])
-[  119.6s] ok   no sharp edge left (planes at >= 60 deg), but in the pins' relief: []
-[  119.7s] ok   clear of the ports' pins behind the board (0.000 mm3)
-[  119.7s] ok   its footprint 155 x 69 fits the 220 x 220 bed
-[  133.0s] ok   the cast holder in place, in its container's frame
-[  180.2s] ok   the cast holder vs the printer and the Hexa: []
-[  182.7s] ok   the cast holder clear of the 5 O2S cables (gaps [9.6, 9.6, 9.6, 9.6, 9.6] mm)
-[  182.7s] ok   solids unchanged: 1603 (lite-82: 1603)
-[  182.7s] verify: 0 problems
-[  210.5s] SAVED /home/dan/Documents/VT350/preview/vt350-lite-83-preview.FCStd 47083301
-[  210.6s] litepool: peak RSS: workers max 8867 MB, sum 26601 MB; parent 8882 MB
+[   71.8s] opened /home/dan/Documents/VT350/vt350-lite-82.FCStd
+[   84.7s] ok   lite-82's Hexa holder, one Part::Feature (1)
+[   99.6s] ok   lite-82's holder rebuilt from its numbers has the saved one's box (worst 0.0004 mm)
+[  116.9s] cast steps: ['inside blends R2', "feet's backs: 0.5 chamfer", 'plate front rim', 'plate back rim (on round the beams and feet)', 'bosses and ribs blended R1 into the plate']
+[  116.9s] ok   every cast step valid ([])
+[  116.9s] ok   the cast holder: one valid solid, 71271 mm3 (lite-82: 64175)
+[  117.2s] ok   its bottom at Z 632.000 (the arms' and the plate's, 632.0)
+[  117.2s] ok   one flat bottom face, 2051 mm2 (1)
+[  117.2s] ok   the feet's backs: 2 flat faces on Y 520.0 (the 4040's back), flat round each M5 ([])
+[  117.2s] ok   each M5 head (circle R 4.5) sits on the foot's flat front ([])
+[  117.3s] ok   the 4 boss seats flat at the board's back (Y 589.15), one on each board hole ([1, 1, 1, 1])
+[  117.3s] ok   no sharp edge left (planes at >= 60 deg), but in the pins' relief: []
+[  118.0s] ok   prints without supports on its flat bottom: nothing faces down steeper than 45 deg ([])
+[  118.0s] ok   clear of the ports' pins behind the board (0.000 mm3)
+[  118.0s] ok   its footprint 155 x 69 fits the 220 x 220 bed
+[  130.4s] ok   the cast holder in place, in its container's frame
+[  185.7s] ok   the cast holder vs the printer and the Hexa: []
+[  188.1s] ok   the cast holder clear of the 5 O2S cables (gaps [9.6, 9.6, 9.6, 9.6, 9.6] mm)
+[  188.1s] ok   solids unchanged: 1603 (lite-82: 1603)
+[  188.1s] verify: 0 problems
+[  215.9s] SAVED /home/dan/Documents/VT350/preview/vt350-lite-83-preview.FCStd 47107874
+[  216.0s] litepool: peak RSS: workers max 8799 MB, sum 17598 MB; parent 8813 MB

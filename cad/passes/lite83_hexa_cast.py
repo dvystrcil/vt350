@@ -12,8 +12,9 @@
 #  - inside corners blended R 2: where each beam meets its foot and the plate (the beam's top and its inner side);
 #  - the plate's and the feet's rims fully round (R 1.95 on the 4 mm plate; the fillet runs on round the feet and the
 #    beams' tops as one tangent chain), the plate's and the feet's top corners R 4 seen from the back;
-#  - the bosses: diamonds as before (they print standing), their long edges R 1, blended R 1 into the plate, the seat
-#    under the board flat with a 0.5 chamfer;
+#  - the bosses: diamonds as before, their long edges R 1, the seat under the board flat with a 0.5 chamfer; each pair
+#    built up from the bed by a rib 6 wide with a round front (owner 2026-11-29: "so we can remove supports ... build up to mounting
+#    standoffs"), 0.5 short of the board's back, blended R 1 into the plate and the bosses;
 #  - the milled faces stay flat with a 0.5 chamfer only: the feet's backs on the 4040 and the boss seats;
 #  - the bed face flat, its 0.5 first-layer chamfer as a 45 degree taper band (LESSONS.md, "Rounding a printed part").
 # The arms are 14 wide (lite-82: 12): with R 2 rims a 12 foot leaves 8 flat, less than an M5 head (8.5); the check
@@ -23,7 +24,8 @@
 # holder (lite-82's numbers) has lite-82's box, so the frame is right; every cast step valid; one valid solid; one flat
 # bottom at Z 632; the feet's backs flat on Y 520 (the 4040's back) round each M5 hole; the 4 boss seats flat at the
 # board's back, one on each board hole; each M5 head's circle on the foot's flat front; no sharp edge left (two
-# planes meeting at 60 degrees or more), but in the pin relief; clear of the ports' pins; the bed fit; nothing new
+# planes meeting at 60 degrees or more), but in the pin relief; nothing faces down steeper than 45 degrees (no
+# supports; small holes and R 1 rounds aside); clear of the ports' pins; the bed fit; nothing new
 # collides (the cables by distance: they are compounds of overlapping solids); solids unchanged.
 import FreeCAD, Part, os, sys, math, json
 _REPO = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
@@ -46,7 +48,10 @@ LABEL = ("Nitehawk Hexa holder (cast; plate + 2 arms in one; M5 to the rear top 
 ARM_W = 14.0                     # lite-82: 12 (see above)
 R_OUT, R_BLEND, R_BOSS, MATE = 4.0, 2.0, 1.0, 0.5
 M5_HEAD_R = 8.5 / 2 + 0.25       # ISO 4762 M5 head + a margin
+RIB_W, RIB_GAP = 6.0, 0.5        # the standoffs' ribs: width; short of the board's back (= the seat chamfer, so the
+                                 # boss's lowest edge sits on the rib its whole length)
 SHARP_DEG = 60.0
+MIN_OVERHANG_MM2 = 0.25           # smaller than one 0.4 line's square: seams where two rounds meet, nothing to support
 
 
 def isline(e):
@@ -70,6 +75,35 @@ def xz_outline(pts, y0, y1):
         nxt = segs[(i + 1) % n][0]
         if (nxt - t).Length > 1e-9: edges.append(Part.LineSegment(t, nxt).toShape())
     return Part.Face(Part.Wire(edges)).extrude(V(0, y1 - y0, 0))
+
+
+def overhangs(sh, z0, max_deg=45.0, n=6):
+    """Faces (above the first-layer band) with a point facing down steeper than max_deg from vertical, sampled on an
+    n x n grid: what a slicer would want supports under. Small round holes (cylinders R <= 3 on a horizontal axis,
+    which print as bridged arcs; a hole's face faces its axis) are left out. Small rounds are not: a diamond boss's R 1 lowest edge is a line
+    cantilevered into the air (lite-83 first draft, the owner's side render)."""
+    lim = -math.cos(math.radians(max_deg)) - 1e-3
+    out = []
+    for f in sh.Faces:
+        if f.BoundBox.ZMax < z0 + 0.6 or f.Area < MIN_OVERHANG_MM2: continue
+        srf = f.Surface
+        if isinstance(srf, (Part.Cylinder, Part.Toroid)):
+            r = srf.Radius if isinstance(srf, Part.Cylinder) else srf.MinorRadius
+            if isinstance(srf, Part.Cylinder) and r <= 3.0 and abs(srf.Axis.z) < 1e-6:
+                u0, u1, v0, v1 = f.ParameterRange; q = f.valueAt((u0 + u1) / 2, (v0 + v1) / 2)
+                d = q - srf.Center; d = d - srf.Axis * d.dot(srf.Axis)
+                if f.normalAt((u0 + u1) / 2, (v0 + v1) / 2).dot(d) < 0: continue     # a hole (faces its axis)
+        u0, u1, v0, v1 = f.ParameterRange
+        hit = 0
+        for i in range(n):
+            for j in range(n):
+                u = u0 + (u1 - u0) * (i + 0.5) / n; v = v0 + (v1 - v0) * (j + 0.5) / n
+                if not f.isInside(f.valueAt(u, v), 1e-6, True): continue
+                if f.valueAt(u, v).z < z0 + 0.6: continue
+                if f.normalAt(u, v).z < lim: hit += 1
+        if hit:
+            b = f.BoundBox; out.append((type(srf).__name__, round(b.Center.x, 1), round(b.Center.y, 1), round(b.Center.z, 1), round(f.Area, 1)))
+    return out
 
 
 def sharp_edges(sh, skip):
@@ -143,18 +177,33 @@ def build(F, arm_w, cast=True):
                 else: failed.append(f"boss ({x}, {y})")
             except Exception as ex: failed.append(f"boss ({x}, {y}): {ex}")
         body = body.fuse(boss)
+    # the standoffs built up from the bed (owner 2026-11-29, from a side render: "so we can remove supports ... build
+    # up to mounting standoffs"): under each pair of bosses a rib RIB_W wide stands on the bed and climbs the plate's
+    # front to the upper boss's centre, RIB_GAP short of the board's back (only the seats touch the board)
+    yrib = YSEAT - RIB_GAP
+    cols = sorted({x for x, _ in l82.HOLES})
+    ribs = []
+    for bx in cols:
+        cx = F.pt(bx, 0, 0).x; ztop = max(F.pt(bx, y, 0).z for x, y in l82.HOLES if x == bx)
+        rib = Part.makeBox(RIB_W, yrib - (YPF - 0.01), ztop - Z0, V(cx - RIB_W / 2, YPF - 0.01, Z0))
+        if cast:
+            try:
+                r2 = rib.makeFillet(RIB_W / 2 - 0.05, [e for e in rib.Edges if isline(e) and e.BoundBox.ZLength > 1 and abs(e.BoundBox.YMin - yrib) < E])
+                if r2.isValid() and len(r2.Solids) == 1: rib = r2
+                else: failed.append(f"rib bx {bx}")
+            except Exception as ex: failed.append(f"rib bx {bx}: {ex}")
+        ribs.append((cx, ztop)); body = body.fuse(rib)
     body = body.removeSplitter()
-    if cast:   # 4. the bosses' feet blended into the plate's front (the diamonds' faces meet it square)
-        def boss_feet(s):
-            out = []
-            for x, y in l82.HOLES:
-                c = F.pt(x, y, 0)
-                for e in s.Edges:
-                    bb = e.BoundBox
-                    if bb.YLength < E and abs(bb.YMin - YPF) < E and abs(bb.Center.x - c.x) < h + 0.5 and abs(bb.Center.z - c.z) < h + 0.5:
-                        out.append(e)
-            return out
-        step("bosses blended R1 into the plate", lambda s: s.makeFillet(R_BOSS, boss_feet(s)))
+    if cast:   # 4. the bosses' and ribs' feet blended into the plate's front, and each rib's face into its bosses
+        def near_standoff(bb):
+            return any(abs(bb.Center.x - cx) < h + 0.5 and bb.ZMax < zt + h + 0.5 for cx, zt in ribs)
+        def feet(s):
+            return [e for e in s.Edges if e.BoundBox.YLength < E and abs(e.BoundBox.YMin - YPF) < E and near_standoff(e.BoundBox)
+                    and e.BoundBox.ZMax > Z0 + E]
+        step("bosses and ribs blended R1 into the plate", lambda s: s.makeFillet(R_BOSS, feet(s)))
+        # the ribs' fronts are fully round (R RIB_W / 2), so they meet the diamonds' faces along curves, not square;
+        # those curves stay unblended: makeFillet fails on them at R 1 and R 0.5 (LESSONS.md), and they sit behind
+        # the board
     holes = [F.cyl_bz(x, y, l82.INSERT_R, bz_back - l82.INSERT_D, bz_back + 1) for x, y in l82.HOLES]
     holes += [Part.makeCylinder(l82.M5_R, l82.FOOT_T + 2, V((x0 + x1) / 2, Y4040 - 1, z), V(0, 1, 0))
               for x0, x1 in arms_x for z in l82.M5_Z]
@@ -217,6 +266,8 @@ def main(p):
     rel = Part.makeCompound(g["relief"]).BoundBox; rel.enlarge(0.5)
     sharp_left = sharp_edges(new, lambda b: rel.isInside(b))
     p.check(not sharp_left, f"no sharp edge left (planes at >= {SHARP_DEG:.0f} deg), but in the pins' relief: {sharp_left[:8]}")
+    oh = overhangs(new, g["Z0"])
+    p.check(not oh, f"prints without supports on its flat bottom: nothing faces down steeper than 45 deg ({oh[:8]})")
     pins = Part.makeCompound([F.box(bx + l82.HEADER[0], bx + l82.HEADER[1], l82.HEADER[2], l82.HEADER[3], l82.PIN_BZ, l82.PCB[4]) for bx in l82.PORT_BX])
     pv = new.common(pins).Volume
     p.check(pv < TOL, f"clear of the ports' pins behind the board ({pv:.3f} mm3)")

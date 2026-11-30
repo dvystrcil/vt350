@@ -652,3 +652,17 @@ tapers come out at 45 degrees; a 90 degree edge left anywhere is a miss.
 its new tail, and those overlap) logged "boolean failed: Null shape" and counted the cable as a hit. The cable was
 9.6 mm away. For such a compound, check `distToShape` instead (or cut it one solid at a time, as in the entry above on
 cutting such a compound).
+
+## A diamond boss on a wall still needs building up from the bed (2026-11-29, lite-83)
+
+A diamond boss (45 degree faces) standing out of a vertical plate looks self-supporting, but its lowest edge is a
+horizontal line cantilevered off the plate. Rounded R 1 for the cast look, it faces straight down, so a slicer puts
+supports under it. The owner caught it on a side render. lite-83 now builds each pair of bosses up from the bed with
+a rib, 6 wide, with a fully round front, stopping 0.5 short of the board's back. The 0.5 equals the seat's chamfer,
+so the boss's lowest edge sits on the rib its whole length. A pass can catch this: sample each face's normals on a
+grid and flag any point facing down steeper than 45 degrees above the first-layer band. Leave out small round holes
+on a horizontal axis: they print as bridged arcs, and a hole's face faces its axis while a round's faces away. Don't
+leave out small rounds. Ignore slivers under about 0.25 mm2. Test the check on the shape without the fix (red)
+before trusting it: the first version excluded the boss's R 1 round as if it were a hole, and passed the bad part.
+Where the rib's round front meets the diamond, `makeFillet` failed at R 1 and R 0.5. That seam stays unblended
+(it sits behind the board).
