@@ -1,7 +1,7 @@
 {
- "model": "vt350-lite-81",
- "index": "vt350-lite-81.parts.json",
- "generated": "2026-11-29 14:29 PST",
+ "model": "vt350-lite-82",
+ "index": "vt350-lite-82.parts.json",
+ "generated": "2026-11-29 18:11 PST",
  "max_accel": 3000.0,
  "frame": {
   "bars": 28,
