@@ -252,12 +252,16 @@ class TheCommittedMap(unittest.TestCase):
         ins = "Enclosure extras (lite-16) / Insulation: carbon felt sealed in aluminium"
         for lab in ("Roof felt liner, inner", "Back felt liner, outer", "Right wall felt liner, inner", "Roof felt strip liner, outer"):
             self.assertEqual(co.role_of(m, lab, ins, "Default"), "foil", lab)
-        for lab in ("Roof felt (pad 1)", "Roof felt strip (pad 3)", "Back felt (pad 2)", "Right wall felt (pad 3)"):
+        for lab in ("Roof felt (pad 1)", "Roof felt strip (pad 3)", "Back felt (pad 2)", "Right wall felt (pad 3)",
+                    "Right wall front felt (pad 3)", "Right wall upper felt (pad 3)"):       # lite-85's pads inside the chamber
             self.assertEqual(co.role_of(m, lab, ins, "Default"), "carbon_felt", lab)
+        for lab in ("Right wall front felt liner, inner", "Right wall upper felt liner, outer"):
+            self.assertEqual(co.role_of(m, lab, ins, "Default"), "foil", lab)
         self.assertEqual(m["roles"]["foil"]["kind"], "aluminium")
         ex = "Enclosure extras (lite-16)"
         for lab, grp in (("Right side panel (3 mm) paint, outside", ex), ("Left side panel (3 mm) paint, outside", ex),
-                         ("Roof panel (3 mm) paint, outside", ex),
+                         ("Roof panel (3 mm) paint, outside", ex), ("Left side panel (5 mm 5052 aluminium) paint, outside", ex),
+                         ("Back panel (5 mm 5052 aluminium) paint, outside", "4040-350x350x250 Voron Trident v4 v33 / 4040-350 VT Frame v12"),
                          ("Back Panel001 paint, outside", "4040-350x350x250 Voron Trident v4 v33 / 4040-350 VT Frame v12")):
             self.assertEqual(co.role_of(m, lab, grp, "Default"), "panel_paint", lab)
         self.assertEqual(m["roles"]["panel_paint"]["kind"], "paint")
@@ -615,7 +619,7 @@ class Aligned(unittest.TestCase):
 
 VIS = {"roles": {}, "rules": [], "visibility": [
     {"tag": "dock_carriage_copy", "group": "(Left|Right) Dock / [^/]+ / Carriage(\\(Mirror\\))?( / |$)", "hide": "all"},
-    {"tag": "left_panel", "label": "^Left side panel \\(3 mm\\)", "hide": ["low_side"]}]}
+    {"tag": "left_panel", "label": "^Left side panel \\((3 mm|5 mm 5052 aluminium)\\)", "hide": ["low_side"]}]}
 
 
 class Visibility(unittest.TestCase):
@@ -644,9 +648,13 @@ class Visibility(unittest.TestCase):
         self.assertIsNone(co.vis_tag(VIS, "Beacon RevH Normal (Beacon CAD, MIT)", "Trident v4 v33 / Carriage (1) / MadMaxCarriage (1)"))
 
     def test_the_left_panel_and_its_paint_are_tagged(self):
-        for lab in ("Left side panel (3 mm)", "Left side panel (3 mm) paint, outside"):
+        for lab in ("Left side panel (3 mm)", "Left side panel (3 mm) paint, outside",
+                    "Left side panel (5 mm 5052 aluminium)", "Left side panel (5 mm 5052 aluminium) paint, outside"):  # lite-85
             self.assertEqual(co.vis_tag(VIS, lab, "Enclosure extras (lite-16)"), "left_panel")
         self.assertIsNone(co.vis_tag(VIS, "Right side panel (3 mm)", "Enclosure extras (lite-16)"))
+        self.assertIsNone(co.vis_tag(VIS, "Right side panel (5 mm 5052 aluminium)", "Enclosure extras (lite-16)"))
+        self.assertIsNone(co.vis_tag(VIS, "Left side panel M5x10 FHCS 3 (ISO 10642)",
+                                     "Enclosure extras (lite-16) / Structural side panels' fixings (lite-85, #331)"))
 
     def test_hidden_in_follows_the_rule(self):
         self.assertTrue(co.hidden_in(VIS, "dock_carriage_copy", "outside"))
