@@ -1,23 +1,23 @@
-[  135.4s] A4Tv2 Duct-4010-left MadMax dock.stl: old part = component 0 of A4Tv2_4010_Ducts.stl (volume 10243.7 vs 10242.7); rotation 114.40 deg; max vertex distance 0.0064 mm (median 0.0001)
-[  136.0s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-left MadMax dock.stl: 30476 facets, 48.95 x 63.32 x 23.66 mm, volume 10245.3 (old 10242.7); solid valid True
-[  268.8s] A4Tv2 Duct-4010-right MadMax dock.stl: old part = component 1 of A4Tv2_4010_Ducts.stl (volume 10271.1 vs 10270.1); rotation 114.40 deg; max vertex distance 0.0050 mm (median 0.0003)
-[  269.4s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-right MadMax dock.stl: 32001 facets, 48.95 x 63.32 x 23.66 mm, volume 10272.6 (old 10270.1); solid valid True
-[  313.9s] Dock Arm -9.06mm.stl: old part = component 0 of Dock Arm +5mm.stl (volume 12880.2 vs 12880.3); rotation 0.00 deg; max vertex distance 0.0001 mm (median 0.0000)
-[  314.1s]    wrote cad/derived/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl: 10298 facets, 36.50 x 48.67 x 30.00 mm, volume 11521.8 (old 12880.3); solid valid True
-[  354.4s] MadMaxCarriage Beacon RevH pocket.stl: old part = component 0 of MadMaxCarriage.stl (volume 18413.7 vs 18425.7); rotation 90.00 deg; max vertex distance 0.0155 mm (median 0.0034)
-[  355.6s]    wrote cad/derived/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket.stl: 51922 facets, 54.42 x 63.52 x 12.60 mm, volume 18150.9 (old 18425.7); solid valid True
-[  356.1s] Dock Asembly standoff pads left.stl: our own part, flat on its largest planar face (lite-72)
-[  356.3s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly standoff pads left.stl: 21158 facets, 98.00 x 38.15 x 13.69 mm, volume 14123.6; solid valid True
-[  356.8s] Dock Asembly standoff pads right.stl: our own part, flat on its largest planar face (lite-72)
-[  356.9s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly standoff pads right.stl: 22512 facets, 98.00 x 38.15 x 13.69 mm, volume 14720.8; solid valid True
-[  361.0s] Dock bracket slot 1 (L).stl: our own part, model (0, 1, 0) up (lite-86)
-[  361.1s]    wrote cad/derived/vt350-dock-cast/Dock bracket slot 1 (L).stl: 18942 facets, 20.00 x 41.00 x 40.27 mm, volume 9949.5; solid valid False
-[  361.5s] Dock bracket slot 2 (L).stl: our own part, model (0, 1, 0) up (lite-86)
-[  361.6s]    wrote cad/derived/vt350-dock-cast/Dock bracket slot 2 (L).stl: 29414 facets, 20.00 x 41.00 x 40.27 mm, volume 10731.6; solid valid False
-[  362.3s] Dock bracket slot 5 (R).stl: our own part, model (0, 1, 0) up (lite-86)
-[  362.3s]    wrote cad/derived/vt350-dock-cast/Dock bracket slot 5 (R).stl: 18860 facets, 20.00 x 41.00 x 40.27 mm, volume 9956.3; solid valid False
-[  362.5s] Dock bar end bracket (left).stl: our own part, model (0, 0, 1) up (lite-86)
-[  362.5s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (left).stl: 14798 facets, 22.00 x 34.47 x 20.00 mm, volume 6103.6; solid valid True
-[  362.7s] Dock bar end bracket (right).stl: our own part, model (0, 0, 1) up (lite-86)
-[  362.7s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (right).stl: 14774 facets, 22.00 x 34.47 x 20.00 mm, volume 6103.6; solid valid True
-[  362.7s] done: 11 of 11 written
+[  167.0s] A4Tv2 Duct-4010-left MadMax dock.stl: old part = component 0 of A4Tv2_4010_Ducts.stl (volume 10243.7 vs 10242.7); rotation 114.40 deg; max vertex distance 0.0064 mm (median 0.0001)
+[  167.8s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-left MadMax dock.stl: 30476 facets, 48.95 x 63.32 x 23.66 mm, volume 10245.3 (old 10242.7); solid valid True
+[  362.2s] A4Tv2 Duct-4010-right MadMax dock.stl: old part = component 1 of A4Tv2_4010_Ducts.stl (volume 10271.1 vs 10270.1); rotation 114.40 deg; max vertex distance 0.0050 mm (median 0.0003)
+[  364.3s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-right MadMax dock.stl: 32001 facets, 48.95 x 63.32 x 23.66 mm, volume 10272.6 (old 10270.1); solid valid True
+[  458.8s] Dock Arm -9.06mm.stl: old part = component 0 of Dock Arm +5mm.stl (volume 12880.2 vs 12880.3); rotation 0.00 deg; max vertex distance 0.0001 mm (median 0.0000)
+[  459.1s]    wrote cad/derived/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl: 10298 facets, 36.50 x 48.67 x 30.00 mm, volume 11521.8 (old 12880.3); solid valid True
+[  508.4s] MadMaxCarriage Beacon RevH pocket.stl: old part = component 0 of MadMaxCarriage.stl (volume 18413.7 vs 18425.7); rotation 90.00 deg; max vertex distance 0.0155 mm (median 0.0034)
+[  509.7s]    wrote cad/derived/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket.stl: 51922 facets, 54.42 x 63.52 x 12.60 mm, volume 18150.9 (old 18425.7); solid valid True
+[  510.2s] Dock Asembly standoff pads left.stl: our own part, flat on its largest planar face (lite-72)
+[  510.4s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly standoff pads left.stl: 21158 facets, 98.00 x 38.15 x 13.69 mm, volume 14123.6; solid valid True
+[  510.8s] Dock Asembly standoff pads right.stl: our own part, flat on its largest planar face (lite-72)
+[  511.0s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly standoff pads right.stl: 22512 facets, 98.00 x 38.15 x 13.69 mm, volume 14720.8; solid valid True
+[  515.2s] Dock bracket slot 1 (L).stl: our own part, model (0, 1, 0) up (lite-86)
+[  515.3s]    wrote cad/derived/vt350-dock-cast/Dock bracket slot 1 (L).stl: 18438 facets, 20.00 x 41.00 x 40.27 mm, volume 9947.6; solid valid False
+[  515.7s] Dock bracket slot 2 (L).stl: our own part, model (0, 1, 0) up (lite-86)
+[  515.8s]    wrote cad/derived/vt350-dock-cast/Dock bracket slot 2 (L).stl: 28910 facets, 20.00 x 41.00 x 40.27 mm, volume 10729.6; solid valid False
+[  516.4s] Dock bracket slot 5 (R).stl: our own part, model (0, 1, 0) up (lite-86)
+[  516.4s]    wrote cad/derived/vt350-dock-cast/Dock bracket slot 5 (R).stl: 18356 facets, 20.00 x 41.00 x 40.27 mm, volume 9954.3; solid valid False
+[  516.6s] Dock bar end bracket (left).stl: our own part, model (0, 0, 1) up (lite-86)
+[  516.6s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (left).stl: 14294 facets, 22.00 x 34.47 x 20.00 mm, volume 6101.6; solid valid True
+[  516.7s] Dock bar end bracket (right).stl: our own part, model (0, 0, 1) up (lite-86)
+[  516.8s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (right).stl: 14270 facets, 22.00 x 34.47 x 20.00 mm, volume 6101.6; solid valid True
+[  516.8s] done: 11 of 11 written
