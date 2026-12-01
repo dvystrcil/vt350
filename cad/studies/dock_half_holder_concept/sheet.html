@@ -56,6 +56,10 @@ ol, ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 68c
 .key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--thin); }
 .sw { display: inline-block; width: 14px; height: 10px; border: 1px solid var(--ink); vertical-align: -1px; margin-right: 5px; }
 .hold path { stroke: var(--new); stroke-width: .4; }
+.quad { justify-items: start; }
+.quad path.qv { stroke: var(--new); stroke-width: .35; } .quad path.qs { stroke: var(--new); stroke-width: .15; opacity: .6; }
+.quad path.qh { stroke: var(--thin); stroke-width: .18; stroke-dasharray: 1.2 .8; }
+text.qlab { font-size: 3.4px; font-weight: 600; letter-spacing: .08em; fill: var(--thin); }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <pattern id="h45" patternUnits="userSpaceOnUse" width="1.2" height="1.2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.2" style="stroke:var(--ink)" stroke-width=".12"/></pattern>
@@ -70,6 +74,8 @@ ol, ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 68c
  <dl><dt>Model</dt><dd>lite-87 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
 </header>
 <div class="key"><span><i class="sw" style="background:var(--newfill);border-color:var(--new)"></i>new holder (1)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 4px)"></i>keyslot plate (2)</span><span><i class="sw" style="background:var(--screw)"></i>screws, not sectioned</span><span>Parts round it in thin line. Sections cut from the real plates, bar and idlers in the lite-87 preview model.</span></div>
+%QUAD%
+<h2>In the printer</h2>
 <section class="views">
 %FRONT%
 %FRONT5%

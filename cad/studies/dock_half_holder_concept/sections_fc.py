@@ -3,6 +3,7 @@
 # for each slot from the real keyslot plate and dock bar, checks it against every visible part near it, and writes the
 # sections, a hidden-line front view and the clearances to <out>/dwg.json.
 #   VT350_MODEL=<lite-N FCStd> DWG_OUT=<dir> $APP freecadcmd $PWD/cad/studies/dock_half_holder_concept/sections_fc.py
+#   VT350_MODEL=<lite-N FCStd> DWG_OUT=<dir> $APP freecadcmd $PWD/cad/studies/dock_half_holder_concept/views_fc.py   (the part alone, four views)
 #   python3 cad/studies/dock_half_holder_concept/drawing.py <dir> notes/reference/dock-half-holder-concept.html
 # Option A: the pair hanger's top half. A 10 mm front plate on the bar's front face (flush M5), a 10 mm cap on the
 # bar's top (flush M5), and a 6 mm tongue beside the plate's outer face, ONLY over the plate's top 4 M3 holes, because
@@ -107,65 +108,66 @@ def edges(c):
     return [[(round(p.x, 3), round(p.y, 3)) for p in e.discretize(Deflection=0.03)] for e in c.Edges]
 
 
-O = {"yf": YF, "bar": [B.XMin, B.XMax, B.YMin, B.YMax, B.ZMin, B.ZMax], "slots": {}}
-for slot, (pl, old, s) in SLOTS.items():
-    plate = gshape(leaf(pl))
-    # the cap reaches past the outer face as far as the bar's end bracket allows (slots 1, 5) or as the front plate
-    # (the end bracket sits on the bar's top; its front lip overhangs the front plate, whose top face meets its underside)
-    cap_out = OUT_W
-    pb = plate.BoundBox; xo = pb.XMin if s > 0 else pb.XMax
-    for o in d.Objects:
-        if not (is_leaf(o) and o.Label.startswith("Dock bar end bracket")): continue
-        eb = gshape(o).BoundBox
-        gap = (xo - eb.XMax) if s > 0 else (eb.XMin - xo)         # the end bracket's inner face, outside the plate
-        if -0.5 < gap < OUT_W + 0.5 and eb.ZMin >= B.ZMax - 0.01: cap_out = min(cap_out, round(gap - 0.5, 2))
-    h, screws, m5, info = build(slot, plate, cap_out)
-    endb_hit = sum(gshape(o).common(h).Volume for o in d.Objects if is_leaf(o) and o.Label.startswith("Dock bar end bracket"))
-    skip = ("Dock bracket slot %d" % slot, pl, "2020 dock bar")
-    near = near_parts(h, skip)
-    xs = info["xo"] - info["s"] * TONGUE_T / 2         # the tongue's middle plane
-    xk = info["xo"] + info["s"] * info["win"] / 2       # the keel's middle plane
-    # what the tongue would meet if it ran the plate's full height (options B, and why A stops): the room beside the
-    # plate's outer face, per band of Z
-    room = []
-    for z0, z1 in ((381.3, 417.0), (417.0, 459.0), (459.0, 479.3)):
-        slab = box(info["xo"] - info["s"] * 15, info["xo"], YF, plate.BoundBox.YMax, z0, z1)
-        best = (15.0, "")
+if os.environ.get("HALF_HOLDER_AS_LIB") != "1":       # views_fc.py imports build() and the model
+    O = {"yf": YF, "bar": [B.XMin, B.XMax, B.YMin, B.YMax, B.ZMin, B.ZMax], "slots": {}}
+    for slot, (pl, old, s) in SLOTS.items():
+        plate = gshape(leaf(pl))
+        # the cap reaches past the outer face as far as the bar's end bracket allows (slots 1, 5) or as the front plate
+        # (the end bracket sits on the bar's top; its front lip overhangs the front plate, whose top face meets its underside)
+        cap_out = OUT_W
+        pb = plate.BoundBox; xo = pb.XMin if s > 0 else pb.XMax
+        for o in d.Objects:
+            if not (is_leaf(o) and o.Label.startswith("Dock bar end bracket")): continue
+            eb = gshape(o).BoundBox
+            gap = (xo - eb.XMax) if s > 0 else (eb.XMin - xo)         # the end bracket's inner face, outside the plate
+            if -0.5 < gap < OUT_W + 0.5 and eb.ZMin >= B.ZMax - 0.01: cap_out = min(cap_out, round(gap - 0.5, 2))
+        h, screws, m5, info = build(slot, plate, cap_out)
+        endb_hit = sum(gshape(o).common(h).Volume for o in d.Objects if is_leaf(o) and o.Label.startswith("Dock bar end bracket"))
+        skip = ("Dock bracket slot %d" % slot, pl, "2020 dock bar")
+        near = near_parts(h, skip)
+        xs = info["xo"] - info["s"] * TONGUE_T / 2         # the tongue's middle plane
+        xk = info["xo"] + info["s"] * info["win"] / 2       # the keel's middle plane
+        # what the tongue would meet if it ran the plate's full height (options B, and why A stops): the room beside the
+        # plate's outer face, per band of Z
+        room = []
+        for z0, z1 in ((381.3, 417.0), (417.0, 459.0), (459.0, 479.3)):
+            slab = box(info["xo"] - info["s"] * 15, info["xo"], YF, plate.BoundBox.YMax, z0, z1)
+            best = (15.0, "")
+            for o in d.Objects:
+                if not is_leaf(o) or not getattr(o, "Visibility", True) or any(o.Label.startswith(k) for k in skip + ("Dock pair",)): continue
+                try: sh = gshape(o)
+                except Exception: continue
+                if sh.isNull() or not sh.BoundBox.intersect(slab.BoundBox): continue
+                c = sh.common(slab)
+                if c.Volume < 1e-4: continue
+                r = (info["xo"] - c.BoundBox.XMax) if s > 0 else (c.BoundBox.XMin - info["xo"])
+                if r < best[0]: best = (round(r, 2), o.Label[:50])
+            room.append([z0, z1, best[0], best[1]])
+        ctx = []          # context drawn thin in the sections: the idler stack / duct / end bracket nearby
+        zone = box(info["xo"] - s * 18, info["xi"] + s * 4, YF - 6, -45, 375, 522)
         for o in d.Objects:
             if not is_leaf(o) or not getattr(o, "Visibility", True) or any(o.Label.startswith(k) for k in skip + ("Dock pair",)): continue
             try: sh = gshape(o)
             except Exception: continue
-            if sh.isNull() or not sh.BoundBox.intersect(slab.BoundBox): continue
-            c = sh.common(slab)
-            if c.Volume < 1e-4: continue
-            r = (info["xo"] - c.BoundBox.XMax) if s > 0 else (c.BoundBox.XMin - info["xo"])
-            if r < best[0]: best = (round(r, 2), o.Label[:50])
-        room.append([z0, z1, best[0], best[1]])
-    ctx = []          # context drawn thin in the sections: the idler stack / duct / end bracket nearby
-    zone = box(info["xo"] - s * 18, info["xi"] + s * 4, YF - 6, -45, 375, 522)
-    for o in d.Objects:
-        if not is_leaf(o) or not getattr(o, "Visibility", True) or any(o.Label.startswith(k) for k in skip + ("Dock pair",)): continue
-        try: sh = gshape(o)
-        except Exception: continue
-        if sh.isNull() or not sh.BoundBox.intersect(zone.BoundBox): continue
-        c = sh.common(zone)
-        if c.Volume > 1e-3: ctx.append(c)
-    ctxc = Part.makeCompound(ctx) if ctx else None
-    barc = bar.common(box(info["xo"] - s * 20, info["xi"] + s * 6, -120, -40, 470, 512))
-    so = O["slots"][str(slot)] = dict(info, room=room, endb_hit=round(endb_hit, 3), near=near[:14], valid=h.isValid(), solids=len(h.Solids),
-                                      volume=round(h.Volume, 1), xs=xs, xk=xk,
-                                      old_volume=round(gshape(leaf(old)).Volume, 1))
-    so["sec"] = {}
-    for nm, n, val in (("x_tongue", V(1, 0, 0), xs), ("x_keel", V(1, 0, 0), xk), ("z_top", V(0, 0, 1), 469.3), ("z_low", V(0, 0, 1), 440.0)):
-        so["sec"][nm] = {"hold": sec(h, n, val), "plate": sec(plate, n, val), "bar": sec(barc, n, val),
-                         "ctx": sec(ctxc, n, val) if ctxc else [],
-                         "screws": [sec(x, n, val) for x in screws + m5 if x.BoundBox.isInside(x.BoundBox.Center) and sec(x, n, val)]}
-    if slot != 2:
-        comp = Part.makeCompound([plate, barc, h] + screws + m5 + ctx)
-        r = TechDraw.projectEx(comp, V(0, -1, 0))
-        so["front_vis"] = edges(r[0]) + edges(r[1]) + edges(r[3])
-        r2 = TechDraw.projectEx(Part.makeCompound([h]), V(0, -1, 0))
-        so["front_hold"] = edges(r2[0]) + edges(r2[1]) + edges(r2[3])
-    print("slot", slot, "cap_out", cap_out, "endb_hit", round(endb_hit, 3), "valid", h.isValid(), "near", near[:4], "room", room)
-json.dump(O, open(f"{S}/dwg.json", "w"))
-print("half-holder sections: done")
+            if sh.isNull() or not sh.BoundBox.intersect(zone.BoundBox): continue
+            c = sh.common(zone)
+            if c.Volume > 1e-3: ctx.append(c)
+        ctxc = Part.makeCompound(ctx) if ctx else None
+        barc = bar.common(box(info["xo"] - s * 20, info["xi"] + s * 6, -120, -40, 470, 512))
+        so = O["slots"][str(slot)] = dict(info, room=room, endb_hit=round(endb_hit, 3), near=near[:14], valid=h.isValid(), solids=len(h.Solids),
+                                          volume=round(h.Volume, 1), xs=xs, xk=xk,
+                                          old_volume=round(gshape(leaf(old)).Volume, 1))
+        so["sec"] = {}
+        for nm, n, val in (("x_tongue", V(1, 0, 0), xs), ("x_keel", V(1, 0, 0), xk), ("z_top", V(0, 0, 1), 469.3), ("z_low", V(0, 0, 1), 440.0)):
+            so["sec"][nm] = {"hold": sec(h, n, val), "plate": sec(plate, n, val), "bar": sec(barc, n, val),
+                             "ctx": sec(ctxc, n, val) if ctxc else [],
+                             "screws": [sec(x, n, val) for x in screws + m5 if x.BoundBox.isInside(x.BoundBox.Center) and sec(x, n, val)]}
+        if slot != 2:
+            comp = Part.makeCompound([plate, barc, h] + screws + m5 + ctx)
+            r = TechDraw.projectEx(comp, V(0, -1, 0))
+            so["front_vis"] = edges(r[0]) + edges(r[1]) + edges(r[3])
+            r2 = TechDraw.projectEx(Part.makeCompound([h]), V(0, -1, 0))
+            so["front_hold"] = edges(r2[0]) + edges(r2[1]) + edges(r2[3])
+        print("slot", slot, "cap_out", cap_out, "endb_hit", round(endb_hit, 3), "valid", h.isValid(), "near", near[:4], "room", room)
+    json.dump(O, open(f"{S}/dwg.json", "w"))
+    print("half-holder sections: done")
