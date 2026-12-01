@@ -32,6 +32,14 @@ Steps of --local, in order. It stops at the first failure and names the step and
                    boolean contact, with the documents the model's envelopes name (envelope_docs) -> cad/data/logs/z_sweep.log
   print_area       cad/studies/print_area.py -> cad/data/print-area.svg
   test_print_area  cad/studies/test_print_area.py
+  dimensions       cad/studies/printer_dimensions.py (plain python, seconds, #323): outside size, print area, height
+                   and volume from the part index and the sweep logs -> notes/reference/printer-dimensions.html and
+                   cad/data/printer_dimensions.json, with lite-N's newest full render if there is one. On the lane it
+                   runs here in --collect
+  z_travel         cad/studies/z_travel.py (plain python, seconds, #323): the bed's Z limits, what sets each, and the
+                   Klipper numbers, from z_sweep.log -> notes/reference/z-travel.html and cad/data/z_travel.json
+  reach            cad/studies/toolhead_reach.py (plain python, seconds, #323): each head's nozzle reach and dock, and
+                   the print area, from the sweep log and cad/data/print-area.svg -> notes/reference/toolhead-reach.html
   frame_fem        cad/studies/frame_fem.py (plain python + CalculiX ccx, ~15 s, #322): the frame's deflection and
                    natural frequencies from the model's part index -> cad/data/frame_fem.json, its log and
                    notes/reference/frame-fem.html. Needs ccx (CCX, notes/scripts.md); --no-fem leaves it out. On the
@@ -76,7 +84,9 @@ THIS_REPO = "dvystrcil/vt350"
 TOOLS = {"part_index": "platform/freecad/part_index.py", "derive_stls": "cad/scripts/derive_stls.py",
          "check_printed": "platform/parts/check-printed.py", "orca_projects": "platform/parts/orca_projects.py", "sweep": "cad/studies/sweep_toolhead.py",
          "z_sweep": "cad/studies/z_sweep.py", "print_area": "cad/studies/print_area.py",
-         "test_print_area": "cad/studies/test_print_area.py", "frame_fem": "cad/studies/frame_fem.py"}
+         "test_print_area": "cad/studies/test_print_area.py", "dimensions": "cad/studies/printer_dimensions.py",
+         "z_travel": "cad/studies/z_travel.py", "reach": "cad/studies/toolhead_reach.py",
+         "frame_fem": "cad/studies/frame_fem.py"}
 # Code folders, searched after this file's own folder (where a gpu-batch pod stages everything flat).
 CODE_DIRS = ("cad/scripts", "cad/studies", "platform/freecad", "platform/chain")
 MANIFEST = "parts/printed/manifest.csv"
@@ -87,8 +97,12 @@ Z_LOG = "cad/data/logs/z_sweep.log"
 FEM_LOG = "cad/data/logs/frame_fem.log"
 FEM_JSON = "cad/data/frame_fem.json"
 FEM_DONE = r"(?m)frame_fem: OK$"
+DIM_DONE = r"(?m)^printer-dimensions: OK$"
+ZT_DONE = r"(?m)^z-travel: OK$"
+REACH_DONE = r"(?m)^toolhead-reach: OK$"
 ORDER = ["part_index", "derive_stls", "sync_printed", "check_printed", "orca_projects", "sweep", "z_sweep", "print_area",
-         "test_print_area", "frame_fem"]
+         "test_print_area", "dimensions", "z_travel", "reach",
+         "frame_fem"]
 # The batch lane (homelab#2257): homelab's submit command and the laptop path of its NFS work share.
 SUBMIT = os.environ.get("VT350_GPU_BATCH_SUBMIT", "/home/dan/Code/homelab/bin/gpu-batch-submit.py")
 WORK_ROOT = os.environ.get("GPU_BATCH_WORK_ROOT", "/mnt/nfs/media/gpu-batch")
@@ -208,7 +222,9 @@ STUDY_CODE = ["cad/studies/*.py", "cad/scripts/*.py", "platform/freecad/*.py", "
 NOT_CODE = ["test_*", "refresh.py"]           # tests, and this driver, don't change a link's result
 DEPS = {"part_index": [], "derive_stls": [], "sync_printed": ["derive_stls"], "check_printed": ["sync_printed"],
         "orca_projects": ["sync_printed"], "sweep": ["part_index"], "z_sweep": ["part_index"],
-        "print_area": ["sweep", "z_sweep"], "test_print_area": ["print_area"], "frame_fem": ["part_index"]}
+        "print_area": ["sweep", "z_sweep"], "test_print_area": ["print_area"],
+        "dimensions": ["part_index", "sweep", "z_sweep"], "z_travel": ["z_sweep"],
+        "reach": ["sweep", "print_area"], "frame_fem": ["part_index"]}
 
 
 def inputs(n, root=REPO, models=MODELS_DIR):
@@ -234,6 +250,14 @@ def inputs(n, root=REPO, models=MODELS_DIR):
                                  "cad/data/front_reach_*.json"]},
         "test_print_area": {"files": [TOOLS["test_print_area"], TOOLS["print_area"], "cad/data/print-area.svg",
                                       SWEEP_LOG, Z_LOG]},
+        # the outside boxes from the index, the print area and height from the sweep logs (#323). The newest full
+        # render of lite-N is copied in too, but isn't an input: a new render alone doesn't rerun the page
+        "dimensions": {"files": [TOOLS["dimensions"], TOOLS["print_area"], TOOLS["sweep"], SWEEP_LOG, Z_LOG,
+                                "platform/docs/refindex.py"],
+                       "exclude": NOT_CODE, "indexes": [ix(model)]},
+        "z_travel": {"files": [TOOLS["z_travel"], TOOLS["dimensions"], Z_LOG, "platform/docs/refindex.py"]},
+        "reach": {"files": [TOOLS["reach"], TOOLS["dimensions"], TOOLS["print_area"], TOOLS["sweep"], SWEEP_LOG,
+                            "cad/data/print-area.svg", "platform/docs/refindex.py"]},
         # the frame bars, plates and feet come from the index; the page borrows printer_dimensions' CSS
         "frame_fem": {"files": [TOOLS["frame_fem"], "cad/studies/printer_dimensions.py", "platform/fem/*.py",
                                 "cad/data/extrusion_sections.json", "cad/data/frame_fem_*.json", "cad/klipper/printer.cfg"],
@@ -306,9 +330,31 @@ def plan(n, root=REPO, app=APP, start=None, models=MODELS_DIR):
              log=os.path.join(logs, "refresh_print_area.out"), marker=r"printable [\d.]+ x [\d.]+ mm"),
         Step("test_print_area", cmd=[sys.executable, os.path.join(root, TOOLS["test_print_area"])],
              log=os.path.join(logs, "refresh_test_print_area.out"), marker=r"(?m)^Ran [1-9]\d* tests? in [\d.]+s\n\nOK$"),
+        dimensions_step(n, root, models),
+        z_travel_step(root),
+        reach_step(root),
         fem_step(n, root, models),
     ]
     return steps[ORDER.index(start):] if start else steps
+
+
+def dimensions_step(n, root=REPO, models=MODELS_DIR):
+    """notes/reference/printer-dimensions.html from lite-n's index and the sweep logs (#323: data links write pages)"""
+    logs = os.path.join(root, "cad", "data", "logs")
+    return Step("dimensions", cmd=[sys.executable, os.path.join(root, TOOLS["dimensions"]), str(n)],
+                env=dict(VT350_MODELS_DIR=models), log=os.path.join(logs, "refresh_dimensions.out"), marker=DIM_DONE)
+
+
+def z_travel_step(root=REPO):
+    """notes/reference/z-travel.html from z_sweep.log (#323)"""
+    return Step("z_travel", cmd=[sys.executable, os.path.join(root, TOOLS["z_travel"])],
+                log=os.path.join(root, "cad", "data", "logs", "refresh_z_travel.out"), marker=ZT_DONE)
+
+
+def reach_step(root=REPO):
+    """notes/reference/toolhead-reach.html from the sweep log and print_area's SVG (#323)"""
+    return Step("reach", cmd=[sys.executable, os.path.join(root, TOOLS["reach"])],
+                log=os.path.join(root, "cad", "data", "logs", "refresh_reach.out"), marker=REACH_DONE)
 
 
 def fem_step(n, root=REPO, models=MODELS_DIR):
@@ -388,6 +434,7 @@ def collect_plan(index, root=REPO, models=MODELS_DIR, n=None, fem=True):
     adopt = Step("adopt_index", cmd=[sys.executable, os.path.join(root, TOOLS["part_index"]), "--adopt", "--models", models,
                                      *index], log=os.path.join(logs, "refresh_adopt_index.out"))
     return [adopt] + [s for s in plan(0, root=root, models=models) if s.name == "test_print_area"] \
+        + ([dimensions_step(n, root, models), z_travel_step(root), reach_step(root)] if n is not None else []) \
         + ([fem_step(n, root, models)] if fem and n is not None else [])
 
 

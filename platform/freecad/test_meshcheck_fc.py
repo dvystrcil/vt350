@@ -1,0 +1,71 @@
+# Tests for meshcheck.py (vt350#357): is a printable mesh a closed solid, and which faces of a CAD shape fold. Needs
+# FreeCAD:
+#
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   $APP freecadcmd $PWD/platform/freecad/test_meshcheck_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
+#
+# Not in CI (no FreeCAD there). Fixtures: a box (clean); its mesh with one facet removed (open); a face swept from a
+# cubic whose control polygon crosses itself, so the curve loops and the surface passes through itself (a fold).
+# MESHCHECK_REAL=<FCStd>:<label> also checks a real part that must show a fold (lite-86's slot 1 bracket did).
+import os, sys, traceback, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else \
+    os.path.join(os.environ.get("VT350_REPO", "/home/dan/Code/vt350"), "platform/freecad")
+sys.path.insert(0, HERE)
+import FreeCAD, Part, Mesh
+import meshcheck
+
+V = FreeCAD.Vector
+
+
+def looped_face():
+    """a cubic in XZ whose control polygon crosses itself (a loop), swept 5 mm along Y"""
+    c = Part.BezierCurve(); c.setPoles([V(0, 0, 0), V(20, 0, 10), V(-10, 0, 10), V(10, 0, 0)])
+    return c.toShape().extrude(V(0, 5, 0)).Faces[0]
+
+
+class MeshCheck(unittest.TestCase):
+    def test_box_is_clean(self):
+        b = Part.makeBox(10, 20, 30)
+        r = meshcheck.mesh_report(meshcheck.shape_mesh(b))
+        self.assertTrue(r["ok"], r); self.assertTrue(r["closed"]); self.assertAlmostEqual(r["volume"], 6000, delta=1)
+        self.assertEqual(meshcheck.folded_faces(b), [])
+
+    def test_open_mesh_is_not_closed(self):
+        m = meshcheck.shape_mesh(Part.makeBox(10, 20, 30))
+        m.removeFacets([0])
+        r = meshcheck.mesh_report(m)
+        self.assertFalse(r["closed"]); self.assertFalse(r["ok"])
+        self.assertIn("mesh closed False", meshcheck.report_text(r))
+
+    def test_looped_face_is_found(self):
+        f = looped_face()
+        self.assertTrue(f.isValid())                       # valid to Part: the point of the check
+        sh = Part.makeCompound([Part.makeBox(5, 5, 5, V(40, 0, 0)), f])
+        got = meshcheck.folded_faces(sh)
+        self.assertEqual([g[0] for g in got], [6], got)    # the box's 6 faces are clean; face 6 loops
+        self.assertGreater(got[0][3], 0)
+
+    def test_real_part(self):
+        spec = os.environ.get("MESHCHECK_REAL")
+        if not spec: self.skipTest("MESHCHECK_REAL not set")
+        path, label = spec.split(":", 1)
+        import linkgeo
+        d = FreeCAD.openDocument(path)
+        try:
+            s = linkgeo.gshape(next(o for o in d.Objects if o.Label == label))
+            self.assertTrue(s.isValid())
+            self.assertTrue(meshcheck.folded_faces(s))
+            self.assertFalse(meshcheck.mesh_report(meshcheck.shape_mesh(s))["ok"])
+        finally: FreeCAD.closeDocument(d.Name)
+
+
+if __name__ in ("__main__", "test_meshcheck_fc"):        # freecadcmd runs a script as module "test_meshcheck_fc"
+    try:
+        r = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
+            unittest.defaultTestLoader.loadTestsFromTestCase(MeshCheck))
+        print("OK" if r.wasSuccessful() else "FAILED")
+        code = 0 if r.wasSuccessful() else 1
+    except Exception:
+        traceback.print_exc(); code = 1
+    sys.stdout.flush(); os._exit(code)
