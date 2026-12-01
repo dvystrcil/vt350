@@ -128,7 +128,7 @@ Stages #12. Priced cost: **USD 3.51**, plus 27 unpriced row(s).
 | M3 thin square nut (DIN 562), A4Tv2 | 11 | - | - | #12 | - |
 | M2x10 self-tapping screw, 4010 blowers | 16 | - | - | #12 | - |
 | M3x10 socket head (SHCS), dock saddles | 4 | - | - | #12 | - |
-| M5 drop-in T-nut, 6 mm slot | 9 | - | - | #12 | West3D |
+| M5 drop-in T-nut, 6 mm slot | 10 | - | - | #12 | West3D |
 | M3 drop-in T-nut, 6 mm slot | 4 | - | - | #12 | West3D |
 | Orbitool O2S toolhead board | 1 | - | - | #12 | West3D |
 | Orbiter Smart Filament Sensor (OSS) kit | 1 | - | - | #12 | West3D |

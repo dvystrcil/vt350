@@ -23,5 +23,17 @@ The screw clamps on the standoff, so the hook height is the standoff's body, not
 in **from the pad side**, flush with the channel floor, so it sits right behind the screw head as on the upstream plate.
 Step by step: `docs/assembly/stage-12-toolheads.md`.
 
-**Print:** outer face down, pads up, no supports. Left: 3 (Left Dock, slots 2 and 4); right: 2 (Right Dock, slot 3).
-The mounting holes and their heat-sets are unchanged.
+**Print:** outer face down, pads up, no supports. `standoff pads left`: 3 (slots 1, 2, 4); `standoff pads right`: 1
+(slot 5); `pair slot 3 (R)`: 1 (slot 3). The mounting holes and their heat-sets are unchanged, except on the slot 3 variant.
+
+## Slot 3 in the 3+4 pair (lite-87, vt350#330)
+
+Slots 3 and 4 hang from one hanger, whose 2 mm tongue sits between the two plates' outer faces. Eight M3×10 SHCS go
+through **slot 3's plate** and the tongue into **slot 4's** heat-set inserts. So slot 3 gets its own variant,
+`Dock Asembly pair slot 3 (R).stl`:
+
+| | |
+|---|---|
+| Change | The plate's 8 M3 heat-set holes (Ø4.7) are filled and re-drilled as Ø3.4 clearance holes, each with a Ø5.8 × 3.2 counterbore from the pad side, so the heads sit below the plate's inner face. Pads, keyslots and magnet pockets are as on `standoff pads right` |
+| Hardware | **No heat-sets** in this plate. 8 × M3×10 SHCS (ISO 4762). Slot 4's plate keeps its 8 heat-sets, and the screws thread into them |
+| How it was made | `cad/passes/lite87_dock_hanger.py` (lite-86 → lite-87); `cad/scripts/derive_stls.py` lays it on its outer face |

@@ -1,0 +1,67 @@
+[   72.4s] opened /home/dan/Documents/VT350/vt350-lite-86.FCStd
+[   85.0s] ok   Dock slot 3 (R): one keyslot plate (['Dock Asembly(Mirror)001'])
+[   85.0s] ok   Dock slot 4 (L): one keyslot plate (['Dock Asembly, standoff pads left Dock slot 4 (L) (MadMax remix, GPL-3.0)'])
+[   85.0s] ok   Dock pair hanger slots 3+4 (keyslot pair to bar): found (1)
+[   85.0s] ok   Dock pair filler slots 3+4 (prints with both keyslot plates): found (1)
+[   85.0s] slot 3 plate 'Dock Asembly(Mirror)001' (App::Link, linked Dock Asembly, standoff pads right (MadMax remix, GPL-3.0)): BoundBox (-217.108, -93.6335, 381.3, -203.42, -55.261, 479.3)
+[   85.0s] slot 4 plate 'Dock Asembly, standoff pads left Dock slot 4 (L) (MadMax remix, GPL-3.0)' (Part::Feature): BoundBox (-201.42, -93.6335, 381.3, -187.732, -55.261, 479.3)
+[   85.0s] ok   slots 3/4 outer faces 2.000 mm apart (lite-32's row: 2.00)
+[   85.0s] ok   the plates' M3 holes: 8 / 8, coaxial: True
+[   85.0s] ok   the plates' top on the bar's underside (479.30 / 479.30)
+[  120.5s] ok   slot 3 pair variant: one valid solid (14720.8 -> 14648.5 mm3)
+[  121.0s] ok   slot 3's counterbores open to the pad side: material in the way [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] mm3
+[  121.1s] ok   slot 3's magnet pockets untouched: 3 -> 3
+[  121.3s] ok   hanger: one valid solid, 57713.5 mm3, bb BoundBox (-224.42, -105.53, 381.3, -180.42, -55.261, 509.3)
+[  121.4s] ok   M3 at Y-74.26 Z385.3: clear through the tongue (0.000 mm3)
+[  121.4s] ok   M3 at Y-74.26 Z391.3: clear through the tongue (0.000 mm3)
+[  121.4s] ok   M3 at Y-74.26 Z469.3: clear through the tongue (0.000 mm3)
+[  121.4s] ok   M3 at Y-74.26 Z475.3: clear through the tongue (0.000 mm3)
+[  121.4s] ok   M3 at Y-65.26 Z385.3: clear through the tongue (0.000 mm3)
+[  121.4s] ok   M3 at Y-65.26 Z391.3: clear through the tongue (0.000 mm3)
+[  121.5s] ok   M3 at Y-65.26 Z469.3: clear through the tongue (0.000 mm3)
+[  121.5s] ok   M3 at Y-65.26 Z475.3: clear through the tongue (0.000 mm3)
+[  198.7s]   faces 71: mating [8, 13, 17, 19, 22], bed [0], downward [33, 37, 41, 45, 52, 54, 55, 57, 59, 60, 62, 64, 65, 67, 69, 70]; head seats 3
+[  198.7s]   inside blends: 8 of 8
+[  198.7s]   outside rounds: 4 (R 2.62..3.00)
+[  198.7s]   edge breaks 0.5: 14
+[  198.7s]   top chamfers: 5 (reduced 7, skipped 3, failed 6)
+[  198.7s]   last edge breaks: 8 []
+[  198.7s] cast: {'mate': 5, 'bed': 1, 'down': 16, 'heads': 3, 'failed': [], 'dropped': [('blend', (-211.7, -493.6, -100.3), 'head seat'), ('blend', (-213.0, -494.0, -100.3), 'head seat'), ('blend', (-211.7, -492.0, -100.0), 'head seat'), ('blend', (-211.7, -486.5, -100.0), 'head seat'), ('blend', (-211.7, -485.0, -100.3), 'head seat'), ('blend', (-213.0, -484.5, -100.3), 'head seat'), ('blend', (-215.8, -484.5, -100.3), 'head seat'), ('blend', (-217.2, -485.0, -100.3), 'head seat'), ('blend', (-217.2, -486.5, -100.0), 'head seat'), ('blend', (-217.2, -492.0, -100.0), 'head seat'), ('blend', (-217.2, -493.6, -100.3), 'head seat'), ('blend', (-215.8, -494.0, -100.3), 'head seat'), ('blend', (-187.7, -493.6, -100.3), 'head seat'), ('blend', (-189.0, -494.0, -100.3), 'head seat'), ('blend', (-187.7, -492.0, -100.0), 'head seat'), ('blend', (-187.7, -486.5, -100.0), 'head seat'), ('blend', (-187.7, -485.0, -100.3), 'head seat'), ('blend', (-189.0, -484.5, -100.3), 'head seat'), ('blend', (-191.8, -484.5, -100.3), 'head seat'), ('blend', (-193.2, -485.0, -100.3), 'head seat'), ('blend', (-193.2, -486.5, -100.0), 'head seat'), ('blend', (-193.2, -492.0, -100.0), 'head seat'), ('blend', (-193.2, -493.6, -100.3), 'head seat'), ('blend', (-191.8, -494.0, -100.3), 'head seat'), ('chamfer', (-211.7, -489.3, -100.3), 'narrow'), ('chamfer', (-217.2, -489.3, -100.3), 'narrow'), ('chamfer', (-187.7, -489.3, -100.3), 'narrow'), ('chamfer', (-193.2, -489.3, -100.3), 'narrow'), ('chamfer', (-214.4, -492.0, -100.1), 'narrow'), ('chamfer', (-214.4, -486.5, -100.1), 'narrow'), ('chamfer', (-190.4, -492.0, -100.1), 'narrow'), ('chamfer', (-190.4, -486.5, -100.1), 'narrow')]}
+[  198.8s] ok   hanger cast: one valid solid (57713.5 -> 57489.1 mm3)
+[  198.9s] ok   hanger: every bore on the bed open through the first layer (0 blocked: [])
+[  199.4s] hanger: 8 bridge-step edges in the front counterbores (sharp on purpose)
+[  199.4s] ok   hanger: no sharp outside edge ([]); milled []; stubs []
+[  199.5s] ok   hanger: front M5 head at X-214.4 bears on 41% of its ring (counterbore floor less the bridge slot; >= 40%)
+[  199.5s] ok   hanger: front M5 head at X-190.4 bears on 41% of its ring (counterbore floor less the bridge slot; >= 40%)
+[  200.4s] ok   hanger: M5 head seat at (-202.4, -85.5, 504.1) flat (100.0%)
+[  200.5s] ok   hanger: M5 counterbore at (-214.4, -105.5, 489.3) open 5.2 deep for a flush head (0.000 mm3 in the way)
+[  200.5s] ok   hanger: M5 counterbore at (-190.4, -105.5, 489.3) open 5.2 deep for a flush head (0.000 mm3 in the way)
+[  200.5s] ok   hanger: M5 counterbore at (-202.4, -85.5, 509.3) open 5.2 deep for a flush head (0.000 mm3 in the way)
+[  201.1s] ok   hanger, front face down: nothing hangs but 17 bridged hole faces; 0 faces hang []
+[  201.3s] ok   the tongue bears on slot 3's outer face: 1776 of 1778 mm2
+[  201.4s] ok   the tongue bears on slot 4's outer face: 1710 of 1711 mm2
+[  280.7s]   boolean failed: Null shape
+[  280.7s]   boolean failed: Null shape
+[  282.2s] ok   0 new collisions vs the printer (52 pairs): []
+[  283.1s] ok   the new parts clear of each other (26 pairs): []
+[  283.1s] ok   Left Dock: one keyslot plate (['Dock Asembly, standoff pads left (MadMax remix, GPL-3.0)'])
+[  283.1s] ok   Dock slot 2 (L): one keyslot plate (['Dock Asembly, standoff pads left Dock slot 2 (L) (MadMax remix, GPL-3.0)'])
+[  283.1s] ok   Dock slot 3 (R): one keyslot plate (['Dock Asembly(Mirror)001'])
+[  283.2s] ok   Dock slot 4 (L): one keyslot plate (['Dock Asembly, standoff pads left Dock slot 4 (L) (MadMax remix, GPL-3.0)'])
+[  283.2s] ok   Right Dock: one keyslot plate (['Dock Asembly, standoff pads right (MadMax remix, GPL-3.0)'])
+[  295.3s] slot 1: nearest []
+[  295.3s] ok   slot 1 (L) carried head, 38 dock poses (0 pairs): min inf mm []
+[  306.5s] slot 2: nearest []
+[  306.5s] ok   slot 2 (L) carried head, 38 dock poses (0 pairs): min inf mm []
+[  485.8s] slot 3: nearest [(4.27, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0)001 @x+0 y-6', 'Dock pair hanger slots 3'), (4.75, 'hex-main-body_DAV_o2_xol003 @x+0 y-6', 'Dock pair hanger slots 3'), (5.15, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0)001 @x-5 y-6', 'Dock pair hanger slots 3')]
+[  485.8s] ok   slot 3 (R) carried head, 38 dock poses (172 pairs): min 4.27 mm []
+[  540.8s] slot 4: nearest [(4.27, '[a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.0)002 @x+0 y-6', 'Dock pair hanger slots 3'), (4.75, 'hex-main-body_DAV_o2_xol004 @x+0 y-6', 'Dock pair hanger slots 3'), (5.15, '[a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.0)002 @x+5 y-6', 'Dock pair hanger slots 3')]
+[  540.8s] ok   slot 4 (L) carried head, 38 dock poses (205 pairs): min 4.27 mm []
+[  557.5s] slot 5: nearest [(97.22, 'Bowden Right @x-5 y-6', 'Dock pair hanger slots 3'), (97.62, 'Bowden Right @x-5 y-4', 'Dock pair hanger slots 3'), (98.05, 'Bowden Right @x-5 y-2', 'Dock pair hanger slots 3')]
+[  557.5s] ok   slot 5 (R) carried head, 38 dock poses (26 pairs): min 97.22 mm []
+[  570.1s] ok   Dock pair hanger slots 3+4 (tongue between the keyslot plates, to bar): written in place (0.00000)
+[  570.2s] ok   Dock Asembly, pair slot 3 (R) (MadMax remix, GPL-3.0): written in place (0.00000)
+[  570.2s] ok   solids: 1817 - filler + 14 fasteners = 1830
+[  570.3s] ok   not a red run ('')
+[  570.3s] verify: 0 problems
+[  597.3s] SAVED /home/dan/Documents/VT350/preview/vt350-lite-87-preview.FCStd 48154718

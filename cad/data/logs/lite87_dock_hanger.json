@@ -1,0 +1,45 @@
+{
+ "hanger": {
+  "volume": 57489.1,
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "half_width": 22.0,
+  "cap": 10.0,
+  "keel_r": 5.0
+ },
+ "slot3_variant": {
+  "volume": 14648.5,
+  "holes": 8,
+  "counterbore": [
+   5.8,
+   3.2
+  ]
+ },
+ "fasteners": [
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-74.3 Z385.3",
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-74.3 Z391.3",
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-74.3 Z469.3",
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-74.3 Z475.3",
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-65.3 Z385.3",
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-65.3 Z391.3",
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-65.3 Z469.3",
+  "M3x10 SHCS (ISO 4762), slot 3+4 pair Y-65.3 Z475.3",
+  "M5x10 SHCS (ISO 4762), pair hanger front L",
+  "M5 drop-in T-nut, pair hanger front L",
+  "M5x10 SHCS (ISO 4762), pair hanger front R",
+  "M5 drop-in T-nut, pair hanger front R",
+  "M5x10 SHCS (ISO 4762), pair hanger top",
+  "M5 drop-in T-nut, pair hanger top"
+ ],
+ "sweep_min_mm": {
+  "1": null,
+  "2": null,
+  "3": 4.27,
+  "4": 4.27,
+  "5": 97.22
+ },
+ "src": "vt350-lite-86.FCStd"
+}
