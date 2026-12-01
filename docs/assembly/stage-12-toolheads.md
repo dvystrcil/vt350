@@ -47,10 +47,10 @@ What to print and what to buy for this stage only. The tables are generated from
 | M3x16 button head (BHCS), A4Tv2 | 4 per head | to buy |  |
 | M3 thin square nut (DIN 562), A4Tv2 | 8 per head | to buy |  |
 | M2x10 self-tapping screw, 4010 blowers | 8 per head | to buy |  |
-| Dock bar fixings: M5 screws | 9 | decide |  |
+| Dock bar fixings: M5 screws | 10 | decide |  |
 | M3x10 socket head (SHCS), dock saddles | 4 | to buy |  |
-| Dock keyslot-plate screws: M3 SHCS | 12 | decide |  |
-| M5 drop-in T-nut, 6 mm slot | 9 | to buy | [West3D](https://west3d.com/products/roll-in-drop-in-t-nuts-for-2020-extrusions-m3-3mm-and-m5-5mm-threads) |
+| Dock keyslot-plate screws: M3 SHCS | 20 | decide |  |
+| M5 drop-in T-nut, 6 mm slot | 10 | to buy | [West3D](https://west3d.com/products/roll-in-drop-in-t-nuts-for-2020-extrusions-m3-3mm-and-m5-5mm-threads) |
 | M3 drop-in T-nut, 6 mm slot | 4 | to buy | [West3D](https://west3d.com/products/roll-in-drop-in-t-nuts-for-2020-extrusions-m3-3mm-and-m5-5mm-threads) |
 | Orbitool O2S toolhead board | 1 per head | to buy | [West3D](https://west3d.com/products/orbitool-toolhead-pcb-board-for-orbiter-2-o2-and-smart-orbiter-3-so3-by-ldo-motors?variant=45224824832212) |
 | Orbiter Smart Filament Sensor (OSS) kit | 1 per head | to buy | [West3D](https://west3d.com/products/orbiter-filament-sensor-complete-kit-for-orbiter-extruder-v20-by-ldo-motors) |

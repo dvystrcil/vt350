@@ -1,6 +1,6 @@
 {
- "model": 86,
- "generated": "2026-12-01 07:16 UTC",
+ "model": 87,
+ "generated": "2026-12-01 22:03 UTC",
  "outside": {
   "frame": [
    680.0,
@@ -67,14 +67,14 @@
   "volume_l": 40.07
  },
  "nozzle_z": 390.9,
- "parts_count": 1811,
+ "parts_count": 1824,
  "stale": "",
  "render_lite": 80,
  "door_swing_note": "about the door's width",
  "src": {
-  "index": "vt350-lite-86.parts.json",
-  "sweep": "sweep_toolhead.log (lite-86)",
-  "z": "z_sweep.log (lite-86)",
+  "index": "vt350-lite-87.parts.json",
+  "sweep": "sweep_toolhead.log (lite-87)",
+  "z": "z_sweep.log (lite-87)",
   "renders": "vt350-lite-80-20261126T225434Z"
  }
 }
