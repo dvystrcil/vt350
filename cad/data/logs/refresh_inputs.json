@@ -9,6 +9,11 @@
   "fingerprint": "bb0ba28bdbe83adbe7c64de9f057ed58c86a091b54f7187e3f9f5fbab206472f",
   "model": "vt350-lite-81"
  },
+ "reach": {
+  "at": "2026-12-01T07:23:09Z",
+  "fingerprint": "b4bcf3cc8ce6cb07a5c78e336abe149414b37ea28df7751337953cfce8aa2f75",
+  "model": "vt350-lite-86"
+ },
  "z_travel": {
   "at": "2026-12-01T07:20:17Z",
   "fingerprint": "5ab4e86eafd68897ede748f78fc8b449eaf4637297852352bbe2e3ecf5575268",
