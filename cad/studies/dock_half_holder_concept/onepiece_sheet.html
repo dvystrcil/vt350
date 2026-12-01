@@ -1,8 +1,8 @@
-<title>Dock Half Holders</title>
+<title>Single Dock, One Piece</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap">
 <style>
-/* Layout: a drafting sheet. Title strip, the six views in a grid (the two front views, then the sections), then parts list and notes. */
+/* Layout: a drafting sheet. Title strip, the part in four views (third angle) with dimensions, the isometric assembly, then parts list, measurements and notes, then parts list and notes. */
 :root {
   --paper: #f6f7f4; --ink: #1d2430; --thin: #5d6673; --rule: #c9cec6; --new: #b4441e; --newfill: #f0d9cf; --screw: #e6e8ea;
   --f-sans: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -72,52 +72,43 @@ text.qlab { font-size: 3.4px; font-weight: 600; letter-spacing: .08em; fill: var
 </defs></svg>
 <main class="sheet">
 <header>
- <div><h1>Slots 1, 2 and 5 half holders, option A</h1>
- <p>Each single dock gets the top half of the slots 3+4 pair hanger. A 10 mm front plate and a 10 mm cap go on the bar, each with a flush M5. A 6 mm tongue beside the plate's outer face takes its top 4 M3 screws, as today's bracket does. A keel runs down in front of the plate's own front edge to its foot, touching that edge, so it braces the plate. The tongue stops at Z 461 because below that the Y belt's idler stack (slots 1 and 5) is 0.75 mm from the plate.</p></div>
- <dl><dt>Model</dt><dd>lite-87 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
+ <div><h1>Single dock, one piece (slots 1, 2 and 5)</h1>
+ <p>The keyslot plate and its holder print as one part, so the plate's 8 M3 holes and the 4 tongue screws go away. The keel reaches back into the plate's two pad lobes, which it nearly touched. The part prints on the plate's outer face, as upstream prints the plate: outer face down, pads up, no supports. Nothing passes that face, so the tongue is gone. Two M5 screws into T-nuts hold it to the bar, one through the front plate and one down through the cap.</p></div>
+ <dl><dt>Model</dt><dd>lite-87 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept rev B, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
 </header>
-<div class="key"><span><i class="sw" style="background:var(--newfill);border-color:var(--new)"></i>new holder (1)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 4px)"></i>keyslot plate (2)</span><span><i class="sw" style="background:var(--screw)"></i>screws, not sectioned</span><span>Parts round it in thin line. Sections cut from the real plates, bar and idlers in the lite-87 preview model.</span></div>
 %QUAD%
 %ASSY%
-<h2>In the printer</h2>
-<section class="views">
-%FRONT%
-%FRONT5%
-%B%
-%C%
-%D%
-%E%
-</section>
 <section class="cols">
- <div><h2>Parts list (each holder)</h2><div class="tbl"><table>
+ <div><h2>Parts list (each dock)</h2><div class="tbl"><table>
   <tr><th>#</th><th>Part</th><th>Qty</th><th>Change</th></tr>
-  <tr class="new"><td class="n">1</td><td>Half holder: a 10 mm front plate on the bar, a 10 mm cap over it, a 6 mm tongue over the plate's top 4 M3 holes, and a keel down the plate's front edge</td><td>1</td><td>New. Replaces lite-86's side bracket. Slot 5's is a mirror of slots 1 and 2.</td></tr>
-  <tr><td class="n">2</td><td>Keyslot plate (slot 1, 2 or 5)</td><td>1</td><td>None. Its top 4 M3 heat-sets take the screws, as now.</td></tr>
-  <tr><td class="n">3</td><td>M3×8 SHCS</td><td>4</td><td>Heads flush in Ø5.8 × 3.2 counterbores in the tongue's outer face, 4.8 mm into the heat-sets.</td></tr>
-  <tr><td class="n">4</td><td>M5×10 SHCS + drop-in T-nut</td><td>2</td><td>One through the front plate into the bar's front slot, one down through the cap into its top slot. Both heads are counterbored flush (Ø9.5 × 5.2), as on the pair.</td></tr>
-  <tr><td class="n">5</td><td>2020 dock bar</td><td>1</td><td>None.</td></tr>
+  <tr class="new"><td class="n">1</td><td>Single dock, one piece: the keyslot plate with a front plate and cap on the bar and a keel down its front</td><td>1</td><td>New. Replaces lite-86's side bracket and the separate keyslot plate. Slot 2's is the same as slot 1's; slot 5's is the mirror.</td></tr>
+  <tr><td class="n">2</td><td>M5×10 SHCS + drop-in T-nut</td><td>2</td><td>One into the bar's front slot, one into its top slot. Both heads are counterbored flush (Ø9.5 × 5.2).</td></tr>
+  <tr><td class="n">3</td><td>2020 dock bar</td><td>1</td><td>None.</td></tr>
+  <tr><td class="n">–</td><td>6×3 N52 magnets</td><td>per plate</td><td>None. They press in from the pad side, as upstream.</td></tr>
+  <tr><td class="n">–</td><td>M3 heat-sets and M3×8 SHCS</td><td>0</td><td>Gone: 8 heat-sets and 4 screws less per dock.</td></tr>
  </table></div>
  <h2 style="margin-top:18px">Measured in the model</h2><div class="tbl"><table>
-  <tr><th>Slot</th><th>Room beside the plate, Z 381–417</th><th>Z 417–459</th><th>Cap past the outer face</th><th>Nearest part</th><th>Volume, cm³ (lite-86 → A)</th></tr>
-%ROWS%
- </table></div>
- <p style="font-size:.85rem;color:var(--thin)">Room is the free space outside the plate's outer face. The nearest parts are all fixed (the idler stacks); the parked heads come in the pass's dock sweep.</p></div>
- <div><h2>The three options</h2><ol>
-  <li><b>A (drawn here, my pick).</b> One shape for all three slots, mirrored for slot 5. At slots 1 and 5 the bar's end bracket sits on the bar's top 3.3 mm outside the plate, so the cap stops 0.5 mm short of it, and the end bracket's front lip sits on the front plate's top.</li>
-  <li><b>B.</b> As A, but slot 2's tongue runs the plate's full height and takes all 8 M3 screws. Slot 1's docked head has its 4010 duct 7.56 mm from slot 2's plate (section E–E), so a 6 mm tongue leaves 1.56 mm. That is under the 2 mm the dock sweep asks for, so B needs a 4–5 mm tongue at slot 2. That makes slot 2 a different part from slots 1 and 5.</li>
-  <li><b>C.</b> Keep lite-86's side brackets and only give their front the pair's look: a 10 mm face, a flush counterbored M5 and a cap. Least work, but no keel, so the plate is still held only at its top 4 screws.</li>
+  <tr><th>Check</th><th>Result</th></tr>
+%CHECKS%
+ </table></div></div>
+ <div><h2>What changed (owner's markup, 2026-12-01)</h2><ol>
+  <li><b>Green.</b> The plate's lower 4 M3 heat-set holes are filled, and so are the upper 4. Nothing screws into the plate any more.</li>
+  <li><b>Blue.</b> The tongue's 4 M3 screws are gone, and so is the tongue. In one piece there is nothing for it to clamp. Leaving it out keeps the plate's outer face flat for the bed.</li>
+  <li><b>Red.</b> The keel reaches back to Y %KEELBACK% from the front face, into both pad lobes (by 0.25 and 0.76 mm). It stops 0.65 mm short of the upper lobe's magnet hole.</li>
  </ol>
- <h2 style="margin-top:18px">Open points</h2><ul>
-  <li><b>Printing.</b> It prints front face down, like the pair hanger. The tongue and cap rise as walls and the keel is part of the base, so nothing overhangs but the M3 holes, which bridge.</li>
-  <li><b>Weight.</b> The keel is solid, so A is about 3 times lite-86's bracket in plastic. The pass can pocket the keel from the back if you want it lighter.</li>
-  <li><b>The idler stack</b> (VT9 idler mount, pulley, bearings) is 1.79 mm from the keel at slots 1 and 5. It is fixed, so that is fit clearance, not a moving gap.</li>
-  <li><b>The cast treatment</b> (R4 outside corners, blended inside corners) comes in the pass. This sheet shows only the front face's corners.</li>
-  <li>lite-88 builds the option you choose, with the usual checks and lite-33's dock sweep.</li>
+ <h2 style="margin-top:18px">Printing</h2><ul>
+  <li>On the plate's outer face (heavy line in the front and top views): the plate prints as upstream, pads up. The front plate, cap and keel are walls rising from the bed.</li>
+  <li>The two M5 bores and their counterbores lie flat in print, so they are teardrops with their points away from the bed. Nothing else overhangs.</li>
+  <li>The bed edge gets the 0.5 first-layer chamfer only. The cast treatment comes in the pass: R4 outside corners and blended inside corners. This sheet has only the front face's outside corners (the R6 inside blend did not build on the concept and is left to the pass).</li>
+ </ul>
+ <h2 style="margin-top:18px">Next: optimise</h2><ul>
+  <li>Owner's choice: least plastic for the same stiffness. A CalculiX run (platform/fem) loads the dock as a docking head does and compares the screwed lite-86 dock with this one. Material then comes out where the stress is low, keeping the deflection no worse. The solid keel is most of the extra plastic.</li>
+  <li>The slots 3+4 pair stays as lite-87 has it. Its sheet will be redrawn in this style.</li>
  </ul></div>
 </section>
 <footer class="src"><h2>Sources</h2><ul>
- <li>Geometry: the lite-87 preview model, cut by <a href="https://github.com/dvystrcil/vt350/tree/main/cad/studies/dock_half_holder_concept">cad/studies/dock_half_holder_concept</a> (sections with Part slice, front views with TechDraw projectEx).</li>
- <li>The pair it is half of: <a href="dock-hanger-concept.html">dock-hanger-concept.html</a> (rev F) and lite-87 (vt350#356). Keyslot plates: andrewmcgr's XOL-A4T-Cartographer dock (<a href="https://github.com/zruncho3d/madmax">zruncho3d/madmax</a>, GPL-3.0).</li>
- <li>Discussion: <a href="https://github.com/dvystrcil/vt350/issues/330">vt350#330</a>.</li>
+ <li>Geometry: the lite-87 preview model, by <a href="https://github.com/dvystrcil/vt350/tree/main/cad/studies/dock_half_holder_concept">cad/studies/dock_half_holder_concept</a> (onepiece_fc.py: the part, its checks and hidden-line views by TechDraw projectEx; onepiece_drawing.py: this sheet).</li>
+ <li>Keyslot plate: andrewmcgr's XOL-A4T-Cartographer dock (<a href="https://github.com/zruncho3d/madmax">zruncho3d/madmax</a>, GPL-3.0), with our standoff pads (lite-68). The pair it follows: <a href="dock-hanger-concept.html">dock-hanger-concept.html</a>.</li>
+ <li>Discussion and markups: <a href="https://github.com/dvystrcil/vt350/issues/330">vt350#330</a>.</li>
 </ul></footer>
 </main>

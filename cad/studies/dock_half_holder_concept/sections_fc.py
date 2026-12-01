@@ -1,15 +1,8 @@
-# vt350#330, owner 2026-12-01: the half holders for slots 1, 2 and 5 (option A of the 2026-12-01 comment), as a
-# drafting sheet, like the slots 3+4 pair's (cad/studies/dock_hanger_concept). Read-only: builds the proposed holder
-# for each slot from the real keyslot plate and dock bar, checks it against every visible part near it, and writes the
-# sections, a hidden-line front view and the clearances to <out>/dwg.json.
+# vt350#330: the single docks' (slots 1, 2, 5) model access and option A's builder, used as a library by onepiece_fc.py
+# (HALF_HOLDER_AS_LIB=1: the model, the bar, the plates, build(), near_parts()). Run on its own, it still writes option
+# A's in-printer sections and clearances to <out>/dwg.json (option A, 2026-12-01 morning, was superseded the same day by
+# the one-piece dock: onepiece_fc.py; its sheet is in git history, PR #362's first commits).
 #   VT350_MODEL=<lite-N FCStd> DWG_OUT=<dir> $APP freecadcmd $PWD/cad/studies/dock_half_holder_concept/sections_fc.py
-#   VT350_MODEL=<lite-N FCStd> DWG_OUT=<dir> $APP freecadcmd $PWD/cad/studies/dock_half_holder_concept/views_fc.py   (the part alone, four views)
-#   python3 cad/studies/dock_half_holder_concept/drawing.py <dir> notes/reference/dock-half-holder-concept.html
-# Option A: the pair hanger's top half. A 10 mm front plate on the bar's front face (flush M5), a 10 mm cap on the
-# bar's top (flush M5), and a 6 mm tongue beside the plate's outer face, ONLY over the plate's top 4 M3 holes, because
-# below Z ~459 the Y belt's front idler stack (slots 1, 5) or the parked duct (slot 2) is within 2 mm. The KEEL runs
-# down in front of the plate's own front edge to its foot and touches it, so it braces the plate. The concept only:
-# lite-88 builds the real part (cast treatment, checks, dock sweep).
 import FreeCAD, Part, os, sys, json
 _HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ.get("VT350_REPO", "/home/dan/Code/vt350"), "cad/studies/dock_half_holder_concept")
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/freecad")]
