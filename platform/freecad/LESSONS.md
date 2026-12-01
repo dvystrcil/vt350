@@ -760,3 +760,8 @@ derived STLs weren't closed solids, and nothing noticed because slicers repair q
   swap it in with `shape.replaceShape([(old, new)])`, then `removeSplitter()`.
   Fusing a slab over the face instead failed: with the slab's walls lying on the lobe's walls, `fuse` silently
   returned the slab alone (241 mm³ for a 43 900 mm³ part), and `isValid()` said True.
+- Building proud and trimming back is only needed against a non-plane face. When both faces are true planes,
+  a flush fuse merged cleanly, and the proud version poked out of a neighbouring curved face (the front plate's R12
+  sweep) that the trim box didn't reach.
+- Keep a profile's edges well clear of a neighbour's tangent line. An edge 0.02 mm from it left a zero-area face,
+  and the mesh came out open, even though `isValid()` said True.

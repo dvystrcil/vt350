@@ -115,6 +115,37 @@ part = plate_f.fuse(front).fuse(cap).fuse(keel).fuse(add).fuse(blend_f).common(P
 # quarter round above and below, all flush with that lobe's pad face (rev E, owner: "I would like to see the green parts
 # flush"). The magnet holes are cut back where a blend fills them (below), so they stay as upstream draws them.
 TRIM = []
+OGEE_END = 23.3            # Y' where the S-curve lands: on the lobe top's flat (Y' 21-23.5 at the pad layer, measured)
+OGEE = {}
+def ogee_top(zt_l, u1p):
+    import math as m_
+    yc, zc = YF + bar_y0 + R_BLEND, Z0 + WEB_TOP + R_BLEND           # the R8 sweep's centre (absolute)
+    zp = Z0 + WEB_TOP                                                # the plate's top
+    ye = YF + OGEE_END
+    zl = plate.common(box(X(9.0), X(10.0), ye - 0.3, ye - 0.28, zt_l - 10.0, zt_l + 1.0)).BoundBox.ZMax   # the lobe's flat
+    h, Lr = zp - zl, ye - yc
+    r = (Lr * Lr + h * h) / (4 * h); th = m_.asin(Lr / (2 * r))       # two equal arcs, tangent at both ends
+    # from the front plate's back face (Y' 10), the whole R8 sweep: the keel stops at Z' 75.7 (the front plate's fixing
+    # zone), and starting at the keel's back left a pocket between them, the notch (owner 2026-12-01)
+    y0 = YF + bar_y0; z0 = zc
+    am = -3 * m_.pi / 4
+    xs = X(6.0); P_ = lambda y, z: V(xs, y, z)
+    zbot = zl - 1.5                                                  # into the lobe, above its pocket (Z' 69.65)
+    yi = y0                                                          # flush, so no overlap into the front plate
+    zk = zbot - 2.0      # in the keel (Y' 10-12.93), well clear of where the front plate's R12 sweep meets the keel
+    #   plane (Z' 70.00): a bottom edge 0.02 from it left a zero-area face and an open mesh
+    segs = [Part.LineSegment(P_(yi, zk), P_(yi, z0)),
+            Part.Arc(P_(y0, z0), P_(yc + R_BLEND * m_.cos(am), zc + R_BLEND * m_.sin(am)), P_(yc, zp)),
+            Part.Arc(P_(yc, zp), P_(yc + r * m_.sin(th / 2), zp - r * (1 - m_.cos(th / 2))), P_(yc + Lr / 2, zp - h / 2)),
+            Part.Arc(P_(yc + Lr / 2, zp - h / 2), P_(ye - r * m_.sin(th / 2), zl + r * (1 - m_.cos(th / 2))), P_(ye, zl)),
+            Part.LineSegment(P_(ye, zl), P_(ye, zbot)),
+            Part.LineSegment(P_(ye, zbot), P_(KEEL_BACK, zbot)), Part.LineSegment(P_(KEEL_BACK, zbot), P_(KEEL_BACK, zk)),
+            Part.LineSegment(P_(KEEL_BACK, zk), P_(yi, zk))]
+    f = Part.Face(Part.Wire([e.toShape() for e in segs]))
+    OGEE.update(r=round(r, 2), drop=round(h, 2), lands_z=round(zl - Z0 - FOOT, 2), end_y=OGEE_END)
+    # flush with the keel's plane, not built proud: the front plate narrows along its R12 sweep at Y' 10, so the proud
+    # part poked out of it there (plane-to-plane, the flush fuse merges; the proud trick was for upstream's B-spline)
+    return f.extrude(V(s * (win - 6.0), 0, 0))
 def lobe_blends():
     yb = KEEL_BACK + R_LOBE; out = None; zs_ = []
     for zlo, zhi in ((395.0, 415.0), (443.0, 462.0)):
@@ -129,6 +160,13 @@ def lobe_blends():
         body = box(X(6.0), X(u1p), KEEL_BACK, yb, zb_, zt_l)
         top = box(X(6.0), X(u1p), KEEL_BACK, yb, zt_l, zt_l + R_LOBE).cut(cyl(R_LOBE, (X(5.0), yb, zt_l + R_LOBE), (s, 0, 0), u1p + 2.0))
         bot = box(X(6.0), X(u1p), KEEL_BACK, yb, zb_ - R_LOBE, zb_).cut(cyl(R_LOBE, (X(5.0), yb, zb_ - R_LOBE), (s, 0, 0), u1p + 2.0))
+        if zt_l + R_LOBE > Z0 + WEB_TOP:
+            # the upper lobe: its R5 top round is taller than the gap to the plate's top and was clipped there, which
+            # left a notch (owner 2026-12-01). Instead the pad-side layer follows the web's R8 sweep from the keel down
+            # to the plate's top (tangent, as the layer below), then an S-curve (two R_OGEE arcs, tangent at both ends)
+            # down onto the lobe's top
+            top = ogee_top(zt_l, u1p)
+            TRIM.append(None)
         piece = body.fuse(top).fuse(bot)
         # built 1 mm proud, then cut down exactly in the pad face's plane (below): a fuse with a face coplanar to the
         # lobe's left a seam (or, flush, dropped material); a cut in that plane merges with it
@@ -142,12 +180,12 @@ def lobe_blends():
     # clipped to the plate's side outline and its top: the upper lobe's top round would reach 1.5 mm above the plate's
     # top (Z' 77.5 vs 76) and leave a spike in the R8 sweep (owner markup 2026-12-01)
     # (a cut after the fuse, like the pad-face trim: a common at the plate's top plane left an invalid solid)
-    TRIM.append(box(X(6.0), X(win + 3.0), KEEL_BACK, yb + 0.1, Z0 + WEB_TOP, Z0 + WEB_TOP + 10.0))
     return out, zs_
 try:
     lb, lb_area = lobe_blends()
     part = part.fuse(lb)
-    for t_ in TRIM: part = part.cut(t_)
+    for t_ in TRIM:
+        if t_ is not None: part = part.cut(t_)
     for f in plate.Faces:                      # the magnet holes (R 3.65, along X) cut back to their own depth
         sf = f.Surface
         if isinstance(sf, Part.Cylinder) and abs(abs(sf.Axis.x) - 1) < 1e-6 and abs(sf.Radius - 3.65) < 0.01:
@@ -162,14 +200,15 @@ try:
     reps = []
     for f in part.Faces:
         fb = f.BoundBox
-        if fb.XLength < 1e-6 and abs(fb.XMin - X(win)) < 1e-6 and not isinstance(f.Surface, Part.Plane):
-            nf = Part.Face(Part.Plane(V(X(win), fb.Center.y, fb.Center.z), V(1, 0, 0)), f.Wires)
+        if fb.XLength < 1e-6 and (fb.XMin - X(6.5)) * s > 0 and not isinstance(f.Surface, Part.Plane):
+            nf = Part.Face(Part.Plane(V(fb.XMin, fb.Center.y, fb.Center.z), V(1, 0, 0)), f.Wires)
             if nf.normalAt(*nf.Surface.parameter(fb.Center)).dot(f.normalAt(*f.Surface.parameter(fb.Center))) < 0: nf.reverse()
             reps.append((f, nf))
     v0_ = part.Volume
     p2_ = part.replaceShape(reps).removeSplitter() if reps else part
     print("resurface:", len(reps), "faces", round(v0_, 1), round(p2_.Volume, 1), p2_.isValid())
     if p2_.isValid() and abs(p2_.Volume - v0_) < 1.0: part = p2_
+    lobe_note += f"; ogee {OGEE}"
     pad_faces = [f for f in part.Faces if f.BoundBox.XLength < 1e-6 and abs(f.BoundBox.XMin - X(win)) < 1e-3
                  and f.BoundBox.YMax < KEEL_BACK + 20 and f.BoundBox.ZMax < Z0 + WEB_TOP + 0.1]
     lobe_note += f"; faces in the keel's pad plane: {len(pad_faces)}"
