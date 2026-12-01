@@ -7,7 +7,7 @@
     0
    ],
    "group": "4040-350x350x250 Voron Trident v4 v33 / Left Dock",
-   "volume": 9949.5,
+   "volume": 9947.6,
    "lite85_volume": 10235.1
   },
   "Dock bracket slot 2 (L) (keyslot plate to bar)": {
@@ -17,7 +17,7 @@
     0
    ],
    "group": "4040-350x350x250 Voron Trident v4 v33 / Dock slot 2 (L)",
-   "volume": 10731.6,
+   "volume": 10729.6,
    "lite85_volume": 11041.6
   },
   "Dock bracket slot 5 (R) (keyslot plate to bar)": {
@@ -27,7 +27,7 @@
     0
    ],
    "group": "4040-350x350x250 Voron Trident v4 v33 / Right Dock",
-   "volume": 9956.3,
+   "volume": 9954.3,
    "lite85_volume": 10235.1
   },
   "Dock bar end bracket (left)": {
@@ -37,7 +37,7 @@
     1
    ],
    "group": "4040-350x350x250 Voron Trident v4 v33 / 4040-350 VT Frame v12 / Horizontals",
-   "volume": 6103.6,
+   "volume": 6101.6,
    "lite85_volume": 6310.6
   },
   "Dock bar end bracket (right)": {
@@ -47,7 +47,7 @@
     1
    ],
    "group": "4040-350x350x250 Voron Trident v4 v33 / 4040-350 VT Frame v12 / Horizontals",
-   "volume": 6103.6,
+   "volume": 6101.6,
    "lite85_volume": 6310.6
   }
  },

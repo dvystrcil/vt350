@@ -47,7 +47,7 @@ OURS = SIDE + (HANGER, FILLER) + ENDS
 # print frame: the rotation taking the model's up-in-print direction to +Z
 UP = {**{s: V(0, 1, 0) for s in SIDE}, HANGER: V(0, 0, -1), FILLER: V(1, 0, 0), **{s: V(0, 0, 1) for s in ENDS}}
 # red runs (a check must be seen failing before its pass means anything): seat = the rounds ignore the screw heads'
-# seats
+# seats; taper = the first-layer taper drafts the holes too (lite-86's first save: bores closed 0.5 at the bed)
 RED = os.environ.get("LITE86_RED", "")
 
 
@@ -308,7 +308,9 @@ def chamfer_each(cur, edges, d, info):
 
 def taper(sh, z0, c):
     """lite-78's first-layer taper, for any number of bed faces: the bottom c cut off and each bed face, extruded c
-    down from z0 + c with a 45 degree inward draft, fused back."""
+    down from z0 + c with a 45 degree inward draft, fused back. Only the face's OUTER wire is drafted: a tapered
+    Part::Extrusion drafts the holes too and closes each bore by c at the bed (an M5 clearance hole D5.5 -> D4.5 in the
+    first layer; found by lite-87's screw check, 2026-11-30); the holes are cut straight through the band."""
     feet = [f for f in sh.Faces if isinstance(f.Surface, Part.Plane) and f.BoundBox.ZMax < z0 + 1e-6]
     if not feet: return sh, False
     try: doc = FreeCAD.newDocument("lite86_taper", hidden=True)
@@ -316,11 +318,17 @@ def taper(sh, z0, c):
     bands = []
     try:
         for k, ft in enumerate(feet):
-            fo = doc.addObject("Part::Feature", f"foot{k}"); fo.Shape = ft.translated(V(0, 0, c))
+            fo = doc.addObject("Part::Feature", f"foot{k}"); fo.Shape = Part.Face(ft.OuterWire).translated(V(0, 0, c))
             ex = doc.addObject("Part::Extrusion", f"band{k}"); ex.Base = fo; ex.DirMode = "Custom"; ex.Dir = V(0, 0, -1)
             ex.LengthFwd = c; ex.Solid = True; ex.TaperAngle = -45.0
         doc.recompute()
         bands = [doc.getObject(f"band{k}").Shape.copy() for k in range(len(feet))]
+        if RED != "taper":
+            for k, ft in enumerate(feet):
+                for w in ft.Wires:
+                    if w.isSame(ft.OuterWire): continue
+                    hole = Part.Face(Part.Wire(w.Edges)).extrude(V(0, 0, c + 2)).translated(V(0, 0, -1))
+                    bands[k] = bands[k].cut(hole)
     finally:
         FreeCAD.closeDocument(doc.Name)
     bb = sh.BoundBox
@@ -377,6 +385,20 @@ def overhangs(sh, up, allowed, max_deg=45.0, n=6):
         rec = (type(srf).__name__, round(c.x, 1), round(c.y, 1), round(c.z, 1), round(f.Area, 1))
         (ok if any(b.isInside(c) for b in allowed) else bad).append(rec)
     return bad, ok
+
+
+def bed_bores_open(sh, up, c=MATE):
+    """each bore that opens on the bed face (in the print frame `up` up) clear down through the first layer: a probe
+    0.05 under the bore's radius, from below the bed to 0.5 into the bore, meets nothing -> [(r, centre, mm3)] blocked"""
+    s = rigid(sh, to_print(up)); z0 = s.optimalBoundingBox().ZMin; bad = []
+    for f in s.Faces:
+        srf = f.Surface
+        if not (isinstance(srf, Part.Cylinder) and abs(abs(srf.Axis.z) - 1) < 1e-6 and pc.is_bore(f)): continue
+        if f.BoundBox.ZMin > z0 + c + 0.05: continue
+        q = V(srf.Center.x, srf.Center.y, z0 - 1)
+        v = Part.makeCylinder(srf.Radius - 0.05, f.BoundBox.ZMin - z0 + 1.5, q, V(0, 0, 1)).common(s).Volume
+        if v > 1e-3: bad.append((round(srf.Radius, 2), tuple(round(x, 1) for x in q), round(v, 3)))
+    return bad
 
 
 def grown(new, old, d=1e-5):
@@ -473,6 +495,8 @@ def main(p):
         for c, a, r in seats(sh, nb):
             got = seat_flat(out, c, a, r, 2.75)
             p.check(got > 0.999, f"{lab}: the M5 head's seat at {tuple(round(v, 1) for v in c)} flat (R {r}: {got * 100:.1f}% of its ring)")
+        bb_ = bed_bores_open(out, UP[lab])
+        p.check(not bb_, f"{lab}: every bore on the bed open through the first layer ({len(bb_)} blocked: {bb_[:4]})")
         sharp, milled, stubs = convex_sharp(out, nb)
         p.check(not sharp, f"{lab}: no sharp outside edge left ({sharp[:6]}); between two milled faces: {milled}; stubs <= {STUB} mm: {stubs}")
         # nothing hangs in print but one named face on the dock bar: the side brackets' bridge (the rear leg's face on

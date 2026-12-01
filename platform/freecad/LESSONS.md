@@ -711,3 +711,18 @@ the disc on the face's plane gave 0.0 on faces where it plainly lies. The ring's
 cylinder and sat 0.0004 mm off the face's plane: enough for `common` and for `Face.isInside(p, 1e-4, True)`. Project
 each sample point onto the face's plane first, then `isInside`; lite-86's `seat_flat()` samples 24 × 4 points on the
 ring. Its red run (`LITE86_RED=seat`: the rounds ignore the seats) reads 75 % and 84 % and fails.
+
+## A tapered extrusion drafts the holes too: bores close at the bed (2026-11-30, lite-86/87)
+
+The first-layer taper (lite-78's, reused in lite-86) cuts off the bottom 0.5 mm and puts back each bed face as a
+`Part::Extrusion` with `TaperAngle = -45`. When the bed face has holes, the extrusion drafts its inner wires as well,
+in the same direction, so every bore that opens on the bed gets narrower by the band's height: an M5 clearance hole
+(D5.5) became D4.5 in the first layer. Nothing visible flagged it. The parts were valid, the renders looked right, and
+the casting checks don't measure holes. It turned up when lite-87 modelled its screws: the M5 shanks overlapped the
+hanger by 0.475 mm3 each, which is a 45° ring at the hole's mouth.
+
+- Taper only `Part.Face(face.OuterWire)`, then cut each inner wire straight through the band (`Part.Face(wire)`
+  extruded past both ends).
+- Check it: for each vertical bore whose face starts within the band, a probe 0.05 under its radius, from below the bed
+  into the bore, must meet nothing (`bed_bores_open` in `cad/passes/lite86_dock_cast.py`; red run `LITE86_RED=taper`).
+- Model the fasteners when you can. A screw is the cheapest check that a hole still is one.
