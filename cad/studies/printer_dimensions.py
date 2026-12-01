@@ -10,8 +10,8 @@ write an md or html page). Plain Python, read-only on every input:
   cad/data/logs/sweep_toolhead.log + cad/studies/sweep_toolhead.py   the printable area (print_area.printable)
   cad/data/logs/z_sweep.log                      print height and Klipper position_max (refresh step z_sweep)
   ~/Documents/VT350/renders/vt350-lite-<N>-*/out the newest full render of lite-N (cad/render/render_full.sh)
-Writes notes/reference/printer-dimensions.html, its images in notes/reference/printer-dimensions/, and
-cad/data/printer_dimensions.json. A sweep log from an older lite-N than the part index is used, and the page says so
+Writes notes/reference/printer-dimensions.html, its images in notes/reference/printer-dimensions/, its entry in
+notes/reference/index.html (platform/docs/refindex.py), and cad/data/printer_dimensions.json. A sweep log from an older lite-N than the part index is used, and the page says so
 in a warning box (the refresh replaces it). Prints "printer-dimensions: OK" last.
 """
 import argparse
@@ -26,8 +26,9 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(REPO, "platform", "docs")]
 import print_area  # noqa: E402
+import refindex  # noqa: E402
 
 MODELS = os.environ.get("VT350_MODELS_DIR", os.path.expanduser("~/Documents/VT350"))
 SWEEP_LOG = os.path.join(REPO, "cad", "data", "logs", "sweep_toolhead.log")
@@ -36,6 +37,7 @@ Z_LOG = os.path.join(REPO, "cad", "data", "logs", "z_sweep.log")
 OUT = os.path.join(REPO, "notes", "reference", "printer-dimensions.html")
 IMG_DIR = os.path.join(REPO, "notes", "reference", "printer-dimensions")
 JSON_OUT = os.path.join(REPO, "cad", "data", "printer_dimensions.json")
+INDEX = os.path.join(REPO, "notes", "reference", "index.html")
 RENDERS = [("glamour", "The whole printer, EMU on the roof"), ("outside", "Three-quarter front, as you'd walk up to it"),
            ("low_front", "Low front: the doors, the bed and the gantry"), ("ebox_side", "The e-box side, its door taken off for this view")]
 FRAME_GROUP = "VT Frame"        # the frame's group label contains this (4040-350 VT Frame v12)
@@ -417,6 +419,13 @@ def main():
         json.dump(js, f, indent=1)
         f.write("\n")
     W, D, H = d["outside"]["printer"]
+    if os.path.abspath(a.out) == os.path.abspath(OUT):          # the index's entry carries these numbers too
+        tall = f", {d['outside']['with_emu'][2]:.0f} mm tall with the EMU" if emu else ""
+        refindex.upsert(INDEX, "printer-dimensions.html", "VT350 Dimensions",
+                        f"The printer's outside size ({W} × {D} × {H} mm{tall}), its print area and print volume "
+                        f"({pr['width']} × {pr['depth']} × {pr['height']} mm, {pr['volume_l']} L), with front, side and "
+                        "top views and renders. Made by a script from the model's part index and the sweeps, so each "
+                        "new lite-N rewrites it.", f"{d['generated'][:10]} · lite-{a.n} · vt350#323")
     print(f"lite-{a.n}: outside {W} x {D} x {H} mm; print {pr['width']} x {pr['depth']} x {pr['height']} mm = "
           f"{pr['volume_l']} L{' (' + stale + ')' if stale else ''} -> {os.path.relpath(a.out, REPO)}")
     print("printer-dimensions: OK")

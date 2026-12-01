@@ -243,7 +243,8 @@ def inputs(n, root=REPO, models=MODELS_DIR):
                                       SWEEP_LOG, Z_LOG]},
         # the outside boxes from the index, the print area and height from the sweep logs (#323). The newest full
         # render of lite-N is copied in too, but isn't an input: a new render alone doesn't rerun the page
-        "dimensions": {"files": [TOOLS["dimensions"], TOOLS["print_area"], TOOLS["sweep"], SWEEP_LOG, Z_LOG],
+        "dimensions": {"files": [TOOLS["dimensions"], TOOLS["print_area"], TOOLS["sweep"], SWEEP_LOG, Z_LOG,
+                                "platform/docs/refindex.py"],
                        "exclude": NOT_CODE, "indexes": [ix(model)]},
         # the frame bars, plates and feet come from the index; the page borrows printer_dimensions' CSS
         "frame_fem": {"files": [TOOLS["frame_fem"], "cad/studies/printer_dimensions.py", "platform/fem/*.py",

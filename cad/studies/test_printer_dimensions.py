@@ -65,6 +65,11 @@ class CommittedPage(unittest.TestCase):
         for want in (f"{W:.0f} × {D:.0f} × {H:.0f} mm", f"{pr['width']:.1f} × {pr['depth']:.1f} mm",
                      f"{pr['height']:.1f} mm", f"{pr['volume_l']:.1f} L", f"lite-{d['model']}"):
             self.assertIn(want, page)
+        index = open(pd.INDEX, encoding="utf-8").read()
+        li = index[index.index('<a href="printer-dimensions.html">'):]
+        li = li[:li.index("</li>")]
+        for want in (f"{W} × {D} × {H} mm", f"{pr['volume_l']} L", f"lite-{d['model']} ·"):
+            self.assertIn(want, li)                                # the index's entry says the same
         for img in [l for l in page.split('src="printer-dimensions/')[1:]]:
             self.assertTrue(os.path.isfile(os.path.join(pd.IMG_DIR, img.split('"')[0])), img[:40])
 
