@@ -30,16 +30,6 @@
    "volume": 9956.3,
    "lite85_volume": 10235.1
   },
-  "Dock pair hanger slots 3+4 (keyslot pair to bar)": {
-   "up": [
-    0,
-    0,
-    -1
-   ],
-   "group": "4040-350x350x250 Voron Trident v4 v33 / Dock slot 3 (R)",
-   "volume": 17658.3,
-   "lite85_volume": 17925.0
-  },
   "Dock bar end bracket (left)": {
    "up": [
     0,
@@ -61,15 +51,14 @@
    "lite85_volume": 6310.6
   }
  },
- "filler": "unchanged (hidden 2 mm spacer, prints with the keyslot plates)",
+ "pair_hanger_filler": "unchanged; owner 2026-11-30: redesigned in lite-87",
  "dock_bar": "the bed-frame copy's D5 cross hole at X -245.0 filled (+72.2 mm3)",
  "sweep_min_mm": {
   "1": 2.98,
   "2": 6.94,
-  "3": 7.55,
-  "4": 10.76,
+  "3": Infinity,
+  "4": Infinity,
   "5": 44.9
  },
- "hanger_support": "owner 2026-11-30: printed upside down, a support patch under the lower block's top",
  "src": "vt350-lite-85.FCStd"
 }

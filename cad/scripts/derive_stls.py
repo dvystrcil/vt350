@@ -31,12 +31,11 @@ FLAT = [
     (72, f"{KEYPLATES}/Dock Asembly standoff pads right.stl",
      ("Dock Asembly, standoff pads right (MadMax remix, GPL-3.0)", "Right Dock")),
     # lite-86 (vt350#330): the dock brackets of our own in the cast style, each in the print orientation the pass
-    # settled (owner 2026-11-30): the side brackets on their front face, the end brackets standing as fitted, the pair
-    # hanger upside down (a support patch under its block below the bar)
+    # settled (owner 2026-11-30): the side brackets on their front face, the end brackets standing as fitted (the
+    # slots 3+4 hanger is redesigned in lite-87)
     (86, f"{DOCKCAST}/Dock bracket slot 1 (L).stl", ("Dock bracket slot 1 (L) (keyslot plate to bar)", "Left Dock"), (0, 1, 0)),
     (86, f"{DOCKCAST}/Dock bracket slot 2 (L).stl", ("Dock bracket slot 2 (L) (keyslot plate to bar)", "Dock slot 2 (L)"), (0, 1, 0)),
     (86, f"{DOCKCAST}/Dock bracket slot 5 (R).stl", ("Dock bracket slot 5 (R) (keyslot plate to bar)", "Right Dock"), (0, 1, 0)),
-    (86, f"{DOCKCAST}/Dock pair hanger slots 3+4.stl", ("Dock pair hanger slots 3+4 (keyslot pair to bar)", "Dock slot 3 (R)"), (0, 0, -1)),
     (86, f"{DOCKCAST}/Dock bar end bracket (left).stl", ("Dock bar end bracket (left)", "Horizontals"), (0, 0, 1)),
     (86, f"{DOCKCAST}/Dock bar end bracket (right).stl", ("Dock bar end bracket (right)", "Horizontals"), (0, 0, 1)),
 ]

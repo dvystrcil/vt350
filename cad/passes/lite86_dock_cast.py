@@ -7,10 +7,9 @@
 #  - side brackets, slots 1, 2, 5: on their FRONT face (+Y up); the only face looking down is the leg's front over
 #    the bar's channel, a 20 mm bridge between the web and the bar bridge;
 #  - the bar end brackets: standing as fitted (+Z up), on the floor that sits on the bar;
-#  - the slots 3+4 pair hanger: UPSIDE DOWN (-Z up), on its top; owner 2026-11-30: "Upside down + small support"
-#    under the lower block's top (10 x 17 mm, against the bar's underside only): no orientation prints it without
-#    one, cast or not (its block under the bar and its block behind it each hang off one side);
-#  - the pair filler: flat (+X up), 2 mm thick between the keyslot plates.
+#  - the slots 3+4 pair hanger and its filler are NOT touched here: the owner saw them exploded (2026-11-30) and
+#    asked for a redesign ("this will not print properly, nor do I see a way to afix the parts together"), which is
+#    lite-87's job. They stay as lite-85 has them; the parts here are checked clear of them.
 # The treatment is found from the part itself, not drawn: a face is MATING when it touches a neighbour (the bar, a
 # keyslot plate, an upright, another of these parts) over > 1 mm2; the edges then get, in this order (LESSONS.md,
 # "Rounding a printed part": inside blends while the rims are still sharp):
@@ -48,9 +47,8 @@ OURS = SIDE + (HANGER, FILLER) + ENDS
 # print frame: the rotation taking the model's up-in-print direction to +Z
 UP = {**{s: V(0, 1, 0) for s in SIDE}, HANGER: V(0, 0, -1), FILLER: V(1, 0, 0), **{s: V(0, 0, 1) for s in ENDS}}
 # red runs (a check must be seen failing before its pass means anything): seat = the rounds ignore the screw heads'
-# seats; hang = the hanger printed the way it's fitted (its block behind the bar starts in the air)
+# seats
 RED = os.environ.get("LITE86_RED", "")
-if RED == "hang": UP[HANGER] = V(0, 0, 1)
 
 
 def to_print(up):
@@ -446,8 +444,8 @@ def main(p):
     if p.errs: return p.finish([])
     obs = {lab: by[lab][0] for lab in OURS}
     old = {lab: pr.shapes[obs[lab].Name] for lab in OURS}
-    p.log(f"the filler stays as it is: a 2 mm spacer hidden between the slots 3+4 keyslot plates, printed with them")
-    todo = [lab for lab in OURS if lab != FILLER]
+    p.log("the slots 3+4 hanger and filler stay as lite-85 has them (owner 2026-11-30: redesigned in lite-87)")
+    todo = [lab for lab in OURS if lab not in (HANGER, FILLER)]
     names = {obs[l].Name for l in OURS}
     allb = FreeCAD.BoundBox()
     for l in OURS: allb.add(old[l].BoundBox)
@@ -477,12 +475,10 @@ def main(p):
             p.check(got > 0.999, f"{lab}: the M5 head's seat at {tuple(round(v, 1) for v in c)} flat (R {r}: {got * 100:.1f}% of its ring)")
         sharp, milled, stubs = convex_sharp(out, nb)
         p.check(not sharp, f"{lab}: no sharp outside edge left ({sharp[:6]}); between two milled faces: {milled}; stubs <= {STUB} mm: {stubs}")
-        # nothing hangs in print but two named faces, both on the dock bar: the side brackets' bridge (the rear leg's
-        # face on the bar's rear face, spanning the bar's channel between the web and the bar bridge) and the hanger's
-        # owner-approved support patch (its lower block's top, on the bar's underside)
+        # nothing hangs in print but one named face on the dock bar: the side brackets' bridge (the rear leg's face on
+        # the bar's rear face, spanning the bar's channel between the web and the bar bridge)
         sb = sh.BoundBox; m = MATE + 0.1
         if lab in SIDE: allowed = [FreeCAD.BoundBox(sb.XMin, bar.YMax - m, bar.ZMin - m, sb.XMax, bar.YMax + m, bar.ZMax + m)]
-        elif lab == HANGER: allowed = [FreeCAD.BoundBox(sb.XMin, bar.YMin - m, bar.ZMin - m, sb.XMax, bar.YMax + m, bar.ZMin + m)]
         else: allowed = []
         bad, okh = overhangs(out, UP[lab], allowed)
         p.check(not bad, f"{lab}: prints without supports but on its named bridge / support faces {[(r[1], r[2], r[3], r[4]) for r in okh]}: "
@@ -535,7 +531,7 @@ def main(p):
                     except Exception: v = float("inf"); break
         if v > CONTACT_TOL: hits.append((lab[:28], o.Label[:40], round(v, 3)))
     p.check(not hits, f"{len(hits)} new collisions vs the printer ({len(cand)} pairs checked, {redone} redone solid by solid): {hits[:6]}")
-    pairs = [(a, b) for i, a in enumerate(todo) for b in todo[i + 1:] + [FILLER] if new[a].BoundBox.intersect((new.get(b) or old[b]).BoundBox)]
+    pairs = [(a, b) for i, a in enumerate(todo) for b in todo[i + 1:] + [HANGER, FILLER] if new[a].BoundBox.intersect((new.get(b) or old[b]).BoundBox)]
     vols = p.volumes([(new[a], new.get(b) or old[b]) for a, b in pairs])
     hit = [(a[:22], b[:22], round(v, 3)) for (a, b), v in zip(pairs, vols) if v > 1e-3]
     p.check(not hit, f"the dock parts clear of each other: {hit}")
@@ -606,9 +602,9 @@ def main(p):
     p.check(len(pr.leaves) == n_before, f"solids unchanged: {len(pr.leaves)} (lite-85: {n_before})")
     p.dump({"parts": {lab: dict(up=[round(c) for c in UP[lab]], group=gpath(obs[lab]), volume=round(new[lab].Volume, 1),
                                 lite85_volume=round(old[lab].Volume, 1)) for lab in todo},
-            "filler": "unchanged (hidden 2 mm spacer, prints with the keyslot plates)",
+            "pair_hanger_filler": "unchanged; owner 2026-11-30: redesigned in lite-87",
             "dock_bar": f"the bed-frame copy's D5 cross hole at X {c.x:.1f} filled (+{bar_new.Volume - bar_s.Volume:.1f} mm3)",
-            "sweep_min_mm": sweep, "hanger_support": "owner 2026-11-30: printed upside down, a support patch under the lower block's top",
+            "sweep_min_mm": sweep,
             "src": os.path.basename(SRC)})
     p.check(not RED, f"not a red run ({RED!r})")
     return p.finish([(doc, DST)])
