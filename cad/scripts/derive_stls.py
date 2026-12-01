@@ -20,8 +20,9 @@ KEYPLATES = f"{REPO}/cad/derived/madmax-andrewmcgr-dock-keyslot-pads"
 DOCKCAST = f"{REPO}/cad/derived/vt350-dock-cast"
 # Parts of our own, with no upstream to register to: each printed on its largest planar face, or, with a 4th field,
 # with that model direction up (the pass settled the part's print orientation). (model, output, label + group[, up].)
-# A separate table: the cluster's submitter (homelab gpu-batch-submit.py) reads JOBS to stage each job's old model and
-# upstream STL, and these have neither. derive_stls runs on the laptop (refresh.py's LANE_LOCAL), where every lite-N is.
+# A separate table, because these have no upstream STL to register to. derive_stls runs them on the batch lane too
+# (refresh.py's lane chain), so the cluster's submitter (homelab gpu-batch-submit.py) stages each FLAT row's model as
+# well as JOBS's (homelab#2672; before it, lite-86's rows failed on the lane: vt350#354).
 FLAT = [
     # lite-68 (vt350#59): the dock reaches to the cowl. The keyslot plate gets a pad per keyslot (and the moved
     # rear-bottom keyslot a wing); printed on its outer face, pads up. lite-67's spacers are gone. lite-72 fills the old
