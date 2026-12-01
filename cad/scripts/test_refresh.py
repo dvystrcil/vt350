@@ -104,7 +104,7 @@ class Steps(unittest.TestCase):
     def test_plan_order_and_model(self):
         names = [s.name for s in rf.plan(26, root="/r", app="/app")]
         self.assertEqual(names, ["part_index", "derive_stls", "sync_printed", "check_printed", "orca_projects", "sweep", "z_sweep",
-                                 "print_area", "test_print_area", "frame_fem"])
+                                 "print_area", "test_print_area", "dimensions", "frame_fem"])
         sweep = next(s for s in rf.plan(26, root="/r", app="/app") if s.name == "sweep")
         self.assertEqual(sweep.env["VT350_MODEL"], "/home/dan/Documents/VT350/vt350-lite-26.FCStd")
 
@@ -130,7 +130,14 @@ class Steps(unittest.TestCase):
 
     def test_from_step_skips_earlier_steps(self):
         names = [s.name for s in rf.plan(26, root="/r", app="/app", start="sweep")]
-        self.assertEqual(names, ["sweep", "z_sweep", "print_area", "test_print_area", "frame_fem"])
+        self.assertEqual(names, ["sweep", "z_sweep", "print_area", "test_print_area", "dimensions", "frame_fem"])
+
+    def test_dimensions_step_writes_the_page_from_the_models_folder(self):     # #323
+        d = next(s for s in rf.plan(26, root="/r", app="/app", models="/m") if s.name == "dimensions")
+        self.assertEqual(d.cmd, [sys.executable, "/r/cad/studies/printer_dimensions.py", "26"])
+        self.assertEqual(d.env, {"VT350_MODELS_DIR": "/m"})
+        self.assertEqual(rf.DEPS["dimensions"], ["part_index", "sweep", "z_sweep"])
+        self.assertIn("cad/data/logs/z_sweep.log", rf.inputs(26, root="/r", models="/m")["dimensions"]["files"])
 
     def test_frame_fem_step_reads_the_models_folder_and_checks_its_own_log(self):     # #322
         f = next(s for s in rf.plan(26, root="/r", app="/app", models="/m") if s.name == "frame_fem")
@@ -484,10 +491,10 @@ class Collect(unittest.TestCase):
 
     def test_collect_plan_runs_the_frame_fem_on_the_adopted_index(self):     # #322: the lane's index, here
         steps = rf.collect_plan(["/w/x.parts.json"], root="/r", models="/m", n=81)
-        self.assertEqual([s.name for s in steps], ["adopt_index", "test_print_area", "frame_fem"])
+        self.assertEqual([s.name for s in steps], ["adopt_index", "test_print_area", "dimensions", "frame_fem"])
         self.assertEqual(steps[-1].cmd[-1], "81")
         self.assertEqual([s.name for s in rf.collect_plan(["/w/x.parts.json"], root="/r", models="/m", n=81, fem=False)],
-                         ["adopt_index", "test_print_area"])
+                         ["adopt_index", "test_print_area", "dimensions"])
 
 
 class Cli(unittest.TestCase):
@@ -544,6 +551,12 @@ class ToolModules(unittest.TestCase):
 class MarkersMatchTheRealTools(unittest.TestCase):
     """the markers in plan() against the output of the real scripts, not a transcription of it"""
     ROOT = os.path.dirname(os.path.dirname(HERE))
+
+    def test_dimensions_marker_matches_what_the_page_writer_prints(self):     # #323
+        src = open(os.path.join(self.ROOT, "cad/studies/printer_dimensions.py"), encoding="utf-8").read()
+        self.assertIn('print("printer-dimensions: OK")', src)
+        self.assertRegex("lite-80: outside ...\nprinter-dimensions: OK\n",
+                         next(s for s in rf.plan(26, root=self.ROOT, app="/app") if s.name == "dimensions").marker)
 
     def test_frame_fem_marker_matches_its_committed_log(self):
         log = open(os.path.join(self.ROOT, "cad/data/logs/frame_fem.log"), encoding="utf-8").read()

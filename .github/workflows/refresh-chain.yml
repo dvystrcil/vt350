@@ -72,6 +72,14 @@ jobs:
         run: python3 cad/studies/test_dock_layout.py 2>&1 | tee test-dock.log
       - name: Confirm every dock_layout test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-dock.log && tail -1 test-dock.log | grep -qx 'OK'
+      - name: Test the reference index updater (refindex, #323)
+        run: python3 platform/docs/test_refindex.py 2>&1 | tee test-refindex.log
+      - name: Confirm every refindex test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-refindex.log && tail -1 test-refindex.log | grep -qx 'OK'
+      - name: Test the dimensions page (printer_dimensions, #323; committed page matches its JSON; render fallback)
+        run: python3 cad/studies/test_printer_dimensions.py 2>&1 | tee test-dimensions.log
+      - name: Confirm every printer_dimensions test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-dimensions.log && tail -1 test-dimensions.log | grep -qx 'OK'
       - name: Test the Mellow bed-edge reach study (mellow_edge_reach, #291; no FreeCAD)
         run: python3 cad/studies/test_mellow_edge_reach.py 2>&1 | tee test-mellow-edge.log
       - name: Confirm every mellow_edge_reach test ran
