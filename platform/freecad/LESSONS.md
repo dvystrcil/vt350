@@ -743,3 +743,14 @@ derived STLs weren't closed solids, and nothing noticed because slicers repair q
   projection. It only worked by luck: on a fold, `Surface.parameter()` can project onto either sheet.
 - Where two machines' meshes of one part differ in facet count but not in point count or surface distance, suspect
   a defect like this before blaming tessellation noise (the lane's standing "1 STL changed" right duct).
+
+## Making an added block flush with a face that's already there (vt350#330, 2026-12-01)
+
+- If you fuse a block whose face lies exactly in the plane of an existing face, the fuse can silently drop material.
+  Here a lobe blend made flush with a pad face lost about 490 mm³ of the lobe, and the result was still a valid
+  solid. Build the block 1 mm proud instead, fuse it, then cut it back with a box whose face lies in that plane.
+- Keep the trim box clear of other faces. A stepped trim prism (stepping out to the keel's face) and two touching
+  trim boxes both left an invalid solid. The script then failed later with `Geom_TrimmedCurve::U1 == U2`.
+  Start the added block on the neighbouring face instead, so the trim never has to reach past it.
+- A `common` with a box whose face lies in a face's plane did the same thing. Cut the excess away after the fuse.
+- Check the volume, not only `isValid()`. The dropped material shows up only as a volume change.
