@@ -21,7 +21,9 @@ import sections_fc as hh
 import TechDraw
 V = FreeCAD.Vector
 SLOT = int(os.environ.get("ONEPIECE_SLOT", "1"))
-W = 17.5                     # front plate and cap width from the outer face: a D9.5 counterbore with 4 mm walls
+W = 20.5                     # front plate and cap width from the outer face (rev D, owner: more plastic past the top
+                             # teardrop's point, where the seam goes: 5 mm past the c'bore's tip, was 2)
+M5_U = 8.75                  # the M5s' distance from the outer face (rev B's, kept when the edge moved out)
 FRONT_Z0 = 461.0             # the front plate's foot (the keel runs on below it)
 KEEL_BACK = -92.6            # the keel's back face: 0.25-0.76 into the lobes, 0.65 clear of the upper lobe's magnet hole
 B, YF = hh.B, hh.YF
@@ -58,7 +60,8 @@ FOOT, WEB_TOP = 5.0, 81.0         # red: 5 mm off the foot; red: the plate trimm
 WEB_T = 6.0                        # green hatch: the keel-to-plate gap filled at the plate body's thickness, on the bed
 R_CAP, R_FOOT, R_STEP = 8.0, 7.0, 12.0      # front view: the cap's outer corner, the foot's pad-side corner, the
 STEP_ZC = 75.0                               # concave sweep from the front plate down into the keel (centre z')
-R_BLEND, R_BACK_TOP, R_BACK_FOOT = 8.0, 5.0, 6.0   # side view: front plate into the new top edge; the plate's back corners
+R_BLEND, R_BACK_TOP, R_BACK_FOOT = 8.0, 10.0, 10.0   # rev D: the back corners run into the plate's back-edge contour
+R_LOBE = 5.0                       # rev D: concave blends where the keel meets the pad lobes (pad-side layer)   # side view: front plate into the new top edge; the plate's back corners
 YBACK = pb.YMax - YF
 yk = KEEL_BACK - YF
 def P3f(u, z): return V(X(u), YF - 5.0, Z0 + z)
@@ -107,13 +110,41 @@ blend_f = box(X(win), X(W), YF, B.YMin, Z0 + STEP_ZC - 0.5, FRONT_Z0 + 0.5)
 add = web.fuse(blend_s)
 for sl in slots: add = add.cut(sl)
 part = plate_f.fuse(front).fuse(cap).fuse(keel).fuse(add).fuse(blend_f).common(PF).common(PS).removeSplitter()
+# rev D: concave R_LOBE blends where the keel's back meets the pad lobes, in the pad-side layer (owner markup). Per lobe:
+# its top and bottom measured R_LOBE behind the keel; the 0.7 mm gap to the keel filled, and an R_LOBE quarter round
+# above and below. They stop at u 11.5, short of the magnet holes (u 11.7-13.7).
+LOBE_U1 = 11.5
+def lobe_blends():
+    yb = KEEL_BACK + R_LOBE; out = None; zs_ = []
+    for zlo, zhi in ((395.0, 415.0), (443.0, 462.0)):
+        pr = plate.common(box(X(6.5), X(LOBE_U1), yb - 0.05, yb + 0.05, zlo, zhi))
+        zb_, zt_l = pr.BoundBox.ZMin, pr.BoundBox.ZMax; zs_.append((round(zb_ - Z0 - FOOT, 2), round(zt_l - Z0 - FOOT, 2)))
+        body = box(X(6.0), X(LOBE_U1), KEEL_BACK - 0.3, yb, zb_, zt_l)
+        top = box(X(6.0), X(LOBE_U1), KEEL_BACK - 0.3, yb, zt_l, zt_l + R_LOBE).cut(cyl(R_LOBE, (X(5.0), yb, zt_l + R_LOBE), (s, 0, 0), 8.0))
+        bot = box(X(6.0), X(LOBE_U1), KEEL_BACK - 0.3, yb, zb_ - R_LOBE, zb_).cut(cyl(R_LOBE, (X(5.0), yb, zb_ - R_LOBE), (s, 0, 0), 8.0))
+        piece = body.fuse(top).fuse(bot)
+        out = piece if out is None else out.fuse(piece)
+    return out, zs_
+try:
+    lb, lb_area = lobe_blends()
+    part = part.fuse(lb)
+    for f in plate.Faces:                      # the magnet holes (R 3.65, along X) cut back to their own depth
+        sf = f.Surface
+        if isinstance(sf, Part.Cylinder) and abs(abs(sf.Axis.x) - 1) < 1e-6 and abs(sf.Radius - 3.65) < 0.01:
+            fb = f.BoundBox; c_ = fb.Center
+            hole = Part.makeCylinder(sf.Radius, fb.XLength + 0.02, V(fb.XMin - 0.01, sf.Center.y, sf.Center.z), V(1, 0, 0))
+            part = part.cut(hole.cut(plate).common(lb))     # only what the blends filled of the hole
+    part = part.removeSplitter(); lobe_note = f"ok, lobes (z') {lb_area}"
+except Exception as ex:
+    lobe_note = "FAILED: " + str(ex)[:60]
+print("lobe blends:", lobe_note)
 zs, ys = (B.ZMin + B.ZMax) / 2, (B.YMin + B.YMax) / 2
-xm = X(W / 2)
+xm = X(M5_U)
 part = part.cut(teardrop(V(xm, YF - 1, zs), V(0, 1, 0), hh.M5_CL, hh.FRONT_T + 2)).cut(teardrop(V(xm, YF - 1, zs), V(0, 1, 0), hh.CB5_R, hh.CB5_D + 1))
 zt = B.ZMax + hh.CAP_T
 part = part.cut(teardrop(V(xm, ys, B.ZMax - 1), V(0, 0, 1), hh.M5_CL, hh.CAP_T + 2)).cut(teardrop(V(xm, ys, zt - hh.CB5_D), V(0, 0, 1), hh.CB5_R, hh.CB5_D + 1))
 part = part.removeSplitter()
-fil = [("outlines", "front + side", "ok")]
+fil = [("outlines", "front + side", "ok"), ("lobe blends", R_LOBE, lobe_note)]
 slot_fill = round(sum(sl.common(part).Volume for sl in slots), 3)
 pbb = part.BoundBox
 checks = {"valid": part.isValid(), "solids": len(part.Solids),
@@ -158,7 +189,7 @@ O = {"slot": SLOT, "checks": checks, "volumes": vols, "near": near[:10], "W": W,
      "levels": {"web_top": round(WEB_TOP - FOOT, 2), "bar_z0": round(B.ZMin - Zf, 2), "bar_z1": round(B.ZMax - Zf, 2),
                 "r": {"cap": R_CAP, "step": R_STEP, "foot": R_FOOT, "blend": R_BLEND, "back_top": R_BACK_TOP, "back_foot": R_BACK_FOOT},
                 "step_c": [round(win + R_STEP, 2), round(STEP_ZC - FOOT, 2)], "blend_c": [round(B.YMin - YF + R_BLEND, 2), round(WEB_TOP - FOOT + R_BLEND, 2)], "yback": round(YBACK, 2),
-                "keel_back": round(KEEL_BACK - YF, 2), "plate_t": 6.0, "win": round(win, 2), "m5_x": round(W / 2, 2),
+                "keel_back": round(KEEL_BACK - YF, 2), "plate_t": 6.0, "win": round(win, 2), "m5_x": M5_U,
                 "m5_front_z": round(zs - Zf, 2), "m5_top_y": round(ys - YF, 2)}, "views": {}}
 for name, (u, v) in VIEWS.items():
     r = TechDraw.projectEx(to_view(P, u, v), V(0, 0, 1))
@@ -195,7 +226,7 @@ def proj(p): return (round(p.dot(u), 3), round(p.dot(v), 3))
 L = O["levels"]
 O["assy"] = {"vis": [(who(w_), w_) for w_ in vis], "smooth": [(who(w_), w_) for w_ in smooth],
              "balloons": {"hold": proj(V(win / 2, 2, 35)), "bar": proj(V(-20, 6, (L["bar_z0"] + L["bar_z1"]) / 2)),
-                          "m5": proj(V(W / 2 + 2.5, 0.2, L["m5_front_z"])), "nut": proj(V(W / 2 + 2.5, L["m5_top_y"], L["bar_z1"] + hh.CAP_T - hh.CB5_D)),
+                          "m5": proj(V(M5_U + 2.5, 0.2, L["m5_front_z"])), "nut": proj(V(M5_U + 2.5, L["m5_top_y"], L["bar_z1"] + hh.CAP_T - hh.CB5_D)),
                           "plate": proj(V(win, 40, 60))}}
 json.dump(O, open(os.path.join(hh.S, "onepiece.json"), "w"))
 print("one-piece: done", O["size"], O["volume"])

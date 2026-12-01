@@ -98,7 +98,7 @@ rows = [("One solid, valid", "yes" if c["valid"] and c["solids"] == 1 else f"NO 
         ("Keyslots at the lobe roots left open", "yes" if abs(c.get("keyslots_filled_mm3", 0)) < 1e-3 else "NO"),
         ("Plastic: one piece (before optimising)", f"{vo['onepiece']:.1f} cm³")]
 html = open(f"{HERE}/onepiece_sheet.html").read()
-html = (html.replace("%QUAD%", quadrant()).replace("%ASSY%", assembly()).replace("%RCAP%", f"{L['r']['cap']:g}").replace("%RSTEP%", f"{L['r']['step']:g}").replace("%RFOOT%", f"{L['r']['foot']:g}").replace("%RBLEND%", f"{L['r']['blend']:g}").replace("%RBT%", f"{L['r']['back_top']:g}").replace("%RBF%", f"{L['r']['back_foot']:g}").replace("%WEBTOP%", f"{L['web_top']:g}")
+html = (html.replace("%QUAD%", quadrant()).replace("%ASSY%", assembly()).replace("%RCAP%", f"{L['r']['cap']:g}").replace("%RSTEP%", f"{L['r']['step']:g}").replace("%RFOOT%", f"{L['r']['foot']:g}").replace("%RBLEND%", f"{L['r']['blend']:g}").replace("%RBT%", f"{L['r']['back_top']:g}").replace("%RBF%", f"{L['r']['back_foot']:g}").replace("%WEBTOP%", f"{L['web_top']:g}").replace("%W%", f"{Q['W']:g}").replace("%M5U%", f"{L['m5_x']:g}").replace("%TIPWALL%", f"{Q['W'] - L['m5_x'] - 4.75 * 2 ** 0.5:.1f}").replace("%RLOBE%", "5")
             .replace("%CHECKS%", "\n".join(f"  <tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)))
 if "notes/reference" in os.path.abspath(OUT):
     head, body = html.split("</style>", 1)
