@@ -1,0 +1,63 @@
+{
+ "lite": 86,
+ "chain": "vt350-lite-86-20261201t052351-bcd7",
+ "values": {
+  "z_lower_limit": {
+   "mm": 43.76,
+   "why": "LDO plate top; bed dZ -242.00 from the model pose: Nozzle offset probe bracket (low, lite-78) (printed ABS, vt350, GPL-3.0-or-later) lands on backbone-350 v2"
+  },
+  "z_upper_limit": {
+   "mm": 388.19,
+   "why": "LDO plate top; bed dZ +102.43 from the model pose: Left head carried, PEI spring-steel sheet (1.0 mm) touches TL-dragon-ace-MZE nozzle (brass V6)"
+  },
+  "print_height": {
+   "mm": 344.43,
+   "why": "print-surface top, from the lower stop to the Left nozzle"
+  },
+  "klipper_position_max": {
+   "mm": 344.43,
+   "why": "Klipper Z at the lower stop; Z0 = the nozzle on the print surface (the PEI sheet from lite-77; the magnet sheet before)"
+  },
+  "z_negative_limit": {
+   "mm": -11.17,
+   "why": "Klipper Z at the mechanical top, toolhead parked off the bed: bed dZ +113.60, the top end of MGN9H (3) reaches the top end of SOLID034"
+  },
+  "z_travel": {
+   "mm": 355.6,
+   "why": "the bed's full travel, lower stop to mechanical top"
+  },
+  "klipper_position_max_configured": {
+   "mm": 339.43,
+   "why": "printer.cfg [stepper_z] position_max: the bed stops 5.00 mm above the lower stop (bed dZ -237.00, plate top 48.76)"
+  }
+ },
+ "heads": [
+  {
+   "head": "Left",
+   "dz": 102.43,
+   "surface": "PEI spring-steel sheet (1.0 mm)",
+   "touches": "TL-dragon-ace-MZE nozzle (brass V6)",
+   "print_height": 344.43
+  },
+  {
+   "head": "Right",
+   "dz": 102.43,
+   "surface": "PEI spring-steel sheet (1.0 mm)",
+   "touches": "TL-dragon-ace-MZE nozzle (brass V6)001",
+   "print_height": 344.43
+  }
+ ],
+ "top": {
+  "dz": 105.23,
+  "surface": "PEI spring-steel sheet (1.0 mm)",
+  "touches": "Beacon RevH Normal (Beacon CAD, MIT)",
+  "rails": "MGN9H (2) +118.00; MGN9H (3) +113.60; MGN9H (4) +118.00"
+ },
+ "surface": {
+  "name": "PEI spring-steel sheet",
+  "model": 288.161,
+  "lower": 46.16,
+  "upper": 390.59
+ },
+ "generated": "2026-12-01 07:20 UTC"
+}
