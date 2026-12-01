@@ -1,0 +1,110 @@
+<title>Slots 3+4 Hanger Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap">
+<style>
+/* Layout: a drafting sheet. Title strip, the four views in a grid (front view + B-B side by side, C-C + A-A under), then parts list and notes. */
+:root {
+  --paper: #f6f7f4; --ink: #1d2430; --thin: #5d6673; --rule: #c9cec6; --new: #b4441e; --newfill: #f0d9cf; --screw: #e6e8ea;
+  --f-sans: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121821; --ink: #dfe5ec; --thin: #8e99a6; --rule: #2c3541; --new: #f08a5d; --newfill: #3a2419; --screw: #26303b; color-scheme: dark } }
+:root[data-theme="dark"] { --paper: #121821; --ink: #dfe5ec; --thin: #8e99a6; --rule: #2c3541; --new: #f08a5d; --newfill: #3a2419; --screw: #26303b; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+.sheet { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; border: 1.5px solid var(--ink); padding: 14px 18px; align-items: end; }
+header h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: .02em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--thin); max-width: 70ch; }
+header dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 0 12px; font-family: var(--f-mono); font-size: .8rem; }
+header dt { color: var(--thin); text-transform: uppercase; letter-spacing: .06em; }
+header dd { margin: 0; }
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 24px; }
+figure { margin: 0; border: 1px solid var(--rule); padding: 12px; overflow-x: auto; display: grid; gap: 6px; justify-items: center; min-width: 0; }
+figure svg { max-width: 100%; height: auto; display: block; }
+figcaption { justify-self: stretch; display: flex; flex-wrap: wrap; gap: 4px 12px; border-top: 1px solid var(--rule); padding-top: 6px; }
+figcaption b { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+figcaption span { color: var(--thin); font-size: .9rem; }
+svg path { fill: none; stroke: var(--ink); stroke-linejoin: round; stroke-linecap: round; }
+.vis path { stroke-width: .3; }
+.thin path { stroke: var(--thin); stroke-width: .15; }
+path.h45 { fill: url(#h45); stroke-width: .3; } path.h45b { fill: url(#h45b); stroke-width: .3; }
+path.hbar { fill: url(#hbar); stroke-width: .3; } path.hnew { fill: url(#hnew); stroke: var(--new); stroke-width: .4; }
+.screw path { fill: var(--screw); stroke-width: .25; } .screwx path { fill: var(--ink); stroke: none; }
+path.ctr { stroke: var(--thin); stroke-width: .12; stroke-dasharray: 3 .8 .6 .8; }
+path.cut { stroke: var(--ink); stroke-width: .25; stroke-dasharray: 6 1 1 1; } path.cutend { stroke-width: .6; }
+path.arrow { fill: var(--ink); stroke: none; }
+path.lead { stroke: var(--thin); stroke-width: .15; } circle.dot { fill: var(--thin); }
+circle.ball { fill: var(--paper); stroke: var(--ink); stroke-width: .25; }
+path.bed { stroke: var(--new); stroke-width: .5; } path.bedh { stroke: var(--new); stroke-width: .15; }
+path.ext, path.dimln { stroke: var(--thin); stroke-width: .13; } path.m5 { stroke: var(--thin); stroke-width: .15; stroke-dasharray: 1 .6; }
+text { fill: var(--ink); font-family: var(--f-sans); }
+text.lbl, text.note { font-size: 2.6px; } text.note { fill: var(--new); }
+text.bn { font-size: 3.2px; font-weight: 600; } text.bn2 { font-size: 4px; font-weight: 600; fill: var(--thin); }
+text.cutname { font-size: 4px; font-weight: 600; } text.dimtx { font-size: 2.6px; font-family: var(--f-mono); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; align-items: start; }
+.cols > * { min-width: 0; }
+h2 { font-size: .95rem; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 8px; font-weight: 600; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { border: 1px solid var(--rule); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { font-weight: 600; text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; color: var(--thin); }
+td.n { font-family: var(--f-mono); text-align: center; width: 2.5em; font-variant-numeric: tabular-nums; }
+tr.new td { color: var(--new); }
+.src { border-top: 1px solid var(--rule); padding-top: 12px; font-size: .9rem; color: var(--thin); } .src a { color: var(--ink); }
+ol, ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 68ch; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--thin); }
+.sw { display: inline-block; width: 14px; height: 10px; border: 1px solid var(--ink); vertical-align: -1px; margin-right: 5px; }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <pattern id="h45" patternUnits="userSpaceOnUse" width="1.2" height="1.2" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.2" style="stroke:var(--ink)" stroke-width=".12"/></pattern>
+ <pattern id="h45b" patternUnits="userSpaceOnUse" width="1.2" height="1.2" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="1.2" style="stroke:var(--ink)" stroke-width=".12"/></pattern>
+ <pattern id="hbar" patternUnits="userSpaceOnUse" width="2.4" height="2.4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2.4" style="stroke:var(--thin)" stroke-width=".12"/><line x1=".6" y1="0" x2=".6" y2="2.4" style="stroke:var(--thin)" stroke-width=".12"/></pattern>
+ <pattern id="hnew" patternUnits="userSpaceOnUse" width=".8" height=".8" patternTransform="rotate(90)"><rect width=".8" height=".8" style="fill:var(--newfill)"/><line x1="0" y1="0" x2="0" y2=".8" style="stroke:var(--new)" stroke-width=".12"/></pattern>
+</defs></svg>
+<main class="sheet">
+<header>
+ <div><h1>Slots 3+4 hanger, redesign proposal</h1>
+ <p>The two keyslot plates become separate prints again, like the other three docks. A 2 mm tongue on the new hanger fills the gap between them, and 8 M3 screws through the plates' own lined-up holes clamp plate, tongue and plate together.</p></div>
+ <dl><dt>Model</dt><dd>lite-86 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept rev F, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
+</header>
+<div class="key"><span><i class="sw" style="background:var(--newfill);border-color:var(--new)"></i>new hanger (1)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 4px)"></i>slot 3 / slot 4 plates, hatched opposite ways</span><span><i class="sw" style="background:var(--screw)"></i>screws, not sectioned</span><span>Sections cut from the real plates and bar in the lite-86 preview model.</span></div>
+<section class="views">
+%FRONT%
+%B%
+%C%
+%A%
+</section>
+<section class="cols">
+ <div><h2>Parts list</h2><div class="tbl"><table>
+  <tr><th>#</th><th>Part</th><th>Qty</th><th>Change</th></tr>
+  <tr class="new"><td class="n">1</td><td>Pair hanger: front plate on the bar, 5 mm top cap over it, both 44 mm wide; 2 mm tongue between the plates</td><td>1</td><td>New. Replaces the old hanger and the 2 mm filler.</td></tr>
+  <tr><td class="n">2</td><td>Slot 3 keyslot plate (right)</td><td>1</td><td>Pair variant: its 8 heat-set holes become Ø3.4 clearance with a Ø5.8 × 3.2 counterbore on the pad side. No inserts.</td></tr>
+  <tr><td class="n">3</td><td>Slot 4 keyslot plate (left, with pads)</td><td>1</td><td>None. Its 8 M3 heat-sets take the screws.</td></tr>
+  <tr><td class="n">4</td><td>M3×10 SHCS</td><td>8</td><td>Through 2, the tongue, into 3's inserts (5.4 mm of thread). Heads sit flush in 2's counterbores.</td></tr>
+  <tr><td class="n">5</td><td>M5 SHCS + drop-in T-nut</td><td>3</td><td>2 as now, front plate to the bar's front slot. 1 new (owner markup): down through the top cap into the bar's top slot, M5×10.</td></tr>
+  <tr><td class="n">6</td><td>2020 dock bar</td><td>1</td><td>None (its stray hole is filled in lite-86).</td></tr>
+  <tr><td class="n">7</td><td>6×3 N52 magnets</td><td>per plate</td><td>None. They press in from the pad side, as on the other docks.</td></tr>
+ </table></div></div>
+ <div><h2>What it fixes in the lite-32 hanger</h2><ol>
+  <li><b>Printing.</b> Each plate prints as now: outer face down, pads up, no supports. The hanger prints front face down. The tongue rises as a 2 mm fin and the front plate is the base, so nothing overhangs except the Ø3.4 holes, which bridge.</li>
+  <li><b>Fixing.</b> The two plates' M3 holes are on the same axes (Y −74.3 / −65.3, Z 385.3 / 391.3 / 469.3 / 475.3). The 8 screws clamp plate, tongue and plate into one block, with no inserts in 2 mm edges. The old hanger's two M3 holes into the 2 mm filler, which could not hold an insert, go away.</li>
+  <li><b>Magnets.</b> They stay where upstream puts them, in hex holes pressed from the pad side, which stays open on both plates. At least one hex hole runs through to the outer face. In the pair the tongue covers that end, so a magnet comes out only after the 8 screws are undone.</li>
+ </ol>
+ <h2 style="margin-top:18px">Revisions and open points</h2><ul>
+  <li>The tongue is a 2 mm fin about 45 mm tall when printed. It's clamped over its whole face, but its root, where it meets the front plate, takes the docking pull across layers.</li>
+  <li>The counterbores on slot 3's inner face have nothing on them now (checked against the model). The carried heads still need the dock sweep, as in every pass.</li>
+  <li><b>Rev B (owner markup):</b> a 5 mm cap over the bar's top, the front plate's full width and the bar's full depth, with one M5 cap screw in the middle into a top-slot T-nut. Nothing in the printer comes within 5 mm of the cap, and there's 15 mm clear above the screw head for a driver. When printed it's a wall rising from the front face, so it still needs no supports.</li>
+  <li><b>Rev C (owner markup):</b> the front plate and cap widen from 34 to 44 mm, ±22 about the tongue. The M5 bores had 0.4 mm of wall outside their counterbores; now they have 5.4 mm, plus room for R4 cast corners and blends. Nothing in the printer is in front of or above the bar there.</li>
+  <li><b>Rev D (owner markup):</b> the front face, meaning the front plate and the tongue's front edge in one plane, is the print-bed face. It gets the 0.5 first-layer chamfer only. (Rev F's keel replaces the 2 mm strip below the front plate.)</li>
+  <li><b>Rev E (owner: fillets on the front face):</b> the front face is the bed face, so its fillets go on the edges that stand vertical in the print, the corners of its outline in the front view. They are R4 at the four outside corners and R2 blends where the front plate meets the tongue. The edge on the bed keeps the 0.5 chamfer. In the pass, the cap's back edges and the tongue's edges get the rest of the cast treatment.</li>
+  <li><b>Rev F (owner sketch: the keel):</b> below the front plate, the front face tapers from the full 44 mm at Z 455 down to the tongue, finishing in an R5 round at its foot (Z 381.3). It is 5 mm thick, in the front-face plane, so it is on the bed too: the 2 mm strip is gone and no brim is needed. R6 where its sides meet the front plate. It stays 9.7 mm in front of the docked heads (the Hex bodies), 3.7 mm after the heads' 6 mm forward slide. The pass's dock sweep has the final say.</li>
+  <li><b>Agreed 2026-11-30 (rev F).</b> lite-87 builds the real part: the full cast treatment, the usual checks and lite-33's dock sweep, every carried head at every dock move.</li>
+ </ul></div>
+</section>
+<footer class="src"><h2>Sources</h2><ul>
+ <li>Geometry: the lite-86 preview model, cut by <a href="https://github.com/dvystrcil/vt350/tree/main/cad/studies/dock_hanger_concept">cad/studies/dock_hanger_concept</a> (sections with Part slice, front view with TechDraw projectEx).</li>
+ <li>Keyslot plates: andrewmcgr's XOL-A4T-Cartographer dock (<a href="https://github.com/zruncho3d/madmax">zruncho3d/madmax</a>, GPL-3.0), slot 4 with our standoff pads (lite-68).</li>
+ <li>The lite-32 pair design it replaces: <code>cad/passes/lite32_dock_brackets.py</code>. Discussion and markups: <a href="https://github.com/dvystrcil/vt350/issues/330">vt350#330</a>.</li>
+</ul></footer>
+</main>
