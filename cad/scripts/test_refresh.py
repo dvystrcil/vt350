@@ -104,7 +104,7 @@ class Steps(unittest.TestCase):
     def test_plan_order_and_model(self):
         names = [s.name for s in rf.plan(26, root="/r", app="/app")]
         self.assertEqual(names, ["part_index", "derive_stls", "sync_printed", "check_printed", "orca_projects", "sweep", "z_sweep",
-                                 "print_area", "test_print_area", "dimensions", "frame_fem"])
+                                 "print_area", "test_print_area", "dimensions", "z_travel", "reach", "frame_fem"])
         sweep = next(s for s in rf.plan(26, root="/r", app="/app") if s.name == "sweep")
         self.assertEqual(sweep.env["VT350_MODEL"], "/home/dan/Documents/VT350/vt350-lite-26.FCStd")
 
@@ -130,7 +130,7 @@ class Steps(unittest.TestCase):
 
     def test_from_step_skips_earlier_steps(self):
         names = [s.name for s in rf.plan(26, root="/r", app="/app", start="sweep")]
-        self.assertEqual(names, ["sweep", "z_sweep", "print_area", "test_print_area", "dimensions", "frame_fem"])
+        self.assertEqual(names, ["sweep", "z_sweep", "print_area", "test_print_area", "dimensions", "z_travel", "reach", "frame_fem"])
 
     def test_dimensions_step_writes_the_page_from_the_models_folder(self):     # #323
         d = next(s for s in rf.plan(26, root="/r", app="/app", models="/m") if s.name == "dimensions")
@@ -138,6 +138,20 @@ class Steps(unittest.TestCase):
         self.assertEqual(d.env, {"VT350_MODELS_DIR": "/m"})
         self.assertEqual(rf.DEPS["dimensions"], ["part_index", "sweep", "z_sweep"])
         self.assertIn("cad/data/logs/z_sweep.log", rf.inputs(26, root="/r", models="/m")["dimensions"]["files"])
+
+    def test_z_travel_step_reads_the_z_log(self):     # #323
+        z = next(s for s in rf.plan(26, root="/r", app="/app", models="/m") if s.name == "z_travel")
+        self.assertEqual(z.cmd, [sys.executable, "/r/cad/studies/z_travel.py"])
+        self.assertEqual(rf.DEPS["z_travel"], ["z_sweep"])
+        self.assertIn("cad/data/logs/z_sweep.log", rf.inputs(26, root="/r", models="/m")["z_travel"]["files"])
+        self.assertRegex("lite-86: print height ...\nz-travel: OK\n", z.marker)
+
+    def test_reach_step_reads_the_sweep_log_and_the_print_area(self):     # #323
+        r = next(s for s in rf.plan(26, root="/r", app="/app", models="/m") if s.name == "reach")
+        self.assertEqual(r.cmd, [sys.executable, "/r/cad/studies/toolhead_reach.py"])
+        self.assertEqual(rf.DEPS["reach"], ["sweep", "print_area"])
+        self.assertIn("cad/data/print-area.svg", rf.inputs(26, root="/r", models="/m")["reach"]["files"])
+        self.assertRegex("lite-86: 2 heads ...\ntoolhead-reach: OK\n", r.marker)
 
     def test_frame_fem_step_reads_the_models_folder_and_checks_its_own_log(self):     # #322
         f = next(s for s in rf.plan(26, root="/r", app="/app", models="/m") if s.name == "frame_fem")
@@ -491,10 +505,10 @@ class Collect(unittest.TestCase):
 
     def test_collect_plan_runs_the_frame_fem_on_the_adopted_index(self):     # #322: the lane's index, here
         steps = rf.collect_plan(["/w/x.parts.json"], root="/r", models="/m", n=81)
-        self.assertEqual([s.name for s in steps], ["adopt_index", "test_print_area", "dimensions", "frame_fem"])
+        self.assertEqual([s.name for s in steps], ["adopt_index", "test_print_area", "dimensions", "z_travel", "reach", "frame_fem"])
         self.assertEqual(steps[-1].cmd[-1], "81")
         self.assertEqual([s.name for s in rf.collect_plan(["/w/x.parts.json"], root="/r", models="/m", n=81, fem=False)],
-                         ["adopt_index", "test_print_area", "dimensions"])
+                         ["adopt_index", "test_print_area", "dimensions", "z_travel", "reach"])
 
 
 class Cli(unittest.TestCase):

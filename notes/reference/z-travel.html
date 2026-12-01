@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VT350 Z Travel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a drawing sheet. The headline numbers, three orthographic views to scale, the renders, then the sources. */
+:root {
+  --bg: #F3F4F1; --panel: #FFFFFF; --fg: #1D211B; --muted: #5C6457; --line: #D5D9D0;
+  --accent: #4E6B3D; --frame: #6E8C5B; --part: #B9BFB2; --vol: #E0701F; --warn: #9A5B00; --warnbg: #FFF4E0;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121411; --panel: #1A1D18; --fg: #E6E9E2; --muted: #9AA294; --line: #2E332B; --accent: #A6C28F;
+  --frame: #7FA06A; --part: #4A5145; --vol: #F08A3C; --warn: #F0B45A; --warnbg: #2A2112; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121411; --panel: #1A1D18; --fg: #E6E9E2; --muted: #9AA294; --line: #2E332B; --accent: #A6C28F;
+  --frame: #7FA06A; --part: #4A5145; --vol: #F08A3C; --warn: #F0B45A; --warnbg: #2A2112; color-scheme: dark }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1400px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(24px, 3.2vw, 34px); font-weight: 600; text-wrap: balance; }
+h2 { margin: 0; font-size: 18px; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; color: var(--muted); }
+p strong { color: var(--fg); font-weight: 600; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: .92em; }
+.hero { margin: 0; display: grid; gap: 6px; }
+.hero img { width: 100%; max-width: 100%; height: auto; display: block; border-radius: 6px; background: #111; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 4px; background: #111; }
+figcaption { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.stat b { font-family: var(--mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--muted); font-size: 12.5px; }
+.stat.vol { border-left: 4px solid var(--vol); }
+.stat.out { border-left: 4px solid var(--frame); }
+.warn { background: var(--warnbg); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 6px; padding: 12px 16px; display: grid; gap: 6px; }
+.warn p { color: var(--fg); }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--muted); }
+td.n { font-family: var(--mono); }
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.view { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.view h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.view svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.pt { fill: var(--part); opacity: .35; }
+.fr { fill: var(--frame); opacity: .8; }
+.emu { fill: none; stroke: var(--muted); stroke-width: 3; stroke-dasharray: 12 8; }
+.vol { fill: var(--vol); fill-opacity: .28; stroke: var(--vol); stroke-width: 3; }
+.dim line { stroke: var(--fg); stroke-width: 2; }
+.dim text { fill: var(--fg); font-family: var(--mono); font-size: 24px; }
+.dim.v line { stroke: var(--vol); }
+.dim.v text { fill: var(--vol); }
+.key { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+ul { margin: 0; padding-left: 20px; color: var(--muted); max-width: 80ch; display: grid; gap: 4px; }
+footer { color: var(--muted); font-size: 12.5px; display: grid; gap: 6px; }
+
+td.why { white-space: normal; min-width: 260px; color: var(--muted); }
+.zprint { fill: var(--vol); fill-opacity: .25; stroke: var(--vol); stroke-width: 2; }
+.zaxis { stroke: var(--muted); stroke-width: 2; }
+.zt { stroke: var(--fg); stroke-width: 3; }
+.zt.z0 { stroke: var(--accent); }
+.zt.cfg { stroke: var(--vol); }
+.zl { fill: none; stroke: var(--muted); stroke-width: 1; }
+.zn { fill: var(--fg); font-family: var(--mono); font-size: 17px; }
+.zw { fill: var(--muted); font-family: var(--sans); font-size: 14px; }
+.scale { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; max-width: 760px; }
+.scale svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Reference · vt350-lite-86 · generated 2026-12-01 07:20 UTC</div>
+  <h1>VT350 Z travel</h1>
+  <p>How far the bed moves in <strong>lite-86</strong>, what stops it at each end, and the numbers Klipper gets.
+  Every limit is measured in the model by boolean contact or a ray probe (<code>cad/studies/z_sweep.py</code>), and
+  this page is rewritten from that log on every refresh.</p>
+</header>
+<div class="stats">
+  <div class="stat vol"><small>Print height</small><b>344.43 mm</b><small>the nozzle on the print surface down to the lower stop</small></div>
+  <div class="stat vol"><small>position_max, configured</small><b>339.43</b><small>5.00 mm short of the lower stop (344.43)</small></div>
+  <div class="stat out"><small>Mechanical top</small><b>-11.17</b><small>Klipper Z, toolhead parked off the bed</small></div>
+  <div class="stat out"><small>Full bed travel</small><b>355.60 mm</b><small>lower stop to mechanical top</small></div>
+</div>
+<div class="scale"><svg viewBox="0 0 680 501" role="img" aria-label="The bed's Z travel in Klipper Z, top to bottom"><rect x="60" y="42.3" width="34" height="372.3" class="zprint"/><line x1="77" y1="30" x2="77" y2="420" class="zaxis"/><line x1="52" y1="30.0" x2="102" y2="30.0" class="zt lim"/><path d="M102 30.0 L126 30.0 L136 30.0" class="zl"/><text x="142" y="35.0" class="zn">-11.17  mechanical top</text><text x="142" y="52.0" class="zw">parked toolhead, rail block at its rail&#x27;s end</text><line x1="52" y1="42.3" x2="102" y2="42.3" class="zt z0"/><path d="M102 42.3 L126 80.0 L136 80.0" class="zl"/><text x="142" y="85.0" class="zn">0.00  Z0</text><text x="142" y="102.0" class="zw">the nozzle on the print surface</text><line x1="52" y1="414.5" x2="102" y2="414.5" class="zt cfg"/><path d="M102 414.5 L126 414.5 L136 414.5" class="zl"/><text x="142" y="419.5" class="zn">339.43  position_max (printer.cfg)</text><text x="142" y="436.5" class="zw">where Klipper stops the bed</text><line x1="52" y1="420.0" x2="102" y2="420.0" class="zt lim"/><path d="M102 420.0 L126 464.5 L136 464.5" class="zl"/><text x="142" y="469.5" class="zn">344.43  mechanical lower stop</text><text x="142" y="486.5" class="zw">measured: the bed can go no lower</text><text x="44" y="228.4" class="zw" text-anchor="end" transform="rotate(-90 44 228.4)">printing</text></svg></div>
+<section class="note">
+  <h2>The limits, and what sets each</h2>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Value</th><th>Set by</th></tr>
+    <tr><td>Print height</td><td class="n">344.43 mm</td><td class="why">print-surface top, from the lower stop to the Left nozzle</td></tr>
+<tr><td>Klipper position_max, measured</td><td class="n">344.43 mm</td><td class="why">Klipper Z at the lower stop; Z0 = the nozzle on the print surface (the PEI sheet from lite-77; the magnet sheet before)</td></tr>
+<tr><td>Klipper position_max, configured</td><td class="n">339.43 mm</td><td class="why">printer.cfg [stepper_z] position_max: the bed stops 5.00 mm above the lower stop (bed dZ -237.00, plate top 48.76)</td></tr>
+<tr><td>Mechanical top (Klipper Z)</td><td class="n">-11.17 mm</td><td class="why">Klipper Z at the mechanical top, toolhead parked off the bed: bed dZ +113.60, the top end of MGN9H (3) reaches the top end of SOLID034</td></tr>
+<tr><td>Full bed travel</td><td class="n">355.60 mm</td><td class="why">the bed&#x27;s full travel, lower stop to mechanical top</td></tr>
+<tr><td>Plate top at the lower stop</td><td class="n">43.76 mm</td><td class="why">LDO plate top; bed dZ -242.00 from the model pose: Nozzle offset probe bracket (low, lite-78) (printed ABS, vt350, GPL-3.0-or-later) lands on backbone-350 v2</td></tr>
+<tr><td>Plate top at the upper stop</td><td class="n">388.19 mm</td><td class="why">LDO plate top; bed dZ +102.43 from the model pose: Left head carried, PEI spring-steel sheet (1.0 mm) touches TL-dragon-ace-MZE nozzle (brass V6)</td></tr>
+  </table></div>
+</section>
+<section class="note">
+  <h2>Each head carried over the bed's centre</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Head</th><th>Bed dZ from the model pose</th><th>Print height</th><th>First contact</th></tr>
+    <tr><td>Left</td><td class="n">+102.43</td><td class="n">344.43 mm</td><td class="why">PEI spring-steel sheet (1.0 mm) touches TL-dragon-ace-MZE nozzle (brass V6)</td></tr>
+<tr><td>Right</td><td class="n">+102.43</td><td class="n">344.43 mm</td><td class="why">PEI spring-steel sheet (1.0 mm) touches TL-dragon-ace-MZE nozzle (brass V6)001</td></tr>
+  </table></div>
+  <ul>
+    <li>Klipper Z is the nozzle's height above the print surface, so Z grows as the bed goes <em>down</em>. Z0 is
+    the nozzle on the print surface; the mechanical top is above it, at a negative Z.</li>
+    <li>With no head over the bed, the bed rises +105.23 mm before PEI spring-steel sheet (1.0 mm) touches Beacon RevH Normal (Beacon CAD, MIT). Rail top ends: MGN9H (2) +118.00; MGN9H (3) +113.60; MGN9H (4) +118.00.</li>
+    <li>PEI spring-steel sheet top: 288.16 at the model pose, 46.16 at the lower stop, 390.59 at the upper (model Z).</li>
+  </ul>
+</section>
+<footer>
+  <div>Source: z_sweep.log (lite-86, chain vt350-lite-86-20261201t052351-bcd7).</div>
+  <div>Regenerate: <code>python3 cad/studies/z_travel.py</code> (the refresh's <code>z_travel</code> step). Tracked in
+  <a href="https://github.com/dvystrcil/vt350/issues/323">vt350#323</a>.</div>
+</footer>
+</div>
+</body>
+</html>
