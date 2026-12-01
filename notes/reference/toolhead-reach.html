@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VT350 Toolhead Reach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a drawing sheet. The headline numbers, three orthographic views to scale, the renders, then the sources. */
+:root {
+  --bg: #F3F4F1; --panel: #FFFFFF; --fg: #1D211B; --muted: #5C6457; --line: #D5D9D0;
+  --accent: #4E6B3D; --frame: #6E8C5B; --part: #B9BFB2; --vol: #E0701F; --warn: #9A5B00; --warnbg: #FFF4E0;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121411; --panel: #1A1D18; --fg: #E6E9E2; --muted: #9AA294; --line: #2E332B; --accent: #A6C28F;
+  --frame: #7FA06A; --part: #4A5145; --vol: #F08A3C; --warn: #F0B45A; --warnbg: #2A2112; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121411; --panel: #1A1D18; --fg: #E6E9E2; --muted: #9AA294; --line: #2E332B; --accent: #A6C28F;
+  --frame: #7FA06A; --part: #4A5145; --vol: #F08A3C; --warn: #F0B45A; --warnbg: #2A2112; color-scheme: dark }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1400px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(24px, 3.2vw, 34px); font-weight: 600; text-wrap: balance; }
+h2 { margin: 0; font-size: 18px; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; color: var(--muted); }
+p strong { color: var(--fg); font-weight: 600; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: .92em; }
+.hero { margin: 0; display: grid; gap: 6px; }
+.hero img { width: 100%; max-width: 100%; height: auto; display: block; border-radius: 6px; background: #111; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 4px; background: #111; }
+figcaption { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.stat b { font-family: var(--mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--muted); font-size: 12.5px; }
+.stat.vol { border-left: 4px solid var(--vol); }
+.stat.out { border-left: 4px solid var(--frame); }
+.warn { background: var(--warnbg); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 6px; padding: 12px 16px; display: grid; gap: 6px; }
+.warn p { color: var(--fg); }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--muted); }
+td.n { font-family: var(--mono); }
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.view { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.view h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.view svg { width: 100%; max-width: 100%; height: auto; display: block; }
+.pt { fill: var(--part); opacity: .35; }
+.fr { fill: var(--frame); opacity: .8; }
+.emu { fill: none; stroke: var(--muted); stroke-width: 3; stroke-dasharray: 12 8; }
+.vol { fill: var(--vol); fill-opacity: .28; stroke: var(--vol); stroke-width: 3; }
+.dim line { stroke: var(--fg); stroke-width: 2; }
+.dim text { fill: var(--fg); font-family: var(--mono); font-size: 24px; }
+.dim.v line { stroke: var(--vol); }
+.dim.v text { fill: var(--vol); }
+.key { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+ul { margin: 0; padding-left: 20px; color: var(--muted); max-width: 80ch; display: grid; gap: 4px; }
+footer { color: var(--muted); font-size: 12.5px; display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Reference · vt350-lite-86 · generated 2026-12-01 07:23 UTC</div>
+  <h1>VT350 toolhead reach</h1>
+  <p>Where each head's nozzle can go in <strong>lite-86</strong> without touching anything, where it docks, and
+  the print area every head reaches. Each reach is found by sweeping the head across the bed and checking every part
+  for overlap (<code>cad/studies/sweep_toolhead.py</code>); this page is rewritten from that log on every refresh.</p>
+</header>
+<div class="stats">
+  <div class="stat vol"><small>Print area, W × D</small><b>342.0 × 340.2 mm</b><small>every head reaches it</small></div>
+  <div class="stat vol"><small>Lost against the 350 square</small><b>17.8 mm</b><small>left 4.0, right 4.0, front 0.0, rear 9.81 mm</small></div>
+  <div class="stat out"><small>Heads swept</small><b>2</b><small>Left, Right</small></div>
+</div>
+<section class="note">
+  <h2>Each head's reach (model X, Y; nozzle tip)</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Head</th><th>Docked at X, Y</th><th>Reaches X</th><th>Print square X</th><th>Reaches Y</th><th>Print square Y</th><th>Short of the square</th></tr>
+    <tr><td>Left</td><td class="n">-409.70, -52.46</td><td class="n">-416.0 .. -74.0</td><td class="n">-420.0 .. -70.0</td><td class="n">-71.93 .. 370.69</td><td class="n">30.5 .. 380.5</td><td class="n">L 4.0 · R 4.0 · rear 9.81</td></tr><tr><td>Right</td><td class="n">-80.30, -52.46</td><td class="n">-416.0 .. -74.0</td><td class="n">-420.0 .. -70.0</td><td class="n">-71.93 .. 370.69</td><td class="n">30.5 .. 380.5</td><td class="n">L 4.0 · R 4.0 · rear 9.81</td></tr>
+  </table></div>
+  <ul>
+    <li>The print area is where <em>every</em> head reaches: the tightest head on each side, clamped to the print
+    square (<code>print_area.py</code>).</li>
+    <li>X reach is the first nozzle X, stepping in from outside the square, where the head adds no overlap with
+    another part; Y reach is the carried head's travel between its front and rear stops.</li>
+  </ul>
+</section>
+<figure class="hero"><img src="toolhead-reach/print-area.svg" alt="The 350 plate, its print square and the area every head reaches" width="850" height="950" style="max-width:560px;background:#fff"><figcaption>print_area.py: the plate, the print square (dashed) and the printable area (green)</figcaption></figure>
+<footer>
+  <div>Source: sweep_toolhead.log (lite-86, chain vt350-lite-86-20261201t052351-bcd7); print square from <code>sweep_toolhead.py</code>.</div>
+  <div>Regenerate: <code>python3 cad/studies/toolhead_reach.py</code> (the refresh's <code>reach</code> step). Tracked in
+  <a href="https://github.com/dvystrcil/vt350/issues/323">vt350#323</a>.</div>
+</footer>
+</div>
+</body>
+</html>
