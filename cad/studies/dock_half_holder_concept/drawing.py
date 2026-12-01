@@ -170,6 +170,30 @@ def qdimv(u, va, vb, x, t):
 
 QUAD = quadrant(json.load(open(f"{S}/views.json"))) if os.path.exists(f"{S}/views.json") else ""
 
+
+def assembly(Q):
+    A_ = Q.get("assy")
+    if not A_: return ""
+    ps = [p for _, w in A_["vis"] for p in w]
+    u0, u1 = min(p[0] for p in ps) - 40, max(p[0] for p in ps) + 46; v0, v1 = min(p[1] for p in ps) - 8, max(p[1] for p in ps) + 8
+    el = []
+    order = ["bar", "plate", "nut", "hold", "m5", "m3", "?"]
+    for k in order:
+        el += [f'<path class="a-{k} sm" d="M' + " L".join(f"{p[0]:.3f},{-p[1]:.3f}" for p in w) + '"/>' for kk, w in A_["smooth"] if kk == k]
+        el += [f'<path class="a-{k}" d="M' + " L".join(f"{p[0]:.3f},{-p[1]:.3f}" for p in w) + '"/>' for kk, w in A_["vis"] if kk == k]
+    b = A_["balloons"]
+    spots = {"hold": (u0 + 14, b["hold"][1] - 10, 1), "plate": (u0 + 14, b["plate"][1] - 30, 2), "m3": (u1 - 14, b["m3"][1] + 8, 3),
+             "m5": (u0 + 14, b["m5"][1] + 4, 4), "nut": (u1 - 14, b["nut"][1] + 14, 4), "bar": (u0 + 14, b["bar"][1] + 16, 5)}
+    for k, (tu, tv, n) in spots.items():
+        el.append(ball(b[k][0], b[k][1], tu, tv, n))
+    return (f'<figure class="quad"><svg viewBox="{u0:.1f} {-v1:.1f} {u1 - u0:.1f} {v1 - v0:.1f}" role="img" aria-label="Half holder assembly, isometric" '
+            f'style="width:{(u1 - u0) * 6.8:.0f}px">' + "".join(el) + '</svg><figcaption><b>Assembly, isometric</b>'
+            '<span>slot 5: the holder (1) on the 2020 bar (5) by 2 M5 screws into drop-in T-nuts (4), and the keyslot plate (2) '
+            'by 4 M3 screws (3) into its heat-sets. Seen from the front, right and above; the bar is shown broken off at the tongue\'s face (it runs on 25 mm to its end), so the tongue and its screws show. Balloons as the parts list.</span></figcaption></figure>')
+
+
+ASSY = assembly(json.load(open(f"{S}/views.json"))) if os.path.exists(f"{S}/views.json") else ""
+
 rows = []
 fmt = lambda r: "15+ (free)" if r >= 15 else f"{r:.2f}"
 for n, so in (("1", s1), ("2", s2), ("5", s5)):
@@ -179,7 +203,7 @@ for n, so in (("1", s1), ("2", s2), ("5", s5)):
                 f'<td>{so["cap_out"]:.1f}</td><td>{(near[0][0] + f" {near[0][1]:.2f}") if near else "nothing within 6"}</td>'
                 f'<td>{so["old_volume"] / 1000:.1f} → {so["volume"] / 1000:.1f}</td></tr>')
 html = open(f"{HERE}/sheet.html").read()
-html = (html.replace("%QUAD%", QUAD).replace("%FRONT%", F.svg("Front view, slot 1", "option A in place; parts round it thin"))
+html = (html.replace("%QUAD%", QUAD).replace("%ASSY%", ASSY).replace("%FRONT%", F.svg("Front view, slot 1", "option A in place; parts round it thin"))
             .replace("%FRONT5%", F5.svg("Front view, slot 5", "the same holder, mirrored"))
             .replace("%B%", B.svg("Section B–B", f"at X {xs:.1f}, through the tongue, seen from the left"))
             .replace("%C%", C.svg("Section C–C", "at Z 469.3, the upper screw row, from above"))
