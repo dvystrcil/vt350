@@ -765,3 +765,29 @@ derived STLs weren't closed solids, and nothing noticed because slicers repair q
   sweep) that the trim box didn't reach.
 - Keep a profile's edges well clear of a neighbour's tangent line. An edge 0.02 mm from it left a zero-area face,
   and the mesh came out open, even though `isValid()` said True.
+
+## Meshing a printed part for a solid FEM (vt350#330, 2026-12-01)
+
+The FreeCAD AppImage bundles `gmsh` and `ccx`; both are on the PATH inside a `freecadcmd` run, so a study can call
+them with `subprocess` (`cad/studies/dock_half_holder_concept/onepiece_fem_fc.py`, `platform/fem/solid.py`). Outside
+the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't worth it.
+
+- **gmsh straight from a B-rep** (`gmsh part.brep -3 -order 2 -format inp`) is fast (seconds) and accurate, but:
+  - it leaves **zero-volume slivers** (1e-14 mm³) at tiny CAD faces, and ccx stops on them ("nonpositive jacobian").
+    One or two per part: drop every tet under 1e-9 mm³ (`Mesh.drop_slivers`); they carry nothing.
+  - with mid-side nodes snapped onto curved faces, elements at small fillets can turn inside out: use
+    `-setnumber Mesh.SecondOrderLinear 1`.
+  - it **fails on a face that folds over itself** (lite-86's cast blends, see "A valid shape can still write a broken
+    STL"): "Impossible to mesh periodic surface". Healing options and `defeaturing` didn't help; I used the part from
+    before the blends (lite-85).
+  - it can **hang** on a B-rep (one boolean-cut variant: 18 min at 100 % CPU); give it a timeout.
+- **The fallback:** FreeCAD's Mefisto skin (`MeshPart.meshFromShape(Shape=s, MaxLength=1.5)`) written as STL, then a
+  `.geo` with `Merge "x.stl"; Coherence Mesh; Surface Loop(1) = {1}; Volume(1) = {1};`. Coherence merges the skin's
+  duplicate seam points. It worked on the one piece, but on the screwed dock Mefisto's skin didn't close ("No
+  tetrahedra in region 1"), and gmsh's 3D step from it was slow (18 min). So: B-rep first, skin second.
+- **Check every mesh's volume against the CAD's** (within 1 %): a mesh that lost a region still solves.
+- **Check the mesh size.** At 2.0 mm the screwed dock read 848 N/mm; at 1.5 and 1.0 mm, 1014 and 980. 2.0 mm is fine
+  for ranking one part's variants, not for comparing two different parts. The peak von Mises grows without bound as
+  the mesh refines (45, then 280 MPa at a sharp corner): report a percentile, not the max.
+- Check the solver on a textbook beam first: a 100 × 10 × 10 cantilever, C3D10, tip deflection 0.995 vs 1.008 mm
+  (`platform/fem/test_solid.py` builds its own tet mesh, so it needs no gmsh).

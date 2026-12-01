@@ -62,6 +62,11 @@ R_CAP, R_FOOT, R_STEP = 8.0, 7.0, 12.0      # front view: the cap's outer corner
 STEP_ZC = 75.0                               # concave sweep from the front plate down into the keel (centre z')
 R_BLEND, R_BACK_TOP, R_BACK_FOOT = 8.0, 10.0, 10.0   # rev D: the back corners run into the plate's back-edge contour
 R_LOBE = 5.0                       # rev D: concave blends where the keel meets the pad lobes (pad-side layer)   # side view: front plate into the new top edge; the plate's back corners
+# a study can try other values without editing this file: ONEPIECE_PARAMS='{"WEB_TOP": 90}' (onepiece_fem_fc.py)
+_over = json.loads(os.environ.get("ONEPIECE_PARAMS", "{}"))
+for _k, _v in _over.items():
+    if _k not in globals(): raise KeyError(f"ONEPIECE_PARAMS: no constant {_k}")
+    globals()[_k] = _v
 YBACK = pb.YMax - YF
 yk = KEEL_BACK - YF
 def P3f(u, z): return V(X(u), YF - 5.0, Z0 + z)
@@ -245,85 +250,88 @@ vols = {"lite86_bracket_plus_plate": round((old.Volume + plate.Volume) / 1000, 2
         "onepiece": round(part.Volume / 1000, 2), "plate": round(plate.Volume / 1000, 2)}
 print("checks", checks, "\nvolumes cm3", vols)
 
-# ---- views, as views_fc.py: the part in its own frame (outer face X 0, front face Y 0, foot Z 0), third angle
-Zf = pb.ZMin + FOOT                       # the part's frame: Z 0 at its (new) foot
-T = V(-xo, -YF, -Zf)
-def frame(sh):
-    sh = sh.copy(); sh.translate(T)
-    if s < 0: sh = sh.mirror(V(0, 0, 0), V(1, 0, 0))     # slot 5 drawn as slot 1
-    return sh
-VIEWS = {"front": (V(1, 0, 0), V(0, 0, 1)), "top": (V(1, 0, 0), V(0, 1, 0)), "right": (V(0, 1, 0), V(0, 0, 1))}
-w = V(1, -1, 1).normalize(); upz = V(0, 0, 1); vv = (upz - w * upz.dot(w)).normalize(); VIEWS["iso"] = (vv.cross(w), vv)
-def to_view(sh, u, v):
-    wv = u.cross(v)
-    return sh.transformGeometry(FreeCAD.Matrix(u.x, u.y, u.z, 0, v.x, v.y, v.z, 0, wv.x, wv.y, wv.z, 0, 0, 0, 0, 1))
-def pts(c):
-    if c is None or c.isNull(): return []
-    return [[(round(p.x, 3), round(p.y, 3)) for p in e.discretize(Deflection=0.02)] for e in c.Edges]
-P = frame(part)
-O = {"slot": SLOT, "checks": checks, "volumes": vols, "near": near[:10], "W": W,
-     "size": [round(P.BoundBox.XLength, 2), round(P.BoundBox.YLength, 2), round(P.BoundBox.ZLength, 2)], "volume": round(P.Volume, 1),
-     "levels": {"web_top": round(WEB_TOP - FOOT, 2), "bar_z0": round(B.ZMin - Zf, 2), "bar_z1": round(B.ZMax - Zf, 2),
-                "r": {"cap": R_CAP, "step": R_STEP, "foot": R_FOOT, "blend": R_BLEND, "back_top": R_BACK_TOP, "back_foot": R_BACK_FOOT},
-                "step_c": [round(win + R_STEP, 2), round(STEP_ZC - FOOT, 2)], "blend_c": [round(B.YMin - YF + R_BLEND, 2), round(WEB_TOP - FOOT + R_BLEND, 2)], "yback": round(YBACK, 2),
-                "keel_back": round(KEEL_BACK - YF, 2), "plate_t": 6.0, "win": round(win, 2), "m5_x": M5_U,
-                "m5_front_z": round(zs - Zf, 2), "m5_top_y": round(ys - YF, 2)}, "views": {}}
-for name, (u, v) in VIEWS.items():
-    r = TechDraw.projectEx(to_view(P, u, v), V(0, 0, 1))
-    O["views"][name] = {"vis": pts(r[0]) + pts(r[3]), "smooth": pts(r[1]), "hid": pts(r[5]) + pts(r[8])}
-# ---- the isometric assembly: the part, the bar (broken off past the part), the 2 M5 screws and T-nuts
-def socket(head_end, d, af, depth):
-    n = d.normalize(); a = V(1, 0, 0) if abs(n.x) < 0.9 else V(0, 1, 0); e1 = n.cross(a).normalize(); e2 = n.cross(e1)
-    r = af / math.sqrt(3)
-    return Part.Face(Part.makePolygon([head_end + e1 * (r * math.cos(math.radians(60 * k))) + e2 * (r * math.sin(math.radians(60 * k))) for k in range(7)])).extrude(n * depth)
-fm5 = cyl(4.25, (xm, YF + hh.CB5_D - 5.0, zs), (0, 1, 0), 5.0).fuse(cyl(2.5, (xm, YF + hh.CB5_D, zs), (0, 1, 0), 10.0)).cut(socket(V(xm, YF + hh.CB5_D - 5.01, zs), V(0, 1, 0), 4.0, 3.0))
-tm5 = cyl(4.25, (xm, ys, zt - hh.CB5_D), (0, 0, 1), 5.0).fuse(cyl(2.5, (xm, ys, zt - hh.CB5_D - 10.0), (0, 0, 1), 10.0)).cut(socket(V(xm, ys, zt - hh.CB5_D + 5.01), V(0, 0, -1), 4.0, 3.0))
-NW, NL, NT, LIP = 7.4, 10.0, 3.0, 2.0
-nut_f = box(xm - NL / 2, xm + NL / 2, B.YMin + LIP, B.YMin + LIP + NT, zs - NW / 2, zs + NW / 2).cut(cyl(2.5, (xm, B.YMin, zs), (0, 1, 0), 8))
-nut_t = box(xm - NL / 2, xm + NL / 2, ys - NW / 2, ys + NW / 2, B.ZMax - LIP - NT, B.ZMax - LIP).cut(cyl(2.5, (xm, ys, B.ZMax - 8), (0, 0, 1), 8))
-barc = hh.bar.common(box(X(-30), X(W + 30), B.YMin - 1, B.YMax + 1, B.ZMin - 1, B.ZMax + 1))
-parts = [("hold", P), ("bar", frame(barc)), ("m5", frame(Part.makeCompound([fm5, tm5]))), ("nut", frame(Part.makeCompound([nut_f, nut_t])))]
-u, v = VIEWS["iso"]
-r = TechDraw.projectEx(to_view(Part.makeCompound([sh for _, sh in parts]), u, v), V(0, 0, 1))
-vis, smooth = pts(r[0]) + pts(r[3]), pts(r[1])
-G_ = 0.25; own = {}
-for name, sh in parts:
-    rr = TechDraw.projectEx(to_view(sh, u, v), V(0, 0, 1)); cells = set()
-    for k in (0, 1, 3):
-        for w_ in pts(rr[k]):
-            for p in w_: cells.add((round(p[0] / G_), round(p[1] / G_)))
-    own[name] = cells
-def who(w_):
-    best = ("?", 0)
-    for name, cells in own.items():
-        n = sum(1 for p in w_ if any((round(p[0] / G_) + i, round(p[1] / G_) + j) in cells for i in (-1, 0, 1) for j in (-1, 0, 1)))
-        if n > best[1]: best = (name, n)
-    return best[0]
-def proj(p): return (round(p.dot(u), 3), round(p.dot(v), 3))
-L = O["levels"]
-O["assy"] = {"vis": [(who(w_), w_) for w_ in vis], "smooth": [(who(w_), w_) for w_ in smooth],
-             "balloons": {"hold": proj(V(win / 2, 2, 35)), "bar": proj(V(-20, 6, (L["bar_z0"] + L["bar_z1"]) / 2)),
-                          "m5": proj(V(M5_U + 2.5, 0.2, L["m5_front_z"])), "nut": proj(V(M5_U + 2.5, L["m5_top_y"], L["bar_z1"] + hh.CAP_T - hh.CB5_D)),
-                          "plate": proj(V(win, 40, 60))}}
-# ---- the printable STL (owner 2026-12-01: "run this through the slicer and make sure there are no hidden solids"):
-# the part in print orientation (the plate's outer face on the bed, Z up = away from it), checked as read back
-import Mesh, MeshPart
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/freecad"))
-import meshcheck
-Pp = P.copy(); Pp.rotate(V(0, 0, 0), V(0, 1, 0), -90)          # X (away from the bed) -> +Z
-bb_ = Pp.BoundBox; Pp.translate(V(-bb_.XMin, -bb_.YMin, -bb_.ZMin))
-P.exportBrep(os.path.join(hh.S, "onepiece-P.brep")); frame(plate).exportBrep(os.path.join(hh.S, "plate-P.brep"))
-stl = os.path.join(hh.S, f"dock-slot{SLOT}-onepiece.stl")
-MeshPart.meshFromShape(Shape=Pp, LinearDeflection=0.01, AngularDeflection=0.1).write(stl)
-# upstream's plate alone, same placement: the baseline for the slicer's support report
-Ppl = frame(plate); Ppl.rotate(V(0, 0, 0), V(0, 1, 0), -90); Ppl.translate(V(-bb_.XMin, -bb_.YMin, -bb_.ZMin))
-MeshPart.meshFromShape(Shape=Ppl, LinearDeflection=0.01, AngularDeflection=0.1).write(os.path.join(hh.S, "dock-slot1-plate-upstream.stl"))
-mr = meshcheck.mesh_report(Mesh.Mesh(stl))
-mm = Mesh.Mesh(stl)
-O["print"] = {"stl": stl, "mesh": mr, "mesh_components": mm.countComponents(), "shells": len(P.Shells), "solids": len(P.Solids),
-              "folded_faces": meshcheck.folded_faces(P)[:5], "bed_z0_area": round(sum(f.Area for f in Pp.Faces
-              if abs(f.BoundBox.ZMax) < 1e-6 and abs(f.BoundBox.ZMin) < 1e-6), 1)}
-print("print:", meshcheck.report_text(mr), "| components", O["print"]["mesh_components"], "| shells", O["print"]["shells"],
-      "| solids", O["print"]["solids"], "| folded", O["print"]["folded_faces"], "| bed area", O["print"]["bed_z0_area"])
-json.dump(O, open(os.path.join(hh.S, "onepiece.json"), "w"))
-print("one-piece: done", O["size"], O["volume"])
+# ONEPIECE_AS_LIB=1 stops here: the part is built (`part`, `plate`, model coordinates) for a caller such as
+# onepiece_fem_fc.py; the sheet's views, the assembly and the print STL below are left out
+if not os.environ.get("ONEPIECE_AS_LIB"):
+    # ---- views, as views_fc.py: the part in its own frame (outer face X 0, front face Y 0, foot Z 0), third angle
+    Zf = pb.ZMin + FOOT                       # the part's frame: Z 0 at its (new) foot
+    T = V(-xo, -YF, -Zf)
+    def frame(sh):
+        sh = sh.copy(); sh.translate(T)
+        if s < 0: sh = sh.mirror(V(0, 0, 0), V(1, 0, 0))     # slot 5 drawn as slot 1
+        return sh
+    VIEWS = {"front": (V(1, 0, 0), V(0, 0, 1)), "top": (V(1, 0, 0), V(0, 1, 0)), "right": (V(0, 1, 0), V(0, 0, 1))}
+    w = V(1, -1, 1).normalize(); upz = V(0, 0, 1); vv = (upz - w * upz.dot(w)).normalize(); VIEWS["iso"] = (vv.cross(w), vv)
+    def to_view(sh, u, v):
+        wv = u.cross(v)
+        return sh.transformGeometry(FreeCAD.Matrix(u.x, u.y, u.z, 0, v.x, v.y, v.z, 0, wv.x, wv.y, wv.z, 0, 0, 0, 0, 1))
+    def pts(c):
+        if c is None or c.isNull(): return []
+        return [[(round(p.x, 3), round(p.y, 3)) for p in e.discretize(Deflection=0.02)] for e in c.Edges]
+    P = frame(part)
+    O = {"slot": SLOT, "checks": checks, "volumes": vols, "near": near[:10], "W": W,
+         "size": [round(P.BoundBox.XLength, 2), round(P.BoundBox.YLength, 2), round(P.BoundBox.ZLength, 2)], "volume": round(P.Volume, 1),
+         "levels": {"web_top": round(WEB_TOP - FOOT, 2), "bar_z0": round(B.ZMin - Zf, 2), "bar_z1": round(B.ZMax - Zf, 2),
+                    "r": {"cap": R_CAP, "step": R_STEP, "foot": R_FOOT, "blend": R_BLEND, "back_top": R_BACK_TOP, "back_foot": R_BACK_FOOT},
+                    "step_c": [round(win + R_STEP, 2), round(STEP_ZC - FOOT, 2)], "blend_c": [round(B.YMin - YF + R_BLEND, 2), round(WEB_TOP - FOOT + R_BLEND, 2)], "yback": round(YBACK, 2),
+                    "keel_back": round(KEEL_BACK - YF, 2), "plate_t": 6.0, "win": round(win, 2), "m5_x": M5_U,
+                    "m5_front_z": round(zs - Zf, 2), "m5_top_y": round(ys - YF, 2)}, "views": {}}
+    for name, (u, v) in VIEWS.items():
+        r = TechDraw.projectEx(to_view(P, u, v), V(0, 0, 1))
+        O["views"][name] = {"vis": pts(r[0]) + pts(r[3]), "smooth": pts(r[1]), "hid": pts(r[5]) + pts(r[8])}
+    # ---- the isometric assembly: the part, the bar (broken off past the part), the 2 M5 screws and T-nuts
+    def socket(head_end, d, af, depth):
+        n = d.normalize(); a = V(1, 0, 0) if abs(n.x) < 0.9 else V(0, 1, 0); e1 = n.cross(a).normalize(); e2 = n.cross(e1)
+        r = af / math.sqrt(3)
+        return Part.Face(Part.makePolygon([head_end + e1 * (r * math.cos(math.radians(60 * k))) + e2 * (r * math.sin(math.radians(60 * k))) for k in range(7)])).extrude(n * depth)
+    fm5 = cyl(4.25, (xm, YF + hh.CB5_D - 5.0, zs), (0, 1, 0), 5.0).fuse(cyl(2.5, (xm, YF + hh.CB5_D, zs), (0, 1, 0), 10.0)).cut(socket(V(xm, YF + hh.CB5_D - 5.01, zs), V(0, 1, 0), 4.0, 3.0))
+    tm5 = cyl(4.25, (xm, ys, zt - hh.CB5_D), (0, 0, 1), 5.0).fuse(cyl(2.5, (xm, ys, zt - hh.CB5_D - 10.0), (0, 0, 1), 10.0)).cut(socket(V(xm, ys, zt - hh.CB5_D + 5.01), V(0, 0, -1), 4.0, 3.0))
+    NW, NL, NT, LIP = 7.4, 10.0, 3.0, 2.0
+    nut_f = box(xm - NL / 2, xm + NL / 2, B.YMin + LIP, B.YMin + LIP + NT, zs - NW / 2, zs + NW / 2).cut(cyl(2.5, (xm, B.YMin, zs), (0, 1, 0), 8))
+    nut_t = box(xm - NL / 2, xm + NL / 2, ys - NW / 2, ys + NW / 2, B.ZMax - LIP - NT, B.ZMax - LIP).cut(cyl(2.5, (xm, ys, B.ZMax - 8), (0, 0, 1), 8))
+    barc = hh.bar.common(box(X(-30), X(W + 30), B.YMin - 1, B.YMax + 1, B.ZMin - 1, B.ZMax + 1))
+    parts = [("hold", P), ("bar", frame(barc)), ("m5", frame(Part.makeCompound([fm5, tm5]))), ("nut", frame(Part.makeCompound([nut_f, nut_t])))]
+    u, v = VIEWS["iso"]
+    r = TechDraw.projectEx(to_view(Part.makeCompound([sh for _, sh in parts]), u, v), V(0, 0, 1))
+    vis, smooth = pts(r[0]) + pts(r[3]), pts(r[1])
+    G_ = 0.25; own = {}
+    for name, sh in parts:
+        rr = TechDraw.projectEx(to_view(sh, u, v), V(0, 0, 1)); cells = set()
+        for k in (0, 1, 3):
+            for w_ in pts(rr[k]):
+                for p in w_: cells.add((round(p[0] / G_), round(p[1] / G_)))
+        own[name] = cells
+    def who(w_):
+        best = ("?", 0)
+        for name, cells in own.items():
+            n = sum(1 for p in w_ if any((round(p[0] / G_) + i, round(p[1] / G_) + j) in cells for i in (-1, 0, 1) for j in (-1, 0, 1)))
+            if n > best[1]: best = (name, n)
+        return best[0]
+    def proj(p): return (round(p.dot(u), 3), round(p.dot(v), 3))
+    L = O["levels"]
+    O["assy"] = {"vis": [(who(w_), w_) for w_ in vis], "smooth": [(who(w_), w_) for w_ in smooth],
+                 "balloons": {"hold": proj(V(win / 2, 2, 35)), "bar": proj(V(-20, 6, (L["bar_z0"] + L["bar_z1"]) / 2)),
+                              "m5": proj(V(M5_U + 2.5, 0.2, L["m5_front_z"])), "nut": proj(V(M5_U + 2.5, L["m5_top_y"], L["bar_z1"] + hh.CAP_T - hh.CB5_D)),
+                              "plate": proj(V(win, 40, 60))}}
+    # ---- the printable STL (owner 2026-12-01: "run this through the slicer and make sure there are no hidden solids"):
+    # the part in print orientation (the plate's outer face on the bed, Z up = away from it), checked as read back
+    import Mesh, MeshPart
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/freecad"))
+    import meshcheck
+    Pp = P.copy(); Pp.rotate(V(0, 0, 0), V(0, 1, 0), -90)          # X (away from the bed) -> +Z
+    bb_ = Pp.BoundBox; Pp.translate(V(-bb_.XMin, -bb_.YMin, -bb_.ZMin))
+    P.exportBrep(os.path.join(hh.S, "onepiece-P.brep")); frame(plate).exportBrep(os.path.join(hh.S, "plate-P.brep"))
+    stl = os.path.join(hh.S, f"dock-slot{SLOT}-onepiece.stl")
+    MeshPart.meshFromShape(Shape=Pp, LinearDeflection=0.01, AngularDeflection=0.1).write(stl)
+    # upstream's plate alone, same placement: the baseline for the slicer's support report
+    Ppl = frame(plate); Ppl.rotate(V(0, 0, 0), V(0, 1, 0), -90); Ppl.translate(V(-bb_.XMin, -bb_.YMin, -bb_.ZMin))
+    MeshPart.meshFromShape(Shape=Ppl, LinearDeflection=0.01, AngularDeflection=0.1).write(os.path.join(hh.S, "dock-slot1-plate-upstream.stl"))
+    mr = meshcheck.mesh_report(Mesh.Mesh(stl))
+    mm = Mesh.Mesh(stl)
+    O["print"] = {"stl": stl, "mesh": mr, "mesh_components": mm.countComponents(), "shells": len(P.Shells), "solids": len(P.Solids),
+                  "folded_faces": meshcheck.folded_faces(P)[:5], "bed_z0_area": round(sum(f.Area for f in Pp.Faces
+                  if abs(f.BoundBox.ZMax) < 1e-6 and abs(f.BoundBox.ZMin) < 1e-6), 1)}
+    print("print:", meshcheck.report_text(mr), "| components", O["print"]["mesh_components"], "| shells", O["print"]["shells"],
+          "| solids", O["print"]["solids"], "| folded", O["print"]["folded_faces"], "| bed area", O["print"]["bed_z0_area"])
+    json.dump(O, open(os.path.join(hh.S, "onepiece.json"), "w"))
+    print("one-piece: done", O["size"], O["volume"])
