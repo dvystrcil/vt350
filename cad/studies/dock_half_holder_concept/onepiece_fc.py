@@ -122,6 +122,8 @@ def lobe_blends():
         zb_, zt_l = pr.BoundBox.ZMin, pr.BoundBox.ZMax
         pf = plate.common(box(X(6.5), X(win + 1.0), KEEL_BACK + 0.9, KEEL_BACK + 1.1, zlo, zhi))   # at the lobe's front,
         u1 = (pf.BoundBox.XMax - xo) if s > 0 else (xo - pf.BoundBox.XMin)      # where the blend meets it: its face there
+        if abs(u1 - win) < 0.02: u1 = win     # the upper lobe: the keel's own plane, exactly, so the faces merge into one
+        #   (owner markup 2026-12-01: keel, blend and upper lobe one plane; the lower lobe is 0.27 under and stays so)
         zs_.append((round(zb_ - Z0 - FOOT, 2), round(zt_l - Z0 - FOOT, 2), round(u1, 2)))
         u1p = u1 + 1.0
         body = box(X(6.0), X(u1p), KEEL_BACK, yb, zb_, zt_l)
@@ -153,6 +155,24 @@ try:
             hole = Part.makeCylinder(sf.Radius, fb.XLength + 0.02, V(fb.XMin - 0.01, sf.Center.y, sf.Center.z), V(1, 0, 0))
             part = part.cut(hole.cut(plate).common(lb))     # only what the blends filled of the hole
     part = part.removeSplitter(); lobe_note = f"ok, lobes (z') {lb_area}"
+    # the upper lobe's face, from upstream's STEP, is a flat B-spline, not a plane, so it never merges with the keel's
+    # plane and its edges stay drawn (owner markup 2026-12-01: keel, blend and upper lobe one plane). Swap each such
+    # face in the keel's plane for a true plane face on the same edges, then merge. (A slab fused over it instead: the
+    # fuse silently returned the slab alone, its walls lying on the lobe's.)
+    reps = []
+    for f in part.Faces:
+        fb = f.BoundBox
+        if fb.XLength < 1e-6 and abs(fb.XMin - X(win)) < 1e-6 and not isinstance(f.Surface, Part.Plane):
+            nf = Part.Face(Part.Plane(V(X(win), fb.Center.y, fb.Center.z), V(1, 0, 0)), f.Wires)
+            if nf.normalAt(*nf.Surface.parameter(fb.Center)).dot(f.normalAt(*f.Surface.parameter(fb.Center))) < 0: nf.reverse()
+            reps.append((f, nf))
+    v0_ = part.Volume
+    p2_ = part.replaceShape(reps).removeSplitter() if reps else part
+    print("resurface:", len(reps), "faces", round(v0_, 1), round(p2_.Volume, 1), p2_.isValid())
+    if p2_.isValid() and abs(p2_.Volume - v0_) < 1.0: part = p2_
+    pad_faces = [f for f in part.Faces if f.BoundBox.XLength < 1e-6 and abs(f.BoundBox.XMin - X(win)) < 1e-3
+                 and f.BoundBox.YMax < KEEL_BACK + 20 and f.BoundBox.ZMax < Z0 + WEB_TOP + 0.1]
+    lobe_note += f"; faces in the keel's pad plane: {len(pad_faces)}"
 except Exception as ex:
     lobe_note = "FAILED: " + str(ex)[:60]
 print("lobe blends:", lobe_note)

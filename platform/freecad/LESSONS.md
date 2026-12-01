@@ -754,3 +754,9 @@ derived STLs weren't closed solids, and nothing noticed because slicers repair q
   Start the added block on the neighbouring face instead, so the trim never has to reach past it.
 - A `common` with a box whose face lies in a face's plane did the same thing. Cut the excess away after the fuse.
 - Check the volume, not only `isValid()`. The dropped material shows up only as a volume change.
+- A flat face from an imported STEP can be a `BSplineSurface`, not a `Plane`. `removeSplitter()` then never merges it
+  with a true plane face beside it, and the shared edges stay in every drawing. Check `type(face.Surface)`.
+  To fix it, rebuild the face as `Part.Face(Part.Plane(...), f.Wires)` (flip it to the old face's normal),
+  swap it in with `shape.replaceShape([(old, new)])`, then `removeSplitter()`.
+  Fusing a slab over the face instead failed: with the slab's walls lying on the lobe's walls, `fuse` silently
+  returned the slab alone (241 mm³ for a 43 900 mm³ part), and `isValid()` said True.
