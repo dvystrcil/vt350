@@ -1,0 +1,135 @@
+# vt350#330: the half holders' (slots 1, 2, 5) concept sheet from sections_fc.py's dwg.json (see there for how to run).
+#   python3 drawing.py <dir with dwg.json> [out.html]   (out: <dir>/half-holder-drawing.html; a .html under
+#   notes/reference/ gets a full standalone page, with doctype and charset, for the pages workflow)
+# The drafting helpers (sections, leaders, balloons, cut lines, dimensions) are the pair sheet's, in its drawing.py.
+import json, os, sys
+S = sys.argv[1]; O = json.load(open(f"{S}/dwg.json"))
+OUT = sys.argv[2] if len(sys.argv) > 2 else f"{S}/half-holder-drawing.html"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def path(wires, f):
+    return " ".join("M" + " L".join(f"{u:.3f},{-v:.3f}" for u, v in (f(p) for p in w)) + " Z" for w in wires)
+def poly(w, f): return "M" + " L".join(f"{u:.3f},{-v:.3f}" for u, v in (f(p) for p in w))
+class View:
+    def __init__(s, u0, u1, v0, v1, scale=5.4): s.b = (u0, u1, v0, v1); s.el = []; s.k = scale
+    def add(s, x): s.el.append(x)
+    def svg(s, title, sub):
+        u0, u1, v0, v1 = s.b
+        return (f'<figure><svg viewBox="{u0:.1f} {-v1:.1f} {u1 - u0:.1f} {v1 - v0:.1f}" role="img" aria-label="{title}" style="width:{(u1 - u0) * s.k:.0f}px">'
+                + "".join(s.el) + f'</svg><figcaption><b>{title}</b><span>{sub}</span></figcaption></figure>')
+def sect(wires, f, cls): return f'<path class="{cls}" fill-rule="evenodd" d="{path(wires, f)}"/>' if wires else ""
+def text(u, v, t, anchor="start", cls="lbl"): return f'<text class="{cls}" x="{u:.2f}" y="{-v:.2f}" text-anchor="{anchor}">{t}</text>'
+def lead(u, v, tu, tv, t, anchor="start"):
+    return (f'<path class="lead" d="M{tu:.2f},{-tv:.2f} L{u:.2f},{-v:.2f}"/><circle class="dot" cx="{u:.2f}" cy="{-v:.2f}" r="0.55"/>'
+            + text(tu + (0.8 if anchor == "start" else -0.8), tv - 0.9, t, anchor))
+def ball(u, v, tu, tv, n):
+    return (f'<path class="lead" d="M{tu:.2f},{-tv:.2f} L{u:.2f},{-v:.2f}"/><circle class="dot" cx="{u:.2f}" cy="{-v:.2f}" r="0.55"/>'
+            f'<circle class="ball" cx="{tu:.2f}" cy="{-tv:.2f}" r="3.2"/>' + text(tu, tv - 1.3, str(n), "middle", "bn"))
+def cutline(a, b, name, arrow):
+    (u0, v0), (u1, v1) = a, b; du, dv = arrow
+    s = f'<path class="cut" d="M{u0:.2f},{-v0:.2f} L{u1:.2f},{-v1:.2f}"/>'
+    for (u, v) in (a, b):
+        s += f'<path class="cutend" d="M{u:.2f},{-v:.2f} L{u + du * 5:.2f},{-(v + dv * 5):.2f}"/>'
+        s += f'<path class="arrow" d="M{u + du * 5:.2f},{-(v + dv * 5):.2f} l{-du * 2 - dv * 1:.2f},{dv * 2 - du * 1:.2f} l{dv * 2:.2f},{du * 2:.2f} Z"/>'
+        s += text(u + du * 8.5, v + dv * 8.5 - 1.2, name, "middle", "cutname")
+    return s
+def dim(a, b, off, t, horiz=True):
+    (ua, va), (ub, vb) = a, b
+    if horiz:
+        y = off; s = f'<path class="ext" d="M{ua:.2f},{-va:.2f} L{ua:.2f},{-y:.2f} M{ub:.2f},{-vb:.2f} L{ub:.2f},{-y:.2f}"/>'
+        s += f'<path class="dimln" d="M{min(ua, ub) - 4:.2f},{-y:.2f} L{max(ua, ub) + 4:.2f},{-y:.2f}"/>'
+        s += f'<path class="arrow" d="M{min(ua, ub):.2f},{-y:.2f} l-2,-0.6 l0,1.2 Z M{max(ua, ub):.2f},{-y:.2f} l2,-0.6 l0,1.2 Z"/>'
+        return s + text(max(ua, ub) + 5, y - 1.1, t, "start", "dimtx")
+    x = off; s = f'<path class="ext" d="M{ua:.2f},{-va:.2f} L{x:.2f},{-va:.2f} M{ub:.2f},{-vb:.2f} L{x:.2f},{-vb:.2f}"/>'
+    s += f'<path class="dimln" d="M{x:.2f},{-va:.2f} L{x:.2f},{-vb:.2f}"/>'
+    s += f'<path class="arrow" d="M{x:.2f},{-min(va, vb):.2f} l-0.6,2 l1.2,0 Z M{x:.2f},{-max(va, vb):.2f} l-0.6,-2 l1.2,0 Z"/>'
+    return s + text(x + 1.5, (va + vb) / 2 - 1.1, t, "start", "dimtx")
+
+
+def secs(V_, sd, f, ctx=True):
+    if ctx: V_.add('<g class="thin">' + "".join(f'<path d="{path([w], f)}"/>' for w in sd["ctx"]) + "</g>")
+    V_.add(sect(sd["bar"], f, "hbar")); V_.add(sect(sd["plate"], f, "h45")); V_.add(sect(sd["hold"], f, "hnew"))
+    V_.add('<g class="screw">' + "".join(sect(w, f, "") for w in sd["screws"]) + "</g>")
+
+
+s1, s2, s5 = O["slots"]["1"], O["slots"]["2"], O["slots"]["5"]
+fv = lambda p: (p[1], -p[0])           # projectEx along -Y: (a, b) -> X = b, Z = -a
+xo, xi, xs, xk = s1["xo"], s1["xi"], s1["xs"], s1["xk"]
+YF = O["yf"]
+# ---------- 1 front view, slot 1 (the idler stack and end bracket thin, the holder heavy)
+F = View(-488, -416, 374, 524)
+F.add('<g class="thin">' + "".join(f'<path d="{poly(w, fv)}"/>' for w in s1["front_vis"]) + "</g>")
+F.add('<g class="hold">' + "".join(f'<path d="{poly(w, fv)}"/>' for w in s1["front_hold"]) + "</g>")
+F.add(cutline((xs, 456), (xs, 515), "B", (-1, 0)))
+F.add(cutline((-470, 469.3), (-438, 469.3), "C", (0, 1)))
+F.add(cutline((-470, 440), (-438, 440), "D", (0, 1)))
+F.add(ball(xk, 420, -432, 400, 1)); F.add(lead(xk, 400, -470, 392, "keel (1)", "end"))
+F.add(lead(xo - 3, 506, -483, 517, "cap (1)", "start")); F.add(lead(-470, 508, -484, 512, "end bracket", "start"))
+F.add(lead(-466, 445, -484, 452, "Y idler stack", "start"))
+F.add(dim((xo, 461), (xo, 381.3), -431, "", horiz=False))
+F.add(text(-430, 425, "keel", "start", "dimtx")); F.add(text(-430, 422, "to foot", "start", "dimtx"))
+# ---------- 2 front view, slot 5 (mirrored)
+F5 = View(-60, -2, 374, 524)
+F5.add('<g class="thin">' + "".join(f'<path d="{poly(w, fv)}"/>' for w in s5["front_vis"]) + "</g>")
+F5.add('<g class="hold">' + "".join(f'<path d="{poly(w, fv)}"/>' for w in s5["front_hold"]) + "</g>")
+F5.add(lead(s5["xk"], 420, -14, 400, "keel (1)", "start")); F5.add(lead(-22, 445, -8, 452, "Y idler stack", "end"))
+F5.add(lead(-24, 508, -6, 516, "end bracket", "end"))
+# ---------- 3 section B-B through the tongue (X = xs), seen from outside (-X): u = -Y (front on the right), v = Z
+B = View(40, 150, 410, 522)
+bv = lambda p: (-p[1], p[2])
+secs(B, s1["sec"]["x_tongue"], bv)
+B.add('<path class="bed" d="M105.53,-412 L105.53,-512"/>' + "".join(f'<path class="bedh" d="M105.53,{-v:.1f} l2.2,2.2"/>' for v in range(414, 512, 3)))
+B.add(text(110, 440, "print bed: this face down", "start", "note")); B.add(text(110, 436.4, "0.5 chamfer only", "start", "lbl"))
+B.add(lead(66, 472, 44, 500, "tongue, 6 (1)", "start")); B.add(lead(70, 475.3, 44, 492, "M3×8 SHCS ×4 (3)", "start"))
+B.add(lead(85.5, 489.3, 70, 516, "bar (5)", "start")); B.add(lead(100, 504, 108, 517, "cap (1)", "start"))
+B.add(lead(100, 470, 110, 478, "front plate, 10 (1)", "start"))
+B.add(lead(88, 445, 44, 418, "idler stack, beside", "start"))
+# ---------- 4 section C-C at Z 469.3, from above: u = X, v = Y
+C = View(-478, -416, -114, -44)
+cv = lambda p: (p[0], p[1])
+secs(C, s1["sec"]["z_top"], cv)
+C.add(lead(xo - 3, -60, -474, -52, "tongue (1)")); C.add(lead(xo - 1.6, -74.26, -474, -84, "M3 head flush, Ø5.8 × 3.2"))
+C.add(lead(-448, -80, -440, -50, "slot 1 plate (2)", "start"))
+C.add(text((xo + xi) / 2, -110, "front", "middle", "note"))
+C.add(dim((xo - 6, -55.3), (xo, -55.3), -49, "6.0"))
+# ---------- 5 section D-D at Z 440, from above: the keel in front of the plate, the idler stack beside it
+D = View(-478, -416, -114, -44)
+secs(D, s1["sec"]["z_low"], cv)
+D.add(lead(xk, -100, -440, -108, "keel (1)", "start")); D.add(lead(-448, -75, -440, -52, "slot 1 plate (2)", "start"))
+D.add(lead(-462, -95, -474, -50, "Y idler stack", "start"))
+D.add(dim((xo - 0.75, -64), (xo, -64), -47.5, "0.75"))
+D.add(text((xo + xi) / 2, -110, "front", "middle", "note"))
+# ---------- 6 slot 2, section E-E at Z 440: the parked head's duct beside the plate (option B's 1.6 mm)
+x2 = s2["xo"]
+E = View(-398, -322, -114, -38)
+secs(E, s2["sec"]["z_low"], cv)
+E.add(lead(s2["xk"], -100, -356, -108, "keel (1)", "start")); E.add(lead(-363, -75, -356, -46, "slot 2 plate (2)", "start"))
+E.add(lead(-380, -60, -394, -44, "slot 1 head's duct, docked", "start"))
+r2 = [r for r in s2["room"] if r[0] == 417.0][0][2]
+E.add(dim((x2 - r2, -88), (x2, -88), -42.5, f"{r2:.2f}"))
+E.add(text((x2 + s2["xi"]) / 2, -110, "front", "middle", "note"))
+
+rows = []
+fmt = lambda r: "15+ (free)" if r >= 15 else f"{r:.2f}"
+for n, so in (("1", s1), ("2", s2), ("5", s5)):
+    rm = {r[0]: r for r in so["room"]}
+    near = [x for x in so["near"] if x[2] < 1e-3 and x[1] > 0.01]
+    rows.append(f'<tr><td class="n">{n}</td><td>{fmt(rm[381.3][2])}</td><td>{rm[417.0][2]:.2f} ({rm[417.0][3] or "free"})</td>'
+                f'<td>{so["cap_out"]:.1f}</td><td>{(near[0][0] + f" {near[0][1]:.2f}") if near else "nothing within 6"}</td>'
+                f'<td>{so["old_volume"] / 1000:.1f} → {so["volume"] / 1000:.1f}</td></tr>')
+html = open(f"{HERE}/sheet.html").read()
+html = (html.replace("%FRONT%", F.svg("Front view, slot 1", "option A in place; parts round it thin"))
+            .replace("%FRONT5%", F5.svg("Front view, slot 5", "the same holder, mirrored"))
+            .replace("%B%", B.svg("Section B–B", f"at X {xs:.1f}, through the tongue, seen from the left"))
+            .replace("%C%", C.svg("Section C–C", "at Z 469.3, the upper screw row, from above"))
+            .replace("%D%", D.svg("Section D–D", "at Z 440, below the tongue: 0.75 beside the plate, no room for a tongue"))
+            .replace("%E%", E.svg("Section E–E, slot 2", f"at Z 440: {r2:.2f} beside the plate, so a 6 tongue (option B) leaves {r2 - 6:.2f}"))
+            .replace("%ROWS%", "\n".join(rows)))
+if "notes/reference" in os.path.abspath(OUT):
+    head, body = html.split("</style>", 1)
+    html = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            + head + "</style>\n</head>\n<body>" + body + "\n</body>\n</html>\n")
+open(OUT, "w").write(html)
+print("ok", len(html))
