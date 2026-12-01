@@ -62,6 +62,7 @@
   }
  },
  "filler": "unchanged (hidden 2 mm spacer, prints with the keyslot plates)",
+ "dock_bar": "the bed-frame copy's D5 cross hole at X -245.0 filled (+72.2 mm3)",
  "sweep_min_mm": {
   "1": 2.98,
   "2": 6.94,

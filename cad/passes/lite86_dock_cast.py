@@ -489,6 +489,37 @@ def main(p):
                 f"{len(bad)} faces hang {bad[:6]}")
         new[lab] = out
     if p.errs: return p.finish([])
+    # ---- the dock bar's stray hole (owner 2026-11-30, on the renders: "what is this hole for?"): lite-31 made the bar
+    # by moving a copy of the bed frame's 2020 (1), and it kept that bar's D5 cross hole at mid-length (front slot floor
+    # into the centre bore). Nothing on the dock bar uses it (BOM: the dock bar is "no machining"): filled, the centre
+    # bore cut back through
+    bar_o = next(o for o in pr.leaves if o.Label.startswith("2020 dock bar"))
+    bar_s = pr.shapes[bar_o.Name]
+    p.check(bar_o.TypeId == "Part::Feature", f"the dock bar is a Part::Feature ({bar_o.TypeId})")
+    def cross_holes(sh):
+        return [f for f in sh.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Radius - 2.5) < 0.01
+                and abs(abs(f.Surface.Axis.y) - 1) < 1e-6]
+    ch = cross_holes(bar_s)
+    p.check(len(ch) >= 1, f"the dock bar's cross hole: {len(ch)} faces at {[tuple(round(v, 1) for v in f.BoundBox.Center) for f in ch]}")
+    bores = [f for f in bar_s.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Radius - 2.5) < 0.01 and abs(abs(f.Surface.Axis.x) - 1) < 1e-6]
+    if p.errs: return p.finish([])
+    hb = FreeCAD.BoundBox()
+    for f in ch: hb.add(f.BoundBox)
+    c = hb.Center
+    # the extrusion is the same profile all along: the 20 mm round the hole replaced by the 20 mm next to it (a plug
+    # cylinder left its skin in the profile's hollows: the first try, 4 faces left)
+    bb_ = bar_s.BoundBox; W = 20.0
+    cut = Part.makeBox(W, bb_.YLength + 2, bb_.ZLength + 2, V(c.x - W / 2, bb_.YMin - 1, bb_.ZMin - 1))
+    seg = bar_s.common(cut.translated(V(-W, 0, 0))).translated(V(W, 0, 0))
+    p.check(not cross_holes(seg), "the copied length has no cross hole")
+    bar_new = bar_s.cut(cut).fuse(seg).removeSplitter()
+    bc = bores[0].Surface.Center; ba = bores[0].Surface.Axis; bz = bc + ba * (V(c.x, 0, 0) - bc).dot(ba)    # the bore's axis at the hole's X
+    left = cross_holes(bar_new)
+    p.check(bar_new.isValid() and len(bar_new.Solids) == 1 and not left,
+            f"the dock bar: hole filled ({bar_s.Volume:.1f} -> {bar_new.Volume:.1f} mm3, +{bar_new.Volume - bar_s.Volume:.1f}; cross-hole faces left {len(left)})")
+    probe = Part.makeCylinder(2.4, 10.0, V(c.x - 5.0, bz.y, bz.z), V(1, 0, 0))
+    p.check(bar_new.common(probe).Volume < 1e-3, f"the dock bar's centre bore still open through the filled spot ({bar_new.common(probe).Volume:.4f} mm3)")
+    if p.errs: return p.finish([])
     # ---- the printer: no new overlap (but each part's own old self), no part into another
     # (lite-85's redo: a boolean against a many-solid leaf, a Bowden tube's 499 solids, fails and reads as a hit;
     # it's redone solid by solid; CONTACT_TOL for a face lying on a face)
@@ -560,6 +591,7 @@ def main(p):
     role0 = {lab: colours.role_of(cmap, obs[lab].Label, gpath(obs[lab]), mat(obs[lab])) for lab in todo}
     for lab in todo:
         o = obs[lab]; o.Shape = l78.to_local(o, new[lab])
+    bar_o.Shape = l78.to_local(bar_o, bar_new)
     doc.recompute(); pr.refresh()
     for lab in todo:
         o = obs[lab]; g = linkgeo.gshape(o)
@@ -569,10 +601,13 @@ def main(p):
         # (no colour rule names these parts and their material reads Default: they render in their model colour,
         # as before; lite-33's "role printed" check predates lite-63's materials and the colour map)
         p.check(r_ == role0[lab], f"{lab}: material {mat(o)}, role {r_} (unchanged)")
+    gb = linkgeo.gshape(bar_o)
+    p.check(abs(gb.Volume - bar_new.Volume) < 1e-3 and not cross_holes(gb), f"the dock bar written in place, no cross hole ({gb.Volume:.1f} mm3)")
     p.check(len(pr.leaves) == n_before, f"solids unchanged: {len(pr.leaves)} (lite-85: {n_before})")
     p.dump({"parts": {lab: dict(up=[round(c) for c in UP[lab]], group=gpath(obs[lab]), volume=round(new[lab].Volume, 1),
                                 lite85_volume=round(old[lab].Volume, 1)) for lab in todo},
             "filler": "unchanged (hidden 2 mm spacer, prints with the keyslot plates)",
+            "dock_bar": f"the bed-frame copy's D5 cross hole at X {c.x:.1f} filled (+{bar_new.Volume - bar_s.Volume:.1f} mm3)",
             "sweep_min_mm": sweep, "hanger_support": "owner 2026-11-30: printed upside down, a support patch under the lower block's top",
             "src": os.path.basename(SRC)})
     p.check(not RED, f"not a red run ({RED!r})")
