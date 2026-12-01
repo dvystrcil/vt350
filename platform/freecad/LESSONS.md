@@ -726,3 +726,20 @@ hanger by 0.475 mm3 each, which is a 45° ring at the hole's mouth.
 - Check it: for each vertical bore whose face starts within the band, a probe 0.05 under its radius, from below the bed
   into the bore, must meet nothing (`bed_bores_open` in `cad/passes/lite86_dock_cast.py`; red run `LITE86_RED=taper`).
 - Model the fasteners when you can. A screw is the cheapest check that a hole still is one.
+
+## A valid shape can still write a broken STL (2026-11-30, vt350#357)
+
+`Shape.isValid()` says nothing about the mesh. lite-86's side brackets are valid, closed solids, but each has one
+0.32 mm² B-spline blend (from the cast routine's edge rounds) that folds back over itself. Meshed, that face crosses
+itself: the STL is open and non-manifold, and its volume swings ±1.7 % with the mesher. No mesher setting fixed it
+(standard at 0.005–0.05 mm, Netgen, Mefisto, `Part.tessellate`), and neither did mesh repair. 5 of the 15 committed
+derived STLs weren't closed solids, and nothing noticed because slicers repair quietly.
+
+- Check the **STL as written**, read back with `Mesh.Mesh(path)`: `isSolid()`, `hasNonManifolds()`,
+  `hasSelfIntersections()` (`platform/freecad/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
+  duplicate points along face seams, so it can read as open where the written file is closed.
+- To find the face at fault, mesh each face alone and ask whether that face's mesh intersects itself
+  (`meshcheck.folded_faces`). My first try compared each triangle's winding with `Face.normalAt` at its centre's
+  projection. It only worked by luck: on a fold, `Surface.parameter()` can project onto either sheet.
+- Where two machines' meshes of one part differ in facet count but not in point count or surface distance, suspect
+  a defect like this before blaming tessellation noise (the lane's standing "1 STL changed" right duct).

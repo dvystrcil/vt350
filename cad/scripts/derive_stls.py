@@ -59,6 +59,22 @@ def log(*a):
     log_f.write(f"[{time.time()-t0:7.1f}s] " + " ".join(str(x) for x in a) + "\n"); log_f.flush()
 import sys; sys.path[:0] = [f"{REPO}/cad/scripts", f"{REPO}/platform/freecad"]   # reglib: beside this (a gpu-batch pod), or platform/ (vt350#122)
 from reglib import mesh_inertia, shape_inertia, mat, moved, dists, register   # noqa: F401 (moved there)
+try: import meshcheck                          # vt350#357: is each written mesh a closed, manifold solid?
+except ImportError: meshcheck = None           # a lane pod staged before the submitter ships it: skip the check
+MESH_BAD = []                                  # (output, report, folded faces): the written meshes a slicer must repair
+
+
+def check_mesh(out, msh, shape):
+    """log the written STL's health (read back from out); a broken one also names the faces that fold (meshcheck.folded_faces)"""
+    if meshcheck is None:
+        log("   mesh check unavailable (meshcheck.py not staged)"); return
+    r = meshcheck.mesh_report(Mesh.Mesh(out))   # the file as written (what a slicer reads): writing merges the seams'
+    # duplicate points, so the in-memory mesh can look open where the STL is closed
+    log("   " + meshcheck.report_text(r))
+    if not r["ok"]:
+        f = meshcheck.folded_faces(shape)
+        log(f"   MESH NOT CLEAN {os.path.basename(out)}: folded faces {f[:6]}")
+        MESH_BAD.append((os.path.relpath(out, REPO), r, f))
 def part(doc, label, group, which):
     """(shape, label); a label ending in ' *' matches by prefix (and must not be the old part's exact label)"""
     if label.endswith(" *"):
@@ -119,6 +135,7 @@ try:
         os.makedirs(os.path.dirname(out), exist_ok=True); msh.write(out)
         b = r.BoundBox
         log(f"   wrote {os.path.relpath(out, REPO)}: {msh.CountFacets} facets, {b.XLength:.2f} x {b.YLength:.2f} x {b.ZLength:.2f} mm, volume {r.Volume:.1f} (old {so.Volume:.1f}); solid valid {r.isValid()}")
+        check_mesh(out, msh, r)
         res.append((out, dict(volume=r.Volume, size=(b.XLength, b.YLength, b.ZLength), old_volume=so.Volume)))
     for mn, out, (nl, ng), *up in FLAT:
         if ONLY and ONLY not in out: continue
@@ -130,7 +147,12 @@ try:
         log(f"{os.path.basename(out)}: our own part, " + (f"model {up[0]} up (lite-{mn})" if up else f"flat on its largest planar face (lite-{mn})"))
         log(f"   wrote {os.path.relpath(out, REPO)}: {msh.CountFacets} facets, {b.XLength:.2f} x {b.YLength:.2f} x {b.ZLength:.2f} mm, "
             f"volume {r.Volume:.1f}; solid valid {r.isValid()}")
+        check_mesh(out, msh, r)
         res.append((out, dict(volume=r.Volume, size=(b.XLength, b.YLength, b.ZLength))))
+    if meshcheck is not None:
+        n = sum(1 for _, x in res if x)
+        log(f"meshes: {n - len(MESH_BAD)} of {n} clean (closed, manifold, no self-intersection); not clean: "
+            + str([m for m, _, _ in MESH_BAD]))
     log("done:", sum(1 for _, x in res if x), "of", len(res), "written")
 except Exception:
     log("FAILED\n" + traceback.format_exc())
