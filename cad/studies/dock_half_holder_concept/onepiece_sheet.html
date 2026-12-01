@@ -74,7 +74,7 @@ text.qlab { font-size: 3.4px; font-weight: 600; letter-spacing: .08em; fill: var
 <header>
  <div><h1>Single dock, one piece (slots 1, 2 and 5)</h1>
  <p>The keyslot plate and its holder print as one part, with no M3 screws or heat-sets. It prints on the plate's outer face, as upstream prints the plate: outer face down, pads up, no supports. The keel and plate are one slab from the front face back, trimmed to the outline from the owner's markup. Two M5 screws into T-nuts hold it to the bar, one through the front plate and one down through the cap.</p></div>
- <dl><dt>Model</dt><dd>lite-87 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept rev D, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
+ <dl><dt>Model</dt><dd>lite-87 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept rev E, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
 </header>
 %QUAD%
 %ASSY%
@@ -96,10 +96,12 @@ text.qlab { font-size: 3.4px; font-weight: 600; letter-spacing: .08em; fill: var
   <li><b>Rev C, front view.</b> Green: R%RCAP% on the cap's outer corner, and an R%RSTEP% concave sweep from the front plate down into the keel in place of the step. Red: 5 mm off the foot, with R%RFOOT% on its pad-side corner.</li>
   <li><b>Rev C, side view.</b> Green: the gap between keel and plate filled, at the plate body's 6 mm on the bed. The two keyslots at the lobe roots are cut back through it, so they stay open. R%RBLEND% where the front plate's back meets the plate's new top, and R%RBT% / R%RBF% on the plate's back corners. Red: the plate's top trimmed to the old front plate's line, %WEBTOP% mm above the new foot, with its 4 upper heat-set holes. The 5 mm comes off the foot here too.</li>
   <li><b>Rev D (owner: more plastic past the top teardrop, where the inside seam will go, and follow the contours).</b> The pad-side edge moves from 17.5 to %W% mm from the outer face. The M5s stay at %M5U%, so there is %TIPWALL% mm past each counterbore's teardrop point, where there was 2. R%RLOBE% concave blends join the keel to the top and bottom of both pad lobes in the pad-side layer, closing the 0.7 mm gap there. They stop short of the magnet holes, which are cut back to upstream's depth. The plate's back corners become R%RBT%, running into its own back-edge contour.</li>
+  <li><b>Rev E (owner: the lobe blends flush).</b> The blends run the full height of each lobe, up to that lobe's own pad face, with no step.</li>
  </ol>
  <h2 style="margin-top:18px">Printing</h2><ul>
   <li>On the plate's outer face (heavy line in the front and top views): the plate prints as upstream, pads up. The front plate, cap and keel are walls rising from the bed.</li>
   <li>The two M5 bores and their counterbores lie flat in print, so they are teardrops with their points away from the bed. Nothing else overhangs.</li>
+  <li><b>Slicer check (OrcaSlicer, the Neptune profile, rev E):</b> one closed, manifold body with no hidden solids. About 32 min and 25 g of PETG. The check runs with supports on at 45°, and it asks for 0.38 cm³ of support. Upstream's plate alone asks for 0.14 cm³ under the same check, in its keyslot head pockets and at the pad lobes' edges, and upstream prints that plate without supports. The other 0.24 cm³ is inside the two M5 teardrops, whose 45° roofs sit exactly on the check's limit. Steepening their points would clear it.</li>
   <li>The bed edge gets the 0.5 first-layer chamfer only. The rest of the cast treatment (R4 outside corners, blended inside corners on the other edges) comes in the pass. This sheet has the outline radii from the markup.</li>
  </ul>
  <h2 style="margin-top:18px">Next: optimise</h2><ul>

@@ -110,24 +110,33 @@ blend_f = box(X(win), X(W), YF, B.YMin, Z0 + STEP_ZC - 0.5, FRONT_Z0 + 0.5)
 add = web.fuse(blend_s)
 for sl in slots: add = add.cut(sl)
 part = plate_f.fuse(front).fuse(cap).fuse(keel).fuse(add).fuse(blend_f).common(PF).common(PS).removeSplitter()
-# rev D: concave R_LOBE blends where the keel's back meets the pad lobes, in the pad-side layer (owner markup). Per lobe:
-# its top and bottom measured R_LOBE behind the keel; the 0.7 mm gap to the keel filled, and an R_LOBE quarter round
-# above and below. They stop at u 11.5, short of the magnet holes (u 11.7-13.7).
-LOBE_U1 = 11.5
+# rev D/E: concave R_LOBE blends where the keel's back meets the pad lobes, in the pad-side layer (owner markups). Per
+# lobe: its top, bottom and pad face measured R_LOBE behind the keel; the 0.7 mm gap to the keel filled, and an R_LOBE
+# quarter round above and below, all flush with that lobe's pad face (rev E, owner: "I would like to see the green parts
+# flush"). The magnet holes are cut back where a blend fills them (below), so they stay as upstream draws them.
+TRIM = []
 def lobe_blends():
     yb = KEEL_BACK + R_LOBE; out = None; zs_ = []
     for zlo, zhi in ((395.0, 415.0), (443.0, 462.0)):
-        pr = plate.common(box(X(6.5), X(LOBE_U1), yb - 0.05, yb + 0.05, zlo, zhi))
-        zb_, zt_l = pr.BoundBox.ZMin, pr.BoundBox.ZMax; zs_.append((round(zb_ - Z0 - FOOT, 2), round(zt_l - Z0 - FOOT, 2)))
-        body = box(X(6.0), X(LOBE_U1), KEEL_BACK - 0.3, yb, zb_, zt_l)
-        top = box(X(6.0), X(LOBE_U1), KEEL_BACK - 0.3, yb, zt_l, zt_l + R_LOBE).cut(cyl(R_LOBE, (X(5.0), yb, zt_l + R_LOBE), (s, 0, 0), 8.0))
-        bot = box(X(6.0), X(LOBE_U1), KEEL_BACK - 0.3, yb, zb_ - R_LOBE, zb_).cut(cyl(R_LOBE, (X(5.0), yb, zb_ - R_LOBE), (s, 0, 0), 8.0))
+        pr = plate.common(box(X(6.5), X(win + 1.0), yb - 0.05, yb + 0.05, zlo, zhi))
+        zb_, zt_l = pr.BoundBox.ZMin, pr.BoundBox.ZMax
+        pf = plate.common(box(X(6.5), X(win + 1.0), KEEL_BACK + 0.9, KEEL_BACK + 1.1, zlo, zhi))   # at the lobe's front,
+        u1 = (pf.BoundBox.XMax - xo) if s > 0 else (xo - pf.BoundBox.XMin)      # where the blend meets it: its face there
+        zs_.append((round(zb_ - Z0 - FOOT, 2), round(zt_l - Z0 - FOOT, 2), round(u1, 2)))
+        u1p = u1 + 1.0
+        body = box(X(6.0), X(u1p), KEEL_BACK - 0.3, yb, zb_, zt_l)
+        top = box(X(6.0), X(u1p), KEEL_BACK - 0.3, yb, zt_l, zt_l + R_LOBE).cut(cyl(R_LOBE, (X(5.0), yb, zt_l + R_LOBE), (s, 0, 0), u1p + 2.0))
+        bot = box(X(6.0), X(u1p), KEEL_BACK - 0.3, yb, zb_ - R_LOBE, zb_).cut(cyl(R_LOBE, (X(5.0), yb, zb_ - R_LOBE), (s, 0, 0), u1p + 2.0))
         piece = body.fuse(top).fuse(bot)
+        # built 1 mm proud, then cut down exactly in the pad face's plane (below): a fuse with a face coplanar to the
+        # lobe's left a seam (or, flush, dropped material); a cut in that plane merges with it
         out = piece if out is None else out.fuse(piece)
+        TRIM.append(box(X(u1), X(u1 + 3.0), KEEL_BACK - 0.5, yb + 0.1, zb_ - R_LOBE - 0.1, zt_l + R_LOBE + 0.1))
     return out, zs_
 try:
     lb, lb_area = lobe_blends()
     part = part.fuse(lb)
+    for t_ in TRIM: part = part.cut(t_)
     for f in plate.Faces:                      # the magnet holes (R 3.65, along X) cut back to their own depth
         sf = f.Surface
         if isinstance(sf, Part.Cylinder) and abs(abs(sf.Axis.x) - 1) < 1e-6 and abs(sf.Radius - 3.65) < 0.01:
@@ -228,5 +237,24 @@ O["assy"] = {"vis": [(who(w_), w_) for w_ in vis], "smooth": [(who(w_), w_) for 
              "balloons": {"hold": proj(V(win / 2, 2, 35)), "bar": proj(V(-20, 6, (L["bar_z0"] + L["bar_z1"]) / 2)),
                           "m5": proj(V(M5_U + 2.5, 0.2, L["m5_front_z"])), "nut": proj(V(M5_U + 2.5, L["m5_top_y"], L["bar_z1"] + hh.CAP_T - hh.CB5_D)),
                           "plate": proj(V(win, 40, 60))}}
+# ---- the printable STL (owner 2026-12-01: "run this through the slicer and make sure there are no hidden solids"):
+# the part in print orientation (the plate's outer face on the bed, Z up = away from it), checked as read back
+import Mesh, MeshPart
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/freecad"))
+import meshcheck
+Pp = P.copy(); Pp.rotate(V(0, 0, 0), V(0, 1, 0), -90)          # X (away from the bed) -> +Z
+bb_ = Pp.BoundBox; Pp.translate(V(-bb_.XMin, -bb_.YMin, -bb_.ZMin))
+stl = os.path.join(hh.S, f"dock-slot{SLOT}-onepiece.stl")
+MeshPart.meshFromShape(Shape=Pp, LinearDeflection=0.01, AngularDeflection=0.1).write(stl)
+# upstream's plate alone, same placement: the baseline for the slicer's support report
+Ppl = frame(plate); Ppl.rotate(V(0, 0, 0), V(0, 1, 0), -90); Ppl.translate(V(-bb_.XMin, -bb_.YMin, -bb_.ZMin))
+MeshPart.meshFromShape(Shape=Ppl, LinearDeflection=0.01, AngularDeflection=0.1).write(os.path.join(hh.S, "dock-slot1-plate-upstream.stl"))
+mr = meshcheck.mesh_report(Mesh.Mesh(stl))
+mm = Mesh.Mesh(stl)
+O["print"] = {"stl": stl, "mesh": mr, "mesh_components": mm.countComponents(), "shells": len(P.Shells), "solids": len(P.Solids),
+              "folded_faces": meshcheck.folded_faces(P)[:5], "bed_z0_area": round(sum(f.Area for f in Pp.Faces
+              if abs(f.BoundBox.ZMax) < 1e-6 and abs(f.BoundBox.ZMin) < 1e-6), 1)}
+print("print:", meshcheck.report_text(mr), "| components", O["print"]["mesh_components"], "| shells", O["print"]["shells"],
+      "| solids", O["print"]["solids"], "| folded", O["print"]["folded_faces"], "| bed area", O["print"]["bed_z0_area"])
 json.dump(O, open(os.path.join(hh.S, "onepiece.json"), "w"))
 print("one-piece: done", O["size"], O["volume"])
