@@ -36,23 +36,32 @@ def quadrant():
     # the print bed: the plate's outer face, X 0 (front and top views)
     el.append(bedmark(0, fz0, 0, fz1)); oy = off["top"][1]; el.append(bedmark(0, oy + ty0, 0, oy + ty1))
     el.append(text(-3, fz0 + 40, "print bed", "end", "note"))
-    zt = Q["size"][2]; zf = L["front_z0"]
-    # front: the widths, the heights
+    zt = Q["size"][2]; R = L["r"]
+    def rad(cu, cv, r, ang, tu, tv, t, anchor="start"):     # a radius callout: leader from the arc's midpoint
+        import math as m_
+        pu, pv = cu + r * m_.cos(m_.radians(ang)), cv + r * m_.sin(m_.radians(ang))
+        return lead(pu, pv, tu, tv, t, anchor)
+    # front: the widths, the height, the outline's radii
     el.append(dim((fx0, fz0), (fx1, fz0), fz0 - 7, f"{fx1 - fx0:.1f}"))
     el.append(dim((0, fz0), (L["win"], fz0), fz0 - 15, f"{L['win']:.2f} keel"))
-    el.append(qdimv(fx1, 0, zf, fx1 + 8, f"{zf:.1f}")); el.append(qdimv(fx1, zf, zt, fx1 + 8, f"{zt - zf:.1f}"))
-    el.append(qdimv(fx1, 0, zt, fx1 + 17, f"{zt:.1f}"))
-    el.append(lead(L["m5_x"] + 3.2, L["m5_front_z"] + 2.5, fx1 + 22, L["m5_front_z"] + 14, "M5: Ø5.5, c'bore Ø9.5 × 5.2, teardrop", "start"))
+    el.append(qdimv(fx1, 0, zt, fx1 + 26, f"{zt:.1f}"))
+    el.append(rad(fx1 - R["cap"], zt - R["cap"], R["cap"], 45, fx1 + 6, zt + 6, f"R{R['cap']:g}"))
+    sc = L["step_c"]; el.append(rad(sc[0], sc[1], R["step"], 160, fx1 + 6, sc[1] - 12, f"R{R['step']:g}"))
+    el.append(rad(L["win"] - R["foot"], R["foot"], R["foot"], -45, fx1 + 6, 12, f"R{R['foot']:g}"))
+    el.append(lead(L["m5_x"] + 3.2, L["m5_front_z"] + 2.5, fx1 + 30, L["m5_front_z"] + 14, "M5: Ø5.5, c'bore Ø9.5 × 5.2, teardrop", "start"))
     # top: the depth, the front plate, the cap
     el.append(qdimv(tx1, oy + ty0, oy + ty1, tx1 + 8, f"{ty1 - ty0:.2f}"))
     el.append(qdimv(tx1, oy + 0, oy + 10, tx1 + 17, "10"))
     el.append(qdimv(tx1, oy + 0, oy + 30, tx1 + 26, "30 cap"))
-    # right side (pad side): the keel's depth, the plate's depth
-    orx = off["right"][0]
-    el.append(dim((orx + 0, 2), (orx + L["keel_back"], 2), -6, f"{L['keel_back']:.1f} keel"))
+    # right side (pad side): the plate's new top, the depth, the outline's radii
+    orx = off["right"][0]; yb = L["yback"]
+    el.append(qdimv(orx + ry1, 0, L["web_top"], orx + ry1 + 8, f"{L['web_top']:.1f}"))
     el.append(dim((orx + 0, zt), (orx + ry1, zt), zt + 7, f"{ry1:.2f}"))
-    el.append(lead(orx + 18, 25, orx + ry1 + 6, 12, "pad lobes and magnet holes as upstream", "start"))
-    u0 = fx0 - 14; u1 = max(orx + ry1 + 64, off["iso"][0] + ix1 + 6); v0 = rz0 - 34; v1 = max(oy + ty1 + 12, off["iso"][1] + iy1 + 4)
+    bc = L["blend_c"]; el.append(rad(orx + bc[0], bc[1], R["blend"], 225, orx + bc[0] + 14, bc[1] + 12, f"R{R['blend']:g}"))
+    el.append(rad(orx + yb - R["back_top"], L["web_top"] - R["back_top"], R["back_top"], 45, orx + ry1 + 4, L["web_top"] + 10, f"R{R['back_top']:g}"))
+    el.append(rad(orx + yb - R["back_foot"], R["back_foot"], R["back_foot"], -45, orx + ry1 + 4, -6, f"R{R['back_foot']:g}"))
+    el.append(lead(orx + 18, 22, orx + ry1 + 18, 30, "keyslots, pad lobes and magnet holes as upstream", "start"))
+    u0 = fx0 - 14; u1 = max(orx + ry1 + 92, off["iso"][0] + ix1 + 6); v0 = rz0 - 34; v1 = max(oy + ty1 + 12, off["iso"][1] + iy1 + 4)
     return (f'<figure class="quad"><svg viewBox="{u0:.1f} {-v1:.1f} {u1 - u0:.1f} {v1 - v0:.1f}" role="img" aria-label="One-piece single dock, four views" '
             f'style="width:{(u1 - u0) * KQ:.0f}px">' + "".join(el) + '</svg><figcaption><b>Slot 1 dock, one piece, four views</b>'
             f'<span>third-angle projection, 1:1 mm; hidden edges dashed; the heavy line is the print bed. Slot 2 the same, slot 5 the mirror. '
@@ -86,9 +95,10 @@ rows = [("One solid, valid", "yes" if c["valid"] and c["solids"] == 1 else f"NO 
         ("Nearest part (all fixed, or the plate's own neighbours as now)", fmt_near(moved[0] if moved else None)),
         ("Plastic: lite-86 bracket + plate", f"{vo['lite86_bracket_plus_plate']:.1f} cm³"),
         ("Plastic: option A holder + plate", f"{vo['optionA_plus_plate']:.1f} cm³"),
+        ("Keyslots at the lobe roots left open", "yes" if abs(c.get("keyslots_filled_mm3", 0)) < 1e-3 else "NO"),
         ("Plastic: one piece (before optimising)", f"{vo['onepiece']:.1f} cm³")]
 html = open(f"{HERE}/onepiece_sheet.html").read()
-html = (html.replace("%QUAD%", quadrant()).replace("%ASSY%", assembly()).replace("%KEELBACK%", f"{L['keel_back']:.1f} mm")
+html = (html.replace("%QUAD%", quadrant()).replace("%ASSY%", assembly()).replace("%RCAP%", f"{L['r']['cap']:g}").replace("%RSTEP%", f"{L['r']['step']:g}").replace("%RFOOT%", f"{L['r']['foot']:g}").replace("%RBLEND%", f"{L['r']['blend']:g}").replace("%RBT%", f"{L['r']['back_top']:g}").replace("%RBF%", f"{L['r']['back_foot']:g}").replace("%WEBTOP%", f"{L['web_top']:g}")
             .replace("%CHECKS%", "\n".join(f"  <tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)))
 if "notes/reference" in os.path.abspath(OUT):
     head, body = html.split("</style>", 1)

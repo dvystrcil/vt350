@@ -50,32 +50,75 @@ plate_f = plate
 for z0 in (385.3, 469.3):
     plate_f = plate_f.fuse(box(hx0, hx1, -74.26 - 3.0, -65.26 + 3.0, z0 - 3.0, z0 + 6.0 + 3.0))
 plate_f = plate_f.removeSplitter()
-front = box(X(0), X(W), YF, B.YMin, FRONT_Z0, B.ZMax)
+# ---- rev C (owner markup 2026-12-01 on rev B's front and side views; green = add, red = trim): the part is built
+# from blocks, then trimmed to two outlines, the front view's (u, z') and the side view's (y', z'), each extruded
+# through the part. u from the outer face inward, y' back from the front face, z' up from the plate's foot.
+Z0 = pb.ZMin
+FOOT, WEB_TOP = 5.0, 81.0         # red: 5 mm off the foot; red: the plate trimmed down to the old front plate's line
+WEB_T = 6.0                        # green hatch: the keel-to-plate gap filled at the plate body's thickness, on the bed
+R_CAP, R_FOOT, R_STEP = 8.0, 7.0, 12.0      # front view: the cap's outer corner, the foot's pad-side corner, the
+STEP_ZC = 75.0                               # concave sweep from the front plate down into the keel (centre z')
+R_BLEND, R_BACK_TOP, R_BACK_FOOT = 8.0, 5.0, 6.0   # side view: front plate into the new top edge; the plate's back corners
+YBACK = pb.YMax - YF
+yk = KEEL_BACK - YF
+def P3f(u, z): return V(X(u), YF - 5.0, Z0 + z)
+def P3s(y, z): return V(xo - s * 5.0, YF + y, Z0 + z)
+def outline(segs, P3):
+    es = []
+    for g in segs:
+        es.append(Part.LineSegment(P3(*g[0]), P3(*g[1])).toShape() if len(g) == 2 else Part.Arc(P3(*g[0]), P3(*g[1]), P3(*g[2])).toShape())
+    return Part.Face(Part.Wire(es))
+def arcmid(c, r, a0, a1):
+    a = math.radians((a0 + a1) / 2); return (c[0] + r * math.cos(a), c[1] + r * math.sin(a))
+zt_ = B.ZMax + hh.CAP_T - Z0
+cs = (win + R_STEP, STEP_ZC); aE = math.degrees(math.acos((W - cs[0]) / R_STEP)); zE = cs[1] + R_STEP * math.sin(math.radians(aE))
+fr = [((0, FOOT), (0, zt_)), ((0, zt_), (W - R_CAP, zt_)),
+      ((W - R_CAP, zt_), arcmid((W - R_CAP, zt_ - R_CAP), R_CAP, 90, 0), (W, zt_ - R_CAP)),
+      ((W, zt_ - R_CAP), (W, zE)),
+      ((W, zE), arcmid(cs, R_STEP, aE, 180), (win, STEP_ZC)),
+      ((win, STEP_ZC), (win, FOOT + R_FOOT)),
+      ((win, FOOT + R_FOOT), arcmid((win - R_FOOT, FOOT + R_FOOT), R_FOOT, 0, -90), (win - R_FOOT, FOOT)),
+      ((win - R_FOOT, FOOT), (0, FOOT))]
+cap_y = B.YMax - YF; bar_y0 = B.YMin - YF; bar_z1 = B.ZMax - Z0
+cb = (bar_y0 + R_BLEND, WEB_TOP + R_BLEND)
+sd = [((0, FOOT), (0, zt_)), ((0, zt_), (cap_y, zt_)), ((cap_y, zt_), (cap_y, bar_z1)), ((cap_y, bar_z1), (bar_y0, bar_z1)),
+      ((bar_y0, bar_z1), (bar_y0, cb[1])),
+      ((bar_y0, cb[1]), arcmid(cb, R_BLEND, 180, 270), (cb[0], WEB_TOP)),
+      ((cb[0], WEB_TOP), (YBACK - R_BACK_TOP, WEB_TOP)),
+      ((YBACK - R_BACK_TOP, WEB_TOP), arcmid((YBACK - R_BACK_TOP, WEB_TOP - R_BACK_TOP), R_BACK_TOP, 90, 0), (YBACK, WEB_TOP - R_BACK_TOP)),
+      ((YBACK, WEB_TOP - R_BACK_TOP), (YBACK, FOOT + R_BACK_FOOT)),
+      ((YBACK, FOOT + R_BACK_FOOT), arcmid((YBACK - R_BACK_FOOT, FOOT + R_BACK_FOOT), R_BACK_FOOT, 0, -90), (YBACK - R_BACK_FOOT, FOOT)),
+      ((YBACK - R_BACK_FOOT, FOOT), (0, FOOT))]
+PF = outline(fr, P3f).extrude(V(0, YBACK + 15.0, 0))
+PS = outline(sd, P3s).extrude(V(s * (W + 15.0), 0, 0))
+# the keyslots through the lobe roots (the plate's through holes, X' 0.3-12): their outlines from a slice, as prisms
+ws = plate.slice(V(1, 0, 0), X(3.0)); outer = max(ws, key=lambda w: w.BoundBox.DiagonalLength)
+slots = []
+for w_ in ws:
+    if w_ is outer or w_.BoundBox.YMin >= -79.0: continue     # the keyslots (to Y -82.7, -84.2), not the heat-set holes
+    f_ = Part.Face(w_); f_.translate(V(X(-1.0) - X(3.0), 0, 0)); slots.append(f_.extrude(V(s * (WEB_T + 2.0), 0, 0)))
+PLATE_FRONT = -78.26                         # the plate's straight front edge between the lobes
+front = box(X(0), X(W), YF, B.YMin, FRONT_Z0 - 10.0, B.ZMax)
 cap = box(X(0), X(W), YF, B.YMax, B.ZMax, B.ZMax + hh.CAP_T)
-keel = box(X(0), X(win), YF, KEEL_BACK, pb.ZMin, FRONT_Z0 + 1)
-part = plate_f.fuse(front).fuse(cap).fuse(keel).removeSplitter()
+keel = box(X(0), X(win), YF, KEEL_BACK, Z0, FRONT_Z0 + 1)
+web = box(X(0), X(WEB_T), KEEL_BACK - 0.5, PLATE_FRONT + 1.0, Z0, Z0 + WEB_TOP + 1.0)
+blend_s = box(X(0), X(WEB_T), B.YMin, B.YMin + R_BLEND + 0.5, Z0 + WEB_TOP - 0.5, Z0 + WEB_TOP + R_BLEND + 0.5)
+blend_f = box(X(win), X(W), YF, B.YMin, Z0 + STEP_ZC - 0.5, FRONT_Z0 + 0.5)
+add = web.fuse(blend_s)
+for sl in slots: add = add.cut(sl)
+part = plate_f.fuse(front).fuse(cap).fuse(keel).fuse(add).fuse(blend_f).common(PF).common(PS).removeSplitter()
 zs, ys = (B.ZMin + B.ZMax) / 2, (B.YMin + B.YMax) / 2
 xm = X(W / 2)
 part = part.cut(teardrop(V(xm, YF - 1, zs), V(0, 1, 0), hh.M5_CL, hh.FRONT_T + 2)).cut(teardrop(V(xm, YF - 1, zs), V(0, 1, 0), hh.CB5_R, hh.CB5_D + 1))
 zt = B.ZMax + hh.CAP_T
 part = part.cut(teardrop(V(xm, ys, B.ZMax - 1), V(0, 0, 1), hh.M5_CL, hh.CAP_T + 2)).cut(teardrop(V(xm, ys, zt - hh.CB5_D), V(0, 0, 1), hh.CB5_R, hh.CB5_D + 1))
 part = part.removeSplitter()
-# the front face's outline (edges along Y): R4 at the cap's top corners and the keel's foot, R6 inside where the keel
-# meets the front plate
-def yl(e): return isinstance(e.Curve, Part.Line) and abs(abs(e.Curve.Direction.y) - 1) < 1e-6 and e.Length > 4 and abs(e.BoundBox.YMin - YF) < 1e-3
-fil = []
-for sel, r in ((lambda c: abs(c.z - zt) < 1e-3 or abs(c.z - pb.ZMin) < 1e-3, 4.0),
-               (lambda c: abs(c.z - FRONT_Z0) < 1e-3 and abs(c.x - X(win)) < 1e-3, 6.0)):
-    es = [e for e in part.Edges if yl(e) and sel(e.BoundBox.Center) and abs(e.BoundBox.Center.x - xo) > 1e-3]   # not on the bed
-    if es:
-        try:
-            f = part.makeFillet(r, es)
-            if f.isValid(): part = f; fil.append((r, len(es), "ok"))
-        except Exception as ex: fil.append((r, len(es), str(ex)[:40]))
+fil = [("outlines", "front + side", "ok")]
+slot_fill = round(sum(sl.common(part).Volume for sl in slots), 3)
 pbb = part.BoundBox
 checks = {"valid": part.isValid(), "solids": len(part.Solids),
           "past_bed": round((xo - pbb.XMin) if s > 0 else (pbb.XMax - xo), 4),     # > 0: something passes the outer face
-          "fillets": fil}
+          "fillets": fil, "keyslots_filled_mm3": slot_fill, "n_keyslots": len(slots)}
 # the plate's own holes along X other than the 8 filled ones (magnets, pads): still open?
 mag = []
 for f in plate.Faces:
@@ -95,7 +138,8 @@ vols = {"lite86_bracket_plus_plate": round((old.Volume + plate.Volume) / 1000, 2
 print("checks", checks, "\nvolumes cm3", vols)
 
 # ---- views, as views_fc.py: the part in its own frame (outer face X 0, front face Y 0, foot Z 0), third angle
-T = V(-xo, -YF, -pb.ZMin)
+Zf = pb.ZMin + FOOT                       # the part's frame: Z 0 at its (new) foot
+T = V(-xo, -YF, -Zf)
 def frame(sh):
     sh = sh.copy(); sh.translate(T)
     if s < 0: sh = sh.mirror(V(0, 0, 0), V(1, 0, 0))     # slot 5 drawn as slot 1
@@ -111,9 +155,11 @@ def pts(c):
 P = frame(part)
 O = {"slot": SLOT, "checks": checks, "volumes": vols, "near": near[:10], "W": W,
      "size": [round(P.BoundBox.XLength, 2), round(P.BoundBox.YLength, 2), round(P.BoundBox.ZLength, 2)], "volume": round(P.Volume, 1),
-     "levels": {"front_z0": round(FRONT_Z0 - pb.ZMin, 2), "bar_z0": round(B.ZMin - pb.ZMin, 2), "bar_z1": round(B.ZMax - pb.ZMin, 2),
+     "levels": {"web_top": round(WEB_TOP - FOOT, 2), "bar_z0": round(B.ZMin - Zf, 2), "bar_z1": round(B.ZMax - Zf, 2),
+                "r": {"cap": R_CAP, "step": R_STEP, "foot": R_FOOT, "blend": R_BLEND, "back_top": R_BACK_TOP, "back_foot": R_BACK_FOOT},
+                "step_c": [round(win + R_STEP, 2), round(STEP_ZC - FOOT, 2)], "blend_c": [round(B.YMin - YF + R_BLEND, 2), round(WEB_TOP - FOOT + R_BLEND, 2)], "yback": round(YBACK, 2),
                 "keel_back": round(KEEL_BACK - YF, 2), "plate_t": 6.0, "win": round(win, 2), "m5_x": round(W / 2, 2),
-                "m5_front_z": round(zs - pb.ZMin, 2), "m5_top_y": round(ys - YF, 2)}, "views": {}}
+                "m5_front_z": round(zs - Zf, 2), "m5_top_y": round(ys - YF, 2)}, "views": {}}
 for name, (u, v) in VIEWS.items():
     r = TechDraw.projectEx(to_view(P, u, v), V(0, 0, 1))
     O["views"][name] = {"vis": pts(r[0]) + pts(r[3]), "smooth": pts(r[1]), "hid": pts(r[5]) + pts(r[8])}
@@ -148,7 +194,7 @@ def who(w_):
 def proj(p): return (round(p.dot(u), 3), round(p.dot(v), 3))
 L = O["levels"]
 O["assy"] = {"vis": [(who(w_), w_) for w_ in vis], "smooth": [(who(w_), w_) for w_ in smooth],
-             "balloons": {"hold": proj(V(win / 2, 2, 40)), "bar": proj(V(-20, 6, (L["bar_z0"] + L["bar_z1"]) / 2)),
+             "balloons": {"hold": proj(V(win / 2, 2, 35)), "bar": proj(V(-20, 6, (L["bar_z0"] + L["bar_z1"]) / 2)),
                           "m5": proj(V(W / 2 + 2.5, 0.2, L["m5_front_z"])), "nut": proj(V(W / 2 + 2.5, L["m5_top_y"], L["bar_z1"] + hh.CAP_T - hh.CB5_D)),
                           "plate": proj(V(win, 40, 60))}}
 json.dump(O, open(os.path.join(hh.S, "onepiece.json"), "w"))

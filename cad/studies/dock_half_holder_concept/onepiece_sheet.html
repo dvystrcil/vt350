@@ -73,8 +73,8 @@ text.qlab { font-size: 3.4px; font-weight: 600; letter-spacing: .08em; fill: var
 <main class="sheet">
 <header>
  <div><h1>Single dock, one piece (slots 1, 2 and 5)</h1>
- <p>The keyslot plate and its holder print as one part, so the plate's 8 M3 holes and the 4 tongue screws go away. The keel reaches back into the plate's two pad lobes, which it nearly touched. The part prints on the plate's outer face, as upstream prints the plate: outer face down, pads up, no supports. Nothing passes that face, so the tongue is gone. Two M5 screws into T-nuts hold it to the bar, one through the front plate and one down through the cap.</p></div>
- <dl><dt>Model</dt><dd>lite-87 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept rev B, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
+ <p>The keyslot plate and its holder print as one part, with no M3 screws or heat-sets. It prints on the plate's outer face, as upstream prints the plate: outer face down, pads up, no supports. The keel and plate are one slab from the front face back, trimmed to the outline from the owner's markup. Two M5 screws into T-nuts hold it to the bar, one through the front plate and one down through the cap.</p></div>
+ <dl><dt>Model</dt><dd>lite-87 preview</dd><dt>Issue</dt><dd>vt350#330</dd><dt>Status</dt><dd>concept rev C, not modelled</dd><dt>Units</dt><dd>mm</dd></dl>
 </header>
 %QUAD%
 %ASSY%
@@ -91,18 +91,18 @@ text.qlab { font-size: 3.4px; font-weight: 600; letter-spacing: .08em; fill: var
   <tr><th>Check</th><th>Result</th></tr>
 %CHECKS%
  </table></div></div>
- <div><h2>What changed (owner's markup, 2026-12-01)</h2><ol>
-  <li><b>Green.</b> The plate's lower 4 M3 heat-set holes are filled, and so are the upper 4. Nothing screws into the plate any more.</li>
-  <li><b>Blue.</b> The tongue's 4 M3 screws are gone, and so is the tongue. In one piece there is nothing for it to clamp. Leaving it out keeps the plate's outer face flat for the bed.</li>
-  <li><b>Red.</b> The keel reaches back to Y %KEELBACK% from the front face, into both pad lobes (by 0.25 and 0.76 mm). It stops 0.65 mm short of the upper lobe's magnet hole.</li>
+ <div><h2>What changed (owner's markups, 2026-12-01)</h2><ol>
+  <li><b>Rev B, one piece.</b> All 8 of the plate's M3 heat-set holes are filled. The tongue and its 4 screws are gone. The keel reaches back into the plate's two pad lobes.</li>
+  <li><b>Rev C, front view.</b> Green: R%RCAP% on the cap's outer corner, and an R%RSTEP% concave sweep from the front plate down into the keel in place of the step. Red: 5 mm off the foot, with R%RFOOT% on its pad-side corner.</li>
+  <li><b>Rev C, side view.</b> Green: the gap between keel and plate filled, at the plate body's 6 mm on the bed. The two keyslots at the lobe roots are cut back through it, so they stay open. R%RBLEND% where the front plate's back meets the plate's new top, and R%RBT% / R%RBF% on the plate's back corners. Red: the plate's top trimmed to the old front plate's line, %WEBTOP% mm above the new foot, with its 4 upper heat-set holes. The 5 mm comes off the foot here too.</li>
  </ol>
  <h2 style="margin-top:18px">Printing</h2><ul>
   <li>On the plate's outer face (heavy line in the front and top views): the plate prints as upstream, pads up. The front plate, cap and keel are walls rising from the bed.</li>
   <li>The two M5 bores and their counterbores lie flat in print, so they are teardrops with their points away from the bed. Nothing else overhangs.</li>
-  <li>The bed edge gets the 0.5 first-layer chamfer only. The cast treatment comes in the pass: R4 outside corners and blended inside corners. This sheet has only the front face's outside corners (the R6 inside blend did not build on the concept and is left to the pass).</li>
+  <li>The bed edge gets the 0.5 first-layer chamfer only. The rest of the cast treatment (R4 outside corners, blended inside corners on the other edges) comes in the pass. This sheet has the outline radii from the markup.</li>
  </ul>
  <h2 style="margin-top:18px">Next: optimise</h2><ul>
-  <li>Owner's choice: least plastic for the same stiffness. A CalculiX run (platform/fem) loads the dock as a docking head does and compares the screwed lite-86 dock with this one. Material then comes out where the stress is low, keeping the deflection no worse. The solid keel is most of the extra plastic.</li>
+  <li>Owner's choice: least plastic for the same stiffness. A CalculiX run (platform/fem) loads the dock as a docking head does and compares the screwed lite-86 dock with this one. Material then comes out where the stress is low, keeping the deflection no worse. The filled keel slab is most of the extra plastic, and the first place to pocket.</li>
   <li>The slots 3+4 pair stays as lite-87 has it. Its sheet will be redrawn in this style.</li>
  </ul></div>
 </section>
