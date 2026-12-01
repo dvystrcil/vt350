@@ -587,7 +587,9 @@ class Aligned(unittest.TestCase):
     different scheme on purpose is listed in DIAGNOSTIC. A new export_*.py on neither list fails here, so it can't
     drift unnoticed."""
     SHARED = {"export_meshes.py", "export_exploded.py"}
-    DIAGNOSTIC = {"export_pose.py": "colours by sweep role (head, plate, clash volumes), not the printer's look"}
+    DIAGNOSTIC = {"export_pose.py": "colours by sweep role (head, plate, clash volumes), not the printer's look",
+                  "export_hanger_exploded.py": "colours by assembly piece (bar, hanger, plates, fasteners) so an "
+                                               "exploded view reads, not the printer's look"}
 
     def exports(self):
         return sorted(f for d in (HERE, PRINTER_RENDER) for f in os.listdir(d) if f.startswith("export_") and f.endswith(".py"))

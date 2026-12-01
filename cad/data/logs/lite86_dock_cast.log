@@ -1,0 +1,129 @@
+[   69.3s] opened /home/dan/Documents/VT350/vt350-lite-85.FCStd
+[   81.5s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): one Part::Feature (1)
+[   81.5s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): one Part::Feature (1)
+[   81.5s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): one Part::Feature (1)
+[   81.5s] ok   Dock pair hanger slots 3+4 (keyslot pair to bar): one Part::Feature (1)
+[   81.5s] ok   Dock pair filler slots 3+4 (prints with both keyslot plates): one Part::Feature (1)
+[   81.5s] ok   Dock bar end bracket (left): one Part::Feature (1)
+[   81.5s] ok   Dock bar end bracket (right): one Part::Feature (1)
+[   81.5s] the slots 3+4 hanger and filler stay as lite-85 has them (owner 2026-11-30: redesigned in lite-87)
+[  103.6s] Dock bracket slot 1 (L) (keyslot plate to bar): printed with (0, 1, 0) up; 9 neighbours
+[  103.6s]   faces 33: mating [9, 10, 14, 15, 16, 19, 28], bed [24], downward [28]; head seats 1
+[  103.6s]   inside blends: 1 of 1
+[  103.6s]   outside rounds: 13 (R 1.38..3.00)
+[  103.6s]   edge breaks 0.5: 19
+[  103.6s]   top chamfers: 4 (reduced 5, skipped 6, failed 1)
+[  103.6s]   last edge breaks: 1 []
+[  103.6s]   failed []; dropped [('chamfer', (-459.2, -463.3, -95.5), 'narrow'), ('chamfer', (-455.8, -504.3, -75.5), 'narrow'), ('chamfer', (-451.7, -479.3, -75.5), 'refused; left to step 6')]
+[  103.6s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): every cast step took ([])
+[  103.6s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): one valid solid, 10235 -> 9948 mm3
+[  121.1s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): gains only its inside blends outside its lite-85 self (4.0 mm3 < 60.0)
+[  123.0s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): bears on its neighbours over 828 mm2 of 892 (93%, >= 80)
+[  123.1s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): the M5 head's seat at (-458.7, -100.5, 489.3) flat (R 4.6: 100.0% of its ring)
+[  123.2s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): every bore on the bed open through the first layer (0 blocked: [])
+[  123.5s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): no sharp outside edge left ([]); between two milled faces: [(-451.7, -75.5, 479.3, 5.0)]; stubs <= 1.05 mm: []
+[  124.1s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): prints without supports but on its named bridge / support faces [(-455.0, -75.5, 490.1, 225.8)]: 0 faces hang []
+[  132.4s] Dock bracket slot 2 (L) (keyslot plate to bar): printed with (0, 1, 0) up; 15 neighbours
+[  132.4s]   faces 34: mating [9, 10, 13, 14, 18, 28], bed [25], downward [28]; head seats 1
+[  132.4s]   inside blends: 3 of 3
+[  132.4s]   outside rounds: 18 (R 0.98..3.00)
+[  132.4s]   edge breaks 0.5: 19
+[  132.4s]   top chamfers: 2 (reduced 3, skipped 7, failed 1)
+[  132.4s]   last edge breaks: 1 []
+[  132.4s]   failed []; dropped [('chamfer', (-374.1, -463.3, -95.5), 'narrow'), ('chamfer', (-366.5, -479.3, -75.5), 'refused; left to step 6')]
+[  132.4s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): every cast step took ([])
+[  132.5s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): one valid solid, 11042 -> 10730 mm3
+[  133.8s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): gains only its inside blends outside its lite-85 self (11.5 mm3 < 60.0)
+[  137.7s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): bears on its neighbours over 891 mm2 of 961 (93%, >= 80)
+[  137.9s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): the M5 head's seat at (-373.5, -100.5, 489.3) flat (R 4.6: 100.0% of its ring)
+[  138.1s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): every bore on the bed open through the first layer (0 blocked: [])
+[  138.4s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): no sharp outside edge left ([]); between two milled faces: [(-366.5, -75.5, 479.3, 5.0)]; stubs <= 1.05 mm: []
+[  139.4s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): prints without supports but on its named bridge / support faces [(-368.7, -75.5, 488.1, 164.6)]: 0 faces hang []
+[  145.2s] Dock bracket slot 5 (R) (keyslot plate to bar): printed with (0, 1, 0) up; 10 neighbours
+[  145.2s]   faces 33: mating [8, 11, 13, 14, 15, 18, 28], bed [25], downward [28]; head seats 1
+[  145.2s]   inside blends: 1 of 1
+[  145.2s]   outside rounds: 13 (R 1.38..3.00)
+[  145.2s]   edge breaks 0.5: 19
+[  145.2s]   top chamfers: 2 (reduced 4, skipped 7, failed 2)
+[  145.2s]   last edge breaks: 2 [((-41.3, -482.8, -95.5), 'chamfer', 0.3), ((-41.3, -499.3, -85.5), 'chamfer', 0.3)]
+[  145.2s]   failed []; dropped [('chamfer', (-30.8, -463.3, -95.5), 'narrow'), ('chamfer', (-34.2, -504.3, -75.5), 'narrow'), ('chamfer', (-38.3, -479.3, -75.5), 'refused; left to step 6')]
+[  145.2s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): every cast step took ([])
+[  145.2s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): one valid solid, 10235 -> 9954 mm3
+[  145.8s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): gains only its inside blends outside its lite-85 self (0.0 mm3 < 60.0)
+[  148.1s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): bears on its neighbours over 832 mm2 of 892 (93%, >= 80)
+[  148.3s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): the M5 head's seat at (-31.3, -100.5, 489.3) flat (R 4.6: 100.0% of its ring)
+[  148.4s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): every bore on the bed open through the first layer (0 blocked: [])
+[  148.7s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): no sharp outside edge left ([]); between two milled faces: [(-38.3, -75.5, 479.3, 5.0)]; stubs <= 1.05 mm: [(-33.0, -95.5, 499.3, 1.0)]
+[  149.2s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): prints without supports but on its named bridge / support faces [(-35.0, -75.5, 490.1, 225.8)]: 0 faces hang []
+[  151.5s] Dock bar end bracket (left): printed with (0, 0, 1) up; 4 neighbours
+[  151.5s]   faces 14: mating [4, 13], bed [13], downward []; head seats 2
+[  151.5s]   inside blends: 3 of 4
+[  151.5s]   outside rounds: 13 (R 1.83..3.00)
+[  151.5s]   edge breaks 0.5: 5
+[  151.5s]   top chamfers: 1 (reduced 1, skipped 1, failed 0)
+[  151.5s]   last edge breaks: 1 [((-461.7, -75.5, 500.8), 'fillet', 0.3)]
+[  151.5s]   failed []; dropped [('blend', (-475.0, -105.0, 511.8), 'head seat'), ('blend', (-461.7, -76.5, 501.8), '15StdFail_NotDone BRep_API: command not '), ('chamfer', (-461.7, -75.5, 500.6), 'narrow')]
+[  151.5s] ok   Dock bar end bracket (left): every cast step took ([])
+[  151.5s] ok   Dock bar end bracket (left): one valid solid, 6311 -> 6102 mm3
+[  152.4s] ok   Dock bar end bracket (left): gains only its inside blends outside its lite-85 self (29.5 mm3 < 60.0)
+[  152.8s] ok   Dock bar end bracket (left): bears on its neighbours over 552 mm2 of 583 (95%, >= 80)
+[  153.0s] ok   Dock bar end bracket (left): the M5 head's seat at (-466.0, -85.5, 504.3) flat (R 4.6: 100.0% of its ring)
+[  153.1s] ok   Dock bar end bracket (left): the M5 head's seat at (-475.0, -100.0, 511.8) flat (R 4.6: 100.0% of its ring)
+[  153.2s] ok   Dock bar end bracket (left): every bore on the bed open through the first layer (0 blocked: [])
+[  153.3s] ok   Dock bar end bracket (left): no sharp outside edge left ([]); between two milled faces: []; stubs <= 1.05 mm: []
+[  153.9s] ok   Dock bar end bracket (left): prints without supports but on its named bridge / support faces []: 0 faces hang []
+[  156.3s] Dock bar end bracket (right): printed with (0, 0, 1) up; 4 neighbours
+[  156.3s]   faces 14: mating [1, 4], bed [4], downward []; head seats 2
+[  156.3s]   inside blends: 3 of 4
+[  156.3s]   outside rounds: 13 (R 1.83..3.00)
+[  156.3s]   edge breaks 0.5: 5
+[  156.3s]   top chamfers: 1 (reduced 1, skipped 1, failed 0)
+[  156.3s]   last edge breaks: 1 [((-28.3, -75.5, 500.8), 'fillet', 0.3)]
+[  156.3s]   failed []; dropped [('blend', (-15.0, -105.0, 511.8), 'head seat'), ('blend', (-28.3, -76.5, 501.8), '15StdFail_NotDone BRep_API: command not '), ('chamfer', (-28.3, -75.5, 500.6), 'narrow')]
+[  156.3s] ok   Dock bar end bracket (right): every cast step took ([])
+[  156.4s] ok   Dock bar end bracket (right): one valid solid, 6311 -> 6102 mm3
+[  157.3s] ok   Dock bar end bracket (right): gains only its inside blends outside its lite-85 self (29.5 mm3 < 60.0)
+[  157.7s] ok   Dock bar end bracket (right): bears on its neighbours over 552 mm2 of 583 (95%, >= 80)
+[  157.9s] ok   Dock bar end bracket (right): the M5 head's seat at (-15.0, -100.0, 511.8) flat (R 4.6: 100.0% of its ring)
+[  158.0s] ok   Dock bar end bracket (right): the M5 head's seat at (-24.0, -85.5, 504.3) flat (R 4.6: 100.0% of its ring)
+[  158.1s] ok   Dock bar end bracket (right): every bore on the bed open through the first layer (0 blocked: [])
+[  158.2s] ok   Dock bar end bracket (right): no sharp outside edge left ([]); between two milled faces: []; stubs <= 1.05 mm: []
+[  158.8s] ok   Dock bar end bracket (right): prints without supports but on its named bridge / support faces []: 0 faces hang []
+[  158.8s] ok   the dock bar is a Part::Feature (Part::Feature)
+[  158.8s] ok   the dock bar's cross hole: 2 faces at [(-245.0, -87.5, 489.3), (-245.0, -83.5, 489.3)]
+[  158.9s] ok   the copied length has no cross hole
+[  159.1s] ok   the dock bar: hole filled (82814.0 -> 82886.2 mm3, +72.2; cross-hole faces left 0)
+[  159.2s] ok   the dock bar's centre bore still open through the filled spot (0.0000 mm3)
+[  205.1s] ok   0 new collisions vs the printer (19 pairs checked, 0 redone solid by solid): []
+[  205.1s] ok   the dock parts clear of each other: []
+[  205.2s] ok   Left Dock: one keyslot plate (1)
+[  205.2s] ok   Dock slot 2 (L): one keyslot plate (1)
+[  205.2s] ok   Dock slot 3 (R): one keyslot plate (1)
+[  205.2s] ok   Dock slot 4 (L): one keyslot plate (1)
+[  205.3s] ok   Right Dock: one keyslot plate (1)
+[  424.0s] slot 1: nearest [(2.98, 'KnurledNut (1) @x+5 y-6', 'Dock bracket slot 2 (L) '), (3.35, 'KnurledNut (1) @x+5 y-4', 'Dock bracket slot 2 (L) '), (4.28, 'KnurledNut (1) @x+5 y-2', 'Dock bracket slot 2 (L) ')]
+[  424.0s] ok   slot 1 (L) carried head + carriage, 38 dock poses (155 pairs): min 2.98 mm []
+[  444.3s] slot 2: nearest [(6.94, 'Crossbow - Lever002 @x+0 y-6', 'Dock bracket slot 2 (L) '), (7.15, 'Crossbow - Lever002 @x+0 y-4', 'Dock bracket slot 2 (L) '), (7.83, 'Crossbow - Lever002 @x+0 y-2', 'Dock bracket slot 2 (L) ')]
+[  444.3s] ok   slot 2 (L) carried head + carriage, 38 dock poses (16 pairs): min 6.94 mm []
+[  461.5s] slot 3: nearest []
+[  461.5s] ok   slot 3 (R) carried head + carriage, 38 dock poses (0 pairs): min inf mm []
+[  478.5s] slot 4: nearest []
+[  478.5s] ok   slot 4 (L) carried head + carriage, 38 dock poses (0 pairs): min inf mm []
+[  496.2s] slot 5: nearest [(44.9, 'Bowden Right @x+0 y-6', 'Dock bracket slot 5 (R) '), (45.28, 'Bowden Right @x+0 y-4', 'Dock bracket slot 5 (R) '), (45.73, 'Bowden Right @x+0 y-2', 'Dock bracket slot 5 (R) ')]
+[  496.2s] ok   slot 5 (R) carried head + carriage, 38 dock poses (4 pairs): min 44.90 mm []
+[  509.0s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): written in place (0.00000), under '4040-350x350x250 Voron Trident v4 v33 / Left Dock'
+[  509.0s] ok   Dock bracket slot 1 (L) (keyslot plate to bar): material Default, role None (unchanged)
+[  509.0s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): written in place (0.00000), under '4040-350x350x250 Voron Trident v4 v33 / Dock slot 2 (L)'
+[  509.0s] ok   Dock bracket slot 2 (L) (keyslot plate to bar): material Default, role None (unchanged)
+[  509.1s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): written in place (0.00000), under '4040-350x350x250 Voron Trident v4 v33 / Right Dock'
+[  509.1s] ok   Dock bracket slot 5 (R) (keyslot plate to bar): material Default, role None (unchanged)
+[  509.1s] ok   Dock bar end bracket (left): written in place (0.00000), under '4040-350x350x250 Voron Trident v4 v33 / 4040-350 VT Frame v12 / Horizontals'
+[  509.1s] ok   Dock bar end bracket (left): material Default, role None (unchanged)
+[  509.1s] ok   Dock bar end bracket (right): written in place (0.00000), under '4040-350x350x250 Voron Trident v4 v33 / 4040-350 VT Frame v12 / Horizontals'
+[  509.1s] ok   Dock bar end bracket (right): material Default, role None (unchanged)
+[  509.2s] ok   the dock bar written in place, no cross hole (82886.2 mm3)
+[  509.2s] ok   solids unchanged: 1817 (lite-85: 1817)
+[  509.3s] ok   not a red run ('')
+[  509.3s] verify: 0 problems
+[  536.0s] SAVED /home/dan/Documents/VT350/vt350-lite-86.FCStd 47844212
+[  536.1s] litepool: peak RSS: workers max 7568 MB, sum 15136 MB; parent 8852 MB
