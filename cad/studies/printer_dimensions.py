@@ -90,9 +90,17 @@ def z_numbers(text):
 
 
 def newest_renders(n):
-    runs = sorted(glob.glob(os.path.join(MODELS, "renders", f"vt350-lite-{n}-*", "out")))
-    runs = [r for r in runs if glob.glob(os.path.join(r, "*glamour.jpg"))]
-    return runs[-1] if runs else None
+    """the newest full render run (its out/ dir) of lite-n, or else of the newest earlier lite-N that has one: a
+    refresh rewrites this page before anyone renders the new model, and an older picture beats none (the page names
+    its lite-N). -> (out dir, its lite-N) or (None, None)"""
+    best = None
+    for r in glob.glob(os.path.join(MODELS, "renders", "vt350-lite-*-*", "out")):
+        m = re.match(r"vt350-lite-(\d+)-(.+)$", os.path.basename(os.path.dirname(r)))
+        if m and int(m.group(1)) <= n and glob.glob(os.path.join(r, "*glamour.jpg")):
+            key = (int(m.group(1)), m.group(2))
+            if best is None or key > best[0]:
+                best = (key, r)
+    return (best[1], best[0][0]) if best else (None, None)
 
 
 # ---------- drawing ----------
@@ -248,8 +256,11 @@ def page(d, imgs):
     hero = figs = ""
     if imgs:
         first, rest = imgs[0], imgs[1:]
+        rn = d.get("render_lite") or n
+        older = (f" The renders are lite-{e(rn)}'s (no full render of lite-{e(n)} yet); the numbers and drawings are "
+                 f"lite-{e(n)}'s." if rn != n else "")
         hero = (f'<figure class="hero"><img src="printer-dimensions/{e(first[0])}" alt="{e(first[1])}" '
-                f'width="1920" height="1080"><figcaption>{e(first[1])} (lite-{e(n)}, Cycles)</figcaption></figure>')
+                f'width="1920" height="1080"><figcaption>{e(first[1])} (lite-{e(rn)}, Cycles).{older}</figcaption></figure>')
         figs = "<div class=figs>" + "".join(
             f'<figure><img src="printer-dimensions/{e(f)}" alt="{e(c)}" loading="lazy" width="1920" height="1080">'
             f'<figcaption>{e(c)}</figcaption></figure>' for f, c in rest) + "</div>"
@@ -378,9 +389,9 @@ def main():
             ("h", (body["xmin"], body["xmax"]), f"{body['xmax'] - body['xmin']:.0f}"),
             ("v", (body["ymin"], body["ymax"]), f"{body['ymax'] - body['ymin']:.0f}")]),
     }
-    imgs, rdir = [], None
+    imgs, rdir, rn = [], None, None
     if not a.no_images:
-        rdir = a.renders or newest_renders(a.n)
+        rdir, rn = (a.renders, a.n) if a.renders else newest_renders(a.n)
         if rdir:
             os.makedirs(IMG_DIR, exist_ok=True)
             for old in glob.glob(os.path.join(IMG_DIR, "*.jpg")):
@@ -388,13 +399,13 @@ def main():
             for view, cap in RENDERS:
                 src = glob.glob(os.path.join(rdir, f"*-{view}.jpg"))
                 if src:
-                    dst = f"lite-{a.n}-{view}.jpg"
+                    dst = f"lite-{rn}-{view}.jpg"
                     shutil.copyfile(src[0], os.path.join(IMG_DIR, dst))
                     imgs.append((dst, cap))
     d = {"model": a.n, "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
          "outside": {"frame": size(frame), "printer": size(body), "with_emu": size(o["with_emu"]) if emu else None},
          "boxes": {"frame": frame, "printer": body, "emu": emu, "print_volume": vol},
-         "print": pr, "nozzle_z": o["nozzle_z"], "parts_count": len(o["parts"]), "stale": stale,
+         "print": pr, "nozzle_z": o["nozzle_z"], "parts_count": len(o["parts"]), "stale": stale, "render_lite": rn,
          "door_swing_note": "about the door's width",
          "src": {"index": os.path.basename(idx_path), "sweep": f"sweep_toolhead.log (lite-{sweep_n})",
                  "z": f"z_sweep.log (lite-{z_n})", "renders": os.path.basename(os.path.dirname(rdir)) if rdir else None}}

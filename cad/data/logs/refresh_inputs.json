@@ -1,4 +1,9 @@
 {
+ "dimensions": {
+  "at": "2026-12-01T07:14:18Z",
+  "fingerprint": "3b66bc5915e4ea8718215b572e040013659baba5b4a88cc71ce8e5bb5ec7df6a",
+  "model": "vt350-lite-86"
+ },
  "frame_fem": {
   "at": "2026-11-29T18:43:15Z",
   "fingerprint": "bb0ba28bdbe83adbe7c64de9f057ed58c86a091b54f7187e3f9f5fbab206472f",

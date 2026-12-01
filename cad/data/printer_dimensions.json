@@ -1,6 +1,6 @@
 {
- "model": 80,
- "generated": "2026-11-26 18:24 UTC",
+ "model": 86,
+ "generated": "2026-12-01 07:14 UTC",
  "outside": {
   "frame": [
    680.0,
@@ -9,12 +9,12 @@
   ],
   "printer": [
    754.6,
-   719.5,
-   877.3
+   785.1,
+   868.7
   ],
   "with_emu": [
    754.6,
-   719.5,
+   785.1,
    1128.9
   ]
  },
@@ -32,8 +32,8 @@
    "ymin": -171.0068,
    "zmin": -107.5,
    "xmax": 201.0068,
-   "ymax": 548.5,
-   "zmax": 769.8
+   "ymax": 614.05,
+   "zmax": 761.1951
   },
   "emu": {
    "xmin": -491.0381,
@@ -67,13 +67,14 @@
   "volume_l": 40.07
  },
  "nozzle_z": 390.9,
- "parts_count": 1548,
+ "parts_count": 1811,
  "stale": "",
+ "render_lite": 80,
  "door_swing_note": "about the door's width",
  "src": {
-  "index": "vt350-lite-80.parts.json",
-  "sweep": "sweep_toolhead.log (lite-80)",
-  "z": "z_sweep.log (lite-80)",
-  "renders": "vt350-lite-80-20261126T181955Z"
+  "index": "vt350-lite-86.parts.json",
+  "sweep": "sweep_toolhead.log (lite-86)",
+  "z": "z_sweep.log (lite-86)",
+  "renders": "vt350-lite-80-20261126T225434Z"
  }
 }
