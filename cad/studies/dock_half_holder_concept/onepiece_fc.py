@@ -124,14 +124,23 @@ def lobe_blends():
         u1 = (pf.BoundBox.XMax - xo) if s > 0 else (xo - pf.BoundBox.XMin)      # where the blend meets it: its face there
         zs_.append((round(zb_ - Z0 - FOOT, 2), round(zt_l - Z0 - FOOT, 2), round(u1, 2)))
         u1p = u1 + 1.0
-        body = box(X(6.0), X(u1p), KEEL_BACK - 0.3, yb, zb_, zt_l)
-        top = box(X(6.0), X(u1p), KEEL_BACK - 0.3, yb, zt_l, zt_l + R_LOBE).cut(cyl(R_LOBE, (X(5.0), yb, zt_l + R_LOBE), (s, 0, 0), u1p + 2.0))
-        bot = box(X(6.0), X(u1p), KEEL_BACK - 0.3, yb, zb_ - R_LOBE, zb_).cut(cyl(R_LOBE, (X(5.0), yb, zb_ - R_LOBE), (s, 0, 0), u1p + 2.0))
+        body = box(X(6.0), X(u1p), KEEL_BACK, yb, zb_, zt_l)
+        top = box(X(6.0), X(u1p), KEEL_BACK, yb, zt_l, zt_l + R_LOBE).cut(cyl(R_LOBE, (X(5.0), yb, zt_l + R_LOBE), (s, 0, 0), u1p + 2.0))
+        bot = box(X(6.0), X(u1p), KEEL_BACK, yb, zb_ - R_LOBE, zb_).cut(cyl(R_LOBE, (X(5.0), yb, zb_ - R_LOBE), (s, 0, 0), u1p + 2.0))
         piece = body.fuse(top).fuse(bot)
         # built 1 mm proud, then cut down exactly in the pad face's plane (below): a fuse with a face coplanar to the
         # lobe's left a seam (or, flush, dropped material); a cut in that plane merges with it
         out = piece if out is None else out.fuse(piece)
-        TRIM.append(box(X(u1), X(u1 + 3.0), KEEL_BACK - 0.5, yb + 0.1, zb_ - R_LOBE - 0.1, zt_l + R_LOBE + 0.1))
+        # the trim takes only the blend's proud part: behind the keel (Y > KEEL_BACK) down to the lobe's face, and inside
+        # the keel's back only past the keel's own face (win): where the lobe's face is lower than the keel's (the lower
+        # lobe, 0.27 mm), cutting the keel too left a step down its back (owner markup 2026-12-01)
+        za, zb2 = zb_ - R_LOBE - 0.1, zt_l + R_LOBE + 0.1
+        TRIM.append(box(X(u1), X(u1 + 3.0), KEEL_BACK, yb + 0.1, za, zb2))   # the blends start at the keel's back face,
+        # so the trim stays behind it and never cuts the keel (the lower lobe's face is 0.27 under the keel's)
+    # clipped to the plate's side outline and its top: the upper lobe's top round would reach 1.5 mm above the plate's
+    # top (Z' 77.5 vs 76) and leave a spike in the R8 sweep (owner markup 2026-12-01)
+    # (a cut after the fuse, like the pad-face trim: a common at the plate's top plane left an invalid solid)
+    TRIM.append(box(X(6.0), X(win + 3.0), KEEL_BACK, yb + 0.1, Z0 + WEB_TOP, Z0 + WEB_TOP + 10.0))
     return out, zs_
 try:
     lb, lb_area = lobe_blends()
@@ -244,6 +253,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 import meshcheck
 Pp = P.copy(); Pp.rotate(V(0, 0, 0), V(0, 1, 0), -90)          # X (away from the bed) -> +Z
 bb_ = Pp.BoundBox; Pp.translate(V(-bb_.XMin, -bb_.YMin, -bb_.ZMin))
+P.exportBrep(os.path.join(hh.S, "onepiece-P.brep")); frame(plate).exportBrep(os.path.join(hh.S, "plate-P.brep"))
 stl = os.path.join(hh.S, f"dock-slot{SLOT}-onepiece.stl")
 MeshPart.meshFromShape(Shape=Pp, LinearDeflection=0.01, AngularDeflection=0.1).write(stl)
 # upstream's plate alone, same placement: the baseline for the slicer's support report
