@@ -350,4 +350,5 @@ def main(p):
     return p.finish([(doc, DST)])
 
 
-litelib.Pass("lite87_dock_hanger").run(main)
+if not os.environ.get("LITE87_AS_LIB"):          # lite-88 imports the screw and T-nut builders
+    litelib.Pass("lite87_dock_hanger").run(main)

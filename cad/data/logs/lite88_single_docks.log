@@ -1,0 +1,58 @@
+[   69.9s] opened /home/dan/Documents/VT350/vt350-lite-87.FCStd
+[   81.9s] ok   slot 1: one keyslot plate ['Dock Asembly, standoff pads left (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 1 (L) (keyslot plate to bar)']
+[   81.9s] ok   slot 2: one keyslot plate ['Dock Asembly, standoff pads left Dock slot 2 (L) (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 2 (L) (keyslot plate to bar)']
+[  140.3s] ok   slot 1: one valid solid (1), 46.03 cm3
+[  140.3s] ok   slot 1: nothing past the bed face (0.0000)
+[  140.3s] ok   slot 1: keyslots at the lobe roots open (0.0 mm3)
+[  140.3s] ok   slot 1: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, -0.0]]
+[  140.3s] ok   slot 1: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; ogee {'r': 2.69, )
+[  140.8s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-449.7, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  140.8s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-442.012, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  140.8s] slot 1 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-445.95, -97.93, 489.3), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
+[  140.8s] slot 1 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-445.95, -102.93, 489.3), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
+[  140.8s] slot 1 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-445.95, -85.53, 501.7), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
+[  140.8s] slot 1 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-445.95, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
+[  140.8s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-442.277, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  141.5s] ok   slot 1: every bore that bridges in print has its point (4 pointed; missing [])
+[  141.5s] ok   slot 1: the 4 M5 diameters pointed (bore + counterbore, front and top)
+[  143.4s] slot 1: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 7
+[  145.1s] ok   slot 1: M5x10 SHCS (ISO 4762), dock slot 1 front clear of the part (0.000 mm3)
+[  145.1s] ok   slot 1: M5x10 SHCS (ISO 4762), dock slot 1 top clear of the part (0.000 mm3)
+[  168.1s] ok   slot 2: one valid solid (1), 46.03 cm3
+[  168.1s] ok   slot 2: nothing past the bed face (0.0000)
+[  168.1s] ok   slot 2: keyslots at the lobe roots open (0.0 mm3)
+[  168.1s] ok   slot 2: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, -0.0]]
+[  168.1s] ok   slot 2: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; ogee {'r': 2.69, )
+[  168.7s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-364.54, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  168.7s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-356.852, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  168.7s] slot 2 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-360.79, -97.93, 489.3), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
+[  168.7s] slot 2 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-360.79, -102.93, 489.3), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
+[  168.7s] slot 2 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-360.79, -85.53, 501.7), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
+[  168.7s] slot 2 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-360.79, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
+[  168.7s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-357.117, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  169.4s] ok   slot 2: every bore that bridges in print has its point (4 pointed; missing [])
+[  169.4s] ok   slot 2: the 4 M5 diameters pointed (bore + counterbore, front and top)
+[  171.3s] slot 2: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 7
+[  172.9s] ok   slot 2: M5x10 SHCS (ISO 4762), dock slot 2 front clear of the part (0.000 mm3)
+[  173.0s] ok   slot 2: M5x10 SHCS (ISO 4762), dock slot 2 top clear of the part (0.000 mm3)
+[  224.9s] ok   0 new overlaps vs the printer (34 pairs; new, old): []
+[  225.1s] ok   the new parts clear of each other (12 pairs): []
+[  355.1s] slot 1: 5 pose pairs under 2.0 mm where upstream's plate is as close (holder, plate): [(0.94, 0.94, 'Crossbow - Lever @x+0 y-4'), (0.94, 0.94, 'Crossbow - Lever @x+0 y-6'), (1.0, 0.95, 'Crossbow - Lever @x+0 y-2')]
+[  355.1s] slot 1: nearest [(0.94, 'Crossbow - Lever @x+0 y-4', 'holder slot 1'), (0.94, 'Crossbow - Lever @x+0 y-6', 'holder slot 1'), (1.0, 'Crossbow - Lever @x+0 y-2', 'holder slot 1')]
+[  355.1s] ok   slot 1 (L) carried head, 38 dock poses (204 pairs): min 0.94 mm []
+[  470.3s] slot 2: 5 pose pairs under 2.0 mm where upstream's plate is as close (holder, plate): [(0.94, 0.94, 'Crossbow - Lever002 @x+0 y-4'), (0.94, 0.94, 'Crossbow - Lever002 @x+0 y-6'), (1.0, 0.95, 'Crossbow - Lever002 @x+0 y-2')]
+[  470.3s] slot 2: nearest [(0.94, 'Crossbow - Lever002 @x+0 y-4', 'holder slot 2'), (0.94, 'Crossbow - Lever002 @x+0 y-6', 'holder slot 2'), (1.0, 'Crossbow - Lever002 @x+0 y-2', 'holder slot 2')]
+[  470.3s] ok   slot 2 (L) carried head, 38 dock poses (180 pairs): min 0.94 mm []
+[  509.6s] slot 3: nearest []
+[  509.6s] ok   slot 3 (R) carried head, 38 dock poses (0 pairs): min inf mm []
+[  545.7s] slot 4: nearest []
+[  545.7s] ok   slot 4 (L) carried head, 38 dock poses (0 pairs): min inf mm []
+[  582.7s] slot 5: nearest []
+[  582.7s] ok   slot 5 (R) carried head, 38 dock poses (0 pairs): min inf mm []
+[  595.4s] ok   slot 1: the one piece written in place (0.00000)
+[  595.6s] ok   slot 2: the one piece written in place (0.00000)
+[  595.6s] ok   solids: 1830 - 2 brackets + 8 fasteners = 1836
+[  595.6s] ok   all three single docks built, or a preview ([1, 2])
+[  595.6s] verify: 0 problems
+[  622.3s] SAVED /home/dan/Documents/VT350/preview/vt350-lite-88-preview.FCStd 48011823
+[  622.5s] litepool: peak RSS: workers max 7752 MB, sum 31008 MB; parent 9024 MB
