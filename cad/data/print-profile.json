@@ -9,10 +9,10 @@
  },
  "teardrop": {
   "flank_deg": 50,
-  "cap": 0.2,
+  "apex": 0.2,
   "overhang_deg": 45
  },
- "_teardrop": "A bore whose top prints as a bridge gets a slight point (platform/freecad/teardrop.py, vt350#364, owner 2026-12-01: \"don't assume that printing vertical will make a bore round. The apex of the bore is actually a bridge\"). flank_deg: the point's flanks from horizontal, steeper than the slicer's 45 deg support limit, which a full 45 deg point sits right on (the singles' M5s drew 0.24 cm3 of support, vt350#362). cap: the point cut short by a flat this far above the circle, one layer. overhang_deg: a tilted bore whose upper wall is flatter than this from horizontal gets the point too.",
+ "_teardrop": "A bore is modelled as a perfect circle; the slicer turns the top of a flat one into a bridge and puts a seam on it (owner 2026-12-02, #367). So every bore whose top prints as a bridge gets a shallow point (platform/freecad/teardrop.py, vt350#364): apex: its tip this far above the circle, the flanks straight and tangent to the circle, NO flat on top (a flat is itself a short bridge, which #366 first drew). The point only has to give the seam a place and stop the bridge after slicing; it need not be large. flank_deg: the cone over an upright bore's roof (steep: a shallow cone would still span it). overhang_deg: a tilted bore whose upper wall is flatter than this from horizontal gets the point too.",
  "bed_mm": [
   220,
   220
