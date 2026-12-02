@@ -23,7 +23,7 @@ def quadrant():
     G = 34.0
     fx0, fx1, fz0, fz1 = ext("front"); tx0, tx1, ty0, ty1 = ext("top"); ry0, ry1, rz0, rz1 = ext("right"); ix0, ix1, iy0, iy1 = ext("iso")
     off = {"front": (0, 0), "top": (0, fz1 + G - ty0), "right": (fx1 + G + 10 - ry0, 0)}
-    off["iso"] = (off["right"][0] + (ry0 + ry1) / 2 - (ix0 + ix1) / 2 + 10, off["top"][1] + ty0 - iy0 - 6)
+    off["iso"] = (off["right"][0] + (ry0 + ry1) / 2 - (ix0 + ix1) / 2 + 10, off["top"][1] + ty0 - iy0 + 6)
     el = []
     for n in ("front", "top", "right", "iso"):
         o = off[n]
@@ -48,7 +48,7 @@ def quadrant():
     el.append(rad(fx1 - R["cap"], zt - R["cap"], R["cap"], 45, fx1 + 6, zt + 6, f"R{R['cap']:g}"))
     sc = L["step_c"]; el.append(rad(sc[0], sc[1], R["step"], 160, fx1 + 6, sc[1] - 12, f"R{R['step']:g}"))
     el.append(rad(L["win"] - R["foot"], R["foot"], R["foot"], -45, fx1 + 6, 12, f"R{R['foot']:g}"))
-    el.append(lead(L["m5_x"] + 3.2, L["m5_front_z"] + 2.5, fx1 + 30, L["m5_front_z"] + 14, "M5: Ø5.5, c'bore Ø9.5 × 5.2, teardrop", "start"))
+    el.append(lead(L["m5_x"] + 3.2, L["m5_front_z"] + 2.5, fx1 + 4, zt + 11.5, "M5: Ø5.5, c'bore Ø9.5 × 5.2, teardrop", "start"))
     # top: the depth, the front plate, the cap
     el.append(qdimv(tx1, oy + ty0, oy + ty1, tx1 + 8, f"{ty1 - ty0:.2f}"))
     el.append(qdimv(tx1, oy + 0, oy + 10, tx1 + 17, "10"))
@@ -57,10 +57,18 @@ def quadrant():
     orx = off["right"][0]; yb = L["yback"]
     el.append(qdimv(orx + ry1, 0, L["web_top"], orx + ry1 + 8, f"{L['web_top']:.1f}"))
     el.append(dim((orx + 0, zt), (orx + ry1, zt), zt + 7, f"{ry1:.2f}"))
-    bc = L["blend_c"]; el.append(rad(orx + bc[0], bc[1], R["blend"], 225, orx + bc[0] + 14, bc[1] + 12, f"R{R['blend']:g}"))
+    bc = L["blend_c"]; el.append(rad(orx + bc[0], bc[1], R["blend"], 225, orx + bc[0] - 5, bc[1] + 14, f"R{R['blend']:g}"))
     el.append(rad(orx + yb - R["back_top"], L["web_top"] - R["back_top"], R["back_top"], 45, orx + ry1 + 4, L["web_top"] + 10, f"R{R['back_top']:g}"))
     el.append(rad(orx + yb - R["back_foot"], R["back_foot"], R["back_foot"], -45, orx + ry1 + 4, -6, f"R{R['back_foot']:g}"))
     el.append(lead(orx + 18, 22, orx + ry1 + 18, 30, "keyslots, pad lobes and magnet holes as upstream", "start"))
+    lg = L.get("leg")
+    if lg:          # rev F: the leg behind the bar (z' on the sheet counts from the new foot, FOOT up)
+        ly0, ly1 = lg["y"]; ft = L["web_top"]; rt, rf = lg["r_top"], lg["r_foot"]
+        el.append(dim((orx + 0, zt), (orx + ly0, zt), zt + 15, f"{ly0:g}"))
+        el.append(dim((orx + ly0, zt - rt), (orx + ly1, zt - rt), zt + 23, f"{ly1 - ly0:g} leg"))
+        el.append(rad(orx + ly1 - rt, zt - rt, rt, 45, orx + ry1 + 4, zt + 2, f"R{rt:g}"))
+        el.append(rad(orx + ly0 - rf, ft + rf, rf, -45, orx + ly0 - 2, ft + rf + 14, f"R{rf:g}", "end"))
+        el.append(dim((lg["u"][0], oy + ly1), (lg["u"][1], oy + ly1), oy + ty1 + 8, f"{lg['u'][1] - lg['u'][0]:g} leg"))
     u0 = fx0 - 14; u1 = max(orx + ry1 + 92, off["iso"][0] + ix1 + 6); v0 = rz0 - 34; v1 = max(oy + ty1 + 12, off["iso"][1] + iy1 + 4)
     return (f'<figure class="quad"><svg viewBox="{u0:.1f} {-v1:.1f} {u1 - u0:.1f} {v1 - v0:.1f}" role="img" aria-label="One-piece single dock, four views" '
             f'style="width:{(u1 - u0) * KQ:.0f}px">' + "".join(el) + '</svg><figcaption><b>Slot 1 dock, one piece, four views</b>'
@@ -96,7 +104,7 @@ rows = [("One solid, valid", "yes" if c["valid"] and c["solids"] == 1 else f"NO 
         ("Plastic: lite-86 bracket + plate", f"{vo['lite86_bracket_plus_plate']:.1f} cm³"),
         ("Plastic: option A holder + plate", f"{vo['optionA_plus_plate']:.1f} cm³"),
         ("Keyslots at the lobe roots left open", "yes" if abs(c.get("keyslots_filled_mm3", 0)) < 1e-3 else "NO"),
-        ("Plastic: one piece (before optimising)", f"{vo['onepiece']:.1f} cm³")]
+        ("Plastic: one piece, rev F", f"{vo['onepiece']:.1f} cm³")]
 pr_ = Q.get("print")
 if pr_:
     m_ = pr_["mesh"]
@@ -105,6 +113,7 @@ if pr_:
                  else f"NO ({m_}, {pr_['mesh_components']} bodies)"))
 html = open(f"{HERE}/onepiece_sheet.html").read()
 html = (html.replace("%QUAD%", quadrant()).replace("%ASSY%", assembly()).replace("%RCAP%", f"{L['r']['cap']:g}").replace("%RSTEP%", f"{L['r']['step']:g}").replace("%RFOOT%", f"{L['r']['foot']:g}").replace("%RBLEND%", f"{L['r']['blend']:g}").replace("%RBT%", f"{L['r']['back_top']:g}").replace("%RBF%", f"{L['r']['back_foot']:g}").replace("%WEBTOP%", f"{L['web_top']:g}").replace("%W%", f"{Q['W']:g}").replace("%M5U%", f"{L['m5_x']:g}").replace("%TIPWALL%", f"{Q['W'] - L['m5_x'] - 4.75 * 2 ** 0.5:.1f}").replace("%RLOBE%", "5")
+            .replace("%LEGU%", f"{L['leg']['u'][1] - L['leg']['u'][0]:g}").replace("%LEGD%", f"{L['leg']['y'][1] - L['leg']['y'][0]:g}").replace("%RLT%", f"{L['leg']['r_top']:g}").replace("%RLF%", f"{L['leg']['r_foot']:g}")
             .replace("%CHECKS%", "\n".join(f"  <tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)))
 if "notes/reference" in os.path.abspath(OUT):
     head, body = html.split("</style>", 1)

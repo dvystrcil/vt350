@@ -10,7 +10,8 @@
 #  - a front plate on the bar's front face and a cap on its top, both from the outer face inward, one M5 each into a
 #    drop-in T-nut, counterbored flush; the bores lie flat in print, so they are teardrops pointing up (away from the bed);
 #  - the keel in front of the plate, from the front plate down to the foot, reaching back into the plate's two pad lobes
-#    (it stops 0.65 mm short of their magnet holes).
+#    (it stops 0.65 mm short of their magnet holes);
+#  - rev F: a leg behind the bar, from the plate's top into the cap, so the part rings the bar (FEM study, PR #365).
 # Writes <out>/onepiece.json: four views and an isometric assembly (as views_fc.py), the clearances and the volumes.
 #   VT350_MODEL=<lite-N FCStd> DWG_OUT=<dir> $APP freecadcmd $PWD/cad/studies/dock_half_holder_concept/onepiece_fc.py
 import FreeCAD, Part, os, sys, json, math
@@ -61,6 +62,13 @@ WEB_T = 6.0                        # green hatch: the keel-to-plate gap filled a
 R_CAP, R_FOOT, R_STEP = 8.0, 7.0, 12.0      # front view: the cap's outer corner, the foot's pad-side corner, the
 STEP_ZC = 75.0                               # concave sweep from the front plate down into the keel (centre z')
 R_BLEND, R_BACK_TOP, R_BACK_FOOT = 8.0, 10.0, 10.0   # rev D: the back corners run into the plate's back-edge contour
+# rev F (FEM study #365, owner approved 2026-12-01 22:00 PST): a leg behind the bar closes a ring round it (the part
+# slides on from the bar's end), 6.5x / 5.6x / 3.6x the screwed dock's stiffness (Z/X/Y) at 46.0 cm3. On the bed side
+# (u), behind the bar (y'), from just under the bar's foot up into the cap (z'); its top-back edge rounds R_LEG_TOP into
+# the cap's top, and a concave R_LEG_FOOT runs its front face into the plate's top (WEB_TOP). Owner: keep the keel (looks).
+# The head only reaches z' 70-86 behind the bar: 4.2 mm to the Crossbow lever at slots 1/2, 3.8 to the knurled nut at 5.
+LEG_U, LEG_Y, LEG_Z = (0.0, 6.0), (30.0, 40.0), (79.0, 128.0)
+R_LEG_TOP, R_LEG_FOOT = 9.0, 8.0
 R_LOBE = 5.0                       # rev D: concave blends where the keel meets the pad lobes (pad-side layer)   # side view: front plate into the new top edge; the plate's back corners
 # a study can try other values without editing this file: ONEPIECE_PARAMS='{"WEB_TOP": 90}' (onepiece_fem_fc.py)
 _over = json.loads(os.environ.get("ONEPIECE_PARAMS", "{}"))
@@ -237,24 +245,20 @@ for c in WHATIF["cuts"]:
 for c in WHATIF["adds"]:
     b_ = box(X(c[0]), X(c[1]), YF + c[2], YF + c[3], Z0 + c[4], Z0 + c[5]).common(PF)
     part = part.fuse(b_ if len(c) > 6 and c[6] else b_.common(PS))
-# ONEPIECE_LEG='[u0, u1, y0, y1, z0, z1, R, RF]': a leg behind the bar, its top-back edge (y1, z1) rounded R, and
-# optionally a concave round RF where its front face (y0) meets the plate's top (WEB_TOP) (#330)
-WHATIF["leg"] = json.loads(os.environ.get("ONEPIECE_LEG", "null"))
-if WHATIF["leg"]:
-    u0, u1, y0, y1, z0, z1, rr = WHATIF["leg"][:7]
-    rf = WHATIF["leg"][7] if len(WHATIF["leg"]) > 7 else 0     # a concave round where the leg's front face meets the plate's top
-    xa, xb = sorted((X(u0), X(u1)))
-    leg = box(xa, xb, YF + y0, YF + y1, Z0 + z0, Z0 + z1)
-    if rr:
-        corner = box(xa - 1, xb + 1, YF + y1 - rr, YF + y1 + 1, Z0 + z1 - rr, Z0 + z1 + 1)
-        corner = corner.cut(Part.makeCylinder(rr, xb - xa + 4, FreeCAD.Vector(xa - 2, YF + y1 - rr, Z0 + z1 - rr), FreeCAD.Vector(1, 0, 0)))
-        leg = leg.cut(corner)
-    if rf:
-        fil = box(xa, xb, YF + y0 - rf, YF + y0, Z0 + WEB_TOP, Z0 + WEB_TOP + rf)
-        fil = fil.cut(Part.makeCylinder(rf, xb - xa + 4, FreeCAD.Vector(xa - 2, YF + y0 - rf, Z0 + WEB_TOP + rf), FreeCAD.Vector(1, 0, 0)))
-        leg = leg.fuse(fil)
-    part = part.fuse(leg)
-if WHATIF["cuts"] or WHATIF["adds"] or WHATIF["leg"]: part = part.removeSplitter()
+# rev F: the leg behind the bar (constants above; ONEPIECE_PARAMS='{"LEG_U": null}' leaves it off, for comparisons)
+if LEG_U:
+    xa, xb = sorted((X(LEG_U[0]), X(LEG_U[1])))
+    y0, y1 = YF + LEG_Y[0], YF + LEG_Y[1]
+    z1 = Z0 + LEG_Z[1]
+    leg = box(xa, xb, y0, y1, Z0 + LEG_Z[0], z1)
+    if R_LEG_TOP:            # a real round, not steps (owner): a box corner less a cylinder
+        corner = box(xa - 1, xb + 1, y1 - R_LEG_TOP, y1 + 1, z1 - R_LEG_TOP, z1 + 1)
+        leg = leg.cut(corner.cut(Part.makeCylinder(R_LEG_TOP, xb - xa + 4, V(xa - 2, y1 - R_LEG_TOP, z1 - R_LEG_TOP), V(1, 0, 0))))
+    if R_LEG_FOOT:           # concave: the box in front of the leg's face over the plate's top, less a cylinder
+        fil = box(xa, xb, y0 - R_LEG_FOOT, y0, Z0 + WEB_TOP, Z0 + WEB_TOP + R_LEG_FOOT)
+        leg = leg.fuse(fil.cut(Part.makeCylinder(R_LEG_FOOT, xb - xa + 4, V(xa - 2, y0 - R_LEG_FOOT, Z0 + WEB_TOP + R_LEG_FOOT), V(1, 0, 0))))
+    part = part.fuse(leg).removeSplitter()
+if WHATIF["cuts"] or WHATIF["adds"]: part = part.removeSplitter()
 fil = [("outlines", "front + side", "ok"), ("lobe blends", R_LOBE, lobe_note)]
 slot_fill = round(sum(sl.common(part).Volume for sl in slots), 3)
 pbb = part.BoundBox
@@ -301,6 +305,7 @@ if not os.environ.get("ONEPIECE_AS_LIB"):
     O = {"slot": SLOT, "whatif": WHATIF, "params": _over, "checks": checks, "volumes": vols, "near": near[:10], "W": W,
          "size": [round(P.BoundBox.XLength, 2), round(P.BoundBox.YLength, 2), round(P.BoundBox.ZLength, 2)], "volume": round(P.Volume, 1),
          "levels": {"web_top": round(WEB_TOP - FOOT, 2), "bar_z0": round(B.ZMin - Zf, 2), "bar_z1": round(B.ZMax - Zf, 2),
+                    "leg": {"u": LEG_U, "y": LEG_Y, "z": LEG_Z, "r_top": R_LEG_TOP, "r_foot": R_LEG_FOOT} if LEG_U else None,
                     "r": {"cap": R_CAP, "step": R_STEP, "foot": R_FOOT, "blend": R_BLEND, "back_top": R_BACK_TOP, "back_foot": R_BACK_FOOT},
                     "step_c": [round(win + R_STEP, 2), round(STEP_ZC - FOOT, 2)], "blend_c": [round(B.YMin - YF + R_BLEND, 2), round(WEB_TOP - FOOT + R_BLEND, 2)], "yback": round(YBACK, 2),
                     "keel_back": round(KEEL_BACK - YF, 2), "plate_t": 6.0, "win": round(win, 2), "m5_x": M5_U,
