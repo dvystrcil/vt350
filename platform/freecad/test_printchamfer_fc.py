@@ -32,6 +32,20 @@ class PrintChamfer(unittest.TestCase):
         self.assertEqual(pc.unchamfered(SHAPE, new, UP, **P), [])
         self.assertAlmostEqual(new.BoundBox.ZLength, 8.0, places=9)               # chamfers don't change the outline
 
+    def test_stub_capped_by_its_length(self):
+        """a lug flush with a block's top, on its X 0 side from Y 0.5 on: the side face's top edge is left a 0.5 stub
+        (Y 0..0.5) between two wide faces, which the width rule alone gives the full 1.0. Capped at half its length: 0.2
+        (lite-88 slot 5: OCC segfaulted on a 1.0 chamfer of a 0.5 stub)"""
+        b = Part.makeBox(20, 10, 8).fuse(Part.makeBox(2, 9.5, 2, V(-2, 0.5, 6))).removeSplitter()
+        want, reduced, skipped, bed, tops = pc.select(b, UP, **P)
+        for i, (d, kind) in want.items():
+            self.assertLessEqual(d, pc.STUB_FRAC * b.Edges[i].Length + 1e-9, (b.Edges[i].Length, d))
+        stub = [i for i, e in enumerate(b.Edges) if abs(e.Length - 0.5) < 1e-6 and e.BoundBox.ZMin > 7.9 and abs(e.BoundBox.XMax) < 1e-6]
+        self.assertEqual(len(stub), 1)
+        self.assertEqual(want.get(stub[0], (None,))[0], 0.2)
+        new, info = pc.chamfer(b, UP, **P)
+        self.assertTrue(new.isValid())
+
     def test_turned(self):
         """the same block printed on its side (up = +Y): the bed is the Y = 0 face"""
         b = Part.makeBox(20, 10, 8)
