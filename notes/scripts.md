@@ -199,7 +199,8 @@ cat /tmp/dockfem/fem/onepiece_fem.log     # "onepiece_fem: OK"; each part's stif
   ranking variants of one part, not for comparing the two (see LESSONS.md, "Meshing a printed part for a solid FEM").
 - What-ifs without editing the part: `ONEPIECE_PARAMS='{"WEB_TOP": 90}'` overrides a constant of `onepiece_fc.py`;
   `FEM_CUTS='[[u0,u1,y0,y1,z0,z1]]'` takes boxes out (u from the outer face, y' back from the front face, z' up from the
-  plate's foot). `FEM_VARIANTS=onepiece` runs one part only.
+  plate's foot). `FEM_ADDS` fuses boxes on the same way, clipped to the part's outlines (a 7th value of 1 skips the
+  side outline, for material behind the bar). `FEM_VARIANTS=onepiece` runs one part only.
 - `<out>/fem/<part>.energy.json`: every element's centroid, volume and strain energy per load case, for the energy maps.
 
 ### `cad/scripts/derive_stls.py`: printable STLs of remixed parts

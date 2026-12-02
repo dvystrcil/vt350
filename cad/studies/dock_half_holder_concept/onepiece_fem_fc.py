@@ -106,6 +106,13 @@ onepiece = op.part
 for c in json.loads(os.environ.get("FEM_CUTS", "[]")):
     u0, u1, y0, y1, z0, z1 = c
     onepiece = onepiece.cut(hh.box(op.X(u0), op.X(u1), op.YF + y0, op.YF + y1, op.Z0 + z0, op.Z0 + z1))
+# FEM_ADDS: boxes the same way, fused on: a quick look at what a rib would buy. Each is clipped to the part's two
+# outlines (op.PF, op.PS: the front and side views), so a box never pokes past the part's silhouette
+# (a 7th value of 1 skips the side outline: for material past it, such as a leg behind the bar)
+for c in json.loads(os.environ.get("FEM_ADDS", "[]")):
+    u0, u1, y0, y1, z0, z1 = c[:6]
+    b_ = hh.box(op.X(u0), op.X(u1), op.YF + y0, op.YF + y1, op.Z0 + z0, op.Z0 + z1).common(op.PF)
+    onepiece = onepiece.fuse(b_ if len(c) > 6 and c[6] else b_.common(op.PS))
 onepiece = onepiece.removeSplitter()
 VARIANTS = {"screwed": screwed, "onepiece": onepiece}
 ZONES = {   # where the strain energy is: by the element's centroid, in the part's own frame (u from the outer face,
@@ -166,7 +173,7 @@ def mesh(name, sh):
 
 
 MESHED = {}
-R = {"reference_bracket_from": REF_FROM, "reference_bracket_note": ref_note, "params": json.loads(os.environ.get("ONEPIECE_PARAMS", "{}")), "cuts": json.loads(os.environ.get("FEM_CUTS", "[]")), "slot": op.SLOT, "clmax": CLMAX, "load_N": F, "material": MAT, "hook_r": HOOK_R, "hooks_yz": hooks, "variants": {}}
+R = {"reference_bracket_from": REF_FROM, "reference_bracket_note": ref_note, "params": json.loads(os.environ.get("ONEPIECE_PARAMS", "{}")), "cuts": json.loads(os.environ.get("FEM_CUTS", "[]")), "adds": json.loads(os.environ.get("FEM_ADDS", "[]")), "slot": op.SLOT, "clmax": CLMAX, "load_N": F, "material": MAT, "hook_r": HOOK_R, "hooks_yz": hooks, "variants": {}}
 CASES = [("down (Z-)", (0, 0, -F)), ("X, off the magnets toward the head (along the bar)", (s * F, 0, 0)), ("Y-, toward the printer's front", (0, -F, 0))]
 def solve(name):
     sh = VARIANTS[name]
