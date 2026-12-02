@@ -45,16 +45,60 @@ for f in op.plate.Faces:
 hooks.sort(key=lambda c: (-c[1], c[0]))
 log("hooks (y, z):", hooks)
 
-# the reference is lite-86's screwed dock, but lite-86's bracket can't be meshed: its cast blends left a 0.32 mm2
-# B-spline face that folds over itself (vt350#357), and gmsh fails on it however it is healed or defeatured. So the
-# bracket comes from lite-85, the same bracket before the cast treatment: square corners, 0.29 cm3 more plastic, so a
-# little stiffer, which only makes the target harder to meet. The keyslot plate is the same in both.
-REF_MODEL = os.environ.get("FEM_REF_MODEL", os.path.expanduser("~/Documents/VT350/vt350-lite-85.FCStd"))
-_d = FreeCAD.openDocument(REF_MODEL)
-old = hh.gshape([o for o in _d.Objects if hh.is_leaf(o) and o.Label.startswith(hh.SLOTS[op.SLOT][1])][0]).copy()
-FreeCAD.closeDocument(_d.Name)
-screwed = old.fuse(op.plate).removeSplitter()
-log("screwed (lite-85 bracket + plate) fused: solids", len(screwed.Solids), "volume", round(screwed.Volume, 1), "(bracket", round(old.Volume, 1), "+ plate", round(op.plate.Volume, 1), ")")
+# the reference: the screwed dock as the model has it since lite-86, its cast bracket fused to the keyslot plate with
+# the plate's 8 M3 heat-set holes filled (op.plate_f: the heat-sets and screws fill them, and the fuse takes the screws
+# as perfectly stiff anyway; left open, the tongue covers the holes' chamfer cones and the fuse cuts one into a sliver
+# gmsh can't mesh).
+# The model's own cast bracket can't be meshed: lite-86's cast routine left a 0.32 mm2 face that folds over itself
+# (vt350#357) and a 0.04 mm edge beside it, and gmsh fails there at any element size; healing, defeaturing, patching the
+# face, mesh repair and box patches all failed too (LESSONS.md). So the bracket is rebuilt here with lite-86's own
+# routine (cad/passes/lite86_dock_cast.py, cast()) from its lite-85 source and the same neighbours. That reproduces the
+# model's bracket to the mm3. Where a face comes out folded, it is rebuilt once more, skipping the edge treatments within
+# FOLD_SKIP of that face: one corner stays square (slot 1: 8 mm3 less, 0.08 %).
+FOLD_SKIP = 2.0
+REF_SRC = os.environ.get("FEM_REF_SRC", os.path.expanduser("~/Documents/VT350/vt350-lite-85.FCStd"))
+def cast_bracket():
+    os.environ["LITE86_AS_LIB"] = "1"
+    _r = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
+    sys.path[:0] = [os.path.join(_r, "cad/passes"), os.path.join(_r, "platform/freecad")]
+    import lite86_dock_cast as L, meshcheck
+    lab = L.SIDE[{1: 0, 2: 1, 5: 2}[op.SLOT]]
+    d_ = FreeCAD.openDocument(REF_SRC)
+    lv = [o for o in d_.Objects if hh.is_leaf(o)]
+    src = next(o for o in lv if o.Label == lab); sh = hh.gshape(src).copy()
+    g = FreeCAD.BoundBox(sh.BoundBox); g.enlarge(L.NEAR); nb = []
+    for o in lv:
+        if o is src: continue
+        try:
+            s_ = hh.gshape(o)
+            if not s_.isNull() and s_.BoundBox.intersect(g): nb.append(s_.copy())
+        except Exception: pass
+    FreeCAD.closeDocument(d_.Name)
+    out, info = L.cast(sh, L.UP[lab], nb)
+    fold = meshcheck.folded_faces(out)
+    note = f"cast from {os.path.basename(REF_SRC)} with {len(nb)} neighbours: {out.Volume:.1f} mm3, folded faces {len(fold)}"
+    if fold:
+        Pm = L.to_print(L.UP[lab])
+        pts = [L.rigid(Part.Vertex(out.Faces[i].BoundBox.Center), Pm).Point for i, *_ in fold]
+        near = lambda e: any(e.distToShape(Part.Vertex(p_))[0] < FOLD_SKIP for p_ in pts)
+        of, oc, opc = L.fillet_each, L.chamfer_each, L.pc.chamfer
+        L.fillet_each = lambda cur, items, info, kind: of(cur, [(e, r) for e, r in items if not near(e)], info, kind)
+        L.chamfer_each = lambda cur, edges, dd, info: oc(cur, [e for e in edges if not near(e)], dd, info)
+        L.pc.chamfer = lambda shape, up, bottom, top, step, force=None, leave=None: opc(
+            shape, up, bottom, top, step, force=force, leave=lambda e: (leave(e) if leave else False) or near(e))
+        try: out2, info = L.cast(sh, L.UP[lab], nb)
+        finally: L.fillet_each, L.chamfer_each, L.pc.chamfer = of, oc, opc
+        fold2 = meshcheck.folded_faces(out2)
+        note += f"; rebuilt skipping edges within {FOLD_SKIP} of them: {out2.Volume:.1f} mm3, folded {len(fold2)}, failed {info['failed']}"
+        if fold2 or not out2.isValid(): raise RuntimeError("the reference bracket still folds: " + note)
+        out = out2
+    return out, note
+old, ref_note = cast_bracket()
+REF_FROM = "lite-86 cast routine on " + os.path.basename(REF_SRC)
+log("reference bracket:", ref_note)
+screwed = old.fuse(op.plate_f).removeSplitter()
+log(f"screwed (bracket + plate, holes filled) fused: solids", len(screwed.Solids), "volume", round(screwed.Volume, 1),
+    "(bracket", round(old.Volume, 1), "+ plate", round(op.plate.Volume, 1), ")")
 # FEM_CUTS='[[u0, u1, y0, y1, z0, z1], ...]': boxes in the part's frame (u from the outer face, y' back from the front
 # face, z' up from the plate's foot) taken out of the one piece: a quick look at what a pocket would cost in stiffness
 # before anyone draws it properly
@@ -76,7 +120,7 @@ def frame_uyz(x, y, z):
     return (s * (x - xo), y - op.YF, z - op.Z0)
 
 
-def gmsh(name, src, args):
+def gmsh(name, src, args, route):
     inp = os.path.join(OUT, name + ".inp")
     if os.path.isfile(inp): os.remove(inp)
     # SecondOrderLinear: mid-side nodes halfway along straight edges, not snapped onto curved faces (snapped, elements
@@ -86,7 +130,7 @@ def gmsh(name, src, args):
                            ["-format", "inp", "-o", inp], capture_output=True, text=True, timeout=GMSH_TIMEOUT)
     except subprocess.TimeoutExpired:
         return None, f"gmsh still running after {GMSH_TIMEOUT} s"
-    open(os.path.join(OUT, name + ".gmsh.log"), "w").write(r.stdout + r.stderr)
+    open(os.path.join(OUT, f"{name}.{route}.gmsh.log"), "w").write(r.stdout + r.stderr)
     if r.returncode or not os.path.isfile(inp): return None, f"gmsh rc {r.returncode}"
     try: m = solid.read_inp(open(inp).read())
     except solid.SolidError as e: return None, str(e)[:40]
@@ -104,7 +148,9 @@ def mesh(name, sh):
     VOL[name] = sh.Volume
     brep = os.path.join(OUT, name + ".brep"); sh.exportBrep(brep)
     t = time.time()
-    m, why = gmsh(name, brep, ["-clmax", str(CLMAX), "-clmin", str(CLMAX / 5)])
+    # clmin 0.02: the cast rounds have edges down to 0.04 mm, and gmsh can't close a face's 1D mesh around an edge much
+    # shorter than its smallest element (it only refines where the geometry needs it)
+    m, why = gmsh(name, brep, ["-clmax", str(CLMAX), "-clmin", "0.02"], "brep")
     route = "B-rep"
     if m is None:
         log(f"{name}: B-rep mesh refused ({why}); skin route")
@@ -112,7 +158,7 @@ def mesh(name, sh):
         MeshPart.meshFromShape(Shape=sh, MaxLength=CLMAX).write(stl)
         # Coherence merges the skin's duplicate points along face seams, so its triangles close into one surface loop
         open(geo, "w").write(f'Merge "{stl}";\nCoherence Mesh;\nSurface Loop(1) = {{1}};\nVolume(1) = {{1}};\n')
-        m, why = gmsh(name, geo, []); route = "skin"
+        m, why = gmsh(name, geo, [], "skin"); route = "skin"
         if m is None: raise RuntimeError(f"{name}: no usable mesh ({why})")
     log(f"{name}: mesh ({route}) {why}, {time.time() - t:.0f} s; skin {len(m.skin)}")
     MESHED[name] = route
@@ -120,7 +166,7 @@ def mesh(name, sh):
 
 
 MESHED = {}
-R = {"params": json.loads(os.environ.get("ONEPIECE_PARAMS", "{}")), "cuts": json.loads(os.environ.get("FEM_CUTS", "[]")), "slot": op.SLOT, "clmax": CLMAX, "load_N": F, "material": MAT, "hook_r": HOOK_R, "hooks_yz": hooks, "variants": {}}
+R = {"reference_bracket_from": REF_FROM, "reference_bracket_note": ref_note, "params": json.loads(os.environ.get("ONEPIECE_PARAMS", "{}")), "cuts": json.loads(os.environ.get("FEM_CUTS", "[]")), "slot": op.SLOT, "clmax": CLMAX, "load_N": F, "material": MAT, "hook_r": HOOK_R, "hooks_yz": hooks, "variants": {}}
 CASES = [("down (Z-)", (0, 0, -F)), ("X, off the magnets toward the head (along the bar)", (s * F, 0, 0)), ("Y-, toward the printer's front", (0, -F, 0))]
 def solve(name):
     sh = VARIANTS[name]

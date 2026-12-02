@@ -778,15 +778,21 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   - with mid-side nodes snapped onto curved faces, elements at small fillets can turn inside out: use
     `-setnumber Mesh.SecondOrderLinear 1`.
   - it **fails on a face that folds over itself** (lite-86's cast blends, see "A valid shape can still write a broken
-    STL"): "Impossible to mesh periodic surface". Healing options and `defeaturing` didn't help; I used the part from
-    before the blends (lite-85).
+    STL"), and on a 0.04 mm edge beside it: "Impossible to mesh periodic surface", at any element size. Healing
+    options, `defeaturing`, a filled patch sewn in, FreeCAD's mesh repair and box patches (booleans against a near-copy,
+    see lite-86's lesson) all failed. What worked: **rebuild the part with the pass's own routine** (lite-86's `cast()`,
+    `LITE86_AS_LIB=1`, from its lite-85 source and the same neighbours), which reproduces the model's part to the mm³,
+    then once more **skipping the edge treatments within 2 mm of the folded face**: one corner stays square (8 mm³).
+    `cast()` works in the print frame, so convert the fold's position with `to_print()` first.
+  - a face the fuse cuts into a sliver can't be meshed either: here the plate's heat-set chamfer cones under the
+    bracket's tongue. Fill what the hardware fills (the heat-set holes) before fusing.
   - it can **hang** on a B-rep (one boolean-cut variant: 18 min at 100 % CPU); give it a timeout.
 - **The fallback:** FreeCAD's Mefisto skin (`MeshPart.meshFromShape(Shape=s, MaxLength=1.5)`) written as STL, then a
   `.geo` with `Merge "x.stl"; Coherence Mesh; Surface Loop(1) = {1}; Volume(1) = {1};`. Coherence merges the skin's
   duplicate seam points. It worked on the one piece, but on the screwed dock Mefisto's skin didn't close ("No
   tetrahedra in region 1"), and gmsh's 3D step from it was slow (18 min). So: B-rep first, skin second.
 - **Check every mesh's volume against the CAD's** (within 1 %): a mesh that lost a region still solves.
-- **Check the mesh size.** At 2.0 mm the screwed dock read 848 N/mm; at 1.5 and 1.0 mm, 1014 and 980. 2.0 mm is fine
+- **Check the mesh size.** At 2.0 mm the (lite-85) screwed dock read 848 N/mm; at 1.5 and 1.0 mm, 1014 and 980. 2.0 mm is fine
   for ranking one part's variants, not for comparing two different parts. The peak von Mises grows without bound as
   the mesh refines (45, then 280 MPa at a sharp corner): report a percentile, not the max.
 - Check the solver on a textbook beam first: a 100 × 10 × 10 cantilever, C3D10, tip deflection 0.995 vs 1.008 mm
