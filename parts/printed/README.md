@@ -48,6 +48,12 @@ numbers are in [`cad/data/print-profile.json`](../../cad/data/print-profile.json
 - "First layer" and "top" follow the part's **print orientation**, so settle that first and write it in the pass and
   the part's README. A pass that builds a printed part makes and checks the chamfers with
   `platform/freecad/printchamfer.py` (`chamfer()`, then `unchamfered()`; reduced and skipped edges are logged).
+- **Bores get a slight teardrop** (owner, 2026-12-01, vt350#364): no bore is assumed round in print. A bore lying flat
+  (or tilted past 45°) has a bridged apex: it gets a point toward the top, flanks at 50° from horizontal, a 0.2 flat cap.
+  An upright bore that ends in a roof (blind from below, a counterbore's step) gets a 50° cone over the roof. Upright
+  bores open at the top are left as they are. A pass makes and checks them with `platform/freecad/teardrop.py`
+  (`teardrop()`, then `missing()`), the sizes from `cad/data/print-profile.json` (`teardrop`). Bores that locate by
+  their roundness (magnet pockets, press fits, upstream's parts) are excluded by name in the pass and go to the owner.
   A part's own exceptions go in as `force=` (a size for an edge the rules skip: a bearing pocket's lead-in, a thin rim
   the owner wants chamfered) and `leave=` (an edge kept sharp: a seat something runs on), written down in the pass.
   Example, the dancer sheave halves (lite-81, owner 2026-11-27): 0.5 on the plate face including the 1.2 rim's outer
