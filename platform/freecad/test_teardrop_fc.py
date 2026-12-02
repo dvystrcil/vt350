@@ -15,7 +15,7 @@ import teardrop as td
 
 V = FreeCAD.Vector
 UP = V(0, 0, 1)
-P = dict(flank_deg=50.0, cap=0.2, overhang_deg=45.0)     # a printer's profile (the VT350's today)
+P = dict(flank_deg=50.0, apex=0.2, overhang_deg=45.0)     # a printer's profile (the VT350's today)
 
 
 def block():
@@ -29,24 +29,27 @@ def solid_at(sh, p, r=0.02):
 
 class Teardrop(unittest.TestCase):
     def test_flat_bore(self):
-        """a bore along X: a point toward UP, its cap 0.2 above the circle; the bottom half untouched"""
+        """a bore along X: a shallow point toward UP, its tip 0.2 above the circle, no flat; the bottom half untouched"""
         r = 2.75
         b = block().cut(Part.makeCylinder(r, 40, V(-20, 0, 10), V(1, 0, 0)))
         new, rep = td.teardrop(b, UP, **P)
         self.assertTrue(new.isValid())
         self.assertEqual([x["kind"] for x in rep], ["flat"])
         self.assertEqual(rep[0]["action"], "teardrop")
-        self.assertFalse(solid_at(new, V(0, 0, 10 + r + 0.1)))           # under the cap: cut
-        self.assertTrue(solid_at(new, V(0, 0, 10 + r + 0.3)))            # above the cap: solid
+        self.assertFalse(solid_at(new, V(0, 0, 10 + r + 0.15)))          # under the tip: cut
+        self.assertTrue(solid_at(new, V(0, 0, 10 + r + 0.25)))           # past the tip: solid
         self.assertTrue(solid_at(new, V(0, 0, 10 - r - 0.1)))            # below the circle: solid
-        # the flanks: 50 deg from horizontal, tangent to the circle 40 deg above horizontal, up to the cap. Halfway up a
-        # flank (outside the circle), just inside it is cut and just outside is solid
-        th = math.radians(50.0); a = math.radians(40.0)
-        p = (r * math.cos(a), r * math.sin(a)); hc = r + 0.2; w = p[0] - (hc - p[1]) / math.tan(th)
-        m = V(0, (p[0] + w) / 2, 10 + (p[1] + hc) / 2); n = V(0, -math.sin(th), -math.cos(th))    # n: into the point
-        self.assertGreater((m - V(0, 0, 10)).Length, r + 0.05)
-        self.assertFalse(solid_at(new, m + n * 0.06))
-        self.assertTrue(solid_at(new, m - n * 0.06))
+        # no flat: just below the tip, 0.3 to either side is solid (a flat cap 0.2 above the circle would be cut there)
+        self.assertTrue(solid_at(new, V(0, 0.3, 10 + r + 0.15)))
+        self.assertTrue(solid_at(new, V(0, -0.3, 10 + r + 0.15)))
+        # the flanks: straight from the tip to the circle's tangent points. Halfway along one (outside the circle), just
+        # inside it is cut and just outside is solid
+        d = r + 0.2; ang = math.acos(r / d)
+        tp = V(0, r * math.sin(ang), 10 + r * math.cos(ang)); tip = V(0, 0, 10 + d)
+        m = (tp + tip) * 0.5; f = tip - tp; f.normalize(); n = V(0, -f.z, f.y)      # n: into the point
+        self.assertGreater((m - V(0, 0, 10)).Length, r + 0.02)
+        self.assertFalse(solid_at(new, m + n * 0.03))
+        self.assertTrue(solid_at(new, m - n * 0.03))
         self.assertLess(new.Volume, b.Volume)
         self.assertAlmostEqual(new.BoundBox.XLength, 30, places=6)       # no change outside the part
 
@@ -76,7 +79,7 @@ class Teardrop(unittest.TestCase):
         self.assertEqual([(x["kind"], x["action"]) for x in rep], [("roof", "cone")])
         h = r * math.tan(math.radians(50.0))
         self.assertFalse(solid_at(new, V(0, 0, 7 + h - 0.2)))           # inside the cone, on its axis
-        self.assertTrue(solid_at(new, V(0, 0, 7 + h + 0.3)))            # past its tip (cap 0.2 off the point)
+        self.assertTrue(solid_at(new, V(0, 0, 7 + h + 0.3)))            # past its tip
         self.assertTrue(solid_at(new, V(r - 0.2, 0, 7.5)))              # outside the cone near the rim
         self.assertTrue(new.isValid())
 
@@ -118,8 +121,8 @@ class Teardrop(unittest.TestCase):
         """the settings from a printer's print profile"""
         import json, tempfile
         f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
-        json.dump({"teardrop": {"flank_deg": 50, "cap": 0.2, "overhang_deg": 45}}, f); f.close()
-        self.assertEqual(td.profile(f.name), dict(flank_deg=50.0, cap=0.2, overhang_deg=45.0))
+        json.dump({"teardrop": {"flank_deg": 50, "apex": 0.2, "overhang_deg": 45}}, f); f.close()
+        self.assertEqual(td.profile(f.name), dict(flank_deg=50.0, apex=0.2, overhang_deg=45.0))
         os.unlink(f.name)
 
 

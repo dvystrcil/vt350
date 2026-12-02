@@ -4,21 +4,23 @@
 # (the VT350's: cad/data/print-profile.json, "teardrop"), passed in.
 #
 #   import teardrop as td
-#   new, rep = td.teardrop(shape, FreeCAD.Vector(0, 0, 1), flank_deg=50, cap=0.2, overhang_deg=45)
+#   new, rep = td.teardrop(shape, FreeCAD.Vector(0, 0, 1), flank_deg=50, apex=0.2, overhang_deg=45)
 #   new, rep = td.teardrop(shape, up, **td.profile("cad/data/print-profile.json"))   # the same, from a printer's data
 #   left = td.missing(new, up, **td.profile(...))     # [] when no bore that needs a point is left without one
+#   cutter = Part.makeCylinder(r, l, c, a).fuse(td.point(c, a, up, r, l, apex))   # a bore drawn pointed
 #   new, rep = td.teardrop(shape, up, exclude=lambda centre, axis, r: ..., ...)    # the part's own exclusions
 #
 # Each bore (a concave cylinder spanning more than SPAN_DEG round its axis; inside fillets span less) is classified by
 # its axis against `up`, and `rep` lists every one: {kind, action, r, axis, centre, length}.
-# - flat (axis across `up`): the apex is a bridge. A point toward `up`: two flanks at `flank_deg` from horizontal,
-#   tangent to the circle, cut short by a flat cap `cap` above the circle ("slight": the cap is a short bridge, and the
-#   flanks are steeper than the slicer's 45 deg support limit, which a full 45 deg point sits right on).
+# - flat (axis across `up`): the top of the circle is a bridge. A shallow point toward `up`: two straight flanks
+#   tangent to the circle, meeting in a tip `apex` above it, with NO flat (owner 2026-12-02, #367: "the requirement is
+#   to give a place for the seam or prevent a bridge to happen after slicing"; a flat on top is itself a short bridge,
+#   which #366's first version had). The point need not be large: a shallow apex is fine.
 # - tilted: the wall's upper side overhangs at 90 deg less the tilt. Past `overhang_deg` from vertical it gets the same
 #   point, along its own axis, toward `up` as seen across the axis; otherwise none.
 # - upright, open at its top end: walls only, no bridge. Listed, untouched ("upright", "none").
 # - upright, ending in a roof (blind from below, a counterbore's step, a pocket's ceiling): the roof is a bridge. A
-#   cone over it, flanks at `flank_deg`, down to the next bore up the axis if there is one (a counterbore's annulus)
+#   cone over it, flanks at `flank_deg` (steep: a shallow cone would still span the roof), down to the next bore up the axis if there is one (a counterbore's annulus)
 #   or to a point ("roof", "cone").
 # A counterbore is two bores; each gets its point over its own length, so the larger one's stops at its floor.
 # `exclude(centre, axis, r)` -> True keeps a bore round (a magnet pocket, a press fit, an upstream part): "excluded".
@@ -31,9 +33,9 @@ TOL = 1e-6
 
 
 def profile(path):
-    """{flank_deg, cap, overhang_deg} from a printer's print profile (JSON: {"teardrop": {...}})"""
+    """{flank_deg, apex, overhang_deg} from a printer's print profile (JSON: {"teardrop": {...}})"""
     t = json.load(open(path))["teardrop"]
-    return dict(flank_deg=float(t["flank_deg"]), cap=float(t["cap"]), overhang_deg=float(t["overhang_deg"]))
+    return dict(flank_deg=float(t["flank_deg"]), apex=float(t["apex"]), overhang_deg=float(t["overhang_deg"]))
 
 
 def _canon(a):
@@ -70,24 +72,23 @@ def bores(sh):
     return out
 
 
-def _point(c, a, up, r, length, flank_deg, cap):
-    """the point's prism: from c along a for length, toward `up` seen across a"""
+def point(c, a, up, r, length, apex):
+    """the point's prism: from c along a for length, toward `up` seen across a; its tip `apex` above the circle, its
+    two flanks straight and tangent to the circle (for a designer cutting a bore and its point together: fuse it with
+    the bore's cylinder)"""
     t = up - a * up.dot(a); t.normalize(); n = a.cross(t)
-    th = math.radians(flank_deg); phi = math.pi / 2 - th           # the flanks touch the circle phi above horizontal
-    pr = (r * math.cos(phi), r * math.sin(phi))
-    hc = r + cap
-    w = pr[0] - (hc - pr[1]) / math.tan(th)
+    d = r + apex                                                   # the tip, from the centre
+    b = math.acos(r / d)                                           # the tangent points, b either side of `up`
     q = lambda u, v: c + n * u + t * v
-    if w > 1e-3: pts = [q(pr[0], pr[1]), q(w, hc), q(-w, hc), q(-pr[0], pr[1]), q(0, 0), q(pr[0], pr[1])]
-    else: pts = [q(pr[0], pr[1]), q(0, pr[1] + pr[0] * math.tan(th)), q(-pr[0], pr[1]), q(0, 0), q(pr[0], pr[1])]
-    return Part.Face(Part.makePolygon(pts)).extrude(a * length)
+    pts = [q(r * math.sin(b), r * math.cos(b)), q(0, d), q(-r * math.sin(b), r * math.cos(b)), q(0, 0)]
+    return Part.Face(Part.makePolygon(pts + pts[:1])).extrude(a * length)
 
 
 def _solid_at(sh, p, r=0.02):
     return Part.makeSphere(r, p).common(sh).Volume > 1e-9
 
 
-def classify(sh, up, flank_deg, cap, overhang_deg, exclude=None):
+def classify(sh, up, flank_deg, apex, overhang_deg, exclude=None):
     """[(report, cutter or None)] for every bore of sh, as teardrop() would treat it"""
     up = V(up); up.normalize()
     bs = bores(sh); res = []
@@ -99,7 +100,7 @@ def classify(sh, up, flank_deg, cap, overhang_deg, exclude=None):
             rep = dict(r=round(r, 3), axis=tuple(round(x, 4) for x in ax), centre=tuple(round(x, 3) for x in mid), length=round(t1 - t0, 3))
             cut = None
             if c < TOL:
-                rep["kind"] = "flat"; cut = _point(foot + a * t0, a, up, r, t1 - t0, flank_deg, cap)
+                rep["kind"] = "flat"; cut = point(foot + a * t0, a, up, r, t1 - t0, apex)
             elif c > 1 - TOL:
                 e = foot + a * (t1 if a.dot(up) > 0 else t0)            # the bore's upper end
                 # material just above it, near the rim (a counterbore's annulus) or on the axis (a blind roof)
@@ -115,7 +116,7 @@ def classify(sh, up, flank_deg, cap, overhang_deg, exclude=None):
             else:
                 rep["kind"] = "tilted"
                 wall = 90.0 - math.degrees(math.acos(c))              # the upper wall's angle from horizontal
-                if wall < overhang_deg: cut = _point(foot + a * t0, a, up, r, t1 - t0, flank_deg, cap)
+                if wall < overhang_deg: cut = point(foot + a * t0, a, up, r, t1 - t0, apex)
             if exclude is not None and exclude(mid, ax, r):
                 rep["action"] = "excluded"; cut = None
             else:
@@ -129,9 +130,9 @@ def _perp(a):
     p.normalize(); return p
 
 
-def teardrop(sh, up, flank_deg, cap, overhang_deg, exclude=None):
+def teardrop(sh, up, flank_deg, apex, overhang_deg, exclude=None):
     """(new shape, report): every bore that bridges gets its point (above); the rest listed"""
-    res = classify(sh, up, flank_deg, cap, overhang_deg, exclude)
+    res = classify(sh, up, flank_deg, apex, overhang_deg, exclude)
     new = sh
     for rep, cut in res:
         if cut is not None: new = new.cut(cut)
@@ -139,11 +140,11 @@ def teardrop(sh, up, flank_deg, cap, overhang_deg, exclude=None):
     return new, [rep for rep, _ in res]
 
 
-def missing(sh, up, flank_deg, cap, overhang_deg, exclude=None):
-    """the bores that need a point and have none: [report]. A flat or tilted bore is pointed when the spot cap/2 above
+def missing(sh, up, flank_deg, apex, overhang_deg, exclude=None):
+    """the bores that need a point and have none: [report]. A flat or tilted bore is pointed when the spot apex/2 above
     its circle, toward up, is empty along its middle; a roof when the spot just above it is empty"""
     up = V(up); up.normalize(); out = []
-    for rep, cut in classify(sh, up, flank_deg, cap, overhang_deg, exclude):
+    for rep, cut in classify(sh, up, flank_deg, apex, overhang_deg, exclude):
         if cut is None: continue
         c = V(*rep["centre"]); a = V(*rep["axis"])
         if rep["kind"] == "roof":
@@ -152,6 +153,6 @@ def missing(sh, up, flank_deg, cap, overhang_deg, exclude=None):
             p = e + a * 0.05 + _perp(a) * rr
         else:
             t = up - a * up.dot(a); t.normalize()
-            p = c + t * (rep["r"] + cap / 2)
+            p = c + t * (rep["r"] + apex / 2)
         if _solid_at(sh, p): out.append(rep)
     return out
