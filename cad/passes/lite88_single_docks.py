@@ -39,8 +39,8 @@ ONEPIECE = os.path.join(_REPO, "cad/studies/dock_half_holder_concept/onepiece_fc
 TD = td.profile(os.path.join(_REPO, "cad/data/print-profile.json"))
 # slot: (dock group, side for the label)
 DOCKS = {1: ("Left Dock", "L"), 2: ("Dock slot 2 (L)", "L"), 5: ("Right Dock", "R")}
-# LITE88_SLOTS="1,2": a preview of some slots only (slot 5's one piece still fails: its lobe blend fills a magnet
-# pocket's mouth, 2026-12-01 night; see the PR). A save to the working copy needs all three.
+# LITE88_SLOTS="1,2": a preview of some slots only. A save to the working copy needs all three. (Slot 5 failed its hole
+# check until 2026-12-02: not a filled pocket, a vertex removeSplitter left 9.85 mm out of tolerance; LESSONS.md.)
 _ONLY = os.environ.get("LITE88_SLOTS")
 if _ONLY: DOCKS = {n: v for n, v in DOCKS.items() if str(n) in _ONLY.split(",")}
 LABEL = "Dock Asembly, one piece with holder, slot {n} ({k}) (MadMax remix, GPL-3.0)"
