@@ -74,6 +74,8 @@ def main(p):
         except Exception as ex: p.check(False, f"slot {n}: onepiece_fc built ({ex!r:.200})"); continue
         sh, c = g["part"], g["checks"]
         p.check(c["valid"] and c["solids"] == 1, f"slot {n}: one valid solid ({c['solids']}), {sh.Volume / 1000:.2f} cm3")
+        p.check(c["tolerance_mm"] <= 0.05, f"slot {n}: geometry tight (largest tolerance {c['tolerance_mm']} mm; a loose vertex makes isInside and booleans lie)")
+        p.check(all(abs(m[3]) < 1e-3 for m in c["magnet_pockets_filled_mm3"]), f"slot {n}: magnet pockets empty by their own faces {c['magnet_pockets_filled_mm3']}")
         p.check(c["past_bed"] <= 1e-3, f"slot {n}: nothing past the bed face ({c['past_bed']:.4f})")
         p.check(abs(c["keyslots_filled_mm3"]) < 1e-3, f"slot {n}: keyslots at the lobe roots open ({c['keyslots_filled_mm3']} mm3)")
         p.check(all(abs(m[3]) < 1e-3 for m in c["plate_holes_filled_mm3"]), f"slot {n}: magnet and pad holes open {c['plate_holes_filled_mm3']}")
