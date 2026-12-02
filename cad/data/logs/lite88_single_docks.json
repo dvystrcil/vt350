@@ -1,7 +1,7 @@
 {
  "one_piece": {
   "1": {
-   "volume_cm3": 46.03,
+   "volume_cm3": 46.05,
    "up": [
     1.0,
     0.0,
@@ -175,7 +175,7 @@
    ]
   },
   "2": {
-   "volume_cm3": 46.03,
+   "volume_cm3": 46.05,
    "up": [
     1.0,
     0.0,
@@ -317,6 +317,180 @@
      ]
     ]
    ]
+  },
+  "5": {
+   "volume_cm3": 46.65,
+   "up": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "bores": [
+    {
+     "r": 3.65,
+     "axis": [
+      -1.0,
+      -0.0,
+      -0.0
+     ],
+     "centre": [
+      -47.988,
+      -87.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -44.05,
+      -102.93,
+      489.3
+     ],
+     "length": 5.2,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -44.05,
+      -85.53,
+      506.7
+     ],
+     "length": 5.2,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -44.05,
+      -85.53,
+      501.7
+     ],
+     "length": 4.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -44.05,
+      -97.93,
+      489.3
+     ],
+     "length": 4.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      -1.0,
+      -0.0,
+      -0.0
+     ],
+     "centre": [
+      -47.723,
+      -85.761,
+      404.55
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      -1.0,
+      -0.0,
+      -0.0
+     ],
+     "centre": [
+      -44.461,
+      -67.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    }
+   ],
+   "near": [
+    [
+     "VT9-FIB",
+     1.79,
+     0.0,
+     [
+      -35.3,
+      -102.7,
+      425.8
+     ]
+    ],
+    [
+     "VT9-FIA",
+     1.79,
+     0.0,
+     [
+      -35.3,
+      -102.7,
+      454.2
+     ]
+    ],
+    [
+     "[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4",
+     2.47,
+     0.0,
+     [
+      -45.5,
+      -56.6,
+      449.8
+     ]
+    ],
+    [
+     "Dock bar end bracket (right)",
+     3.3,
+     0.0,
+     [
+      -35.3,
+      -78.4,
+      501.8
+     ]
+    ],
+    [
+     "F695 flanged bearing",
+     4.29,
+     0.0,
+     [
+      -35.3,
+      -95.6,
+      425.1
+     ]
+    ]
+   ]
   }
  },
  "fasteners": [
@@ -327,7 +501,11 @@
   "M5x10 SHCS (ISO 4762), dock slot 2 front",
   "M5 drop-in T-nut, dock slot 2 front",
   "M5x10 SHCS (ISO 4762), dock slot 2 top",
-  "M5 drop-in T-nut, dock slot 2 top"
+  "M5 drop-in T-nut, dock slot 2 top",
+  "M5x10 SHCS (ISO 4762), dock slot 5 front",
+  "M5 drop-in T-nut, dock slot 5 front",
+  "M5x10 SHCS (ISO 4762), dock slot 5 top",
+  "M5 drop-in T-nut, dock slot 5 top"
  ],
  "sweep_min_mm": {
   "plate_as_close": {
@@ -353,11 +531,11 @@
   "2": 0.94,
   "3": null,
   "4": null,
-  "5": null
+  "5": 3.32
  },
  "teardrop": {
   "flank_deg": 50.0,
-  "cap": 0.2,
+  "apex": 0.2,
   "overhang_deg": 45.0
  },
  "cast": "not applied: owner's call (PR)",

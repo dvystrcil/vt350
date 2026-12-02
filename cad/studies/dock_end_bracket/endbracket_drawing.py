@@ -1,6 +1,9 @@
 # vt350#330: a dock bar end bracket's quadrant sheet (four views, third angle) from endbracket_views_fc.py's
 # endbracket.json. Styles from the one-piece dock's sheet, so the two read alike.
 #   python3 endbracket_drawing.py <dir with endbracket.json> [out.html]
+# Also from <dir>, if there: fem/endbracket_fem.json (endbracket_fem_fc.py), screws.json (the measured stack-ups) and
+# right-front-left.jpg / right-front.jpg / right-rear.jpg (the right end with slot 5's one piece). IMG_PREFIX: where
+# the page finds the images (the reference page: "dock-end-bracket/").
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "dock_half_holder_concept"))
@@ -109,6 +112,10 @@ T-nut in the bar's top slot. No machining of the extrusions. Cast style since li
 the bar and the upright milled flat).</p>
 {{NOTE}}
 </section>
+<footer><h2>Sources</h2><p>Built from the model ({Q["model"]}) by <code>cad/studies/dock_end_bracket/</code>:
+endbracket_tall_fc.py (the part and its checks), endbracket_fem_fc.py (gmsh + CalculiX through platform/fem/solid.py),
+endbracket_drawing.py (this page). Owner decisions of 2026-12-02 in https://github.com/dvystrcil/vt350/issues/330 and
+https://github.com/dvystrcil/vt350/pull/367. Earlier design: lite-32 (the end bracket), lite-86 (cast style).</p></footer>
 </main>
 </body>
 </html>
@@ -145,6 +152,46 @@ if os.path.isfile(FEM):
              f"elements, MPa per {fr['load_N']:g} N; the face on the upright held, gmsh + CalculiX, {fr['elements']} elements). "
              f"Linear: double the load, double the stress.</p><table><tr><th>load ({fr['load_N']:g} N)</th><th>{on[0]}</th>"
              f"<th>{on[1]}</th><th>von Mises</th></tr>{rows}</table>{{FEMNOTE}}")
-html = html.replace("{NOTE}", NOTE).replace("{FEMNOTE}", os.environ.get("FEMNOTE", ""))
+def femnote(fr):
+    cs = fr["cases"]; on = list(next(iter(cs.values()))["orientations"])
+    g = lambda c, k: cs[c]["orientations"][on[k]]["across_layers_p999_MPa"]
+    tw = next(c for c in cs if c.startswith("twist (forward")); twr = next((c for c in cs if c.startswith("twist rearward")), None)
+    ratio = [g(c, 1) / g(c, 0) for c in cs if g(c, 0) > 0]
+    at15 = 15.0 / g(tw, 1) * fr["load_N"]
+    s = (f"<p>The forward twist sets the size. Standing on the floor puts {min(ratio):.1f}–{max(ratio):.1f}× less stress across the layers "
+         f"than printing on the wall ({g(tw, 0):.2f} against {g(tw, 1):.2f} MPa per {fr['load_N']:g} N), because the floor's root to the "
+         f"wall then runs along the layers. On the wall, a print reaches about 15 MPa (a cautious figure for PET-GF's layer bond; not "
+         f"measured) at roughly {at15:.0f} N pulling forward at the docks, about {at15 / 9.81:.0f} kg on one end: far more than a tool "
+         f"change puts on it.")
+    if twr and "rearward" in cs:
+        s += (f" <b>Front or rear lip</b> (owner's question): the bar pulled away from the lip, held only by the lip's M5 pulling on "
+              f"the counterbore's floor, is no worse than the bar pushed into it ({g('rearward', 1):.2f} against {g('forward', 1):.2f} MPa; "
+              f"the rearward twist {g(twr, 1):.2f} against {g(tw, 1):.2f} forward). The load ends in the face on the upright either way, "
+              f"so the lip stays in front, in line with the docks' front plates.")
+    return s + (" The single peaks sit under the small patch the bar-top screw's load is put on: an artefact of the load, "
+                "not a real stress.</p>")
+
+
+FN = ""
+if os.path.isfile(FEM): FN = femnote(json.load(open(FEM)))
+SC = os.path.join(S, "screws.json")
+if os.path.isfile(SC):
+    sc = json.load(open(SC))
+    FN += ("<h2>Screws</h2><p>All M5×10 SHCS (ISO 4762) into drop-in T-nuts, measured along each axis on the model's extrusions "
+           "(platform/freecad/screwcheck.py):</p><table><tr><th>screw</th><th>plastic under the head</th><th>into the slot</th>"
+           "<th>clear of the slot floor</th></tr>" + "".join(
+               f"<tr><td>{r['name']}</td><td>{r['grip']:g}</td><td>{r['into']:g}</td><td><b>{r['clear']:g}</b></td></tr>" for r in sc)
+           + "</table><p>None bottoms out.</p>")
+IMG = os.environ.get("IMG_PREFIX", "")
+if os.path.isfile(os.path.join(S, "right-front-left.jpg")):
+    NOTE += ("<h2>Right end: slot 5's one piece is the hook (owner 2026-12-02)</h2><p>On the right, the lip would land on "
+             "slot 5's front plate, on the same stretch of the bar's front face 10 mm from the end. So the right bracket keeps "
+             "the tall wall (2 × M5 into the upright) and the floor (1 × M5 into the bar's top slot) and has no lip: slot 5's "
+             "one piece, its 10 mm front plate and its own M5 in the bar's front slot, holds the bar's front 3.3 mm away. "
+             "No overlap between them; the one piece overlaps nothing else in the printer.</p>"
+             + "".join(f'<figure><img src="{IMG}{f}" alt="{a}" style="width:100%"><figcaption>{a}.</figcaption></figure>' for f, a in (
+                 ("right-front-left.jpg", "The right end from the front left: the end bracket (light orange) on the upright and the bar's top; slot 5's one piece (white) on the bar's front"),
+                 ("right-front.jpg", "From the front right"), ("right-rear.jpg", "From the rear"))))
+html = html.replace("{NOTE}", NOTE).replace("{FEMNOTE}", FN)
 open(OUT, "w").write(html)
 print("ok", len(html), OUT)

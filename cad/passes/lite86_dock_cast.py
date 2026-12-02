@@ -247,6 +247,7 @@ def cast(sh, up, nbrs, support=(), log=None, keep=None, protect=()):
     if not ok: info["failed"].append(("taper", "", ""))
     if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 5: {cur.isValid()}")
     # ---- 5. top chamfers on edges still sharp
+    if os.environ.get("CAST_DUMP"): cur.exportBrep(os.environ["CAST_DUMP"] + "/pre_top.brep")
     cur2, ci = pc.chamfer(cur, V(0, 0, 1), bottom=MATE, top=1.0, step=0.2, leave=lambda e: e.BoundBox.ZMin < z0 + MATE + 1e-3 or onk(e))
     if good(cur2): cur = cur2
     log.append(f"  top chamfers: {ci['top']} (reduced {len(ci['reduced'])}, skipped {len(ci['skipped'])}, failed {len(ci.get('failed', []))})")
@@ -263,7 +264,7 @@ def cast(sh, up, nbrs, support=(), log=None, keep=None, protect=()):
         if x is None: continue
         for how, dd in (("chamfer", 0.3), ("fillet", 0.3), ("chamfer", 0.2), ("fillet", 0.2)):
             try:
-                o = cur.makeChamfer(dd, [x]) if how == "chamfer" else cur.makeFillet(dd, [x])
+                _trace(f"{how} {dd}", [x]); o = cur.makeChamfer(dd, [x]) if how == "chamfer" else cur.makeFillet(dd, [x])
                 if good(o) and _find(o, e) is None:
                     cur = o; info.setdefault("breaks", []).append((_mid(e), how, dd)); break
             except Exception: pass
@@ -318,9 +319,17 @@ def fillet_each(cur, items, info, kind):
     return cur
 
 
+def _trace(what, edges):
+    """CAST_TRACE=<file>: append each chamfer/fillet call before it runs (an OCC segfault can't be caught; the file's
+    last line is then the call that crashed: slot 5's holder cast, lite-88)"""
+    fn = os.environ.get("CAST_TRACE")
+    if fn:
+        with open(fn, "a") as f: f.write(f"{what} {[_mid(e) for e in edges][:6]}\n")
+
+
 def chamfer_each(cur, edges, d, info):
     try:
-        o = cur.makeChamfer(d, edges)
+        _trace(f"chamfer_each all d {d}", edges); o = cur.makeChamfer(d, edges)
         if good(o): return o
     except Exception: pass
     for e in sorted(edges, key=lambda e: -e.Length):
@@ -329,7 +338,7 @@ def chamfer_each(cur, edges, d, info):
         done = False
         for how, dd in (("chamfer", d), ("chamfer", 0.3), ("fillet", d), ("fillet", 0.3)):   # an edge break, whichever takes
             try:
-                o = cur.makeChamfer(dd, [x]) if how == "chamfer" else cur.makeFillet(dd, [x])
+                _trace(f"{how} {dd}", [x]); o = cur.makeChamfer(dd, [x]) if how == "chamfer" else cur.makeFillet(dd, [x])
                 if good(o) and _find(o, e) is None:
                     cur = o; done = True
                     if (how, dd) != ("chamfer", d): info.setdefault("breaks", []).append((_mid(e), how, dd))
