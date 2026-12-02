@@ -35,12 +35,16 @@ X = lambda u: xo + s * u
 up = V(s, 0, 0)              # away from the bed, in print
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/freecad"))
+import teardrop as td
+TD = td.profile(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "cad/data/print-profile.json"))
+
+
 def teardrop(c, axis, r, length):
-    """a cylinder along axis from c, with a 45-degree point toward `up` so it prints without support"""
-    a = axis.normalize(); t = up - a * up.dot(a); t.normalize(); n = a.cross(t)
-    k = r / math.sqrt(2)
-    pts = [c + t * k + n * k, c + t * (r * math.sqrt(2)), c + t * k - n * k, c - t * k - n * k, c - t * k + n * k, c + t * k + n * k]
-    return Part.Face(Part.makePolygon(pts)).extrude(a * length).fuse(Part.makeCylinder(r, length, c, a)).removeSplitter()
+    """a cylinder along axis from c with #364's slight point toward `up` (print-profile.json: flanks 50 deg from
+    horizontal, a 0.2 flat cap), so its apex prints round; rev F and before had a full 45 deg point (owner 2026-12-01)"""
+    a = V(axis); a.normalize()
+    return td.point(c, a, up, r, length, TD["flank_deg"], TD["cap"]).fuse(Part.makeCylinder(r, length, c, a)).removeSplitter()
 
 
 holes8 = [(y, z) for y in (-74.26, -65.26) for z in (385.3, 391.3, 469.3, 475.3)]
@@ -205,7 +209,10 @@ try:
             fb = f.BoundBox; c_ = fb.Center
             hole = Part.makeCylinder(sf.Radius, fb.XLength + 0.02, V(fb.XMin - 0.01, sf.Center.y, sf.Center.z), V(1, 0, 0))
             part = part.cut(hole.cut(plate).common(lb))     # only what the blends filled of the hole
-    part = part.removeSplitter(); lobe_note = f"ok, lobes (z') {lb_area}"
+    # slot 5's plate (upstream's right-hand remix, not a mirror of the left) comes out of removeSplitter invalid here,
+    # though every cut before it is valid (lite-88 dry run, 2026-12-01): keep the unmerged faces then
+    _r = part.removeSplitter(); part = _r if _r.isValid() else part
+    lobe_note = f"ok, lobes (z') {lb_area}" + ("" if _r.isValid() else "; faces left unmerged (removeSplitter invalid)")
     # the upper lobe's face, from upstream's STEP, is a flat B-spline, not a plane, so it never merges with the keel's
     # plane and its edges stay drawn (owner markup 2026-12-01: keel, blend and upper lobe one plane). Swap each such
     # face in the keel's plane for a true plane face on the same edges, then merge. (A slab fused over it instead: the

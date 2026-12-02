@@ -8,6 +8,7 @@
 #   new, rep = td.teardrop(shape, up, **td.profile("cad/data/print-profile.json"))   # the same, from a printer's data
 #   left = td.missing(new, up, **td.profile(...))     # [] when no bore that needs a point is left without one
 #   new, rep = td.teardrop(shape, up, exclude=lambda centre, axis, r: ..., ...)    # the part's own exclusions
+#   cutter = Part.makeCylinder(r, l, c, a).fuse(td.point(c, a, up, r, l, flank_deg, cap))   # a bore drawn pointed
 #
 # Each bore (a concave cylinder spanning more than SPAN_DEG round its axis; inside fillets span less) is classified by
 # its axis against `up`, and `rep` lists every one: {kind, action, r, axis, centre, length}.
@@ -70,8 +71,9 @@ def bores(sh):
     return out
 
 
-def _point(c, a, up, r, length, flank_deg, cap):
-    """the point's prism: from c along a for length, toward `up` seen across a"""
+def point(c, a, up, r, length, flank_deg, cap):
+    """the point's prism: from c along a for length, toward `up` seen across a (for a designer cutting a bore and its
+    point together: fuse it with the bore's cylinder)"""
     t = up - a * up.dot(a); t.normalize(); n = a.cross(t)
     th = math.radians(flank_deg); phi = math.pi / 2 - th           # the flanks touch the circle phi above horizontal
     pr = (r * math.cos(phi), r * math.sin(phi))
@@ -99,7 +101,7 @@ def classify(sh, up, flank_deg, cap, overhang_deg, exclude=None):
             rep = dict(r=round(r, 3), axis=tuple(round(x, 4) for x in ax), centre=tuple(round(x, 3) for x in mid), length=round(t1 - t0, 3))
             cut = None
             if c < TOL:
-                rep["kind"] = "flat"; cut = _point(foot + a * t0, a, up, r, t1 - t0, flank_deg, cap)
+                rep["kind"] = "flat"; cut = point(foot + a * t0, a, up, r, t1 - t0, flank_deg, cap)
             elif c > 1 - TOL:
                 e = foot + a * (t1 if a.dot(up) > 0 else t0)            # the bore's upper end
                 # material just above it, near the rim (a counterbore's annulus) or on the axis (a blind roof)
@@ -115,7 +117,7 @@ def classify(sh, up, flank_deg, cap, overhang_deg, exclude=None):
             else:
                 rep["kind"] = "tilted"
                 wall = 90.0 - math.degrees(math.acos(c))              # the upper wall's angle from horizontal
-                if wall < overhang_deg: cut = _point(foot + a * t0, a, up, r, t1 - t0, flank_deg, cap)
+                if wall < overhang_deg: cut = point(foot + a * t0, a, up, r, t1 - t0, flank_deg, cap)
             if exclude is not None and exclude(mid, ax, r):
                 rep["action"] = "excluded"; cut = None
             else:

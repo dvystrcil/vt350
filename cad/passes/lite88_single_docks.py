@@ -1,0 +1,202 @@
+# GUI pass: vt350-lite-87 -> vt350-lite-88   (headless = dry run, never saves)
+# vt350#330: the single docks (slots 1, 2 and 5) become ONE PIECE each, keyslot plate and holder printed together on
+# the plate's outer face (owner 2026-12-01, concept rev B..E, #362), with a leg behind the bar that rings it (rev F,
+# approved 22:00 after the FEM study, #365): notes/reference/dock-single-concept.html and dock-single-fem.html.
+# The shape is built by cad/studies/dock_half_holder_concept/onepiece_fc.py (as a library, on this pass's own model),
+# so the pass and the drawing can't drift apart. Slot 2 is slot 1's shape at its own plate; slot 5 is the mirror.
+#  - The plate object (upstream's keyslot plate with our standoff pads, "Dock Asembly, standoff pads ...") takes the
+#    one piece's shape and a new label that keeps the "Dock Asembly" prefix every dock filter uses; the side bracket
+#    ("Dock bracket slot N ...") goes. The plate's 8 M3 heat-set holes are filled: no M3 screws or inserts.
+#  - Per dock 2 x M5x10 SHCS (ISO 4762), heads flush in D9.5 x 5.2 counterbores, into drop-in T-nuts: one through the
+#    front plate into the bar's front slot, one down through the cap into its top slot (as lite-87's pair hanger).
+#  - The M5 bores and counterbores lie flat in print: #364's slight teardrop (print-profile.json "teardrop": flanks
+#    50 deg, 0.2 cap; platform/freecad/teardrop.py) instead of rev F's full 45 deg point.
+#  - NOT here yet: lite-86's cast treatment. Tried on the one piece (2026-12-01 night) it also reworked upstream's
+#    keyslot-plate edges, left 20 sharp edges and failed 47 top chamfers; how the plate part should be treated is the
+#    owner's call (PR). The outline radii from the owner's markups are in the shape.
+# Checks (refuses to save on any): each one piece one valid solid, nothing past the bed face, keyslots and magnet holes
+# open; every bore that bridges in print has its point (teardrop.missing); no new overlap with the printer beyond the
+# old plate's and bracket's own; the new parts clear of each other; lite-33's dock poses: every carried head clears the
+# holder (the one piece less upstream's plate) and the fasteners by >= 2 mm; solids: -3 brackets + 12 fasteners.
+import FreeCAD, Part, json, os, runpy, sys
+_REPO = os.environ.get("VT350_REPO") or (os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+                                         if "__file__" in globals() else "/home/dan/Code/vt350")
+sys.path.insert(0, os.path.join(_REPO, "platform/freecad"))
+sys.path.insert(0, os.path.join(_REPO, "cad/passes")); sys.path.insert(0, os.path.join(_REPO, "platform/render"))
+import litelib
+from litelib import MODELS
+os.environ["LITE86_AS_LIB"] = "1"; os.environ["LITE78_AS_LIB"] = "1"; os.environ["LITE87_AS_LIB"] = "1"
+import lite86_dock_cast as l86
+import lite87_dock_hanger as l87
+import teardrop as td
+
+V = FreeCAD.Vector
+SRC, DST = os.environ.get("LITE88_SRC", f"{MODELS}/vt350-lite-87.FCStd"), f"{MODELS}/vt350-lite-88.FCStd"
+_PV = os.environ.get("LITE88_PREVIEW")
+if _PV: DST = f"{_PV}/vt350-lite-88-preview.FCStd"
+ONEPIECE = os.path.join(_REPO, "cad/studies/dock_half_holder_concept/onepiece_fc.py")
+TD = td.profile(os.path.join(_REPO, "cad/data/print-profile.json"))
+# slot: (dock group, side for the label)
+DOCKS = {1: ("Left Dock", "L"), 2: ("Dock slot 2 (L)", "L"), 5: ("Right Dock", "R")}
+# LITE88_SLOTS="1,2": a preview of some slots only (slot 5's one piece still fails: its lobe blend fills a magnet
+# pocket's mouth, 2026-12-01 night; see the PR). A save to the working copy needs all three.
+_ONLY = os.environ.get("LITE88_SLOTS")
+if _ONLY: DOCKS = {n: v for n, v in DOCKS.items() if str(n) in _ONLY.split(",")}
+LABEL = "Dock Asembly, one piece with holder, slot {n} ({k}) (MadMax remix, GPL-3.0)"
+FIX_GROUP = "Dock slot {n} fixings"
+MAGNET_R = 3.65                  # upstream's magnet pockets: round by design (they locate the magnets), never pointed
+
+
+def build(slot):
+    """the one piece for a slot, from onepiece_fc.py on this pass's open model (FreeCAD.openDocument returns it)"""
+    os.environ.update(ONEPIECE_SLOT=str(slot), ONEPIECE_AS_LIB="1", VT350_MODEL=SRC,
+                      DWG_OUT=os.environ.get("LITE88_WORK", "/tmp/vt350-lite88-onepiece"))
+    return runpy.run_path(ONEPIECE, run_name=f"onepiece_slot{slot}")
+
+
+def main(p):
+    pr = p.open(SRC); doc = pr.doc
+    n_before = len(pr.leaves)
+    obj = lambda lab: next(o for o in doc.Objects if o.Label == lab)
+    found = {}
+    for n, (dock, k) in DOCKS.items():
+        tr = [o for o in l86.tree(obj(dock)) if litelib.is_leaf(o)]
+        ks = [o for o in tr if o.Label.startswith("Dock Asembly")]
+        br = [o for o in tr if o.Label.startswith(f"Dock bracket slot {n} ")]
+        p.check(len(ks) == 1 and len(br) == 1, f"slot {n}: one keyslot plate {[o.Label for o in ks]} and one side bracket {[o.Label for o in br]}")
+        if len(ks) == 1 and len(br) == 1: found[n] = (ks[0], br[0])
+    if p.errs: return p.finish([])
+    # ---- build each one piece (before the model changes: onepiece_fc reads the plates and brackets)
+    parts = {}
+    for n in DOCKS:
+        try: g = build(n)
+        except Exception as ex: p.check(False, f"slot {n}: onepiece_fc built ({ex!r:.200})"); continue
+        sh, c = g["part"], g["checks"]
+        p.check(c["valid"] and c["solids"] == 1, f"slot {n}: one valid solid ({c['solids']}), {sh.Volume / 1000:.2f} cm3")
+        p.check(c["past_bed"] <= 1e-3, f"slot {n}: nothing past the bed face ({c['past_bed']:.4f})")
+        p.check(abs(c["keyslots_filled_mm3"]) < 1e-3, f"slot {n}: keyslots at the lobe roots open ({c['keyslots_filled_mm3']} mm3)")
+        p.check(all(abs(m[3]) < 1e-3 for m in c["plate_holes_filled_mm3"]), f"slot {n}: magnet and pad holes open {c['plate_holes_filled_mm3']}")
+        lobe = dict((f[0], f[2]) for f in c["fillets"]).get("lobe blends", "")
+        p.check(not str(lobe).startswith("FAILED"), f"slot {n}: the keel's lobe blends built ({str(lobe)[:80]})")
+        excl = lambda centre, axis, r: abs(r - MAGNET_R) < 0.01
+        rep = td.classify(sh, g["up"], **TD, exclude=excl)
+        for r_, _ in rep: p.log(f"slot {n} bore: {r_}")
+        miss = td.missing(sh, g["up"], **TD, exclude=excl)
+        p.check(not miss, f"slot {n}: every bore that bridges in print has its point ({len([r for r, c_ in rep if c_ is not None])} pointed; missing {miss})")
+        p.check(sum(1 for r_, _ in rep if r_["action"] == "teardrop") == 4, f"slot {n}: the 4 M5 diameters pointed (bore + counterbore, front and top)")
+        bad, okh = l86.overhangs(sh, g["up"], [])
+        p.log(f"slot {n}: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): {len(bad)}")
+        holder = sh.cut(g["plate"]).removeSplitter()     # what's new: the one piece less upstream's plate
+        hh = g["hh"]; B = hh.B
+        xm, zs, ys, YF = g["xm"], g["zs"], g["ys"], g["YF"]
+        zt = B.ZMax + hh.CAP_T
+        side = "L" if DOCKS[n][1] == "L" else "R"
+        fx = [(f"M5x10 SHCS (ISO 4762), dock slot {n} front", l87.shcs(V(xm, YF + hh.CB5_D, zs), V(0, 1, 0), l87.M5_HEAD_R, l87.M5_HEAD_H, 2.5, l87.M5_L), l87.STEEL),
+              (f"M5 drop-in T-nut, dock slot {n} front", l87.tnut(V(xm, B.YMin, zs), V(0, 1, 0), V(0, 0, 1)), l87.BLACK),
+              (f"M5x10 SHCS (ISO 4762), dock slot {n} top", l87.shcs(V(xm, ys, zt - hh.CB5_D), V(0, 0, -1), l87.M5_HEAD_R, l87.M5_HEAD_H, 2.5, l87.M5_L), l87.STEEL),
+              (f"M5 drop-in T-nut, dock slot {n} top", l87.tnut(V(xm, ys, B.ZMax), V(0, 0, -1), V(0, 1, 0)), l87.BLACK)]
+        for lb, s_, _ in fx:
+            if "SHCS" in lb:      # each screw in its bore: the shank clear of the part, the head flush in its counterbore
+                ov = s_.common(sh).Volume
+                p.check(ov < l86.CONTACT_TOL, f"slot {n}: {lb} clear of the part ({ov:.3f} mm3)")
+        parts[n] = dict(shape=sh, holder=holder, fx=fx, up=g["up"], vol=round(sh.Volume / 1000, 2),
+                        bores=[r_ for r_, _ in rep], near=c["near"][:5])
+    if p.errs: return p.finish([])
+    # ---- collisions: each new part vs the printer, less what the old plate and bracket at that slot already touched
+    gone = {o.Name for pl, br in found.values() for o in (pl, br)}
+    news = [(LABEL.format(n=n, k=DOCKS[n][1]), d["shape"], n) for n, d in parts.items()] + \
+           [(lb, s_, n) for n, d in parts.items() for lb, s_, _ in d["fx"]]
+    cand = [(lb, s_, n, o) for lb, s_, n in news for o in pr.leaves if o.Name not in gone and pr.boxes[o.Name].intersect(s_.BoundBox)]
+    vols = p.volumes([(s_, pr.shapes[o.Name]) for _, s_, _, o in cand])
+    olds = p.volumes([(pr.shapes[found[n][0].Name].fuse(pr.shapes[found[n][1].Name]), pr.shapes[o.Name]) if lb.startswith("Dock Asembly") else
+                      (Part.makeSphere(0.001, V(1e4, 1e4, 1e4)), pr.shapes[o.Name]) for lb, _, n, o in cand])
+    hits = [(lb[:34], o.Label[:40], round(v, 3), round(w, 3)) for (lb, _, _, o), v, w in zip(cand, vols, olds)
+            if v == float("inf") or v - (0 if w == float("inf") else w) > l86.CONTACT_TOL]
+    p.check(not hits, f"{len(hits)} new overlaps vs the printer ({len(cand)} pairs; new, old): {hits[:6]}")
+    pairs = [(a, b) for i, a in enumerate(news) for b in news[i + 1:] if a[1].BoundBox.intersect(b[1].BoundBox)]
+    pv = p.volumes([(a[1], b[1]) for a, b in pairs])
+    hit = [(a[0][:28], b[0][:28], round(v, 3)) for (a, b), v in zip(pairs, pv) if v > l86.CONTACT_TOL]
+    p.check(not hit, f"the new parts clear of each other ({len(pairs)} pairs): {hit[:6]}")
+    if p.errs: return p.finish([])
+    # ---- lite-33's dock moves (lite-87's sweep): every carried head clears each new holder and the fasteners
+    slots = []
+    for i, (h, d) in enumerate(l86.SLOTS, 1):
+        ks = [o for o in l86.tree(obj(d)) if litelib.is_leaf(o) and o.Label.startswith("Dock Asembly")]
+        slots.append(dict(n=i, k=l86.PAT[i - 1], head=obj(h), dock=obj(d), kb=pr.shapes[ks[0].Name].BoundBox))
+    tubes = {s["n"]: [o for o in l86.tree(s["head"]) if litelib.is_leaf(o) and o.Label.startswith("Bowden")] for s in slots}
+    tubes[1] = [o for o in tubes[1] if o.Label == "Bowden Left"]; tubes[5] = [obj("Bowden Right")]
+    car = {s["k"]: (s, [o for c in l86.tree(s["dock"]) if c.TypeId == 'App::Part' and c.Label.startswith("Carriage")
+                        for o in l86.tree(c) if litelib.is_leaf(o)]) for s in (slots[0], slots[-1])}
+    checked = [(f"holder slot {n}", d["holder"]) for n, d in parts.items()] + [(lb, s_) for d in parts.values() for lb, s_, _ in d["fx"]]
+    sweep = {}
+    for s in slots:
+        rs, cl = car[s["k"]]; cdx = s["kb"].XMin - rs["kb"].XMin
+        mine = [o for o in l86.tree(s["head"]) + l86.tree(s["dock"]) if litelib.is_leaf(o) and not o.Label.startswith(("Bowden", "Dock Asembly", "Dock bracket", "Dock pair"))
+                and o.Name not in {c.Name for c in cl}] + tubes[s["n"]]
+        group = [(o.Label, pr.shapes[o.Name]) for o in mine] + [(o.Label, pr.shapes[o.Name].translated(V(cdx, 0, 0))) for o in cl]
+        det = l86.DETACH if s["k"] == "L" else -l86.DETACH
+        poses = [(0.0, dy) for dy in l86.DY_PARK] + [(det, dy) for dy in l86.DY_DETACH]
+        tasks, keys = [], []
+        for dx, dy in poses:
+            for lab, sh in group:
+                m = sh.BoundBox; mb = FreeCAD.BoundBox(m.XMin + dx, m.YMin + dy, m.ZMin + l86.CARRIED_DZ, m.XMax + dx, m.YMax + dy, m.ZMax + l86.CARRIED_DZ)
+                for plab, psh in checked:
+                    gg = l86.box_gap(mb, psh.BoundBox)
+                    if gg < l86.CLEAR + 1.0:
+                        tasks.append((psh, sh.translated(V(dx, dy, l86.CARRIED_DZ)))); keys.append((f"{lab} @x{dx:+.0f} y{dy:+.0f}", plab, gg))
+        ds = p.map(litelib._t_dist, tasks)
+        res = []
+        for (k, plab, gg), d in zip(keys, ds):
+            if isinstance(d, litelib._Err): raise RuntimeError(f"distToShape failed for {k} vs {plab}: {d.msg}")
+            res.append((max(d, gg), k, plab))
+        dmin = min(res)[0] if res else float("inf")
+        # a holder continues upstream's plate (its pad-side face lies in the plate body's plane), and lite-33's sweep
+        # never checks the plates (they are the dock): where the plate itself is already closer than CLEAR at the same
+        # pose, the holder passes when it is no closer than the plate (lite-87's Crossbow lever: 0.94 mm to the plate
+        # at the park poses). Fasteners get no such allowance.
+        near, excused = [], []
+        for i, (d, k, plab) in enumerate(res):
+            if d >= l86.CLEAR: continue
+            if plab.startswith("holder slot "):
+                pl_sh = pr.shapes[found[int(plab.split()[-1])][0].Name]
+                dp = pl_sh.distToShape(tasks[i][1])[0]
+                if d >= dp - 0.01: excused.append((round(d, 2), round(dp, 2), k)); continue
+            near.append((round(d, 2), k, plab[:24]))
+        near.sort()
+        if excused: p.log(f"slot {s['n']}: {len(excused)} pose pairs under {l86.CLEAR} mm where upstream's plate is as close (holder, plate): {sorted(excused)[:3]}")
+        sweep_plate = sweep.setdefault("plate_as_close", {}); sweep_plate[s["n"]] = sorted(excused)[:1]
+        sweep[s["n"]] = round(dmin, 2) if res else None
+        p.log(f"slot {s['n']}: nearest {sorted((round(d, 2), k, plab[:24]) for d, k, plab in res)[:3]}")
+        p.check(not near, f"slot {s['n']} ({s['k']}) carried head, {len(poses)} dock poses ({len(tasks)} pairs): min {dmin:.2f} mm {near[:3]}")
+    if p.errs: return p.finish([])
+    # ---- write: each plate object takes its one piece and label, the bracket goes, a fixings group per dock
+    import lite78_front17 as l78, linkgeo
+    for n, (pl, br) in found.items():
+        d = parts[n]
+        pl.Shape = l78.to_local(pl, d["shape"]); pl.Label = LABEL.format(n=n, k=DOCKS[n][1])
+        dock = obj(DOCKS[n][0])
+        doc.removeObject(br.Name)
+        fg = doc.addObject("App::Part", "DockFixings"); fg.Label = FIX_GROUP.format(n=n); dock.addObject(fg)
+        for lb, s_, colr in d["fx"]:
+            o = doc.addObject("Part::Feature", "DockFix"); fg.addObject(o)
+            par = o.getGlobalPlacement().multiply(o.Placement.inverse())
+            t = s_.copy(); t.Placement = par.inverse().multiply(t.Placement); o.Placement = FreeCAD.Placement(); o.Shape = t
+            o.Label = lb
+            if FreeCAD.GuiUp: o.ViewObject.ShapeColor = colr
+    doc.recompute(); pr.refresh()
+    for n, d in parts.items():
+        o = obj(LABEL.format(n=n, k=DOCKS[n][1]))
+        gsh = linkgeo.gshape(o)
+        dd = abs(gsh.Volume - d["shape"].Volume) + (gsh.BoundBox.Center - d["shape"].BoundBox.Center).Length
+        p.check(dd < 1e-3, f"slot {n}: the one piece written in place ({dd:.5f})")
+    n_after = len(pr.leaves)
+    nfx = sum(len(d["fx"]) for d in parts.values())
+    p.check(n_after == n_before - len(found) + nfx, f"solids: {n_before} - {len(found)} brackets + {nfx} fasteners = {n_after}")
+    p.dump({"one_piece": {n: dict(volume_cm3=d["vol"], up=list(d["up"]), bores=d["bores"], near=d["near"]) for n, d in parts.items()},
+            "fasteners": [lb for d in parts.values() for lb, _, _ in d["fx"]], "sweep_min_mm": sweep, "teardrop": TD,
+            "cast": "not applied: owner's call (PR)", "src": os.path.basename(SRC)})
+    p.check(len(DOCKS) == 3 or _PV, f"all three single docks built, or a preview ({sorted(DOCKS)})")
+    return p.finish([(doc, DST)])
+
+
+litelib.Pass("lite88_single_docks").run(main)

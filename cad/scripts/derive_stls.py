@@ -47,6 +47,15 @@ FLAT = [
      ("Dock pair hanger slots 3+4 (tongue between the keyslot plates, to bar)", "Dock slot 3 (R)"), (0, 1, 0)),
     (87, f"{KEYPLATES}/Dock Asembly pair slot 3 (R).stl",
      ("Dock Asembly, pair slot 3 (R) (MadMax remix, GPL-3.0)", "Dock slot 3 (R)")),
+    # lite-88 (vt350#330): the single docks at slots 1, 2 and 5 as one piece each, keyslot plate + holder (rev F, with
+    # the leg behind the bar; notes/reference/dock-single-concept.html), printed on the plate's outer face, pads up as
+    # upstream prints the plate. They replace lite-86's side brackets and these slots' standoff-pad plates.
+    (88, f"{KEYPLATES}/Dock Asembly one piece slot 1 (L).stl",
+     ("Dock Asembly, one piece with holder, slot 1 (L) (MadMax remix, GPL-3.0)", "Left Dock"), (1, 0, 0)),
+    (88, f"{KEYPLATES}/Dock Asembly one piece slot 2 (L).stl",
+     ("Dock Asembly, one piece with holder, slot 2 (L) (MadMax remix, GPL-3.0)", "Dock slot 2 (L)"), (1, 0, 0)),
+    (88, f"{KEYPLATES}/Dock Asembly one piece slot 5 (R).stl",
+     ("Dock Asembly, one piece with holder, slot 5 (R) (MadMax remix, GPL-3.0)", "Right Dock"), (-1, 0, 0)),
 ]
 ONLY = os.environ.get("VT350_ONLY")          # write only the jobs whose output name contains this
 # (old model, new model, output, upstream STL, old label + group, new label + group, which solid: "low" = lowest Z)
