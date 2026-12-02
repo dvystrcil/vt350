@@ -136,14 +136,16 @@ def von_mises(sxx, syy, szz, sxy, sxz, syz):
 
 def read_dat(text):
     """ccx .dat of a deck() -> one dict per step, in order: {"u": {node: (ux, uy, uz)}, "vm": {elem: peak von Mises
-    over its integration points}, "energy": {elem: strain energy, N mm}}"""
+    over its integration points}, "sn": {elem: (sxx, syy, szz), each the largest (most tensile) over its integration
+    points}, "energy": {elem: strain energy, N mm}}. "sn" is for a printed part: the normal stress across its layers
+    (szz for a part printed with +Z up) is what pulls layers apart."""
     steps, cur, mode = [], None, None
     for line in text.splitlines():
         s = line.strip()
         if not s:
             continue
         if s.startswith("displacements"):
-            cur = {"u": {}, "vm": {}, "energy": {}}; steps.append(cur); mode = "u"; continue
+            cur = {"u": {}, "vm": {}, "sn": {}, "energy": {}}; steps.append(cur); mode = "u"; continue
         if s.startswith("stresses"):
             mode = "s"; continue
         if s.startswith("energy") or "internal energy" in s:
@@ -153,9 +155,12 @@ def read_dat(text):
             if mode == "u" and len(f) == 4:
                 cur["u"][int(f[0])] = (float(f[1]), float(f[2]), float(f[3]))
             elif mode == "s" and len(f) == 8:
-                e, vm = int(f[0]), von_mises(*(float(x) for x in f[2:]))
+                e, sv = int(f[0]), [float(x) for x in f[2:]]
+                vm = von_mises(*sv)
                 if vm > cur["vm"].get(e, -1.0):
                     cur["vm"][e] = vm
+                old = cur["sn"].get(e)
+                cur["sn"][e] = tuple(sv[:3]) if old is None else tuple(max(a, b) for a, b in zip(old, sv[:3]))
             elif mode == "e" and len(f) == 2:
                 cur["energy"][int(f[0])] = float(f[1])
             else:
