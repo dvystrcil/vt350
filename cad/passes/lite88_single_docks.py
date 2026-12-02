@@ -9,8 +9,9 @@
 #    ("Dock bracket slot N ...") goes. The plate's 8 M3 heat-set holes are filled: no M3 screws or inserts.
 #  - Per dock 2 x M5x10 SHCS (ISO 4762), heads flush in D9.5 x 5.2 counterbores, into drop-in T-nuts: one through the
 #    front plate into the bar's front slot, one down through the cap into its top slot (as lite-87's pair hanger).
-#  - The M5 bores and counterbores lie flat in print: #364's slight teardrop (print-profile.json "teardrop": flanks
-#    50 deg, 0.2 cap; platform/freecad/teardrop.py) instead of rev F's full 45 deg point.
+#  - The M5 bores and counterbores lie flat in print: #364's shallow point (print-profile.json "teardrop": straight
+#    flanks tangent to the circle, a sharp tip 0.2 above it, no flat; platform/freecad/teardrop.py, #369) instead of
+#    rev F's full 45 deg point.
 #  - NOT here yet: lite-86's cast treatment. Tried on the one piece (2026-12-01 night) it also reworked upstream's
 #    keyslot-plate edges, left 20 sharp edges and failed 47 top chamfers; how the plate part should be treated is the
 #    owner's call (PR). The outline radii from the owner's markups are in the shape.
