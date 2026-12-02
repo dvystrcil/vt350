@@ -797,3 +797,17 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   the mesh refines (45, then 280 MPa at a sharp corner): report a percentile, not the max.
 - Check the solver on a textbook beam first: a 100 × 10 × 10 cantilever, C3D10, tip deflection 0.995 vs 1.008 mm
   (`platform/fem/test_solid.py` builds its own tet mesh, so it needs no gmsh).
+
+## A pass can run a study script on its own open model (2026-12-02, lite-88)
+- `FreeCAD.openDocument(path)` on a file that's already open returns **the same document** (checked on lite-87:
+  `a is b`, one document listed). So lite-88 runs `onepiece_fc.py` (which opens `VT350_MODEL` itself, through
+  `sections_fc`) with `runpy.run_path` inside the pass, on the pass's own model, once per slot, and the pass and the
+  drawing build the part from the same code. Build every part before the pass changes the model.
+
+## removeSplitter can make a valid solid invalid (2026-12-02, lite-88)
+- Slot 5's one piece (upstream's right-hand keyslot plate, a different part from the left, not its mirror): every fuse
+  and cut was valid, then `removeSplitter()` returned an invalid solid. Check `isValid()` after it and keep the
+  unmerged shape when it fails (`onepiece_fc.py`). The cost: faces you wanted merged stay separate edges.
+- Even then, test the result by points, not only by booleans: on that part, `probe.common(part)` read 0 where
+  `part.cut(probe)` removed 112 mm³, and `isInside` showed a magnet pocket filled at its mouth (a cone face), which a
+  cylinder-only cut-back had missed. A wider cut-back over the pocket's cone made slot 1 worse, so the fix is still open.
