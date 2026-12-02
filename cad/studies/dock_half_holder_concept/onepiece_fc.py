@@ -237,7 +237,18 @@ for c in WHATIF["cuts"]:
 for c in WHATIF["adds"]:
     b_ = box(X(c[0]), X(c[1]), YF + c[2], YF + c[3], Z0 + c[4], Z0 + c[5]).common(PF)
     part = part.fuse(b_ if len(c) > 6 and c[6] else b_.common(PS))
-if WHATIF["cuts"] or WHATIF["adds"]: part = part.removeSplitter()
+# ONEPIECE_LEG='[u0, u1, y0, y1, z0, z1, R]': a leg behind the bar, its top-back edge (y1, z1) rounded R (#330)
+WHATIF["leg"] = json.loads(os.environ.get("ONEPIECE_LEG", "null"))
+if WHATIF["leg"]:
+    u0, u1, y0, y1, z0, z1, rr = WHATIF["leg"]
+    xa, xb = sorted((X(u0), X(u1)))
+    leg = box(xa, xb, YF + y0, YF + y1, Z0 + z0, Z0 + z1)
+    if rr:
+        corner = box(xa - 1, xb + 1, YF + y1 - rr, YF + y1 + 1, Z0 + z1 - rr, Z0 + z1 + 1)
+        corner = corner.cut(Part.makeCylinder(rr, xb - xa + 4, FreeCAD.Vector(xa - 2, YF + y1 - rr, Z0 + z1 - rr), FreeCAD.Vector(1, 0, 0)))
+        leg = leg.cut(corner)
+    part = part.fuse(leg)
+if WHATIF["cuts"] or WHATIF["adds"] or WHATIF["leg"]: part = part.removeSplitter()
 fil = [("outlines", "front + side", "ok"), ("lobe blends", R_LOBE, lobe_note)]
 slot_fill = round(sum(sl.common(part).Volume for sl in slots), 3)
 pbb = part.BoundBox
