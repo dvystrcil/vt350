@@ -111,12 +111,32 @@ def heads(sh):
     return out
 
 
-def cast(sh, up, nbrs, support=(), log=None):
+def cast(sh, up, nbrs, support=(), log=None, keep=None, protect=()):
     """The cast copy of model shape sh printed with `up` up; nbrs: neighbour shapes (model frame) for mating faces and
-    blend clearance; support: model-frame boxes whose downward faces may be supported. -> (new, info)"""
+    blend clearance; support: model-frame boxes whose downward faces may be supported. keep (lite-88): a shape sh will
+    contains and that stays as it is (upstream's keyslot plate in a one-piece dock): every edge lying on it is left
+    alone (the plate's own, and the holder's joints with it), and the plate's first layer is put back after the
+    taper, so only the holder is cast. protect: more shapes (model frame) whose faces' edges are left alone too
+    (lite-88: the keyslots, which the one piece cuts on through its holder, past upstream's plate). -> (new, info)"""
     log = log if log is not None else []
     P = to_print(up); Pi = P.inverse()
     s0 = rigid(sh, P); nb = [rigid(t, P) for t in nbrs]
+    kp = rigid(keep, P) if keep is not None else None
+    if kp is not None: nb.append(kp)
+
+    kshell = Part.Compound(kp.Faces + [f for s_ in protect for f in rigid(s_, P).Faces]) if kp is not None else None
+    onk_seen = {}
+    def onk(e):
+        """the edge lies on the keep shape: at least 2 of 5 points along it within 1e-3 of keep's faces (a distance, not
+        isInside: on upstream's B-spline faces isInside at 1e-4 missed edges, lite-88 slot 1)"""
+        if kp is None: return False
+        a, b = e.FirstParameter, e.LastParameter
+        key = _mid(e) + (round(e.Length, 2),)
+        if key not in onk_seen:
+            # two of five points on it, not all: an edge partly on upstream's plate is the plate's own edge carried on
+            # into the holder (the keyslots, the lobes run up to the keel's pad plane), and stays as it is too
+            onk_seen[key] = sum(kshell.distToShape(Part.Vertex(e.valueAt(a + (b - a) * k / 4)))[0] < 1e-3 for k in range(5)) >= 2
+        return onk_seen[key]
     z0 = s0.BoundBox.ZMin
     mate = {i for i, f in enumerate(s0.Faces) if contact(f, nb) > TOUCH}
     bed = {i for i, f in enumerate(s0.Faces) if isinstance(f.Surface, pc.Part.Plane) and normal(f).z < -1 + 1e-6 and f.BoundBox.ZMax < z0 + E}
@@ -165,7 +185,7 @@ def cast(sh, up, nbrs, support=(), log=None):
     for e in cur.Edges:
         if not isline(e): continue
         inf = pc._edge_info(cur, e)
-        if inf is None or inf[4] or inf[5] < 30: continue
+        if inf is None or inf[4] or inf[5] < 30 or onk(e): continue
         f1, f2 = inf[0], inf[1]
         t1, t2 = tag[fidx(cur, f1)], tag[fidx(cur, f2)]
         if t1 != "free" or t2 != "free": continue
@@ -179,19 +199,20 @@ def cast(sh, up, nbrs, support=(), log=None):
                 t = cur.makeFillet(r, [e])
                 add = t.cut(cur)
                 hit = sum(add.common(n).Volume for n in nb if add.BoundBox.intersect(n.BoundBox)) if add.Solids else 0.0
-                if t.isValid() and len(t.Solids) == 1 and hit < 1e-3: ok.append((e, r))
+                if good(t) and hit < 1e-3: ok.append((e, r))
                 else: info["dropped"].append(("blend", _mid(e), f"hits a neighbour {hit:.3f}" if hit >= 1e-3 else "invalid"))
             except Exception as ex: info["dropped"].append(("blend", _mid(e), str(ex)[:40]))
         if ok:
             cur = fillet_each(cur, ok, info, "blend")
             log.append(f"  inside blends: {len(ok)} of {len(inside)}")
+    if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 2: {cur.isValid()}")
     # ---- 2. outside rounds
     tag = classify(cur, mate, bed, down, s0)
     rounds = []
     for e in cur.Edges:
         if not isline(e): continue
         inf = pc._edge_info(cur, e)
-        if inf is None or not inf[4] or inf[5] < 30: continue
+        if inf is None or not inf[4] or inf[5] < 30 or onk(e): continue
         f1, f2 = inf[0], inf[1]
         t1, t2 = tag[fidx(cur, f1)], tag[fidx(cur, f2)]
         if "bore" in (t1, t2) or "round" in (t1, t2): continue
@@ -202,13 +223,14 @@ def cast(sh, up, nbrs, support=(), log=None):
     if rounds:
         cur = fillet_each(cur, rounds, info, "round")
         log.append(f"  outside rounds: {len(rounds)} (R {min(r for _, r in rounds):.2f}..{max(r for _, r in rounds):.2f})")
+    if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 3: {cur.isValid()}")
     # ---- 3. mating / downward edge breaks: MATE chamfer on the edges still sharp
     tag = classify(cur, mate, bed, down, s0)
     ch = []
     for e in cur.Edges:
         if not isline(e): continue
         inf = pc._edge_info(cur, e)
-        if inf is None or not inf[4] or inf[5] < 30: continue
+        if inf is None or not inf[4] or inf[5] < 30 or onk(e): continue
         t1, t2 = tag[fidx(cur, inf[0])], tag[fidx(cur, inf[1])]
         if "bore" in (t1, t2) or "bed" in (t1, t2): continue
         if min(width_at(inf[0], e), width_at(inf[1], e)) < 2 * MATE + 0.2: info["dropped"].append(("chamfer", _mid(e), "narrow")); continue
@@ -216,19 +238,25 @@ def cast(sh, up, nbrs, support=(), log=None):
     if ch:
         n0 = len(ch); cur = chamfer_each(cur, ch, MATE, info)
         log.append(f"  edge breaks {MATE}: {n0}")
+    if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 4: {cur.isValid()}")
     # ---- 4. the first layer: a taper band
-    cur, ok = taper(cur, z0, MATE)
+    if os.environ.get("CAST_DUMP"):          # debugging: the shape and keep the taper gets (print frame)
+        cur.exportBrep(os.environ["CAST_DUMP"] + "/pre_taper.brep")
+        if kp is not None: kp.exportBrep(os.environ["CAST_DUMP"] + "/keep.brep")
+    cur, ok = taper(cur, z0, MATE, keep=kp)
     if not ok: info["failed"].append(("taper", "", ""))
+    if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 5: {cur.isValid()}")
     # ---- 5. top chamfers on edges still sharp
-    cur2, ci = pc.chamfer(cur, V(0, 0, 1), bottom=MATE, top=1.0, step=0.2, leave=lambda e: e.BoundBox.ZMin < z0 + MATE + 1e-3)
-    if cur2.isValid() and len(cur2.Solids) == 1: cur = cur2
+    cur2, ci = pc.chamfer(cur, V(0, 0, 1), bottom=MATE, top=1.0, step=0.2, leave=lambda e: e.BoundBox.ZMin < z0 + MATE + 1e-3 or onk(e))
+    if good(cur2): cur = cur2
     log.append(f"  top chamfers: {ci['top']} (reduced {len(ci['reduced'])}, skipped {len(ci['skipped'])}, failed {len(ci.get('failed', []))})")
+    if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 6: {cur.isValid()}")
     # ---- 6. any outside edge still sharp (a narrow face's, one OCC refused above): the smallest break that takes
     left = []
     for e in cur.Edges:
         if not isline(e) or e.Length < 0.5: continue
         inf = pc._edge_info(cur, e)
-        if inf is None or not inf[4] or inf[5] <= 60.0 or pc.is_bore(inf[0]) or pc.is_bore(inf[1]): continue
+        if inf is None or not inf[4] or inf[5] <= 60.0 or pc.is_bore(inf[0]) or pc.is_bore(inf[1]) or onk(e): continue
         left.append(e)
     for e in left:
         x = _find(cur, e)
@@ -236,11 +264,16 @@ def cast(sh, up, nbrs, support=(), log=None):
         for how, dd in (("chamfer", 0.3), ("fillet", 0.3), ("chamfer", 0.2), ("fillet", 0.2)):
             try:
                 o = cur.makeChamfer(dd, [x]) if how == "chamfer" else cur.makeFillet(dd, [x])
-                if o.isValid() and len(o.Solids) == 1 and _find(o, e) is None:
+                if good(o) and _find(o, e) is None:
                     cur = o; info.setdefault("breaks", []).append((_mid(e), how, dd)); break
             except Exception: pass
     if left: log.append(f"  last edge breaks: {len(left)} {info.get('breaks', [])[-len(left):]}")
+    if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 7: {cur.isValid()}")
     out = rigid(cur, Pi)
+    if not out.isValid() and cur.isValid():
+        # the move back can break a valid solid's fillet edges (LESSONS.md: transformShape copy=True and offset
+        # curves); fix() repairs it (lite-88's one piece, 2026-12-02)
+        out.fix(1e-7, 1e-7, 1e-7); info["refixed"] = out.isValid()
     return out, info
 
 
@@ -271,7 +304,7 @@ def fillet_each(cur, items, info, kind):
         o = f.Shape.copy()
     finally:
         FreeCAD.closeDocument(doc.Name)
-    if not o.isNull() and o.isValid() and len(o.Solids) == 1 and all(_find(o, e) is None for e, _ in items):
+    if good(o) and all(_find(o, e) is None for e, _ in items):
         return o
     for e, r in sorted(items, key=lambda t: -t[0].Length):
         x = _find(cur, e)
@@ -279,7 +312,7 @@ def fillet_each(cur, items, info, kind):
         for rr in (r, r / 2):
             try:
                 o = cur.makeFillet(rr, [x])
-                if o.isValid() and len(o.Solids) == 1: cur = o; break
+                if good(o): cur = o; break
             except Exception: pass
         else: info["failed"].append((kind, _mid(e), r))
     return cur
@@ -288,7 +321,7 @@ def fillet_each(cur, items, info, kind):
 def chamfer_each(cur, edges, d, info):
     try:
         o = cur.makeChamfer(d, edges)
-        if o.isValid() and len(o.Solids) == 1: return o
+        if good(o): return o
     except Exception: pass
     for e in sorted(edges, key=lambda e: -e.Length):
         x = _find(cur, e)
@@ -297,7 +330,7 @@ def chamfer_each(cur, edges, d, info):
         for how, dd in (("chamfer", d), ("chamfer", 0.3), ("fillet", d), ("fillet", 0.3)):   # an edge break, whichever takes
             try:
                 o = cur.makeChamfer(dd, [x]) if how == "chamfer" else cur.makeFillet(dd, [x])
-                if o.isValid() and len(o.Solids) == 1 and _find(o, e) is None:
+                if good(o) and _find(o, e) is None:
                     cur = o; done = True
                     if (how, dd) != ("chamfer", d): info.setdefault("breaks", []).append((_mid(e), how, dd))
                     break
@@ -306,13 +339,14 @@ def chamfer_each(cur, edges, d, info):
     return cur
 
 
-def taper(sh, z0, c):
+def taper(sh, z0, c, keep=None):
     """lite-78's first-layer taper, for any number of bed faces: the bottom c cut off and each bed face, extruded c
     down from z0 + c with a 45 degree inward draft, fused back. Only the face's OUTER wire is drafted: a tapered
     Part::Extrusion drafts the holes too and closes each bore by c at the bed (an M5 clearance hole D5.5 -> D4.5 in the
     first layer; found by lite-87's screw check, 2026-11-30); the holes are cut straight through the band."""
     feet = [f for f in sh.Faces if isinstance(f.Surface, Part.Plane) and f.BoundBox.ZMax < z0 + 1e-6]
     if not feet: return sh, False
+    slab = None
     try: doc = FreeCAD.newDocument("lite86_taper", hidden=True)
     except TypeError: doc = FreeCAD.newDocument("lite86_taper")
     bands = []
@@ -333,8 +367,15 @@ def taper(sh, z0, c):
         FreeCAD.closeDocument(doc.Name)
     bb = sh.BoundBox
     top = sh.cut(Part.makeBox(bb.XLength + 20, bb.YLength + 20, c, V(bb.XMin - 10, bb.YMin - 10, z0)))
+    if keep is not None:
+        # lite-88: sh contains keep (upstream's keyslot plate, kept as it is): keep's own first layer goes back in, so
+        # its bed edges stay as upstream draws them and only the rest of sh is tapered (keep against a box only: a
+        # boolean between sh and keep, its near-copy, is unreliable, LESSONS.md)
+        ks = keep.common(Part.makeBox(bb.XLength + 20, bb.YLength + 20, c + 1e-3, V(bb.XMin - 10, bb.YMin - 10, z0)))
     t = top.fuse(bands).removeSplitter()
-    ok = all(b.isValid() and len(b.Solids) == 1 for b in bands) and t.isValid() and len(t.Solids) == 1
+    if keep is not None:      # after the bands: all in one fuse came back a null shape (lite-88 slot 1, 2026-12-02)
+        t = t.fuse(ks).removeSplitter()
+    ok = all(b.isValid() and (len(b.Solids) == 1 or keep is not None) for b in bands) and t.isValid() and len(t.Solids) == 1
     return (t, True) if ok else (sh, False)
 
 
@@ -350,6 +391,15 @@ NEAR = 6.0                  # mm: neighbours this close are mating candidates an
 STUB = 1.05                # mm: a sharp stub this short, where three edge breaks meet, is let through (logged)
 CONTACT_TOL = 0.05         # mm3: a face lying on a face reads as a sliver of overlap (LESSONS.md, lite-85)
 GROW_MAX = 60.0             # mm3 a part may gain (its inside blends); anything else would be a bug
+TOL_MAX = 0.05             # mm: a fillet/chamfer result looser than this is refused like an invalid one (lite-88's end
+                           # brackets: one 0.5 edge break came back valid with a 1.96 mm tolerance, and the part's
+                           # BoundBox 7 times its size; so did lite-86's three side brackets). Upstream's keyslot plates
+                           # carry 0.0103 of their own, hence not 0.01
+
+
+def good(o):
+    """one valid solid, its tolerances tight"""
+    return (not o.isNull()) and o.isValid() and len(o.Solids) == 1 and o.getTolerance(1) <= TOL_MAX
 
 
 def tree(o):

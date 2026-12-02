@@ -811,3 +811,25 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - Even then, test the result by points, not only by booleans: on that part, `probe.common(part)` read 0 where
   `part.cut(probe)` removed 112 mm³, and `isInside` showed a magnet pocket filled at its mouth (a cone face), which a
   cylinder-only cut-back had missed. A wider cut-back over the pocket's cone made slot 1 worse, so the fix is still open.
+
+## A fillet or chamfer can come back valid with a 2 mm tolerance (2026-12-02, lite-88)
+- lite-86's 0.5 edge breaks (`makeChamfer`) returned solids that pass `isValid()` but carry a **1.96 mm** tolerance on
+  some edge. Their `BoundBox` grows with it: lite-86's three side brackets read 22.5 × 49.5 × 41.5 for a 20 × 40.3 ×
+  41 part (`optimalBoundingBox()` gives the true size), and a drawing framed on `BoundBox` put every view and
+  dimension off. Booleans and meshes on such a shape aren't to be trusted.
+- So accept a fillet/chamfer result only if `getTolerance(1)` is small too (`lite86_dock_cast.good()`, 0.05 mm;
+  upstream's keyslot plates carry 0.0103 of their own), and fall back as for an invalid one. With that, lite-88's end
+  brackets come out at 0.0001.
+- Check a model's own parts with `shape.getTolerance(1)` and `BoundBox` against `optimalBoundingBox()`.
+
+## removeSplitter can loosen a vertex by 10 mm, in the original shape too (2026-12-02, lite-88 slot 5)
+- On slot 5's one piece (upstream's right-hand keyslot plate, whose pad face is a flat B-spline), `removeSplitter()`
+  returned a solid that passes `isValid()` with one vertex at a **6.1 mm** tolerance (9.85 after the next cuts). The
+  part looked fine and had the right volume, but `isInside(p, tol, True)` counts every point within 9.85 mm of that
+  vertex's faces as inside, so the empty magnet bore read as filled, and booleans against the plate gave nonsense
+  (-490 mm3, the whole plate "missing" at slot 1). I first reported it as the blend filling the pocket: it wasn't.
+- **The merge loosens the shape it was called on as well**: OCC shares sub-shapes between a shape and its results, so
+  refusing the merged result still left the original at 6.1 mm. Merge a deep copy: `sh.copy(True).removeSplitter()`,
+  and keep it only if valid and `getTolerance(1)` is small (`onepiece_fc.merged()`, 0.05 mm).
+- Find the step: print `getTolerance(1)` (and `getTolerance(1, Part.Vertex)`) after each step; check a suspicious
+  "inside" with the common of a 0.2 mm box, not `isInside`.
