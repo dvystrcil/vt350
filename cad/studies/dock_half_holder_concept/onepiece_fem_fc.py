@@ -16,6 +16,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() el
 sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/fem"))
 os.environ["ONEPIECE_AS_LIB"] = "1"
+for _a, _b in (("FEM_CUTS", "ONEPIECE_CUTS"), ("FEM_ADDS", "ONEPIECE_ADDS")):     # the study's older names
+    if os.environ.get(_a): os.environ[_b] = os.environ[_a]
 import FreeCAD, Part, MeshPart
 import onepiece_fc as op
 import solid
@@ -99,21 +101,7 @@ log("reference bracket:", ref_note)
 screwed = old.fuse(op.plate_f).removeSplitter()
 log(f"screwed (bracket + plate, holes filled) fused: solids", len(screwed.Solids), "volume", round(screwed.Volume, 1),
     "(bracket", round(old.Volume, 1), "+ plate", round(op.plate.Volume, 1), ")")
-# FEM_CUTS='[[u0, u1, y0, y1, z0, z1], ...]': boxes in the part's frame (u from the outer face, y' back from the front
-# face, z' up from the plate's foot) taken out of the one piece: a quick look at what a pocket would cost in stiffness
-# before anyone draws it properly
-onepiece = op.part
-for c in json.loads(os.environ.get("FEM_CUTS", "[]")):
-    u0, u1, y0, y1, z0, z1 = c
-    onepiece = onepiece.cut(hh.box(op.X(u0), op.X(u1), op.YF + y0, op.YF + y1, op.Z0 + z0, op.Z0 + z1))
-# FEM_ADDS: boxes the same way, fused on: a quick look at what a rib would buy. Each is clipped to the part's two
-# outlines (op.PF, op.PS: the front and side views), so a box never pokes past the part's silhouette
-# (a 7th value of 1 skips the side outline: for material past it, such as a leg behind the bar)
-for c in json.loads(os.environ.get("FEM_ADDS", "[]")):
-    u0, u1, y0, y1, z0, z1 = c[:6]
-    b_ = hh.box(op.X(u0), op.X(u1), op.YF + y0, op.YF + y1, op.Z0 + z0, op.Z0 + z1).common(op.PF)
-    onepiece = onepiece.fuse(b_ if len(c) > 6 and c[6] else b_.common(op.PS))
-onepiece = onepiece.removeSplitter()
+onepiece = op.part              # with ONEPIECE_PARAMS / ONEPIECE_CUTS / ONEPIECE_ADDS applied (onepiece_fc.py)
 VARIANTS = {"screwed": screwed, "onepiece": onepiece}
 ZONES = {   # where the strain energy is: by the element's centroid, in the part's own frame (u from the outer face,
             # y' back from the front face, z' up from the foot)
@@ -173,7 +161,7 @@ def mesh(name, sh):
 
 
 MESHED = {}
-R = {"reference_bracket_from": REF_FROM, "reference_bracket_note": ref_note, "params": json.loads(os.environ.get("ONEPIECE_PARAMS", "{}")), "cuts": json.loads(os.environ.get("FEM_CUTS", "[]")), "adds": json.loads(os.environ.get("FEM_ADDS", "[]")), "slot": op.SLOT, "clmax": CLMAX, "load_N": F, "material": MAT, "hook_r": HOOK_R, "hooks_yz": hooks, "variants": {}}
+R = {"reference_bracket_from": REF_FROM, "reference_bracket_note": ref_note, "params": json.loads(os.environ.get("ONEPIECE_PARAMS", "{}")), "whatif": op.WHATIF, "slot": op.SLOT, "clmax": CLMAX, "load_N": F, "material": MAT, "hook_r": HOOK_R, "hooks_yz": hooks, "variants": {}}
 CASES = [("down (Z-)", (0, 0, -F)), ("X, off the magnets toward the head (along the bar)", (s * F, 0, 0)), ("Y-, toward the printer's front", (0, -F, 0))]
 def solve(name):
     sh = VARIANTS[name]

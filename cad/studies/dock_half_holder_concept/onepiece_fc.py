@@ -226,6 +226,18 @@ part = part.cut(teardrop(V(xm, YF - 1, zs), V(0, 1, 0), hh.M5_CL, hh.FRONT_T + 2
 zt = B.ZMax + hh.CAP_T
 part = part.cut(teardrop(V(xm, ys, B.ZMax - 1), V(0, 0, 1), hh.M5_CL, hh.CAP_T + 2)).cut(teardrop(V(xm, ys, zt - hh.CB5_D), V(0, 0, 1), hh.CB5_R, hh.CB5_D + 1))
 part = part.removeSplitter()
+# what-ifs for the FEM study and its sheets, without drawing them properly yet (onepiece_fem_fc.py, #330):
+# ONEPIECE_CUTS='[[u0, u1, y0, y1, z0, z1], ...]' takes boxes out, in the part's frame (u from the outer face, y' back
+# from the front face, z' up from the plate's foot); ONEPIECE_ADDS fuses boxes on, clipped to the front and side
+# outlines (PF, PS) so none pokes past the silhouette, unless a 7th value is 1 (material past the side outline, such as
+# a leg behind the bar)
+WHATIF = {"cuts": json.loads(os.environ.get("ONEPIECE_CUTS", "[]")), "adds": json.loads(os.environ.get("ONEPIECE_ADDS", "[]"))}
+for c in WHATIF["cuts"]:
+    part = part.cut(box(X(c[0]), X(c[1]), YF + c[2], YF + c[3], Z0 + c[4], Z0 + c[5]))
+for c in WHATIF["adds"]:
+    b_ = box(X(c[0]), X(c[1]), YF + c[2], YF + c[3], Z0 + c[4], Z0 + c[5]).common(PF)
+    part = part.fuse(b_ if len(c) > 6 and c[6] else b_.common(PS))
+if WHATIF["cuts"] or WHATIF["adds"]: part = part.removeSplitter()
 fil = [("outlines", "front + side", "ok"), ("lobe blends", R_LOBE, lobe_note)]
 slot_fill = round(sum(sl.common(part).Volume for sl in slots), 3)
 pbb = part.BoundBox
@@ -269,7 +281,7 @@ if not os.environ.get("ONEPIECE_AS_LIB"):
         if c is None or c.isNull(): return []
         return [[(round(p.x, 3), round(p.y, 3)) for p in e.discretize(Deflection=0.02)] for e in c.Edges]
     P = frame(part)
-    O = {"slot": SLOT, "checks": checks, "volumes": vols, "near": near[:10], "W": W,
+    O = {"slot": SLOT, "whatif": WHATIF, "params": _over, "checks": checks, "volumes": vols, "near": near[:10], "W": W,
          "size": [round(P.BoundBox.XLength, 2), round(P.BoundBox.YLength, 2), round(P.BoundBox.ZLength, 2)], "volume": round(P.Volume, 1),
          "levels": {"web_top": round(WEB_TOP - FOOT, 2), "bar_z0": round(B.ZMin - Zf, 2), "bar_z1": round(B.ZMax - Zf, 2),
                     "r": {"cap": R_CAP, "step": R_STEP, "foot": R_FOOT, "blend": R_BLEND, "back_top": R_BACK_TOP, "back_foot": R_BACK_FOOT},
