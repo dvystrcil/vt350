@@ -1,0 +1,134 @@
+# Tests for teardrop.py (vt350#364, owner 2026-12-01: a slight teardrop on every bore whose apex or roof prints as a
+# bridge). Needs FreeCAD:
+#
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   $APP freecadcmd $PWD/platform/freecad/test_teardrop_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
+#
+# Not in CI (no FreeCAD there).
+import math, os, sys, traceback, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else \
+    os.path.join(os.environ.get("VT350_REPO", "/home/dan/Code/vt350"), "platform/freecad")
+sys.path.insert(0, HERE)
+import FreeCAD, Part
+import teardrop as td
+
+V = FreeCAD.Vector
+UP = V(0, 0, 1)
+P = dict(flank_deg=50.0, cap=0.2, overhang_deg=45.0)     # a printer's profile (the VT350's today)
+
+
+def block():
+    return Part.makeBox(30, 20, 20, V(-15, -10, 0))
+
+
+def solid_at(sh, p, r=0.02):
+    """True when a small ball at p lies inside sh"""
+    return Part.makeSphere(r, p).common(sh).Volume > 1e-9
+
+
+class Teardrop(unittest.TestCase):
+    def test_flat_bore(self):
+        """a bore along X: a point toward UP, its cap 0.2 above the circle; the bottom half untouched"""
+        r = 2.75
+        b = block().cut(Part.makeCylinder(r, 40, V(-20, 0, 10), V(1, 0, 0)))
+        new, rep = td.teardrop(b, UP, **P)
+        self.assertTrue(new.isValid())
+        self.assertEqual([x["kind"] for x in rep], ["flat"])
+        self.assertEqual(rep[0]["action"], "teardrop")
+        self.assertFalse(solid_at(new, V(0, 0, 10 + r + 0.1)))           # under the cap: cut
+        self.assertTrue(solid_at(new, V(0, 0, 10 + r + 0.3)))            # above the cap: solid
+        self.assertTrue(solid_at(new, V(0, 0, 10 - r - 0.1)))            # below the circle: solid
+        # the flanks: 50 deg from horizontal, tangent to the circle 40 deg above horizontal, up to the cap. Halfway up a
+        # flank (outside the circle), just inside it is cut and just outside is solid
+        th = math.radians(50.0); a = math.radians(40.0)
+        p = (r * math.cos(a), r * math.sin(a)); hc = r + 0.2; w = p[0] - (hc - p[1]) / math.tan(th)
+        m = V(0, (p[0] + w) / 2, 10 + (p[1] + hc) / 2); n = V(0, -math.sin(th), -math.cos(th))    # n: into the point
+        self.assertGreater((m - V(0, 0, 10)).Length, r + 0.05)
+        self.assertFalse(solid_at(new, m + n * 0.06))
+        self.assertTrue(solid_at(new, m - n * 0.06))
+        self.assertLess(new.Volume, b.Volume)
+        self.assertAlmostEqual(new.BoundBox.XLength, 30, places=6)       # no change outside the part
+
+    def test_upright_through(self):
+        """a hole along UP, open both ends: walls only, untouched and listed"""
+        b = block().cut(Part.makeCylinder(2.75, 30, V(0, 0, -5), UP))
+        new, rep = td.teardrop(b, UP, **P)
+        self.assertEqual([(x["kind"], x["action"]) for x in rep], [("upright", "none")])
+        self.assertAlmostEqual(new.Volume, b.Volume, places=6)
+
+    def test_tilted(self):
+        """tilted 30 deg from UP: its wall overhangs at 60 deg, fine; tilted 60: 30 deg, so it gets a point"""
+        for tilt, want in ((30.0, "none"), (60.0, "teardrop")):
+            t = math.radians(tilt); a = V(math.sin(t), 0, math.cos(t))
+            b = block().cut(Part.makeCylinder(2.0, 60, V(0, 0, 10) - a * 30, a))
+            new, rep = td.teardrop(b, UP, **P)
+            self.assertEqual([(x["kind"], x["action"]) for x in rep], [("tilted", want)], tilt)
+            self.assertTrue(new.isValid())
+            if want == "none": self.assertAlmostEqual(new.Volume, b.Volume, places=6)
+            else: self.assertLess(new.Volume, b.Volume)
+
+    def test_blind_from_below(self):
+        """an upright hole from the bed ending in a roof: a cone over the roof, flanks at 50 deg"""
+        r = 3.0
+        b = block().cut(Part.makeCylinder(r, 8, V(0, 0, -1), UP))     # roof at Z 7
+        new, rep = td.teardrop(b, UP, **P)
+        self.assertEqual([(x["kind"], x["action"]) for x in rep], [("roof", "cone")])
+        h = r * math.tan(math.radians(50.0))
+        self.assertFalse(solid_at(new, V(0, 0, 7 + h - 0.2)))           # inside the cone, on its axis
+        self.assertTrue(solid_at(new, V(0, 0, 7 + h + 0.3)))            # past its tip (cap 0.2 off the point)
+        self.assertTrue(solid_at(new, V(r - 0.2, 0, 7.5)))              # outside the cone near the rim
+        self.assertTrue(new.isValid())
+
+    def test_counterbore_flat(self):
+        """a counterbored bore along Y: both diameters get a point, each over its own length"""
+        b = block().cut(Part.makeCylinder(2.75, 30, V(0, -15, 10), V(0, 1, 0)))
+        b = b.cut(Part.makeCylinder(4.75, 6, V(0, -11, 10), V(0, 1, 0))).removeSplitter()   # c'bore Y -10..-5
+        new, rep = td.teardrop(b, UP, **P)
+        self.assertEqual(sorted((x["kind"], round(x["r"], 2)) for x in rep), [("flat", 2.75), ("flat", 4.75)])
+        self.assertFalse(solid_at(new, V(0, -7, 10 + 4.75 + 0.1)))     # the counterbore's point
+        self.assertFalse(solid_at(new, V(0, 5, 10 + 2.75 + 0.1)))      # the bore's point
+        self.assertTrue(solid_at(new, V(0, 5, 10 + 4.75 + 0.1)))       # the counterbore's point stops at its floor
+        self.assertTrue(new.isValid())
+
+    def test_counterbore_from_below(self):
+        """an upright counterbore from the bed: its annular roof gets a cone down to the bore, the bore goes on through"""
+        b = block().cut(Part.makeCylinder(2.75, 30, V(0, 0, -5), UP)).cut(Part.makeCylinder(4.75, 6, V(0, 0, -1), UP))
+        new, rep = td.teardrop(b.removeSplitter(), UP, **P)
+        got = sorted((x["kind"], round(x["r"], 2), x["action"]) for x in rep)
+        self.assertEqual(got, [("roof", 4.75, "cone"), ("upright", 2.75, "none")])
+        self.assertFalse(solid_at(new, V(3.5, 0, 5.3)))                 # the cone over the annulus
+        self.assertTrue(new.isValid())
+
+    def test_excluded(self):
+        """a bore the designer names (a magnet pocket) is listed and left round"""
+        b = block().cut(Part.makeCylinder(2.75, 40, V(-20, 0, 10), V(1, 0, 0)))
+        new, rep = td.teardrop(b, UP, exclude=lambda c, axis, r: abs(r - 2.75) < 0.01, **P)
+        self.assertEqual([(x["kind"], x["action"]) for x in rep], [("flat", "excluded")])
+        self.assertAlmostEqual(new.Volume, b.Volume, places=6)
+
+    def test_missing(self):
+        """missing() names a flat bore left without its point, and nothing once teardrop() has run"""
+        b = block().cut(Part.makeCylinder(2.75, 40, V(-20, 0, 10), V(1, 0, 0)))
+        self.assertEqual(len(td.missing(b, UP, **P)), 1)
+        new, _ = td.teardrop(b, UP, **P)
+        self.assertEqual(td.missing(new, UP, **P), [])
+
+    def test_profile(self):
+        """the settings from a printer's print profile"""
+        import json, tempfile
+        f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+        json.dump({"teardrop": {"flank_deg": 50, "cap": 0.2, "overhang_deg": 45}}, f); f.close()
+        self.assertEqual(td.profile(f.name), dict(flank_deg=50.0, cap=0.2, overhang_deg=45.0))
+        os.unlink(f.name)
+
+
+if __name__ in ("__main__", "test_teardrop_fc"):
+    try:
+        r = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
+            unittest.defaultTestLoader.loadTestsFromTestCase(Teardrop))
+        print("OK" if r.wasSuccessful() else "FAILED")
+        code = 0 if r.wasSuccessful() else 1
+    except Exception:
+        traceback.print_exc(); code = 1
+    sys.stdout.flush(); os._exit(code)
