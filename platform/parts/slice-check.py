@@ -119,6 +119,27 @@ def parse_gcode(text):
                 speeds={k: _speed_stats(v) for k, v in feeds.items()})
 
 
+def is_bridge(t):
+    """an exposed bridge (Orca: Bridge; PrusaSlicer: Bridge infill), not one over infill (Internal Bridge)"""
+    return t in ("Bridge", "Bridge infill")
+
+
+def bridges(segs, to_stl):
+    """exposed bridges, by layer, in the STL's own coordinates: [(z, (x0, x1), (y0, y1), longest line mm)]. A bridge
+    is filament laid across air between two supports: the slicer prints it but warns of "unsupported regions"
+    without saying where (dancer wear rig, 2026-12-03: the middle chevrons' peaks)."""
+    by = {}
+    for t, x0, y0, x1, y1, z in segs:
+        if is_bridge(t): by.setdefault(round(z, 2), []).append((x0, y0, x1, y1))
+    out = []
+    for z, ls in sorted(by.items()):
+        P = [to_stl(l[0], l[1], z) for l in ls] + [to_stl(l[2], l[3], z) for l in ls]
+        out.append((round(P[0][2], 2), (round(min(p[0] for p in P), 1), round(max(p[0] for p in P), 1)),
+                    (round(min(p[1] for p in P), 1), round(max(p[1] for p in P), 1)),
+                    round(max(math.hypot(l[2] - l[0], l[3] - l[1]) for l in ls), 1)))
+    return out
+
+
 def hms(sec):
     """seconds -> '1h 2m 5s'"""
     sec = int(sec); h, r = divmod(sec, 3600); m, s_ = divmod(r, 60)     # truncated, as Orca prints it (9730.5 s = 2h 42m 10s)
@@ -150,6 +171,12 @@ def orca_warnings(res):
 
 def stl_bbox(path):
     """((min x, y, z), (max x, y, z)) of an STL, binary or ASCII"""
+    pts = stl_points(path)
+    return tuple(min(p[i] for p in pts) for i in range(3)), tuple(max(p[i] for p in pts) for i in range(3))
+
+
+def stl_points(path):
+    """an STL's triangle corners, binary or ASCII"""
     import struct
     data = open(path, "rb").read()
     pts = []
@@ -161,7 +188,31 @@ def stl_bbox(path):
     else:
         pts = [tuple(float(c) for c in m) for m in
                re.findall(rb"vertex\s+(\S+)\s+(\S+)\s+(\S+)", data)]
-    return tuple(min(p[i] for p in pts) for i in range(3)), tuple(max(p[i] for p in pts) for i in range(3))
+    return pts
+
+
+def to_stl_map(pts, segs):
+    """G-code (x, y, z) -> the STL's own (x, y, z), for a slicer that places the part itself. Orca's Arrange turns a
+    part 90 degrees on an i3 bed (the Neptune) to put its long side along Y: a swap of the XY spans shows it, and
+    the side it turned to is the one that puts the extrusions' mean (off the box centre for any part that isn't
+    symmetric) where the STL's points' mean is. -> (map, turned degrees)"""
+    lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
+    m = [s for s in segs if not is_support(s[0]) and s[0] not in ("Brim", "Skirt", "Prime tower", "Custom")]
+    xs = [c for s in m for c in (s[1], s[3])]; ys = [c for s in m for c in (s[2], s[4])]
+    gc = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2); sc_ = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
+    gw, gd, sw, sd = max(xs) - min(xs), max(ys) - min(ys), hi[0] - lo[0], hi[1] - lo[1]
+    turn = 0
+    if abs(sw - sd) > 2.0 and abs(gw - sd) < abs(gw - sw):
+        gm = (sum(xs) / len(xs) - gc[0], sum(ys) / len(ys) - gc[1])
+        sm = (sum(p[0] for p in pts) / len(pts) - sc_[0], sum(p[1] for p in pts) / len(pts) - sc_[1])
+        # +90: (x, y) -> (-y, x); -90: (x, y) -> (y, -x)
+        turn = 90 if (gm[0] + sm[1]) ** 2 + (gm[1] - sm[0]) ** 2 <= (gm[0] - sm[1]) ** 2 + (gm[1] + sm[0]) ** 2 else -90
+    def f(x, y, z):
+        u, v = x - gc[0], y - gc[1]
+        if turn == 90: u, v = v, -u
+        elif turn == -90: u, v = -v, u
+        return u + sc_[0], v + sc_[1], z + lo[2]
+    return f, turn
 
 
 def offset_from_gcode(lo, hi, segs):
@@ -316,6 +367,11 @@ def report_md(rows, profile, slicer="prusa"):
                    f"{f'{sl[1]:.1f} s @ Z {sl[0]:.2f}' if sl else '—'} |")
         out.append(f"| {r['part']} | {'yes' if r['support'] else 'no'} | {r['support_cm3']:.2f} | {r['time']} | "
                    f"{r['filament_cm3']:.2f} |{mid} {'; '.join(r['warnings']) or '—'} | {ko} | {r['png']} |")
+    for r in rows:
+        if r.get("bridges"):
+            out += ["", f"Exposed bridges in {r['part']} (STL coordinates; filament laid across air):", "",
+                    "| Z | X | Y | Longest line mm |", "|---|---|---|---|"]
+            out += [f"| {z} | {xr[0]}..{xr[1]} | {yr[0]}..{yr[1]} | {ln} |" for z, xr, yr, ln in r["bridges"]]
     if orca:
         for r in rows:
             out += ["", f"## {r['part']}", "", f"Per-layer time: `{r['layers_csv']}`. Speeds are the G-code's feed rates "
@@ -351,12 +407,13 @@ def check(stl, out, profile, boxes):
         f.write(svg(g["segments"], boxes, off, title=f"{os.path.basename(stl)}: support {g['support_mm'] * FIL_AREA / 1000:.2f} cm3"))
     png = name + ".png"
     if shutil.which("rsvg-convert"):          # fast; ImageMagick's own SVG renderer takes minutes on a 6 MB plot
-        subprocess.run(["rsvg-convert", "-o", os.path.join(out, png), os.path.join(out, name + ".svg")], check=True)
+        if subprocess.run(["rsvg-convert", "-o", os.path.join(out, png), os.path.join(out, name + ".svg")]).returncode:
+            png = name + ".svg"          # the plot of a big part (the 4.5 h wear rig) can fail to render: keep the SVG
     else: png = name + ".svg"
     warn = slicer_warnings(sl_out)
     if info.get("manifold") == "no": warn.append("mesh not manifold")
     return dict(part=os.path.basename(stl), support=g["support"], support_cm3=g["support_mm"] * FIL_AREA / 1000,
-                time=g["time"] or "?", filament_cm3=(g["filament_mm"] or 0) * FIL_AREA / 1000, warnings=warn,
+                bridges=bridges(g["segments"], lambda x, y, z: (x - off[0], y - off[1], z - off[2])), time=g["time"] or "?", filament_cm3=(g["filament_mm"] or 0) * FIL_AREA / 1000, warnings=warn,
                 keepout=hits, png=png)
 
 
@@ -391,8 +448,11 @@ def check_orca(stl, out, manifest_path, boxes):
     shutil.rmtree(od, ignore_errors=True)
     est = orca_estimates(json.load(open(os.path.join(out, name + ".statistics.json"))))
     g = parse_gcode(open(gcode, encoding="utf-8", errors="replace").read())
-    lo, hi = stl_bbox(stl)
+    pts = stl_points(stl)
+    lo, hi = tuple(min(p[i] for p in pts) for i in range(3)), tuple(max(p[i] for p in pts) for i in range(3))
     off = offset_from_gcode(lo, hi, g["segments"])
+    to_stl, turn = to_stl_map(pts, g["segments"])
+    if turn and boxes: raise RuntimeError(f"{stl}: Orca turned the part {turn} deg on the bed; keep-out boxes assume it doesn't")
     hits = keepout_hits(g["segments"], boxes, off)
     with open(os.path.join(out, name + ".layers.csv"), "w") as f:
         f.write("z_mm,time_s\n" + "".join(f"{z:.3f},{t:.3f}\n" for z, t in est["layer_times"]))
@@ -401,9 +461,11 @@ def check_orca(stl, out, manifest_path, boxes):
                     f"{est['time']}, {est['grams']:.1f} g (OrcaSlicer)"))
     png = name + ".png"
     if shutil.which("rsvg-convert"):
-        subprocess.run(["rsvg-convert", "-o", os.path.join(out, png), os.path.join(out, name + ".svg")], check=True)
+        if subprocess.run(["rsvg-convert", "-o", os.path.join(out, png), os.path.join(out, name + ".svg")]).returncode:
+            png = name + ".svg"          # the plot of a big part (the 4.5 h wear rig) can fail to render: keep the SVG
     else: png = name + ".svg"
     return dict(part=os.path.basename(stl), support=est["support_cm3"] > 0 or g["support"], support_cm3=est["support_cm3"],
+                bridges=bridges(g["segments"], to_stl), turned=turn,
                 time=est["time"], filament_cm3=est["filament_cm3"], grams=est["grams"], cost=est["cost"] or 0.0,
                 slowest_layer=est["slowest_layer"], features=est["features"], speeds=g["speeds"],
                 layers_csv=name + ".layers.csv", warnings=orca_warnings(res), keepout=hits, png=png)
@@ -417,6 +479,8 @@ def main():
     ap.add_argument("--slicer", choices=("orca", "prusa"), default="orca",
                     help="orca (default): the Neptune presets, real estimates; prusa: the pinned petg-0.4-0.2.ini")
     ap.add_argument("--orca", default=ORCA_MANIFEST, help="orca.json: the presets, vendors and support_check overrides")
+    ap.add_argument("--max-bridge", type=float, default=None, metavar="MM",
+                    help="fail if an exposed bridge has a line longer than MM (the slicer's 'unsupported regions', located)")
     ap.add_argument("--out", default=os.path.expanduser(
         "~/Documents/VT350/slice/" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")))
     a = ap.parse_args()
@@ -435,6 +499,11 @@ def main():
         print(f"{r['part']}: support {'yes' if r['support'] else 'no'} ({r['support_cm3']:.2f} cm3), {r['time']}, "
               f"{r['filament_cm3']:.2f} cm3{extra}; warnings {r['warnings'] or 'none'}; keep-out {r['keepout'] or 'clear'}")
         if r["keepout"]: fails.append(f"{r['part']}: support inside keep-out {[h['box'] for h in r['keepout']]}")
+        if r.get("turned"): print(f"  (Orca turned the part {r['turned']} deg on the bed; positions are mapped back to the STL's)")
+        for z, xr, yr, ln in r.get("bridges", []):
+            print(f"  bridge at Z {z} (STL coordinates), X {xr[0]}..{xr[1]}, Y {yr[0]}..{yr[1]}: longest line {ln} mm")
+        long_ = [b for b in r.get("bridges", []) if a.max_bridge is not None and b[3] > a.max_bridge]
+        if long_: fails.append(f"{r['part']}: {len(long_)} bridge layers with a line over {a.max_bridge} mm, first at Z {long_[0][0]}")
     with open(os.path.join(a.out, "report.md"), "w") as f:
         f.write(report_md(rows, a.orca if a.slicer == "orca" else a.profile, slicer=a.slicer))
     print(f"report: {os.path.join(a.out, 'report.md')}")
