@@ -254,6 +254,10 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
   shows where it died. (A syntax error shows only as "Exception while processing file: ... [message]".)
   - **`os._exit(0)` loses it too** (2026-11-27): it skips the flush, so a probe that ends that way (to dodge the
     GUI's exit handler, as `litelib.Pass.run` does) prints nothing at all. Write results to a file and flush.
+  - **In a GUI run, `print(..., flush=True)` before `os._exit` is lost too, or cut off mid-line** (2026-12-02,
+    fc-lens): `print` goes to FreeCAD's console, not the process's stdout, and that buffer is never flushed. A line
+    the caller must see (an "OK" marker): `os.write(1, (line + "\n").encode())`, straight to file descriptor 1
+    (`platform/fc-lens/step_export.py`, `say()`).
   - **"Exception while processing file: <path> [Unknown file: <path>]"** means the script isn't there: check the
     path (a heredoc that wrote it may have been blocked), not the code.
 - **Notch a panel round what the overlap check finds** (lite-59): build the plain slab, list the parts it overlaps
