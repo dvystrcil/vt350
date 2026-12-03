@@ -853,3 +853,13 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - A shape's `BoundBox` uses its triangulation once it has one: `tessellate()` on its faces (a surface-sampling check)
   moved a cast part's box centre 0.332 mm, while its untessellated copy kept the loose box from the B-spline poles.
   Compare `CenterOfMass` (exact) when a check asks "is this the same shape?" (lite-88, 2026-12-02).
+
+## A coplanar split makes OCC refuse a round at every radius (2026-12-02, lite-88 slot 5)
+- Slot 5's leg-back corner would not take `makeFillet` at R3, 2.5, 2, 1.5, 1 or 0.6: each result came back invalid.
+  Its foot ended at a vertex with five edges, two of them stubs (0.27 and 2.0 mm) from a face split the build never
+  merged. After `removeSplitter()` the same edge rounds at R2.975, and 8 of the part's other 9 refused rounds go too.
+- When a round fails everywhere, look at the edge's end vertices (how many edges, how long) before trying radii.
+  Merge first only if the result stays good (valid, one solid, tolerance tight): on this same plate an earlier
+  `removeSplitter()` left a vertex 6.1 mm out of tolerance, so check it every time.
+- The fallback hid it: the print rule's 1.0 top chamfer took the edge, so the part looked "finished" and passed
+  every check. The owner saw a flat bevel among R3 rounds in a render.
