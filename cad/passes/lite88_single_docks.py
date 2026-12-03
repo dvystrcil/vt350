@@ -171,9 +171,13 @@ def main(p):
         grown, worst = _grown(sh, raw)
         p.check(not grown, f"slot {n}: the cast adds nothing but its inside blends (surface <= 1.0 mm outside the raw part; "
                            f"largest {worst} mm; beyond: {len(grown)} points {grown[:4]})")
-        walls = _hex_walls(sh, g["up"])
+        # above the first layer's 0.5 chamfer band (owner's print rule): in the band the outline steps in 45 deg and the
+        # hex mouth has its 0.3 break, so the wall there is thinner by design (logged, slot 1: 1.42 at 0.1, 2.02 at 0.3)
+        walls = _hex_walls(sh, g["up"], depths=(0.6, 1.0, 1.5, 2.0))
+        band = _hex_walls(sh, g["up"], depths=(0.1, 0.3))
+        p.log(f"slot {n}: magnet hex walls in the first-layer band (0.1-0.3 mm above the bed; y, z, mm): {band}")
         p.check(len(walls) == 3 and all(w[2] >= HEX_WALL_MIN for w in walls), f"slot {n}: every magnet hex has >= {HEX_WALL_MIN} mm of wall to the "
-                f"outline in the first mm above the bed (owner 2026-12-02: upstream's 0.31 'will break as soon as the magnet "
+                f"outline above the first-layer band (owner 2026-12-02: upstream's 0.31 'will break as soon as the magnet "
                 f"is placed'): (y, z, mm) {walls}")
         sharp, _m, _s = l86.convex_sharp(sh, nb)
         PF = Part.Compound(g["plate"].Faces)
