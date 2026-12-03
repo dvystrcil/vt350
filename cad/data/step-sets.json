@@ -1,5 +1,5 @@
 {
- "about": "Named part sets that platform/fc-lens/step_export.py exports as one STEP each, for the owner's fc-lens (Ondsel Lens) instance. Labels as in the lite-N model. Private views: some sets hold parts whose licence forbids sharing (cad/viewer/licences.json), so never make a public share link of them.",
+ "about": "Named part sets that platform/freecad/step_export.py exports as one coloured STEP each, to open in a viewer or slicer. Labels as in the lite-N model. Private views: some sets hold parts whose licence forbids sharing (cad/viewer/licences.json), so never publish or share these STEPs.",
  "sets": {
   "docks-1-2": {
    "title": "Slots 1 and 2 docks on the 2020 bar, with their fixings",
