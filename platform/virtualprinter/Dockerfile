@@ -25,7 +25,7 @@
 #   Fluidd        fluidd-core/fluidd v1.37.7 release fluidd.zip (GPL-3.0), checked by sha256
 #   nginx, supervisor: Debian trixie packages (the Kalico image's Debian), from the same snapshot
 ARG KALISIM_IMAGE=kalisim:local
-ARG DEBIAN_SNAPSHOT=20261120T000000Z
+ARG DEBIAN_SNAPSHOT=20261203T000000Z
 ARG SIMULAVR_URL=https://github.com/pedrolamas/simulavr.git
 ARG SIMULAVR_SHA=7d6905de000955f4a7f60b7f39c067b86d40817a
 ARG SIMULAVR_TREE_SHA256=6d195bbaea9b1c27e508de4f42142cc38ee2a93a06b0841b4146f52b9bb3a03f
@@ -117,7 +117,7 @@ COPY apt_snapshot.sh /usr/local/sbin/
 RUN sh /usr/local/sbin/apt_snapshot.sh "$DEBIAN_SNAPSHOT" \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-        supervisor=4.2.5-3 nginx-light=1.26.3-3+deb13u11 libsodium23=1.0.18-1+deb13u1 curl=8.14.1-2+deb13u7 \
+        supervisor=4.2.5-3 nginx-light=1.26.3-3+deb13u12 libsodium23=1.0.18-1+deb13u1 curl=8.14.1-2+deb13u7 \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=firmware /out/firmware/ /opt/virtualprinter/firmware/
 COPY --from=firmware /out/fluidd/ /opt/fluidd/

@@ -17,7 +17,7 @@ ARG KALICO_SHA=991e1823e983a31d26b9264d2b6305fd64e3a09a
 ARG TOOLCHANGER_SHA=94756dfde9b729fd69f9b8780067821c5c99a528
 # Debian packages: exact versions from snapshot.debian.org as of this moment (apt_snapshot.sh), so a rebuild gets the
 # same packages and a version Debian has since replaced still downloads (vt350#224; listed in cad/tools.md)
-ARG DEBIAN_SNAPSHOT=20261120T000000Z
+ARG DEBIAN_SNAPSHOT=20261203T000000Z
 
 # --- build the dictionaries from source -------------------------------------------------------------------------
 FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS dicts
