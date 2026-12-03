@@ -797,3 +797,11 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   the mesh refines (45, then 280 MPa at a sharp corner): report a percentile, not the max.
 - Check the solver on a textbook beam first: a 100 × 10 × 10 cantilever, C3D10, tip deflection 0.995 vs 1.008 mm
   (`platform/fem/test_solid.py` builds its own tet mesh, so it needs no gmsh).
+
+## A chamfer bigger than its edge can crash FreeCAD outright (2026-12-02, lite-88 slot 5)
+- `makeChamfer(1.0, [e])` on a 0.5 mm edge, whose end an earlier 0.5 edge break had already cut, killed FreeCAD with
+  SIGSEGV in OCC's `ChFi3d_Builder::PerformIntersectionAtEnd`: no Python exception, so no `try` saves the run, and a
+  pass would die mid-way. `printchamfer.py` now never asks for a chamfer longer than half its edge (`STUB_FRAC`), in
+  its selection and in its one-edge retries (on the edge as it is then).
+- To find which call crashes: write each call to a file and flush before making it (`CAST_TRACE=<file>` in
+  `printchamfer.py` and `lite86_dock_cast.py`); the file's last line is the culprit.

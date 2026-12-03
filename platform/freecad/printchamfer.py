@@ -30,10 +30,12 @@
 #   OCC can quietly leave edges out of a big chamfer, so every edge still where it was afterwards is then done on its
 #   own (longest first), at its size or else a layer or two less; one that takes neither is listed in info["failed"].
 # Never saves anything.
-import FreeCAD, Part, math
+import FreeCAD, Part, math, os
 
 SHARP_DEG = 30.0           # faces meeting at more than this (normals apart) make an edge worth chamfering
 NARROW_FRAC = 0.3          # an edge's chamfer <= this x its narrower face's width
+STUB_FRAC = 0.5            # and <= this x the edge's own length: OCC segfaulted (a crash, not an exception) on a 1.0 mm
+                           # chamfer of a 0.5 mm stub whose end an earlier edge break had already cut (lite-88 slot 5)
 
 
 def profile(path):
@@ -125,7 +127,7 @@ def select(shape, up, bottom, top, step, force=None, leave=None):
                 if fd:
                     forced.append((kind, where, fd)); want[i] = (fd, kind); continue
                 if ang < SHARP_DEG or is_bore(f1) or is_bore(f2): continue
-                cap = NARROW_FRAC * min(_width(f1), _width(f2))
+                cap = min(NARROW_FRAC * min(_width(f1), _width(f2)), STUB_FRAC * shape.Edges[i].Length)
                 if kind == "bottom": d = size if cap >= size - 1e-9 else 0.0       # one size, or none
                 else: d = round(_layers(min(size, cap), step), 3)
                 if d < 1e-9 or (kind == "top" and d < step - 1e-9): skipped.append((kind, where, round(cap, 2))); continue
@@ -163,6 +165,9 @@ def chamfer(shape, up, bottom, top, step, force=None, leave=None):
         tries = [d] if kind == "bottom" else [round(d - k * step, 3) for k in range(3)]   # top: else a layer or two less
         for dd in tries:
             if dd < 1e-9 or (kind == "top" and dd < step - 1e-9): continue
+            if dd > STUB_FRAC * cur.Length + 1e-9: continue           # the edge as it is now (a break may have cut it)
+            if os.environ.get("CAST_TRACE"):      # a trace file: each try logged before it runs, so an OCC crash names its edge
+                with open(os.environ["CAST_TRACE"], "a") as f_: f_.write(f"printchamfer {dd} {tuple(round(c, 1) for c in cur.valueAt((cur.FirstParameter + cur.LastParameter) / 2))}\n")
             try: o = out.makeChamfer(dd, [cur])
             except Exception: continue
             if _good(o, out, shape) and _on_line(e, o) is None:
