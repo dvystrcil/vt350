@@ -381,6 +381,10 @@ def taper(sh, z0, c, keep=None):
         # its bed edges stay as upstream draws them and only the rest of sh is tapered (keep against a box only: a
         # boolean between sh and keep, its near-copy, is unreliable, LESSONS.md)
         ks = keep.common(Part.makeBox(bb.XLength + 20, bb.YLength + 20, c + 1e-3, V(bb.XMin - 10, bb.YMin - 10, z0)))
+        # keep must lie inside sh: a first layer put back where sh has no material is a 0.5 mm skin hanging off the
+        # part (lite-88 preview: upstream's whole plate given as keep, where the one piece trims it; owner 2026-12-02)
+        out_ = [p_ for f_ in ks.Faces for p_ in f_.tessellate(0.2)[0][::4] if not sh.isInside(p_, 0.01, True)]
+        if out_: raise ValueError(f"taper: keep's first layer is not inside the shape ({len(out_)} points, e.g. {out_[0]})")
     t = top.fuse(bands).removeSplitter()
     if keep is not None:      # after the bands: all in one fuse came back a null shape (lite-88 slot 1, 2026-12-02)
         t = t.fuse(ks).removeSplitter()

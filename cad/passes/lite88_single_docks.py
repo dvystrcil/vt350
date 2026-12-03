@@ -49,15 +49,35 @@ FIX_GROUP = "Dock slot {n} fixings"
 MAGNET_R = 3.65                  # upstream's magnet pockets: round by design (they locate the magnets), never pointed
 
 
-def _grown(sh, raw, n=20):
-    """grid points (n^3 over sh's box) inside sh but outside raw: a cast that only takes material away has none"""
-    bb = sh.BoundBox; g = 0
-    for i in range(n):
-        for j in range(n):
-            for k in range(n):
-                q = V(bb.XMin + bb.XLength * (i + .5) / n, bb.YMin + bb.YLength * (j + .5) / n, bb.ZMin + bb.ZLength * (k + .5) / n)
-                if sh.isInside(q, 1e-4, False) and not raw.isInside(q, 1e-4, True): g += 1
-    return g
+def _grown(sh, raw, step=0.3, allow=1.0):
+    """sh's surface points (tessellated, every 2nd) more than `allow` outside raw. The cast takes material away but
+    for its inside blends, which add at most R(1 - 1/sqrt 2) = 0.88 mm at R 3; a first layer put back where the part
+    has none hangs out by the outline's trim (5 mm off the foot). Surface points, not a grid: a 20^3 grid missed that
+    0.5 mm skin (lite-88 preview, 2026-12-02). -> (points beyond allow, the largest distance outside)"""
+    RF = Part.Compound(raw.Faces); far, worst = [], 0.0
+    for f in sh.Faces:
+        try: P = f.tessellate(step)[0]
+        except Exception: continue
+        for q in P[::2]:
+            if raw.isInside(q, 0.02, True): continue
+            d = RF.distToShape(Part.Vertex(q))[0]; worst = max(worst, d)
+            if d > allow: far.append((round(d, 2), tuple(round(c, 1) for c in q)))
+    far.sort(reverse=True)
+    return far, round(worst, 3)
+
+
+def _bed_recesses(sh, up):
+    """faces parallel to the bed lying 0.05 .. 1 mm in from it: a first-layer step or recess (none on a flat bed face)"""
+    u = V(up); u.normalize()
+    bed = min(v.Point.dot(u) for v in sh.Vertexes)
+    out = {}
+    for f in sh.Faces:
+        if not isinstance(f.Surface, Part.Plane): continue
+        u0, u1, v0, v1 = f.ParameterRange
+        if abs(abs(f.normalAt((u0 + u1) / 2, (v0 + v1) / 2).dot(u)) - 1) > 1e-6: continue
+        h = f.Vertexes[0].Point.dot(u) - bed
+        if 0.05 < h < 1.0: out[round(h, 2)] = round(out.get(round(h, 2), 0) + f.Area, 1)
+    return out
 
 
 def _depth(a, b):
@@ -112,13 +132,22 @@ def main(p):
               and l86.box_gap(pr.boxes[o.Name], sh.BoundBox) < l86.NEAR]
         clog = []
         raw = sh
-        try: sh, cinfo = l86.cast(raw, g["up"], nb, log=clog, keep=g["plate"], protect=g["slots"])
+        # keep = the plate with its 8 M3 heat-set holes filled (what the one piece is built from): with upstream's
+        # plate as drawn, the cast put its first layer back with the holes' mouths, 0.5 mm recesses in the bed face
+        # (owner 2026-12-02: "what are these artifacts?")
+        # ... and trimmed as the one piece trims it (the outline prisms): with the whole plate, the cast put its first
+        # layer back where the outline cut the plate away, a 0.5 mm skin off the foot and the top corner
+        keep = g["plate_f"].common(g["PF"]).common(g["PS"])
+        try: sh, cinfo = l86.cast(raw, g["up"], nb, log=clog, keep=keep, protect=g["slots"])
         except Exception as ex: p.check(False, f"slot {n}: cast ({ex!r:.200})"); continue
         for ln in clog: p.log(f"slot {n} cast: {ln}")
         p.check(sh.isValid() and len(sh.Solids) == 1, f"slot {n}: the cast one piece one valid solid ({len(sh.Solids)})")
         p.check(sh.getTolerance(1) <= 0.05, f"slot {n}: the cast geometry tight ({sh.getTolerance(1):.4f} mm)")
-        grown = _grown(sh, raw)
-        p.check(grown == 0, f"slot {n}: the cast only takes material away ({grown} grid points outside the raw part)")
+        rec = _bed_recesses(sh, g["up"])
+        p.check(not rec, f"slot {n}: the bed face flat, no recess within 1 mm of it (x, area mm2): {rec}")
+        grown, worst = _grown(sh, raw)
+        p.check(not grown, f"slot {n}: the cast adds nothing but its inside blends (surface <= 1.0 mm outside the raw part; "
+                           f"largest {worst} mm; beyond: {len(grown)} points {grown[:4]})")
         sharp, _m, _s = l86.convex_sharp(sh, nb)
         PF = Part.Compound(g["plate"].Faces)
         def _on_plate(pt):

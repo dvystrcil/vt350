@@ -841,3 +841,12 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   MadMax keyslot plates already fail it, and so do lite-86's cast side brackets; only the pair hanger is clean.
 - So a `common().Volume` of 0 on such parts proves nothing. For a clash check use distances, then sample the touching
   pairs' surface points with `isInside` (lite-88's `_depth`), which still works on them.
+
+## A cast's `keep` must lie inside the shape (2026-12-02, lite-88)
+- lite-86's `taper(keep=...)` puts keep's first layer back after the 45° band. lite-88 passed upstream's whole keyslot
+  plate as keep, but the one piece fills its heat-set holes and trims it to the owner's outline: the cast put a 0.5 mm
+  skin of the plate back where the outline had cut it away (5 mm off the foot, a corner under the bar), with the holes'
+  mouths in it. The owner saw it in a render ("what are these artifacts?"). `taper` now refuses a keep whose first
+  layer isn't inside the shape; lite-88 passes the plate as the part has it (holes filled, cut to the outline prisms).
+- A 20³ grid of isInside points over the box missed the 0.5 mm skin. Check growth from the cast's surface points
+  instead, by distance outside the raw part: inside blends add ≤ R(1 − 1/√2) (0.88 at R 3), the skin stood out 6.3 mm.
