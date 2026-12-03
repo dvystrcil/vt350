@@ -164,6 +164,8 @@ def main(p):
         for ln in clog: p.log(f"slot {n} cast: {ln}")
         p.check(sh.isValid() and len(sh.Solids) == 1, f"slot {n}: the cast one piece one valid solid ({len(sh.Solids)})")
         p.check(sh.getTolerance(1) <= 0.05, f"slot {n}: the cast geometry tight ({sh.getTolerance(1):.4f} mm)")
+        p.check(abs(sh.Volume - raw.Volume) < 0.05 * raw.Volume, f"slot {n}: the cast keeps the part's volume within 5% "
+                f"({raw.Volume / 1000:.2f} -> {sh.Volume / 1000:.2f} cm3; a taper once returned 0.86 of 45.6, 2026-12-02)")
         rec = _bed_recesses(sh, g["up"])
         p.check(not rec, f"slot {n}: the bed face flat, no recess within 1 mm of it (x, area mm2): {rec}")
         grown, worst = _grown(sh, raw)

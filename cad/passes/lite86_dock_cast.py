@@ -355,6 +355,9 @@ def chamfer_each(cur, edges, d, info):
     return cur
 
 
+TAPER_VOL_FRAC = 0.03      # a taper that moves a part's volume more than this has lost or doubled something
+
+
 def taper(sh, z0, c, keep=None):
     """lite-78's first-layer taper, for any number of bed faces: the bottom c cut off and each bed face, extruded c
     down from z0 + c with a 45 degree inward draft, fused back. Only the face's OUTER wire is drafted: a tapered
@@ -382,7 +385,9 @@ def taper(sh, z0, c, keep=None):
     finally:
         FreeCAD.closeDocument(doc.Name)
     bb = sh.BoundBox
-    top = sh.cut(Part.makeBox(bb.XLength + 20, bb.YLength + 20, c, V(bb.XMin - 10, bb.YMin - 10, z0)))
+    # the slab starts 1 mm under the bed: its face IN the bed plane made the cut come back invalid and uncut (lite-88
+    # slot 1 with the squared hex edge, 2026-12-02), and the fuse below then returned keep's first layer alone
+    top = sh.cut(Part.makeBox(bb.XLength + 20, bb.YLength + 20, c + 1.0, V(bb.XMin - 10, bb.YMin - 10, z0 - 1.0)))
     if keep is not None:
         # lite-88: sh contains keep (upstream's keyslot plate, kept as it is): keep's own first layer goes back in, so
         # its bed edges stay as upstream draws them and only the rest of sh is tapered (keep against a box only: a
@@ -395,7 +400,10 @@ def taper(sh, z0, c, keep=None):
     t = top.fuse(bands).removeSplitter()
     if keep is not None:      # after the bands: all in one fuse came back a null shape (lite-88 slot 1, 2026-12-02)
         t = t.fuse(ks).removeSplitter()
-    ok = all(b.isValid() and (len(b.Solids) == 1 or keep is not None) for b in bands) and t.isValid() and len(t.Solids) == 1
+    # and by volume: "valid, one solid" passed an 858 mm3 sliver for a 45644 mm3 part (the same run); the taper only
+    # trims the first layer's rim, so the part keeps all but a few percent
+    vol_ok = top.isValid() and abs(t.Volume - sh.Volume) < TAPER_VOL_FRAC * sh.Volume
+    ok = all(b.isValid() and (len(b.Solids) == 1 or keep is not None) for b in bands) and t.isValid() and len(t.Solids) == 1 and vol_ok
     return (t, True) if ok else (sh, False)
 
 
