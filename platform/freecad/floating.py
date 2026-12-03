@@ -61,6 +61,29 @@ def floating_starts(points, triangles, bed_z=0.0, tol=1e-3, down=-0.05):
     return sorted(out)
 
 
+def hanging_edges(shape, bed_z, depth=0.3, r=0.6, min_len=1.0, n=8):
+    """Edges printed in mid-air, held only at their ends (a FreeCAD solid, up +Z; needs FreeCAD, unlike the rest):
+    off the bed, with no material at all within r around the point `depth` below the edge's middle. A floating start
+    misses them, because their ends touch something that goes on down. The dancer wear rig (vt350, 2026-12-03,
+    owner: "its printing in mid air"): where the middle window ran through the post, each middle chevron's lower end
+    was a 10.6 mm edge across the post, hung between its side columns. A teardrop's or a 45-degree roof's apex has
+    material within r below it and isn't one. -> [(x, y, z, length)], lowest first"""
+    import math
+    import FreeCAD
+    V = FreeCAD.Vector
+    out = []
+    for e in shape.Edges:
+        if e.Length < min_len: continue
+        m = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+        if m.z < bed_z + 1.0: continue
+        q = m - V(0, 0, depth)
+        if shape.isInside(q, 1e-4, True): continue
+        ring = [q + V(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), 0) for k in range(n)]
+        if any(shape.isInside(p, 1e-4, True) for p in ring): continue
+        out.append((round(m.x, 1), round(m.y, 1), round(m.z, 1), round(e.Length, 1)))
+    return sorted(out, key=lambda t: t[2])
+
+
 def stl_triangles(path):
     """(points, triangles) of an ASCII or binary STL"""
     import struct

@@ -38,6 +38,7 @@ def log(*a):
 CUT = (155.0, 358.0)            # the piece of the stack (real Z): the middle section's bottom, to the rung 342..358's top
 BASE_T, BASE_Y = 4.0, 35.0      # the base flange: thickness; half its depth in Y
 ANCHOR_Z, ANCHOR_R = 350.0, 2.1  # the fixed leg's pin: in the rung 342..358; an M4 (or 4 mm pin) through it
+BRIDGE_MAX = 5.0                # mm: Orca's apex closures are ~1.6
 CLEAR = 2.0                     # the wheel's sweep clear of the base and the pin
 
 
@@ -62,7 +63,10 @@ def main():
     axle = (CUT[0] + BASE_T + R + CLEAR, ANCHOR_Z - ANCHOR_R - R - CLEAR)
     slot = (axle[0] - L.SLOT_W / 2 - 1.0, CUT[1])  # open at the top, as the real stack's middle section: the wheel
                                                    # drops in with the pin out; the pin then stops it riding out
-    body, rods, px = L.stack_body(cx, ycs, slot)
+    # the middle window as the outer ones, the post solid between the rods: one chevron line across all three bands
+    # (owner 2026-12-03: the middle chevrons' peaks printed in mid air, Orca bridged them; the side ones "positioned
+    # lower and enlarged to support the printing of the middle chevron")
+    body, rods, px = L.stack_body(cx, ycs, slot, through_post=False)
     piece = body.common(Part.makeBox(4000, 4000, CUT[1] - CUT[0], V(-2000, -2000, CUT[0]))).removeSplitter()
     bb = piece.BoundBox
     x0, x1 = min(bb.XMin, px - L.POST_W) - 6.0, cx + RP + 10.0
@@ -101,6 +105,11 @@ def main():
     rig, info = printchamfer.chamfer(rig, V(0, 0, 1), leave=mouth, **L.CHAMFER)
     check(not info.get("failed"), f"the rig print-chamfered: {info['bottom']} bed, {info['top']} top, failed {info.get('failed')}")
     dims = rig.BoundBox
+    # nothing hung in mid air between two supports (owner 2026-12-03: the middle chevrons' lower ends, at the post)
+    sys.path.insert(0, os.path.join(REPO, "platform", "freecad"))
+    import floating
+    hang = floating.hanging_edges(rig, dims.ZMin)
+    check(not hang, f"no edge of the rig prints in mid air, held only at its ends (x, y, z, length): {hang}")
     check(max(dims.XLength, dims.YLength) <= L.PRINT_XY and dims.ZLength <= L.PRINT_Z,
           f"the rig prints standing: {dims.XLength:.0f} x {dims.YLength:.0f} x {dims.ZLength:.0f} tall")
     # weight: the wheel's printed halves at ~1.3 g/cm3 (PET-GF / ASA-ish) + the 625 (~4.4 g) + the dowel (~1.8 g)
@@ -115,12 +124,38 @@ def main():
     files = [("rig.stl", place(rig), "Rig: a piece of T0's stack + base (print standing)", "printed"),
              ("half1.stl", place(a, 90), "Sheave half 1 (print plate face down)", "printed"),
              ("half2.stl", place(b, -90), "Sheave half 2 (print plate face down)", "accent")]
-    import floating
     for f, s, lab, role in files:
         s.exportStl(os.path.join(OUT, f)); log("wrote", os.path.join(OUT, f), f"({s.Volume / 1000:.1f} cm3)")
         fl = floating.floating_starts(*floating.stl_triangles(os.path.join(OUT, f)), tol=0.01)
         check(not fl, f"{f} has no region starting in mid-air as it prints (the slicer's 'floating regions'): {fl}")
     json.dump([{"file": f, "label": lab, "role": r} for f, _, lab, r in files], open(os.path.join(OUT, "parts.json"), "w"))
+    # a real slice of the rig (owner 2026-12-03: "the slicer did warn us about unsupported regions, however it was
+    # not obvious what part it was referring to. You may want to include a quick slice to validate the model"):
+    # Orca with the Neptune presets (platform/parts/slice-check.py), and every exposed bridge (filament laid across
+    # air, what its "unsupported regions" warning means) must be the pin hole's teardrop tip. RIG_SLICE=0 skips it.
+    if os.environ.get("RIG_SLICE", "1") != "0":
+        import importlib.util, subprocess
+        sp = importlib.util.spec_from_file_location("slice_check", os.path.join(REPO, "platform/parts/slice-check.py"))
+        sc = importlib.util.module_from_spec(sp); sp.loader.exec_module(sc)
+        sd = os.path.join(OUT, "slice")
+        # the system python3 and Orca's flatpak, not the AppImage's: without its library and Python paths
+        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONHOME", "PYTHONPATH", "LD_LIBRARY_PATH", "LD_PRELOAD",
+                                                                "QT_PLUGIN_PATH", "APPDIR", "APPIMAGE")}
+        r = subprocess.run(["/usr/bin/env", "python3", os.path.join(REPO, "platform/parts/slice-check.py"),
+                            os.path.join(OUT, "rig.stl"), "--out", sd], capture_output=True, text=True, env=env)
+        log("slice-check:", r.stdout.strip().replace("\n", "\n  "))
+        gc = os.path.join(sd, "rig.gcode")
+        if r.returncode or not os.path.exists(gc):     # e.g. VT350_RIG_OUT under /tmp, which Orca's flatpak can't see
+            check(False, f"the rig slices (Orca, Neptune presets): slice-check failed ({r.returncode}), see the log above")
+            return
+        g = sc.parse_gcode(open(gc, encoding="utf-8", errors="replace").read())
+        to_stl, turn = sc.to_stl_map(sc.stl_points(os.path.join(OUT, "rig.stl")), g["segments"])
+        # Orca closes every 45-degree roof's apex (each chevron's peak, the pin hole's tip) with a short bridge, lines
+        # ~1.6 mm long: fine. A real bridge, a line over BRIDGE_MAX across air, fails
+        br = sc.bridges(g["segments"], to_stl)
+        for bz, bx_, by_, bl in br: log(f"  Orca bridge at Z {bz} (rig.stl), X {bx_[0]}..{bx_[1]}, Y {by_[0]}..{by_[1]}: lines up to {bl} mm")
+        long_ = [x for x in br if x[3] > BRIDGE_MAX]
+        check(not long_, f"the rig slices (Orca, Neptune presets) with no bridge line over {BRIDGE_MAX} mm: {long_}")
     # the assembled rig at mid travel, for a render
     asm = os.path.join(OUT, "assembled"); os.makedirs(asm, exist_ok=True)
     zm = sum(axle) / 2

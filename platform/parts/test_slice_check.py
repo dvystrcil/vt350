@@ -75,6 +75,46 @@ class Parse(unittest.TestCase):
         self.assertEqual(g["support_mm"], 0.0)
 
 
+class Bridges(unittest.TestCase):
+    GC = """\
+M83
+;Z:0.2
+G1 Z0.2
+;TYPE:Outer wall
+G1 X0 Y0
+G1 X30 Y0 E1
+;Z:4.2
+G1 Z4.2
+;TYPE:Bridge
+G1 X5 Y2
+G1 X5 Y29 E1
+G1 X7 Y29
+G1 X7 Y2 E1
+;TYPE:Internal Bridge
+G1 X10 Y2
+G1 X10 Y40 E1
+"""
+
+    def test_exposed_bridges_by_layer_in_stl_coordinates(self):
+        g = sc.parse_gcode(self.GC)
+        b = sc.bridges(g["segments"], lambda x, y, z: (x - 100.0, y - 50.0, z))
+        self.assertEqual(b, [(4.2, (-95.0, -93.0), (-48.0, -21.0), 27.0)])
+
+    def test_a_part_turned_on_the_bed_maps_back(self):
+        # an L-shaped STL, 40 x 10 with a stub at +X +Y; on the bed turned +90 deg: 10 x 40, centred at (100, 100)
+        stl = [(0, 0, 0), (40, 0, 0), (40, 10, 0), (0, 10, 0), (36, 10, 0), (40, 10, 5), (38, 9, 5), (39, 9, 5)]
+        rot = lambda x, y: (100 - (y - 5), 100 + (x - 20))
+        segs = [("Outer wall", *rot(a, b), *rot(c, d), 0.2) for (a, b, _), (c, d, _) in zip(stl, stl[1:])]
+        f, turn = sc.to_stl_map(stl, segs)
+        self.assertEqual(turn, 90)
+        x, y, z = f(*rot(38, 9), 4.2)
+        self.assertAlmostEqual(x, 38); self.assertAlmostEqual(y, 9); self.assertAlmostEqual(z, 4.2)
+
+    def test_internal_bridges_are_not_reported(self):
+        g = sc.parse_gcode(self.GC.split(";TYPE:Bridge")[0] + ";TYPE:Internal Bridge\nG1 X1 Y1\nG1 X1 Y9 E1\n")
+        self.assertEqual(sc.bridges(g["segments"], lambda x, y, z: (x, y, z)), [])
+
+
 class KeepOut(unittest.TestCase):
     def test_support_inside_a_box_is_reported_in_stl_coordinates(self):
         g = sc.parse_gcode(GCODE)

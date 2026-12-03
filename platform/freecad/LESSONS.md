@@ -809,3 +809,15 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   its selection and in its one-edge retries (on the edge as it is then).
 - To find which call crashes: write each call to a file and flush before making it (`CAST_TRACE=<file>` in
   `printchamfer.py` and `lite86_dock_cast.py`); the file's last line is the culprit.
+
+## A chevron end hung between two supports: neither floating-region check nor Orca's support check finds it (2026-12-03, dancer wear rig)
+- The owner saw the wear rig's middle chevrons "printing in mid air" in Orca's preview. The middle window ran through
+  the post between the tie rods, wider than the outer windows, so each middle chevron's lower end was a 10.6 mm edge
+  across the post, held only by the post's side columns at its ends.
+- `floating.floating_starts` misses it: the edge's ends touch faces that go on down, so it isn't lower than
+  everything it touches. Orca's support check at 45 or 44 degrees places nothing there, and its CLI prints no warning.
+  A `slice()` layer-by-layer scan was no help either (it flagged whole layers of both versions).
+- What finds it: `floating.hanging_edges(shape, bed_z)`, an edge off the bed with no material within 0.6 mm around the
+  point 0.3 mm below its middle. 2 on the old rig (Z 219.5 and 311.5, the owner's two spots), 0 on the fixed one.
+- Orca bridges every 45-degree roof's apex with ~1.6 mm lines (`slice-check.py` now lists exposed bridges, mapped
+  back through the 90-degree turn Orca's Arrange gives a long part on the Neptune): that's normal, not the fault.

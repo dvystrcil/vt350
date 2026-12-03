@@ -33,6 +33,11 @@ from `parts/slice/orca/`). Plate 1 is the rig, standing; plate 2 is both halves,
 stack and sheaves are PET-GF. Glass fibre is abrasive, so a clean result in PETG doesn't yet clear PET-GF for the
 dowel. Wear on the plastic should be similar or worse in PETG. If PETG passes, one more set in PET-GF settles it.
 
+**Reprint (2026-12-03):** the first rig's middle chevrons hung in mid air at the post (owner, from Orca's preview).
+The rig is now built with one chevron line across all three bands, and the post solid between the tie rods. The study
+now slices the rig itself with Orca and checks it: no edge hung between two supports (`floating.hanging_edges`), and
+no bridge line over 5 mm. Re-slice from the new `rig.stl`; the old 3MF has the old rig.
+
 **Slice (Orca 2.5.2, slice-check):**
 - Each half: about 17 min and 15 g, with no support worth the name.
 - The rig: about 4 h 32 min and 180 g. Its crossbars are the stack's 45° chevrons (owner 2026-11-27: "The crossbars
