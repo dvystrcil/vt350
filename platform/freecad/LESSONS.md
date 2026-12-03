@@ -833,3 +833,11 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   and keep it only if valid and `getTolerance(1)` is small (`onepiece_fc.merged()`, 0.05 mm).
 - Find the step: print `getTolerance(1)` (and `getTolerance(1, Part.Vertex)`) after each step; check a suspicious
   "inside" with the common of a 0.2 mm box, not `isInside`.
+
+## isValid() is not enough: check(True) finds what makes booleans lie (2026-12-02, lite-88)
+- lite-88's cast one pieces pass `isValid()`, yet `piece.cut(plate)` came back as the whole piece in 22 bits,
+  `piece.common(plate)` as 0 (the right answer is ~14 cm3), and a box cut as nothing at all, fuzzy or not. `s.check(True)`
+  (OCC's boolean check) names why: self-intersecting vertices, too-small edges, invalid curves on surface. Upstream's
+  MadMax keyslot plates already fail it, and so do lite-86's cast side brackets; only the pair hanger is clean.
+- So a `common().Volume` of 0 on such parts proves nothing. For a clash check use distances, then sample the touching
+  pairs' surface points with `isInside` (lite-88's `_depth`), which still works on them.

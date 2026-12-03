@@ -12,9 +12,10 @@
 #  - The M5 bores and counterbores lie flat in print: #364's shallow point (print-profile.json "teardrop": straight
 #    flanks tangent to the circle, a sharp tip 0.2 above it, no flat; platform/freecad/teardrop.py, #369) instead of
 #    rev F's full 45 deg point.
-#  - NOT here yet: lite-86's cast treatment. Tried on the one piece (2026-12-01 night) it also reworked upstream's
-#    keyslot-plate edges, left 20 sharp edges and failed 47 top chamfers; how the plate part should be treated is the
-#    owner's call (PR). The outline radii from the owner's markups are in the shape.
+#  - lite-86's cast treatment on the holder only (owner 2026-12-02): upstream's plate and every edge on it kept as
+#    upstream drew it (cast(keep=plate, protect=keyslots)); the plate's surface is unchanged within 0.01 mm but for
+#    4 non-contact specks <= 0.26 mm. OCC refuses rounds and breaks on 2 holder edges (slots 1, 2) and 4 (slot 5):
+#    left sharp, listed in the log, for the owner to judge in the renders.
 # Checks (refuses to save on any): each one piece one valid solid, nothing past the bed face, keyslots and magnet holes
 # open; every bore that bridges in print has its point (teardrop.missing); no new overlap with the printer beyond the
 # old plate's and bracket's own; the new parts clear of each other; lite-33's dock poses: every carried head clears the
@@ -46,6 +47,28 @@ if _ONLY: DOCKS = {n: v for n, v in DOCKS.items() if str(n) in _ONLY.split(",")}
 LABEL = "Dock Asembly, one piece with holder, slot {n} ({k}) (MadMax remix, GPL-3.0)"
 FIX_GROUP = "Dock slot {n} fixings"
 MAGNET_R = 3.65                  # upstream's magnet pockets: round by design (they locate the magnets), never pointed
+
+
+def _grown(sh, raw, n=20):
+    """grid points (n^3 over sh's box) inside sh but outside raw: a cast that only takes material away has none"""
+    bb = sh.BoundBox; g = 0
+    for i in range(n):
+        for j in range(n):
+            for k in range(n):
+                q = V(bb.XMin + bb.XLength * (i + .5) / n, bb.YMin + bb.YLength * (j + .5) / n, bb.ZMin + bb.ZLength * (k + .5) / n)
+                if sh.isInside(q, 1e-4, False) and not raw.isInside(q, 1e-4, True): g += 1
+    return g
+
+
+def _depth(a, b):
+    """how far a's surface points (tessellated) go inside b: 0 when they only touch"""
+    BF = Part.Compound(b.Faces); worst = 0.0
+    for f in a.Faces:
+        try: P = f.tessellate(0.1)[0]
+        except Exception: continue
+        for q in P[::2]:
+            if b.isInside(q, 1e-3, False): worst = max(worst, BF.distToShape(Part.Vertex(q))[0])
+    return worst
 
 
 def build(slot):
@@ -81,6 +104,31 @@ def main(p):
         p.check(all(abs(m[3]) < 1e-3 for m in c["plate_holes_filled_mm3"]), f"slot {n}: magnet and pad holes open {c['plate_holes_filled_mm3']}")
         lobe = dict((f[0], f[2]) for f in c["fillets"]).get("lobe blends", "")
         p.check(not str(lobe).startswith("FAILED"), f"slot {n}: the keel's lobe blends built ({str(lobe)[:80]})")
+        if p.errs: continue
+        # ---- lite-86's cast treatment on the HOLDER only (owner 2026-12-02): upstream's plate and every edge on it
+        # kept as it is (keep=plate), the keyslots it cuts on through the holder too (protect)
+        skip = {o.Name for o in found[n]}
+        nb = [pr.shapes[o.Name] for o in pr.leaves if o.Name not in skip and pr.boxes[o.Name].intersect(sh.BoundBox)
+              and l86.box_gap(pr.boxes[o.Name], sh.BoundBox) < l86.NEAR]
+        clog = []
+        raw = sh
+        try: sh, cinfo = l86.cast(raw, g["up"], nb, log=clog, keep=g["plate"], protect=g["slots"])
+        except Exception as ex: p.check(False, f"slot {n}: cast ({ex!r:.200})"); continue
+        for ln in clog: p.log(f"slot {n} cast: {ln}")
+        p.check(sh.isValid() and len(sh.Solids) == 1, f"slot {n}: the cast one piece one valid solid ({len(sh.Solids)})")
+        p.check(sh.getTolerance(1) <= 0.05, f"slot {n}: the cast geometry tight ({sh.getTolerance(1):.4f} mm)")
+        grown = _grown(sh, raw)
+        p.check(grown == 0, f"slot {n}: the cast only takes material away ({grown} grid points outside the raw part)")
+        sharp, _m, _s = l86.convex_sharp(sh, nb)
+        PF = Part.Compound(g["plate"].Faces)
+        def _on_plate(pt):
+            e = min(sh.Edges, key=lambda x: x.distToShape(Part.Vertex(pt))[0]); a, b = e.FirstParameter, e.LastParameter
+            return sum(PF.distToShape(Part.Vertex(e.valueAt(a + (b - a) * k / 4)))[0] < 1e-3 for k in range(5)) >= 2
+        hs = [tuple(round(x, 1) for x in s_[:4]) for s_ in sharp if not _on_plate(V(*s_[:3]))]
+        p.log(f"slot {n}: sharp convex edges after the cast: {len(sharp)}, on upstream's plate (kept) {len(sharp) - len(hs)}, "
+              f"on the holder {len(hs)} (x, y, z, length; OCC refused their rounds and breaks; owner judges in the renders): {hs}")
+        cast_info = dict(volume_cm3=(round(raw.Volume / 1000, 2), round(sh.Volume / 1000, 2)),
+                         failed=cinfo.get("failed", [])[:12], holder_sharp=hs)
         excl = lambda centre, axis, r: abs(r - MAGNET_R) < 0.01
         rep = td.classify(sh, g["up"], **TD, exclude=excl)
         for r_, _ in rep: p.log(f"slot {n} bore: {r_}")
@@ -89,7 +137,10 @@ def main(p):
         p.check(sum(1 for r_, _ in rep if r_["action"] == "teardrop") == 4, f"slot {n}: the 4 M5 diameters pointed (bore + counterbore, front and top)")
         bad, okh = l86.overhangs(sh, g["up"], [])
         p.log(f"slot {n}: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): {len(bad)}")
-        holder = sh.cut(g["plate"]).removeSplitter()     # what's new: the one piece less upstream's plate
+        # the sweep checks the whole one piece: piece.cut(plate) can't be trusted here (upstream's plates already fail
+        # OCC's boolean check, and the cast pieces do too: the cut came back as the whole piece in 22 bits, LESSONS.md).
+        # Where upstream's plate is as close at a pose, the piece passes when it is no closer than the plate (below).
+        holder = sh
         hh = g["hh"]; B = hh.B
         xm, zs, ys, YF = g["xm"], g["zs"], g["ys"], g["YF"]
         zt = B.ZMax + hh.CAP_T
@@ -103,7 +154,7 @@ def main(p):
                 ov = s_.common(sh).Volume
                 p.check(ov < l86.CONTACT_TOL, f"slot {n}: {lb} clear of the part ({ov:.3f} mm3)")
         parts[n] = dict(shape=sh, holder=holder, fx=fx, up=g["up"], vol=round(sh.Volume / 1000, 2),
-                        bores=[r_ for r_, _ in rep], near=c["near"][:5])
+                        bores=[r_ for r_, _ in rep], near=c["near"][:5], cast=cast_info)
     if p.errs: return p.finish([])
     # ---- collisions: each new part vs the printer, less what the old plate and bracket at that slot already touched
     gone = {o.Name for pl, br in found.values() for o in (pl, br)}
@@ -116,6 +167,16 @@ def main(p):
     hits = [(lb[:34], o.Label[:40], round(v, 3), round(w, 3)) for (lb, _, _, o), v, w in zip(cand, vols, olds)
             if v == float("inf") or v - (0 if w == float("inf") else w) > l86.CONTACT_TOL]
     p.check(not hits, f"{len(hits)} new overlaps vs the printer ({len(cand)} pairs; new, old): {hits[:6]}")
+    # the same without booleans (these parts fail OCC's boolean check, so a common() can come back empty): every new
+    # part that touches something has none of its surface points inside it, and the other way round
+    deep = []
+    for lb, s_, n, o in cand:
+        other = pr.shapes[o.Name]
+        if o.Name in gone or s_.distToShape(other)[0] > 1e-3: continue
+        for a_, b_ in ((s_, other), (other, s_)):
+            d_ = _depth(a_, b_)
+            if d_ > l86.CONTACT_TOL: deep.append((lb[:34], o.Label[:40], round(d_, 3)))
+    p.check(not deep, f"no new part goes into another (surface points, no booleans): {deep[:6]}")
     pairs = [(a, b) for i, a in enumerate(news) for b in news[i + 1:] if a[1].BoundBox.intersect(b[1].BoundBox)]
     pv = p.volumes([(a[1], b[1]) for a, b in pairs])
     hit = [(a[0][:28], b[0][:28], round(v, 3)) for (a, b), v in zip(pairs, pv) if v > l86.CONTACT_TOL]
@@ -195,9 +256,9 @@ def main(p):
     n_after = len(pr.leaves)
     nfx = sum(len(d["fx"]) for d in parts.values())
     p.check(n_after == n_before - len(found) + nfx, f"solids: {n_before} - {len(found)} brackets + {nfx} fasteners = {n_after}")
-    p.dump({"one_piece": {n: dict(volume_cm3=d["vol"], up=list(d["up"]), bores=d["bores"], near=d["near"]) for n, d in parts.items()},
+    p.dump({"one_piece": {n: dict(volume_cm3=d["vol"], up=list(d["up"]), bores=d["bores"], near=d["near"], cast=d["cast"]) for n, d in parts.items()},
             "fasteners": [lb for d in parts.values() for lb, _, _ in d["fx"]], "sweep_min_mm": sweep, "teardrop": TD,
-            "cast": "not applied: owner's call (PR)", "src": os.path.basename(SRC)})
+            "cast": "holder only (keep=upstream's plate, protect=keyslots); owner 2026-12-02", "src": os.path.basename(SRC)})
     p.check(len(DOCKS) == 3 or _PV, f"all three single docks built, or a preview ({sorted(DOCKS)})")
     return p.finish([(doc, DST)])
 

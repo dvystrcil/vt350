@@ -1,83 +1,143 @@
-[    3.7s] opened /home/dan/Documents/VT350/vt350-lite-87.FCStd
-[   15.5s] ok   slot 1: one keyslot plate ['Dock Asembly, standoff pads left (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 1 (L) (keyslot plate to bar)']
-[   15.5s] ok   slot 2: one keyslot plate ['Dock Asembly, standoff pads left Dock slot 2 (L) (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 2 (L) (keyslot plate to bar)']
-[   15.6s] ok   slot 5: one keyslot plate ['Dock Asembly, standoff pads right (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 5 (R) (keyslot plate to bar)']
-[   42.6s] ok   slot 1: one valid solid (1), 46.05 cm3
-[   42.6s] ok   slot 1: geometry tight (largest tolerance 0.0153 mm; a loose vertex makes isInside and booleans lie)
-[   42.6s] ok   slot 1: magnet pockets empty by their own faces [[-67.26, 452.3, 3.65, 0.0], [-87.26, 452.3, 3.65, 0.0], [-85.76, 404.55, 3.65, 0.0]]
-[   42.6s] ok   slot 1: nothing past the bed face (0.0000)
-[   42.6s] ok   slot 1: keyslots at the lobe roots open (0.0 mm3)
-[   42.6s] ok   slot 1: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, -0.0]]
-[   42.6s] ok   slot 1: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; ogee {'r': 2.69, )
-[   43.1s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-449.7, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[   43.1s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-442.012, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[   43.1s] slot 1 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-445.95, -97.93, 489.3), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
-[   43.1s] slot 1 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-445.95, -102.93, 489.3), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
-[   43.1s] slot 1 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-445.95, -85.53, 501.7), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
-[   43.1s] slot 1 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-445.95, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
-[   43.1s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-442.277, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[   43.7s] ok   slot 1: every bore that bridges in print has its point (4 pointed; missing [])
-[   43.7s] ok   slot 1: the 4 M5 diameters pointed (bore + counterbore, front and top)
-[   45.5s] slot 1: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 13
-[   47.3s] ok   slot 1: M5x10 SHCS (ISO 4762), dock slot 1 front clear of the part (0.000 mm3)
-[   47.3s] ok   slot 1: M5x10 SHCS (ISO 4762), dock slot 1 top clear of the part (0.000 mm3)
-[   70.1s] ok   slot 2: one valid solid (1), 46.05 cm3
-[   70.1s] ok   slot 2: geometry tight (largest tolerance 0.0153 mm; a loose vertex makes isInside and booleans lie)
-[   70.1s] ok   slot 2: magnet pockets empty by their own faces [[-67.26, 452.3, 3.65, 0.0], [-87.26, 452.3, 3.65, 0.0], [-85.76, 404.55, 3.65, 0.0]]
-[   70.1s] ok   slot 2: nothing past the bed face (0.0000)
-[   70.1s] ok   slot 2: keyslots at the lobe roots open (0.0 mm3)
-[   70.1s] ok   slot 2: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, -0.0]]
-[   70.1s] ok   slot 2: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; ogee {'r': 2.69, )
-[   70.5s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-364.54, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[   70.5s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-356.852, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[   70.5s] slot 2 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-360.79, -97.93, 489.3), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
-[   70.5s] slot 2 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-360.79, -102.93, 489.3), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
-[   70.5s] slot 2 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-360.79, -85.53, 501.7), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
-[   70.5s] slot 2 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-360.79, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
-[   70.5s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-357.117, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[   71.1s] ok   slot 2: every bore that bridges in print has its point (4 pointed; missing [])
-[   71.1s] ok   slot 2: the 4 M5 diameters pointed (bore + counterbore, front and top)
-[   72.8s] slot 2: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 13
-[   74.6s] ok   slot 2: M5x10 SHCS (ISO 4762), dock slot 2 front clear of the part (0.000 mm3)
-[   74.6s] ok   slot 2: M5x10 SHCS (ISO 4762), dock slot 2 top clear of the part (0.000 mm3)
-[  125.1s] ok   slot 5: one valid solid (1), 46.65 cm3
-[  125.1s] ok   slot 5: geometry tight (largest tolerance 0.0098 mm; a loose vertex makes isInside and booleans lie)
-[  125.1s] ok   slot 5: magnet pockets empty by their own faces [[-67.26, 452.3, 3.65, 0.0], [-85.76, 404.55, 3.65, 0.0], [-87.26, 452.3, 3.65, 0.0]]
-[  125.1s] ok   slot 5: nothing past the bed face (0.0000)
-[  125.1s] ok   slot 5: keyslots at the lobe roots open (0.0 mm3)
-[  125.1s] ok   slot 5: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0]]
-[  125.1s] ok   slot 5: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; faces left unmerg)
-[  125.5s] slot 5 bore: {'r': 3.65, 'axis': (-1.0, -0.0, -0.0), 'centre': (-47.988, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[  125.5s] slot 5 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-44.05, -102.93, 489.3), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
-[  125.5s] slot 5 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-44.05, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
-[  125.5s] slot 5 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-44.05, -85.53, 501.7), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
-[  125.5s] slot 5 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-44.05, -97.93, 489.3), 'length': 4.8, 'kind': 'flat', 'action': 'teardrop'}
-[  125.5s] slot 5 bore: {'r': 3.65, 'axis': (-1.0, -0.0, -0.0), 'centre': (-47.723, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[  125.5s] slot 5 bore: {'r': 3.65, 'axis': (-1.0, -0.0, -0.0), 'centre': (-44.461, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
-[  126.1s] ok   slot 5: every bore that bridges in print has its point (4 pointed; missing [])
-[  126.1s] ok   slot 5: the 4 M5 diameters pointed (bore + counterbore, front and top)
-[  128.2s] slot 5: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 13
-[  129.7s] ok   slot 5: M5x10 SHCS (ISO 4762), dock slot 5 front clear of the part (0.000 mm3)
-[  129.8s] ok   slot 5: M5x10 SHCS (ISO 4762), dock slot 5 top clear of the part (0.000 mm3)
-[  191.8s] ok   0 new overlaps vs the printer (50 pairs; new, old): []
-[  192.2s] ok   the new parts clear of each other (18 pairs): []
-[  323.2s] slot 1: 5 pose pairs under 2.0 mm where upstream's plate is as close (holder, plate): [(0.94, 0.94, 'Crossbow - Lever @x+0 y-4'), (0.94, 0.94, 'Crossbow - Lever @x+0 y-6'), (1.0, 0.95, 'Crossbow - Lever @x+0 y-2')]
-[  323.2s] slot 1: nearest [(0.94, 'Crossbow - Lever @x+0 y-4', 'holder slot 1'), (0.94, 'Crossbow - Lever @x+0 y-6', 'holder slot 1'), (1.0, 'Crossbow - Lever @x+0 y-2', 'holder slot 1')]
-[  323.2s] ok   slot 1 (L) carried head, 38 dock poses (204 pairs): min 0.94 mm []
-[  441.4s] slot 2: 5 pose pairs under 2.0 mm where upstream's plate is as close (holder, plate): [(0.94, 0.94, 'Crossbow - Lever002 @x+0 y-4'), (0.94, 0.94, 'Crossbow - Lever002 @x+0 y-6'), (1.0, 0.95, 'Crossbow - Lever002 @x+0 y-2')]
-[  441.4s] slot 2: nearest [(0.94, 'Crossbow - Lever002 @x+0 y-4', 'holder slot 2'), (0.94, 'Crossbow - Lever002 @x+0 y-6', 'holder slot 2'), (1.0, 'Crossbow - Lever002 @x+0 y-2', 'holder slot 2')]
-[  441.4s] ok   slot 2 (L) carried head, 38 dock poses (180 pairs): min 0.94 mm []
-[  484.0s] slot 3: nearest []
-[  484.0s] ok   slot 3 (R) carried head, 38 dock poses (0 pairs): min inf mm []
-[  522.8s] slot 4: nearest []
-[  522.8s] ok   slot 4 (L) carried head, 38 dock poses (0 pairs): min inf mm []
-[  706.2s] slot 5: nearest [(3.32, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-6', 'holder slot 5'), (3.67, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-4', 'holder slot 5'), (3.7, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-2', 'holder slot 5')]
-[  706.2s] ok   slot 5 (R) carried head, 38 dock poses (116 pairs): min 3.32 mm []
-[  718.3s] ok   slot 1: the one piece written in place (0.00000)
-[  718.4s] ok   slot 2: the one piece written in place (0.00000)
-[  718.5s] ok   slot 5: the one piece written in place (0.00000)
-[  718.5s] ok   solids: 1830 - 3 brackets + 12 fasteners = 1839
-[  718.5s] ok   all three single docks built, or a preview ([1, 2, 5])
-[  718.5s] verify: 0 problems
-[  718.5s] DRY RUN (headless): all checks passed, not saved
-[  718.7s] litepool: peak RSS: workers max 2230 MB, sum 6690 MB; parent 3477 MB
+[  119.8s] opened /home/dan/Documents/VT350/vt350-lite-87.FCStd
+[  136.3s] ok   slot 1: one keyslot plate ['Dock Asembly, standoff pads left (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 1 (L) (keyslot plate to bar)']
+[  136.3s] ok   slot 2: one keyslot plate ['Dock Asembly, standoff pads left Dock slot 2 (L) (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 2 (L) (keyslot plate to bar)']
+[  136.4s] ok   slot 5: one keyslot plate ['Dock Asembly, standoff pads right (MadMax remix, GPL-3.0)'] and one side bracket ['Dock bracket slot 5 (R) (keyslot plate to bar)']
+[  234.3s] ok   slot 1: one valid solid (1), 46.05 cm3
+[  234.3s] ok   slot 1: geometry tight (largest tolerance 0.0153 mm; a loose vertex makes isInside and booleans lie)
+[  234.3s] ok   slot 1: magnet pockets empty by their own faces [[-67.26, 452.3, 3.65, 0.0], [-87.26, 452.3, 3.65, 0.0], [-85.76, 404.55, 3.65, 0.0]]
+[  234.3s] ok   slot 1: nothing past the bed face (0.0000)
+[  234.3s] ok   slot 1: keyslots at the lobe roots open (0.0 mm3)
+[  234.3s] ok   slot 1: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, -0.0]]
+[  234.3s] ok   slot 1: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; ogee {'r': 2.69, )
+[  452.4s] slot 1 cast:   faces 203: mating [26, 28, 54, 63, 102, 103, 151, 161], bed [197], downward [16, 19, 22, 25, 27, 29, 30, 31, 32, 33, 105, 107, 109, 110, 114, 118, 134, 153, 155, 163, 165, 168, 169, 187]; head seats 2
+[  452.4s] slot 1 cast:   inside blends: 2 of 5
+[  452.4s] slot 1 cast:   tol 0.0153 valid before step 2: True
+[  452.4s] slot 1 cast:   outside rounds: 9 (R 2.47..3.00)
+[  452.4s] slot 1 cast:   tol 0.0153 valid before step 3: True
+[  452.4s] slot 1 cast:   edge breaks 0.5: 17
+[  452.4s] slot 1 cast:   tol 0.0304 valid before step 4: True
+[  452.4s] slot 1 cast:   tol 0.0304 valid before step 5: True
+[  452.4s] slot 1 cast:   top chamfers: 3 (reduced 4, skipped 1, failed 4)
+[  452.4s] slot 1 cast:   tol 0.0304 valid before step 6: True
+[  452.4s] slot 1 cast:   last edge breaks: 10 [((-484.8, -95.5, -454.7), 'chamfer', 0.3), ((-489.0, -75.5, -454.7), 'chamfer', 0.3), ((-499.3, -85.5, -454.7), 'chamfer', 0.3), ((-470.8, -75.5, -454.7), 'chamfer', 0.3), ((-417.1, -92.6, -441.0), 'chamfer', 0.2), ((-386.3, -78.9, -448.7), 'fillet', 0.2)]
+[  452.4s] slot 1 cast:   tol 0.0304 valid before step 7: True
+[  452.6s] ok   slot 1: the cast one piece one valid solid (1)
+[  452.6s] ok   slot 1: the cast geometry tight (0.0304 mm)
+[  837.6s] ok   slot 1: the cast only takes material away (0 grid points outside the raw part)
+[  849.2s] slot 1: sharp convex edges after the cast: 33, on upstream's plate (kept) 25, on the holder 8 (x, y, z, length; OCC refused their rounds and breaks; owner judges in the renders): [(-448.7, -75.5, 484.8, 29.0), (-448.7, -85.5, 462.3, 4.0), (-454.7, -78.3, 452.3, 3.4), (-454.7, -79.8, 454.8, 3.4), (-454.7, -82.7, 454.8, 3.4), (-454.7, -84.2, 452.3, 3.4), (-454.7, -82.7, 449.8, 3.4), (-454.7, -79.8, 449.8, 3.4)]
+[  853.2s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-449.7, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  853.2s] slot 1 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-454.45, -65.261, 385.3), 'length': 0.501, 'kind': 'roof', 'r_in': 0.0, 'action': 'cone'}
+[  853.2s] slot 1 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-454.45, -74.261, 385.3), 'length': 0.501, 'kind': 'roof', 'r_in': 0.0, 'action': 'cone'}
+[  853.2s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-442.277, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  853.2s] slot 1 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-454.45, -65.261, 469.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[  853.2s] slot 1 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-454.45, -65.261, 475.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[  853.2s] slot 1 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-445.95, -85.53, 501.7), 'length': 3.8, 'kind': 'flat', 'action': 'teardrop'}
+[  853.2s] slot 1 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-442.012, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[  853.2s] slot 1 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-445.95, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
+[  853.2s] slot 1 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-445.95, -97.93, 489.3), 'length': 3.8, 'kind': 'flat', 'action': 'teardrop'}
+[  853.2s] slot 1 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-445.95, -102.68, 489.3), 'length': 4.7, 'kind': 'flat', 'action': 'teardrop'}
+[  856.0s] ok   slot 1: every bore that bridges in print has its point (6 pointed; missing [])
+[  856.0s] ok   slot 1: the 4 M5 diameters pointed (bore + counterbore, front and top)
+[  859.0s] slot 1: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 13
+[  861.9s] ok   slot 1: M5x10 SHCS (ISO 4762), dock slot 1 front clear of the part (0.000 mm3)
+[  861.9s] ok   slot 1: M5x10 SHCS (ISO 4762), dock slot 1 top clear of the part (0.000 mm3)
+[  888.6s] ok   slot 2: one valid solid (1), 46.05 cm3
+[  888.6s] ok   slot 2: geometry tight (largest tolerance 0.0153 mm; a loose vertex makes isInside and booleans lie)
+[  888.6s] ok   slot 2: magnet pockets empty by their own faces [[-67.26, 452.3, 3.65, 0.0], [-87.26, 452.3, 3.65, 0.0], [-85.76, 404.55, 3.65, 0.0]]
+[  888.6s] ok   slot 2: nothing past the bed face (0.0000)
+[  888.6s] ok   slot 2: keyslots at the lobe roots open (0.0 mm3)
+[  888.6s] ok   slot 2: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, -0.0]]
+[  888.6s] ok   slot 2: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; ogee {'r': 2.69, )
+[ 1236.5s] slot 2 cast:   faces 203: mating [26, 28, 54, 63, 102, 103, 151, 161], bed [197], downward [16, 19, 22, 25, 27, 29, 30, 31, 32, 33, 105, 107, 109, 110, 114, 118, 134, 153, 155, 163, 165, 168, 169, 187]; head seats 2
+[ 1236.5s] slot 2 cast:   inside blends: 2 of 5
+[ 1236.5s] slot 2 cast:   tol 0.0153 valid before step 2: True
+[ 1236.5s] slot 2 cast:   outside rounds: 9 (R 2.47..3.00)
+[ 1236.5s] slot 2 cast:   tol 0.0153 valid before step 3: True
+[ 1236.5s] slot 2 cast:   edge breaks 0.5: 17
+[ 1236.5s] slot 2 cast:   tol 0.0304 valid before step 4: True
+[ 1236.5s] slot 2 cast:   tol 0.0304 valid before step 5: True
+[ 1236.5s] slot 2 cast:   top chamfers: 3 (reduced 4, skipped 1, failed 4)
+[ 1236.5s] slot 2 cast:   tol 0.0304 valid before step 6: True
+[ 1236.5s] slot 2 cast:   last edge breaks: 10 [((-484.8, -95.5, -369.5), 'chamfer', 0.3), ((-489.0, -75.5, -369.5), 'chamfer', 0.3), ((-499.3, -85.5, -369.5), 'chamfer', 0.3), ((-470.8, -75.5, -369.5), 'chamfer', 0.3), ((-417.1, -92.6, -355.9), 'chamfer', 0.2), ((-386.3, -78.9, -363.5), 'fillet', 0.2)]
+[ 1236.5s] slot 2 cast:   tol 0.0304 valid before step 7: True
+[ 1236.7s] ok   slot 2: the cast one piece one valid solid (1)
+[ 1236.7s] ok   slot 2: the cast geometry tight (0.0304 mm)
+[ 1636.5s] ok   slot 2: the cast only takes material away (0 grid points outside the raw part)
+[ 1723.4s] slot 2: sharp convex edges after the cast: 33, on upstream's plate (kept) 25, on the holder 8 (x, y, z, length; OCC refused their rounds and breaks; owner judges in the renders): [(-363.5, -75.5, 484.8, 29.0), (-363.5, -85.5, 462.3, 4.0), (-369.5, -78.3, 452.3, 3.4), (-369.5, -79.8, 454.8, 3.4), (-369.5, -82.7, 454.8, 3.4), (-369.5, -84.2, 452.3, 3.4), (-369.5, -82.7, 449.8, 3.4), (-369.5, -79.8, 449.8, 3.4)]
+[ 1726.9s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-364.54, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[ 1726.9s] slot 2 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-369.29, -65.261, 385.3), 'length': 0.501, 'kind': 'roof', 'r_in': 0.0, 'action': 'cone'}
+[ 1726.9s] slot 2 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-369.29, -74.261, 385.3), 'length': 0.501, 'kind': 'roof', 'r_in': 0.0, 'action': 'cone'}
+[ 1726.9s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-357.117, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[ 1726.9s] slot 2 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-369.29, -65.261, 469.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[ 1726.9s] slot 2 bore: {'r': 2.35, 'axis': (1.0, -0.0, -0.0), 'centre': (-369.29, -65.261, 475.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[ 1726.9s] slot 2 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-360.79, -85.53, 501.7), 'length': 3.8, 'kind': 'flat', 'action': 'teardrop'}
+[ 1726.9s] slot 2 bore: {'r': 3.65, 'axis': (1.0, 0.0, 0.0), 'centre': (-356.852, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[ 1726.9s] slot 2 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-360.79, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
+[ 1726.9s] slot 2 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-360.79, -97.93, 489.3), 'length': 3.8, 'kind': 'flat', 'action': 'teardrop'}
+[ 1726.9s] slot 2 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-360.79, -102.68, 489.3), 'length': 4.7, 'kind': 'flat', 'action': 'teardrop'}
+[ 1729.5s] ok   slot 2: every bore that bridges in print has its point (6 pointed; missing [])
+[ 1729.5s] ok   slot 2: the 4 M5 diameters pointed (bore + counterbore, front and top)
+[ 1732.4s] slot 2: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 13
+[ 1735.2s] ok   slot 2: M5x10 SHCS (ISO 4762), dock slot 2 front clear of the part (0.000 mm3)
+[ 1735.3s] ok   slot 2: M5x10 SHCS (ISO 4762), dock slot 2 top clear of the part (0.000 mm3)
+[ 1790.2s] ok   slot 5: one valid solid (1), 46.65 cm3
+[ 1790.2s] ok   slot 5: geometry tight (largest tolerance 0.0098 mm; a loose vertex makes isInside and booleans lie)
+[ 1790.2s] ok   slot 5: magnet pockets empty by their own faces [[-67.26, 452.3, 3.65, 0.0], [-85.76, 404.55, 3.65, 0.0], [-87.26, 452.3, 3.65, 0.0]]
+[ 1790.2s] ok   slot 5: nothing past the bed face (0.0000)
+[ 1790.2s] ok   slot 5: keyslots at the lobe roots open (0.0 mm3)
+[ 1790.2s] ok   slot 5: magnet and pad holes open [[-68.3, 452.3, 3.65, 0.0], [-86.8, 404.55, 3.65, 0.0], [-88.3, 452.3, 3.65, 0.0]]
+[ 1790.2s] ok   slot 5: the keel's lobe blends built (ok, lobes (z') [(11.79, 24.71, 13.42), (59.54, 72.46, 13.69)]; faces left unmerg)
+[ 1949.7s] slot 5 cast:   faces 257: mating [50, 51, 56, 70, 75, 157, 158, 181], bed [35, 49, 54, 55], downward [5, 59, 60, 61, 62, 63, 64, 66, 68, 69, 71, 73, 150, 151, 159, 161, 164, 166, 195, 218, 219, 249, 250, 253]; head seats 2
+[ 1949.7s] slot 5 cast:   inside blends: 1 of 5
+[ 1949.7s] slot 5 cast:   tol 0.0098 valid before step 2: True
+[ 1949.7s] slot 5 cast:   outside rounds: 11 (R 2.47..3.00)
+[ 1949.7s] slot 5 cast:   tol 0.0098 valid before step 3: True
+[ 1949.7s] slot 5 cast:   edge breaks 0.5: 25
+[ 1949.7s] slot 5 cast:   tol 0.0098 valid before step 4: True
+[ 1949.7s] slot 5 cast:   tol 0.0106 valid before step 5: True
+[ 1949.7s] slot 5 cast:   top chamfers: 6 (reduced 7, skipped 4, failed 6)
+[ 1949.7s] slot 5 cast:   tol 0.0106 valid before step 6: True
+[ 1949.7s] slot 5 cast:   last edge breaks: 10 [((386.3, -92.6, 41.6), 'chamfer', 0.2), ((410.7, -87.6, 48.7), 'chamfer', 0.3), ((398.4, -87.6, 48.7), 'chamfer', 0.3), ((505.2, -105.0, 35.3), 'fillet', 0.3)]
+[ 1949.7s] slot 5 cast:   tol 0.0246 valid before step 7: True
+[ 1950.0s] ok   slot 5: the cast one piece one valid solid (1)
+[ 1950.0s] ok   slot 5: the cast geometry tight (0.0246 mm)
+[ 2353.9s] ok   slot 5: the cast only takes material away (0 grid points outside the raw part)
+[ 2365.5s] slot 5: sharp convex edges after the cast: 33, on upstream's plate (kept) 23, on the holder 10 (x, y, z, length; OCC refused their rounds and breaks; owner judges in the renders): [(-41.3, -78.9, 386.3, 27.3), (-35.3, -79.8, 449.8, 3.4), (-35.3, -82.7, 449.8, 3.4), (-35.3, -84.2, 452.3, 3.4), (-35.3, -82.7, 454.8, 3.4), (-35.3, -79.8, 454.8, 3.4), (-35.3, -78.3, 452.3, 3.4), (-41.3, -75.5, 484.8, 29.0), (-41.3, -85.5, 462.3, 4.0), (-55.8, -95.5, 484.3, 30.9)]
+[ 2367.9s] slot 5 bore: {'r': 2.35, 'axis': (-1.0, -0.0, -0.0), 'centre': (-35.55, -74.261, 385.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[ 2367.9s] slot 5 bore: {'r': 2.35, 'axis': (-1.0, -0.0, -0.0), 'centre': (-35.55, -65.261, 385.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[ 2367.9s] slot 5 bore: {'r': 2.35, 'axis': (-1.0, -0.0, -0.0), 'centre': (-35.551, -65.261, 469.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[ 2367.9s] slot 5 bore: {'r': 2.35, 'axis': (-1.0, -0.0, -0.0), 'centre': (-35.551, -65.261, 475.3), 'length': 0.501, 'kind': 'upright', 'action': 'none'}
+[ 2367.9s] slot 5 bore: {'r': 3.65, 'axis': (-1.0, -0.0, -0.0), 'centre': (-47.988, -87.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[ 2367.9s] slot 5 bore: {'r': 4.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-44.05, -102.68, 489.3), 'length': 4.7, 'kind': 'flat', 'action': 'teardrop'}
+[ 2367.9s] slot 5 bore: {'r': 4.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-44.05, -85.53, 506.7), 'length': 5.2, 'kind': 'flat', 'action': 'teardrop'}
+[ 2367.9s] slot 5 bore: {'r': 3.65, 'axis': (-1.0, -0.0, -0.0), 'centre': (-47.723, -85.761, 404.55), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[ 2367.9s] slot 5 bore: {'r': 3.65, 'axis': (-1.0, -0.0, -0.0), 'centre': (-44.461, -67.261, 452.3), 'length': 2.0, 'kind': 'upright', 'action': 'excluded'}
+[ 2367.9s] slot 5 bore: {'r': 2.75, 'axis': (0.0, 0.0, 1.0), 'centre': (-44.05, -85.53, 501.7), 'length': 3.8, 'kind': 'flat', 'action': 'teardrop'}
+[ 2367.9s] slot 5 bore: {'r': 2.75, 'axis': (0.0, 1.0, 0.0), 'centre': (-44.05, -97.93, 489.3), 'length': 3.8, 'kind': 'flat', 'action': 'teardrop'}
+[ 2370.4s] ok   slot 5: every bore that bridges in print has its point (4 pointed; missing [])
+[ 2370.4s] ok   slot 5: the 4 M5 diameters pointed (bore + counterbore, front and top)
+[ 2373.4s] slot 5: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): 13
+[ 2376.8s] ok   slot 5: M5x10 SHCS (ISO 4762), dock slot 5 front clear of the part (0.000 mm3)
+[ 2376.9s] ok   slot 5: M5x10 SHCS (ISO 4762), dock slot 5 top clear of the part (0.000 mm3)
+[ 2438.6s] ok   0 new overlaps vs the printer (53 pairs; new, old): []
+[ 2440.1s] ok   the new parts clear of each other (18 pairs): []
+[ 2650.8s] slot 1: 5 pose pairs under 2.0 mm where upstream's plate is as close (holder, plate): [(0.94, 0.94, 'Crossbow - Lever @x+0 y-4'), (0.94, 0.94, 'Crossbow - Lever @x+0 y-6'), (1.0, 0.95, 'Crossbow - Lever @x+0 y-2')]
+[ 2650.8s] slot 1: nearest [(0.94, 'Crossbow - Lever @x+0 y-4', 'holder slot 1'), (0.94, 'Crossbow - Lever @x+0 y-6', 'holder slot 1'), (1.0, 'Crossbow - Lever @x+0 y-2', 'holder slot 1')]
+[ 2650.8s] ok   slot 1 (L) carried head, 38 dock poses (211 pairs): min 0.94 mm []
+[ 2849.5s] slot 2: 5 pose pairs under 2.0 mm where upstream's plate is as close (holder, plate): [(0.94, 0.94, 'Crossbow - Lever002 @x+0 y-4'), (0.94, 0.94, 'Crossbow - Lever002 @x+0 y-6'), (1.0, 0.95, 'Crossbow - Lever002 @x+0 y-2')]
+[ 2849.5s] slot 2: nearest [(0.94, 'Crossbow - Lever002 @x+0 y-4', 'holder slot 2'), (0.94, 'Crossbow - Lever002 @x+0 y-6', 'holder slot 2'), (1.0, 'Crossbow - Lever002 @x+0 y-2', 'holder slot 2')]
+[ 2849.5s] ok   slot 2 (L) carried head, 38 dock poses (182 pairs): min 0.94 mm []
+[ 2951.7s] slot 3: nearest []
+[ 2951.7s] ok   slot 3 (R) carried head, 38 dock poses (0 pairs): min inf mm []
+[ 3072.2s] slot 4: nearest []
+[ 3072.2s] ok   slot 4 (L) carried head, 38 dock poses (0 pairs): min inf mm []
+[ 4006.0s] slot 5: 2 pose pairs under 2.0 mm where upstream's plate is as close (holder, plate): [(1.44, 1.44, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-6'), (1.78, 1.78, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-4')]
+[ 4006.0s] slot 5: nearest [(1.44, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-6', 'holder slot 5'), (1.78, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-4', 'holder slot 5'), (2.13, '[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-2', 'holder slot 5')]
+[ 4006.0s] ok   slot 5 (R) carried head, 38 dock poses (157 pairs): min 1.44 mm []
+[ 4027.0s] ok   slot 1: the one piece written in place (0.00000)
+[ 4027.3s] ok   slot 2: the one piece written in place (0.00000)
+[ 4027.7s] ok   slot 5: the one piece written in place (0.00000)
+[ 4027.7s] ok   solids: 1830 - 3 brackets + 12 fasteners = 1839
+[ 4027.7s] ok   all three single docks built, or a preview ([1, 2, 5])
+[ 4027.7s] verify: 0 problems
+[ 4063.5s] SAVED /home/dan/Documents/VT350/preview/vt350-lite-88-preview.FCStd 48446117
