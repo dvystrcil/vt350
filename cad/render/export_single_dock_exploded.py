@@ -48,7 +48,7 @@ try:
     scene["views"] = [
         {"name": "front", "pos": [c.x + inner * 120 * f, c.y - 420 * f, c.z + 140 * f], "look": [c.x, c.y, c.z], "lens_mm": 50},
         {"name": "pad_side", "pos": [c.x + inner * 420 * f, c.y + 90 * f, c.z + 120 * f], "look": [c.x, c.y, c.z], "lens_mm": 50},
-        {"name": "rear", "pos": [c.x - inner * 200 * f, c.y + 400 * f, c.z + 200 * f], "look": [c.x, c.y, c.z], "lens_mm": 50, "light_turn_deg": 180},
+        {"name": "rear", "pos": [c.x - inner * 200 * f, c.y + 400 * f, c.z + 200 * f], "look": [c.x, c.y, c.z], "lens_mm": 50, "light_turn_deg": 180 if SLOT != 5 else 0},   # the key light behind for the left docks; slot 5's mirror is lit as it is (its rear came out dark, 2026-12-02)
         {"name": "top", "pos": [c.x + inner * 100 * f, c.y - 200 * f, c.z + 480 * f], "look": [c.x, c.y, c.z], "lens_mm": 50},
     ]
     json.dump(scene, open(os.path.join(OUT, "scene.json"), "w"), indent=1)
