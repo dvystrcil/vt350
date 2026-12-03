@@ -22,13 +22,28 @@ share (the printer's licence rules), so never make a public share link of a push
 | `fclens.py` | `push`: the STEP as a new file + model, or as the next revision of one pushed before under the same name; `list`: the names pushed, with links. The ids live in a state file per instance | `python3`, no packages |
 | `test_fclens.py` | `fclens.py` against a fake backend | `python3` (CI) |
 
+## The instance
+
+fc-lens runs in the homelab cluster, LAN only (https://github.com/dvystrcil/homelab/issues/2765):
+
+| | |
+|---|---|
+| Web app | https://fc-lens.sirddail.net |
+| API | https://fc-lens-api.sirddail.net |
+| Account | the admin: email in the cluster Secret `fc-lens/fc-lens-app` (`DEFAULT_ADMIN_EMAIL`), password in `~/.config/fc-lens/password` |
+| Deploy | images from [fc-lens-docker](https://github.com/dvystrcil/fc-lens-docker), manifests in [fc-lens](https://github.com/dvystrcil/fc-lens) |
+
+The laptop instance (docker compose) that these tools were first written against is gone. The state files under
+`~/Documents/VT350/lens/` hold ids from it and point at nothing: the cluster has its own state file.
+
 ## Running them by hand
 
 ```bash
 APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
-export FC_LENS_URL=http://localhost:3030 FC_LENS_EMAIL=admin@local.test \
-       FC_LENS_PASSWORD_FILE=~/.local/share/ondsel-lens/admin-password.txt \
-       FC_LENS_STATE=~/Documents/VT350/lens/fc-lens-state.json
+export FC_LENS_URL=https://fc-lens-api.sirddail.net FC_LENS_WEB=https://fc-lens.sirddail.net \
+       FC_LENS_EMAIL="$(kubectl -n fc-lens get secret fc-lens-app -o jsonpath='{.data.DEFAULT_ADMIN_EMAIL}' | base64 -d)" \
+       FC_LENS_PASSWORD_FILE=$HOME/.config/fc-lens/password \
+       FC_LENS_STATE=$HOME/.config/fc-lens/cluster-state.json
 
 # 1. export a set (about 2 min for a 48 MB model)
 FC_LENS_SRC=~/Documents/VT350/vt350-lite-87.FCStd FC_LENS_SETS=cad/data/fc-lens-sets.json \
@@ -40,6 +55,23 @@ python3 platform/fc-lens/fclens.py push docks-1-2 ~/Documents/VT350/lens/docks-1
                                                                 # "fc-lens: OK docks-1-2 revision 1: <link>"
 python3 platform/fc-lens/fclens.py list                         # the names and their links
 ```
+
+- `FC_LENS_WEB` is needed: without it the printed links assume the API host with port 3000 (the compose layout).
+- `FC_LENS_STATE` is per instance. Reusing another instance's file sends revisions to model ids that don't exist.
+
+## From inside the CAD app: the Ondsel Lens addon
+
+The [Ondsel Lens addon](https://github.com/FreeCAD/Ondsel-Lens-Addon) is a client for opening and saving files on a
+Lens server from the app's own window (its "Ondsel Lens" tab, Ctrl-L), with workspaces and version history. It
+complements the tools above: they push exported STEP sets from scripts; the addon is for hands-on work on a file.
+
+1. Addon Manager, install **Ondsel-Lens**, restart. It needs the Python packages `pyjwt`, `requests` and `tzlocal`
+   (the Addon Manager installs them; note `pyjwt`, not `jwt`).
+2. Main button, **Manage profiles**, add one named `homelab`: Lens URL `https://fc-lens.sirddail.net`, API URL
+   `https://fc-lens-api.sirddail.net`, and the account's email.
+3. Pick the profile, **Log in** with the password. The button turns orange; the workspace is "Default (Personal)".
+
+Not yet checked against this instance from the GUI; see the vt350 issue that tracks trying it.
 
 ## What we learned setting it up (2026-12-02)
 
@@ -54,6 +86,8 @@ python3 platform/fc-lens/fclens.py list                         # the names and 
   `skip_containers` leaves it out.
 - **Lens's pinned MongoDB 8.0.23 will not start on Linux kernels 6.19 and newer** (SERVER-121912). Run a later 8.0
   (8.0.38 works) with a compose override file.
+- **MongoDB 5.0+ needs a CPU with AVX.** In the cluster, mongod died with SIGILL (exit 132) on a Proxmox VM whose
+  CPU type (`x86-64-v2-AES`) hides AVX; it is pinned to AVX nodes by the `homelab/cpu-avx` label.
 - **Its KiCad library download is about 5 GB**: `KICAD_ENABLED=false` in its `.env` skips it.
 - **Lens refuses two files of one name in a directory**, so a pushed file is named after its set (`docks-1-2.step`),
   not after the local STEP (which may carry a model number).
