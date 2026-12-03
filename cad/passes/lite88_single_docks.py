@@ -51,6 +51,8 @@ HEX_WALL_MIN = 2.0               # mm: a magnet hex's wall to the outline at the
 # Slot 2's upper magnet hex edge, squared for its wall (owner 2026-12-03: "go with square", over a 1.2 chamfer that
 # gave the duct 1.81 and the wall 1.86): slot 1's right duct passes it at 1.64 mm (x+5 y-6), upstream's plate 2.02.
 OWNER_OK = {(1, "[a]_Duct-4010-right", "holder slot 2"): 1.60}
+CAP_CH = 1.0                     # mm, 45 deg: the cap's back bottom edge on the bar's top (owner 2026-12-03, circled), as the
+                                 # bar's own 1 mm corner break under it
 MAGNET_R = 3.65                  # upstream's magnet pockets: round by design (they locate the magnets), never pointed
 
 
@@ -120,6 +122,24 @@ def _depth(a, b):
     return worst
 
 
+def cap_chamfer(sh, B, side, c=CAP_CH):
+    """the cap's back bottom edge, where it sits on the bar's top at the bar's back face (owner 2026-12-03: "add a
+    chamfer to where it mates to the extrusion"), from the leg's inside blend out through the cap's round end.
+    makeChamfer refuses this edge (StdFail_NotDone, all three slots), so a 45 deg wedge is cut along it. Returns
+    (shape, removed mm3, edge length) or raises."""
+    es = [e for e in sh.Edges if isinstance(e.Curve, Part.Line) and e.Length > 5
+          and all(abs(v.Z - B.ZMax) < 0.01 and -0.7 < v.Y - B.YMax < -0.3 for v in e.Vertexes)]
+    if len(es) != 1: raise RuntimeError(f"cap edge: {len(es)} candidates")
+    e = es[0]; bb = sh.BoundBox
+    x0, x1 = (e.BoundBox.XMin, bb.XMax + 1.0) if side == "L" else (bb.XMin - 1.0, e.BoundBox.XMax)   # the leg's end stays
+    y, z, k = B.YMax, B.ZMax, 0.5
+    tri = Part.Face(Part.makePolygon([V(x0, y - c - k, z - k), V(x0, y + k, z - k), V(x0, y + k, z + c + k), V(x0, y - c - k, z - k)]))
+    w = tri.extrude(V(x1 - x0, 0, 0))
+    r = sh.cut(w)
+    if not r.isValid() or len(r.Solids) != 1: raise RuntimeError(f"cap chamfer cut: valid {r.isValid()}, {len(r.Solids)} solids")
+    return r.removeSplitter(), sh.Volume - r.Volume, e.Length
+
+
 def build(slot):
     """the one piece for a slot, from onepiece_fc.py on this pass's open model (FreeCAD.openDocument returns it)"""
     os.environ.update(ONEPIECE_SLOT=str(slot), ONEPIECE_AS_LIB="1", VT350_MODEL=SRC,
@@ -172,6 +192,11 @@ def main(p):
         try: sh, cinfo = l86.cast(raw, g["up"], nb, log=clog, keep=keep, protect=g["slots"])
         except Exception as ex: p.check(False, f"slot {n}: cast ({ex!r:.200})"); continue
         for ln in clog: p.log(f"slot {n} cast: {ln}")
+        try: sh, dv, el = cap_chamfer(sh, g["hh"].B, DOCKS[n][1])
+        except Exception as ex: p.check(False, f"slot {n}: the cap's {CAP_CH} mm chamfer on the bar ({ex!r:.200})"); continue
+        # a 45 deg chamfer of c over the edge's run (and on through the round end, less) takes about c^2/2 per mm
+        p.check(0.3 * CAP_CH ** 2 / 2 * el < dv < 2.5 * CAP_CH ** 2 / 2 * el, f"slot {n}: the cap's {CAP_CH} mm chamfer on the bar took "
+                f"{dv:.2f} mm3 (its {el:.1f} mm edge: about {CAP_CH ** 2 / 2 * el:.2f})")
         p.check(sh.isValid() and len(sh.Solids) == 1, f"slot {n}: the cast one piece one valid solid ({len(sh.Solids)})")
         p.check(sh.getTolerance(1) <= 0.05, f"slot {n}: the cast geometry tight ({sh.getTolerance(1):.4f} mm)")
         p.check(abs(sh.Volume - raw.Volume) < 0.05 * raw.Volume, f"slot {n}: the cast keeps the part's volume within 5% "
