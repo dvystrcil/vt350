@@ -864,12 +864,13 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - The fallback hid it: the print rule's 1.0 top chamfer took the edge, so the part looked "finished" and passed
   every check. The owner saw a flat bevel among R3 rounds in a render.
 
-## A fuse with a 0.03 mm gap came back valid and empty (2026-12-03, lite-88 slot 2)
-- `part.fuse(leg)` returned a shape with no solids, `isValid()` True, volume 0. The leg's face stood 0.03 mm from
-  the end face of a block fused in just before. The reversed fuse, a fuzzy fuse (1e-4) and fusing deep copies all
-  came back empty too. `check(True)` on the part showed BOPAlgo SelfIntersect at vertices.
+## A fuse came back valid and empty (2026-12-03, lite-88 slot 2)
+- `part.fuse(leg)` returned a shape with no solids, `isValid()` True, volume 0. Just before, a block had been fused
+  into the part: upstream's plate moved 1.2 mm along X, cut to a box. The reversed fuse, a fuzzy fuse (1e-4) and
+  fusing deep copies all came back empty too. `check(True)` on the part showed BOPAlgo SelfIntersect at vertices.
 - The empty part went on through three more steps before a BoundBox call raised "Invalid bounding box argument", far
   from the cause. Guard each fuse by volume: the result is at least the larger input and at most their sum
   (`fuse_checked` in `onepiece_fc.py`), and raise there.
-- Keep a block's ends well clear of other faces (or exactly on them, then merge): a gap thinner than any feature is
-  worse than either. Here the block's end only had to move from Y −65.5 to −63, inside the plate.
+- Not the cause, though it looked like it: the leg's face 0.03 mm from the block's end (moving the end 2.5 mm away
+  changed nothing). What worked: build the block as a `common` of the known-good block (the section extruded) with
+  the moved plate, so it adds nothing the good one didn't. The moved plate alone added 2.4 mm³ of stray bits.
