@@ -57,6 +57,18 @@ plate_f = plate
 for z0 in (385.3, 469.3):
     plate_f = plate_f.fuse(box(hx0, hx1, -74.26 - 3.0, -65.26 + 3.0, z0 - 3.0, z0 + 6.0 + 3.0))
 plate_f = plate_f.removeSplitter()
+plate_k = plate_f            # what a cast keeps as upstream drew it (lite-88's keep): without the edge fill below
+# the upper magnet hex's back wall (owner 2026-12-02: "too thin it will break as soon as the magnet is placed"):
+# upstream's plate has a 45 deg ~2.4 mm chamfer round its outer face, and on the back edge it runs into that hex's
+# mouth, leaving 0.31 mm at the face (0.62 one layer in). Squared locally (owner's choice: the back edge from the
+# notch's top to the plate's top, not the whole rim): the plate's own outline at EDGE_U, past the chamfer, carried
+# out to the outer face, so the hex and the outline stay as upstream draws them. A cast then gives it its 0.5 first
+# layer chamfer (the fill is not in plate_k), which leaves ~2.5 mm.
+EDGE_U, EDGE_Y0, EDGE_Z = 2.7, -65.5, (442.3, 462.3)
+_sec = plate.slice(V(1, 0, 0), X(EDGE_U))
+edge_fill = Part.makeFace(_sec, "Part::FaceMakerBullseye").extrude(V(-s * EDGE_U, 0, 0)).common(
+    box(X(0), X(EDGE_U), EDGE_Y0, pb.YMax + 1.0, *EDGE_Z))
+plate_f = plate_f.fuse(edge_fill).removeSplitter()
 # ---- rev C (owner markup 2026-12-01 on rev B's front and side views; green = add, red = trim): the part is built
 # from blocks, then trimmed to two outlines, the front view's (u, z') and the side view's (y', z'), each extruded
 # through the part. u from the outer face inward, y' back from the front face, z' up from the plate's foot.

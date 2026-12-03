@@ -46,6 +46,7 @@ _ONLY = os.environ.get("LITE88_SLOTS")
 if _ONLY: DOCKS = {n: v for n, v in DOCKS.items() if str(n) in _ONLY.split(",")}
 LABEL = "Dock Asembly, one piece with holder, slot {n} ({k}) (MadMax remix, GPL-3.0)"
 FIX_GROUP = "Dock slot {n} fixings"
+HEX_WALL_MIN = 2.0               # mm: a magnet hex's wall to the outline at the bed (upstream's back one: 0.31)
 MAGNET_R = 3.65                  # upstream's magnet pockets: round by design (they locate the magnets), never pointed
 
 
@@ -78,6 +79,24 @@ def _bed_recesses(sh, up):
         h = f.Vertexes[0].Point.dot(u) - bed
         if 0.05 < h < 1.0: out[round(h, 2)] = round(out.get(round(h, 2), 0) + f.Area, 1)
     return out
+
+
+def _hex_walls(sh, up, depths=(0.1, 0.3, 0.6, 1.0)):
+    """the thinnest wall between each magnet hex's mouth (a hole 5.5-8.5 mm across in a section parallel to the bed)
+    and the part's outline, in sections just above the bed face of an up = +-X part -> [(y, z, wall mm)], by hex"""
+    u = V(up); u.normalize()
+    bed = min(v.Point.dot(u) for v in sh.Vertexes)
+    walls = {}
+    for d in depths:
+        ws = sh.slice(V(1, 0, 0), (bed + d) * (1 if u.x > 0 else -1))
+        if not ws: continue
+        outer = max(ws, key=lambda w: w.BoundBox.DiagonalLength)
+        for h in ws:
+            b = h.BoundBox
+            if h is outer or not (5.5 < b.YLength < 8.5 and 5.5 < b.ZLength < 8.5): continue
+            k = (round(b.Center.y), round(b.Center.z))
+            walls[k] = min(walls.get(k, 99.0), round(outer.distToShape(h)[0], 2))
+    return sorted((k[0], k[1], w) for k, w in walls.items())
 
 
 def _depth(a, b):
@@ -137,7 +156,9 @@ def main(p):
         # (owner 2026-12-02: "what are these artifacts?")
         # ... and trimmed as the one piece trims it (the outline prisms): with the whole plate, the cast put its first
         # layer back where the outline cut the plate away, a 0.5 mm skin off the foot and the top corner
-        keep = g["plate_f"].common(g["PF"]).common(g["PS"])
+        # ... and without the plate's squared back edge at the upper magnet hex (onepiece_fc.py's edge_fill, owner
+        # 2026-12-02): that fill is the holder's, so the cast gives it a first-layer chamfer
+        keep = g.get("plate_k", g["plate_f"]).common(g["PF"]).common(g["PS"])
         try: sh, cinfo = l86.cast(raw, g["up"], nb, log=clog, keep=keep, protect=g["slots"])
         except Exception as ex: p.check(False, f"slot {n}: cast ({ex!r:.200})"); continue
         for ln in clog: p.log(f"slot {n} cast: {ln}")
@@ -148,6 +169,10 @@ def main(p):
         grown, worst = _grown(sh, raw)
         p.check(not grown, f"slot {n}: the cast adds nothing but its inside blends (surface <= 1.0 mm outside the raw part; "
                            f"largest {worst} mm; beyond: {len(grown)} points {grown[:4]})")
+        walls = _hex_walls(sh, g["up"])
+        p.check(len(walls) == 3 and all(w[2] >= HEX_WALL_MIN for w in walls), f"slot {n}: every magnet hex has >= {HEX_WALL_MIN} mm of wall to the "
+                f"outline in the first mm above the bed (owner 2026-12-02: upstream's 0.31 'will break as soon as the magnet "
+                f"is placed'): (y, z, mm) {walls}")
         sharp, _m, _s = l86.convex_sharp(sh, nb)
         PF = Part.Compound(g["plate"].Faces)
         def _on_plate(pt):

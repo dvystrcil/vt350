@@ -207,6 +207,13 @@ def cast(sh, up, nbrs, support=(), log=None, keep=None, protect=()):
             log.append(f"  inside blends: {len(ok)} of {len(inside)}")
     if kp is not None or os.environ.get("CAST_DEBUG"): log.append(f"  tol {cur.getTolerance(1):.4f} valid before step 2: {cur.isValid()}")
     # ---- 2. outside rounds
+    # faces merged first where that stays good: a coplanar split left by the build (lite-88 slot 5: two stub edges,
+    # 0.27 and 2.0, meeting the leg's back corner) makes OCC refuse every round that ends there, at any radius, and
+    # the 1.0 top chamfer then takes the edge (owner 2026-12-02: "there is this strange bevel"). Merged, slot 5's
+    # refused rounds went from 10 to the 2 that slots 1 and 2 also have.
+    u = cur.removeSplitter()
+    if good(u) and len(u.Faces) < len(cur.Faces):
+        log.append(f"  faces merged before the rounds: {len(cur.Faces)} -> {len(u.Faces)}"); cur = u
     tag = classify(cur, mate, bed, down, s0)
     rounds = []
     for e in cur.Edges:
