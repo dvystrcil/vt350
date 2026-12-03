@@ -65,9 +65,15 @@ plate_k = plate_f            # what a cast keeps as upstream drew it (lite-88's 
 # out to the outer face, so the hex and the outline stay as upstream draws them. A cast then gives it its 0.5 first
 # layer chamfer (the fill is not in plate_k), which leaves ~2.5 mm.
 EDGE_U, EDGE_Y0, EDGE_Z = 2.7, -65.5, (442.3, 462.3)
+# EDGE_C (default 0, square): a residual 45 deg chamfer left at the face, for trials only. Square, slot 1's carried
+# head (its right duct, detach pose x+5 y-6) passes 1.55 mm from this corner beside slot 2, under the sweep's 2.0;
+# no chamfer gets both >= 2.0 (2026-12-03: 1.0 gives the duct 1.86 and the wall 0.85 at the bed, 1.2 gives 1.81 and
+# 1.86 one layer up): the duct and the hex wall want the same material. The owner decides (PR #367).
+EDGE_CH, EDGE_C = 2.4, float(os.environ.get("ONEPIECE_EDGE_C", "0"))
 _sec = plate.slice(V(1, 0, 0), X(EDGE_U))
-edge_fill = Part.makeFace(_sec, "Part::FaceMakerBullseye").extrude(V(-s * EDGE_U, 0, 0)).common(
-    box(X(0), X(EDGE_U), EDGE_Y0, pb.YMax + 1.0, *EDGE_Z))
+edge_sq = Part.makeFace(_sec, "Part::FaceMakerBullseye").extrude(V(-s * EDGE_U, 0, 0)).common(
+    box(X(0), X(EDGE_U), EDGE_Y0, pb.YMax + 1.0, *EDGE_Z))       # square: the outline at EDGE_U carried to the face
+edge_fill = edge_sq.common(plate.translated(V(-s * (EDGE_CH - EDGE_C), 0, 0))) if EDGE_C > 0 else edge_sq
 plate_f = plate_f.fuse(edge_fill).removeSplitter()
 # ---- rev C (owner markup 2026-12-01 on rev B's front and side views; green = add, red = trim): the part is built
 # from blocks, then trimmed to two outlines, the front view's (u, z') and the side view's (y', z'), each extruded
@@ -148,6 +154,23 @@ def merged(sh):
     # between a shape and its results), so a refused merge still left slot 5 loose
     r = sh.copy(True).removeSplitter()
     return r if r.isValid() and r.getTolerance(1) <= TOL_MAX else sh
+
+
+def fuse_checked(a, b):
+    """a.fuse(b), refused if it lost volume: with the edge fill's residual chamfer the leg's fuse came back valid and
+    EMPTY (slot 2, 2026-12-03). Tries b.fuse(a) and a fuzzy fuse before giving up."""
+    lo, hi = max(a.Volume, b.Volume) - 1e-3, a.Volume + b.Volume + 1e-3
+    tries = [("plain", lambda: a.fuse(b)), ("reversed", lambda: b.fuse(a)), ("fuzzy 1e-4", lambda: a.fuse(b, 1e-4)),
+             ("copies", lambda: a.copy(True).fuse(b.copy(True)))]
+    for tag, f in tries:
+        try: r = f()
+        except Exception: continue
+        if r.isValid() and len(r.Solids) == 1 and lo <= r.Volume <= hi:
+            if tag != "plain": print(f"fuse_checked: the plain fuse lost volume; {tag} kept it", flush=True)
+            return r
+    if os.environ.get("ONEPIECE_DUMP"):
+        a.exportBrep(os.environ["ONEPIECE_DUMP"] + "/fuse_a.brep"); b.exportBrep(os.environ["ONEPIECE_DUMP"] + "/fuse_b.brep")
+    raise RuntimeError(f"fuse_checked: every fuse lost volume ({a.Volume:.1f} + {b.Volume:.1f} mm3)")
 
 
 def _tol(tag, sh=None):          # ONEPIECE_TOLTRACE=1: the largest tolerance after each step (a 9.85 mm vertex, slot 5)
@@ -318,7 +341,7 @@ if LEG_U:
     if R_LEG_FOOT:           # concave: the box in front of the leg's face over the plate's top, less a cylinder
         fil = box(xa, xb, y0 - R_LEG_FOOT, y0, Z0 + WEB_TOP, Z0 + WEB_TOP + R_LEG_FOOT)
         leg = leg.fuse(fil.cut(Part.makeCylinder(R_LEG_FOOT, xb - xa + 4, V(xa - 2, y0 - R_LEG_FOOT, Z0 + WEB_TOP + R_LEG_FOOT), V(1, 0, 0))))
-    part = merged(part.fuse(leg)); _tol("leg")
+    part = merged(fuse_checked(part, leg)); _tol("leg")
 if WHATIF["cuts"] or WHATIF["adds"]: part = merged(part)
 fil = [("outlines", "front + side", "ok"), ("lobe blends", R_LOBE, lobe_note)]
 slot_fill = round(sum(sl.common(part).Volume for sl in slots), 3)
