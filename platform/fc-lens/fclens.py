@@ -64,7 +64,7 @@ class Lens:
             fo = self.call("POST", "/file", {
                 "directory": {"_id": d["_id"], "name": d["name"]},
                 "workspace": {k: ws[k] for k in ("_id", "name", "refName", "open") if k in ws},
-                "shouldCommitNewVersion": True, "custFileName": os.path.basename(path),
+                "shouldCommitNewVersion": True, "custFileName": lens_name(name, path),
                 "version": {"uniqueFileName": uf, "message": message}})
             mo = self.call("POST", "/models", {"fileId": fo["_id"], "createSystemGeneratedShareLink": False,
                                                "shouldStartObjGeneration": True})
@@ -76,6 +76,12 @@ class Lens:
             self.call("PATCH", f"/models/{s['model']}", {"shouldStartObjGeneration": True})
             s["revisions"] = len(fo.get("versions", [])) or s.get("revisions", 0) + 1
         return state[name]
+
+
+def lens_name(name, path):
+    """the file's name in Lens: the set's name, not the local file's (Lens refuses two files of one name in a
+    directory, and a local file name like docks-1-2-lite87.step would pin the first revision's name forever)"""
+    return f"{name}.{path.rsplit('.', 1)[-1].lower()}"
 
 
 def web_url(api):

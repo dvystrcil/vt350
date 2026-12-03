@@ -55,5 +55,7 @@ python3 platform/fc-lens/fclens.py list                         # the names and 
 - **Lens's pinned MongoDB 8.0.23 will not start on Linux kernels 6.19 and newer** (SERVER-121912). Run a later 8.0
   (8.0.38 works) with a compose override file.
 - **Its KiCad library download is about 5 GB**: `KICAD_ENABLED=false` in its `.env` skips it.
+- **Lens refuses two files of one name in a directory**, so a pushed file is named after its set (`docks-1-2.step`),
+  not after the local STEP (which may carry a model number).
 - **The admin password is generated once** and printed in the backend's log when the admin user is created (or
   set `DEFAULT_ADMIN_PASSWORD`).

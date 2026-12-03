@@ -44,6 +44,7 @@ class Tests(unittest.TestCase):
         self.assertTrue(posted["shouldCommitNewVersion"])
         self.assertEqual(posted["directory"], {"_id": "D", "name": "/"})
         self.assertTrue(posted["version"]["uniqueFileName"].endswith(".step"))
+        self.assertEqual(posted["custFileName"], "docks.step")      # the set's name, not a.step
         s = lens.push(state, "docks", self.step, "second")
         self.assertEqual(s["revisions"], 2)
         self.assertIn(("PATCH", "/models/M"), [c[:2] for c in fake.calls])
@@ -63,6 +64,9 @@ class Tests(unittest.TestCase):
         login = json.loads(fake.calls[0][4]); self.assertEqual(login["password"], "secret")
         self.assertFalse(os.path.exists(st + ".new"))
         self.assertEqual(fclens.main(["list", "--state", st, "--url", "http://h:3030"]), 0)
+
+    def test_lens_name(self):
+        self.assertEqual(fclens.lens_name("docks-1-2", "/x/docks-1-2-lite87.STEP"), "docks-1-2.step")
 
     def test_web_url(self):
         self.assertEqual(fclens.web_url("http://localhost:3030/"), "http://localhost:3000")
