@@ -32,7 +32,7 @@ UP_MODE = os.environ.get("ENDBRACKET_UP", "wall")
 TD = td.profile(os.path.join(R, "cad/data/print-profile.json"))
 OUT = os.environ.get("DWG_OUT")
 LIB = bool(os.environ.get("ENDBRACKET_AS_LIB"))
-checks, new, notes = {}, {}, []
+checks, new, notes, geo = {}, {}, [], {}   # geo: where each bracket sits, for a pass to place its fasteners
 
 
 def bx(x0, x1, y0, y1, z0, z1):
@@ -48,6 +48,7 @@ for side, o in (("left", +1), ("right", -1)):
     xf = ob.XMin if o > 0 else ob.XMax
     vy = (ob.YMin, ob.YMin + 20.0)      # lite-32: the wall spans the upright's 20 mm face (Y -110..-90 in lite-87)
     z0 = bar.ZMax; yc = (vy[0] + vy[1]) / 2
+    geo[side] = dict(o=o, xf=xf, yc=yc, z0=z0, hook=side in HOOK_SIDES)
     s = bx(xf, xf + o * END_T, vy[0], vy[1], z0, z0 + WALL_H)                       # the wall on the upright
     s = s.fuse(bx(xf, xf + o * END_L, vy[0], ob.YMax, z0, z0 + END_T))              # the floor on the bar's top
     s = s.fuse(bx(xf, xf + o * END_L, vy[0], vy[0] + END_T, z0, z0 + GUSSET_H))     # the front gusset

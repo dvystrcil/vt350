@@ -46,6 +46,13 @@ _ONLY = os.environ.get("LITE88_SLOTS")
 if _ONLY: DOCKS = {n: v for n, v in DOCKS.items() if str(n) in _ONLY.split(",")}
 LABEL = "Dock Asembly, one piece with holder, slot {n} ({k}) (MadMax remix, GPL-3.0)"
 FIX_GROUP = "Dock slot {n} fixings"
+# the tall end brackets (owner 2026-12-02, option A: the one M5 into each upright was a hinge the tool bar could swivel
+# forward on; now a 46 mm wall with 2 x M5 + T-nuts one above the other in the upright's slot; a lip down the bar's
+# front with its own M5 at the left only, since slot 5's one piece is the right end's hook): built by
+# cad/studies/dock_end_bracket/endbracket_tall_fc.py as a library, printed on the wall
+ENDB = os.path.join(_REPO, "cad/studies/dock_end_bracket/endbracket_tall_fc.py")
+EB_LABEL = "Dock bar end bracket ({side})"
+EB_FIX_GROUP = "Dock bar end bracket fixings ({side})"
 HEX_WALL_MIN = 2.0               # mm: a magnet hex's wall to the outline at the bed (upstream's back one: 0.31)
 # owner-accepted approaches under CLEAR (head slot, part label prefix, holder slot) -> the floor it must stay above.
 # Slot 2's upper magnet hex edge, squared for its wall (owner 2026-12-03: "go with square", over a 1.2 chamfer that
@@ -138,6 +145,33 @@ def cap_chamfer(sh, B, side, c=CAP_CH):
     r = sh.cut(w)
     if not r.isValid() or len(r.Solids) != 1: raise RuntimeError(f"cap chamfer cut: valid {r.isValid()}, {len(r.Solids)} solids")
     return r.removeSplitter(), sh.Volume - r.Volume, e.Length
+
+
+def build_end_brackets():
+    """both tall end brackets from the study, on this pass's open model"""
+    os.environ.update(ENDBRACKET_AS_LIB="1", ENDBRACKET_HOOK="left", ENDBRACKET_UP="wall", VT350_MODEL=SRC)
+    os.environ.pop("DWG_OUT", None)
+    return runpy.run_path(ENDB, run_name="endbracket_tall")
+
+
+def eb_fixings(side, gm, bar, g):
+    """an end bracket's M5x10 SHCS and drop-in T-nuts: two through the wall into the upright's slot, one down through
+    the floor into the bar's top slot, and at the hook side one through the lip's counterbore into the bar's front slot"""
+    o, xf, yc, z0 = gm["o"], gm["xf"], gm["yc"], gm["z0"]
+    sc = lambda p_, d_: l87.shcs(p_, d_, l87.M5_HEAD_R, l87.M5_HEAD_H, 2.5, l87.M5_L)
+    tag = f"dock bar end bracket ({side})"
+    fx = []
+    for i, zb in enumerate(g["Z_BORES"], 1):
+        fx += [(f"M5x10 SHCS (ISO 4762), {tag} upright {i}", sc(V(xf + o * g["END_T"], yc, z0 + zb), V(-o, 0, 0)), l87.STEEL),
+               (f"M5 drop-in T-nut, {tag} upright {i}", l87.tnut(V(xf, yc, z0 + zb), V(-o, 0, 0), V(0, 1, 0)), l87.BLACK)]
+    xt, yb = xf + o * (g["END_L"] - 8), (bar.YMin + bar.YMax) / 2
+    fx += [(f"M5x10 SHCS (ISO 4762), {tag} top", sc(V(xt, yb, z0 + g["END_T"]), V(0, 0, -1)), l87.STEEL),
+           (f"M5 drop-in T-nut, {tag} top", l87.tnut(V(xt, yb, bar.ZMax), V(0, 0, -1), V(0, 1, 0)), l87.BLACK)]
+    if gm["hook"]:
+        xm, zm = xf + o * g["END_L"] / 2, (bar.ZMin + bar.ZMax) / 2
+        fx += [(f"M5x10 SHCS (ISO 4762), {tag} front", sc(V(xm, bar.YMin - g["LIP_T"] + g["CB_D"], zm), V(0, 1, 0)), l87.STEEL),
+               (f"M5 drop-in T-nut, {tag} front", l87.tnut(V(xm, bar.YMin, zm), V(0, 1, 0), V(0, 0, 1)), l87.BLACK)]
+    return fx
 
 
 def build(slot):
@@ -251,14 +285,37 @@ def main(p):
         parts[n] = dict(shape=sh, holder=holder, fx=fx, up=g["up"], vol=round(sh.Volume / 1000, 2),
                         bores=[r_ for r_, _ in rep], near=c["near"][:5], cast=cast_info)
     if p.errs: return p.finish([])
+    # ---- the tall end brackets (built on the model as it was: the study reads the bar and the neighbours)
+    ebo = {side: obj(EB_LABEL.format(side=side)) for side in ("left", "right")}
+    try: ge = build_end_brackets()
+    except Exception as ex: p.check(False, f"end brackets: endbracket_tall_fc built ({ex!r:.200})"); return p.finish([])
+    ends = {}
+    for side, eo in ebo.items():
+        sh, c = ge["new"][side], ge["checks"][side]
+        p.check(c["valid"] and c["solids"] == 1, f"end bracket ({side}): one valid solid ({c['solids']}), {sh.Volume / 1000:.2f} cm3 (was {c['old_volume'] / 1000:.2f})")
+        p.check(c["tol_max"] <= 0.05, f"end bracket ({side}): geometry tight (largest tolerance {c['tol_max']} mm)")
+        p.check(c["missing_points"] == 0, f"end bracket ({side}): every bore that bridges in print has its point {c['bores']}")
+        p.log(f"end bracket ({side}): cast failed {c['failed']}, sharp convex edges {c['sharp']}, neighbours {c['neighbours']}")
+        fx = eb_fixings(side, ge["geo"][side], ge["bar"], ge)
+        for lb, s_, _ in fx:
+            if "SHCS" in lb:
+                ov = s_.common(sh).Volume
+                p.check(ov < l86.CONTACT_TOL, f"end bracket ({side}): {lb} clear of the part ({ov:.3f} mm3)")
+        ends[side] = dict(shape=sh, fx=fx, obj=eo, vol=round(sh.Volume / 1000, 2), checks=c)
+    if p.errs: return p.finish([])
     # ---- collisions: each new part vs the printer, less what the old plate and bracket at that slot already touched
-    gone = {o.Name for pl, br in found.values() for o in (pl, br)}
+    gone = {o.Name for pl, br in found.values() for o in (pl, br)} | {e["obj"].Name for e in ends.values()}
     news = [(LABEL.format(n=n, k=DOCKS[n][1]), d["shape"], n) for n, d in parts.items()] + \
-           [(lb, s_, n) for n, d in parts.items() for lb, s_, _ in d["fx"]]
+           [(lb, s_, n) for n, d in parts.items() for lb, s_, _ in d["fx"]] + \
+           [(EB_LABEL.format(side=side), e["shape"], side) for side, e in ends.items()] + \
+           [(lb, s_, side) for side, e in ends.items() for lb, s_, _ in e["fx"]]
     cand = [(lb, s_, n, o) for lb, s_, n in news for o in pr.leaves if o.Name not in gone and pr.boxes[o.Name].intersect(s_.BoundBox)]
     vols = p.volumes([(s_, pr.shapes[o.Name]) for _, s_, _, o in cand])
-    olds = p.volumes([(pr.shapes[found[n][0].Name].fuse(pr.shapes[found[n][1].Name]), pr.shapes[o.Name]) if lb.startswith("Dock Asembly") else
-                      (Part.makeSphere(0.001, V(1e4, 1e4, 1e4)), pr.shapes[o.Name]) for lb, _, n, o in cand])
+    def _old(lb, n):            # what stood there before: the plate and its bracket, the old end bracket, else nothing
+        if lb.startswith("Dock Asembly"): return pr.shapes[found[n][0].Name].fuse(pr.shapes[found[n][1].Name])
+        if lb.startswith("Dock bar end bracket ("): return pr.shapes[ends[n]["obj"].Name]
+        return Part.makeSphere(0.001, V(1e4, 1e4, 1e4))
+    olds = p.volumes([(_old(lb, n), pr.shapes[o.Name]) for lb, _, n, o in cand])
     hits = [(lb[:34], o.Label[:40], round(v, 3), round(w, 3)) for (lb, _, _, o), v, w in zip(cand, vols, olds)
             if v == float("inf") or v - (0 if w == float("inf") else w) > l86.CONTACT_TOL]
     p.check(not hits, f"{len(hits)} new overlaps vs the printer ({len(cand)} pairs; new, old): {hits[:6]}")
@@ -286,7 +343,8 @@ def main(p):
     tubes[1] = [o for o in tubes[1] if o.Label == "Bowden Left"]; tubes[5] = [obj("Bowden Right")]
     car = {s["k"]: (s, [o for c in l86.tree(s["dock"]) if c.TypeId == 'App::Part' and c.Label.startswith("Carriage")
                         for o in l86.tree(c) if litelib.is_leaf(o)]) for s in (slots[0], slots[-1])}
-    checked = [(f"holder slot {n}", d["holder"]) for n, d in parts.items()] + [(lb, s_) for d in parts.values() for lb, s_, _ in d["fx"]]
+    checked = [(f"holder slot {n}", d["holder"]) for n, d in parts.items()] + [(lb, s_) for d in parts.values() for lb, s_, _ in d["fx"]] + \
+              [(f"end bracket {side}", e["shape"]) for side, e in ends.items()] + [(lb, s_) for e in ends.values() for lb, s_, _ in e["fx"]]
     sweep = {}
     for s in slots:
         rs, cl = car[s["k"]]; cdx = s["kb"].XMin - rs["kb"].XMin
@@ -346,7 +404,22 @@ def main(p):
             t = s_.copy(); t.Placement = par.inverse().multiply(t.Placement); o.Placement = FreeCAD.Placement(); o.Shape = t
             o.Label = lb
             if FreeCAD.GuiUp: o.ViewObject.ShapeColor = colr
+    for side, e in ends.items():
+        eo = e["obj"]; eo.Shape = l78.to_local(eo, e["shape"])
+        par = [x for x in eo.InList if x.TypeId == "App::Part"]
+        fg = doc.addObject("App::Part", "EndBracketFixings"); fg.Label = EB_FIX_GROUP.format(side=side)
+        if par: par[0].addObject(fg)
+        for lb, s_, colr in e["fx"]:
+            o = doc.addObject("Part::Feature", "EndBracketFix"); fg.addObject(o)
+            pl_ = o.getGlobalPlacement().multiply(o.Placement.inverse())
+            t = s_.copy(); t.Placement = pl_.inverse().multiply(t.Placement); o.Placement = FreeCAD.Placement(); o.Shape = t
+            o.Label = lb
+            if FreeCAD.GuiUp: o.ViewObject.ShapeColor = colr
     doc.recompute(); pr.refresh()
+    for side, e in ends.items():
+        gsh = linkgeo.gshape(obj(EB_LABEL.format(side=side)))
+        dd = abs(gsh.Volume - e["shape"].Volume) + (gsh.Solids[0].CenterOfMass - e["shape"].Solids[0].CenterOfMass).Length
+        p.check(dd < 1e-3, f"end bracket ({side}): written in place ({dd:.5f})")
     for n, d in parts.items():
         o = obj(LABEL.format(n=n, k=DOCKS[n][1]))
         gsh = linkgeo.gshape(o)
@@ -356,10 +429,12 @@ def main(p):
         dd = abs(gsh.Volume - d["shape"].Volume) + (cm(gsh) - cm(d["shape"])).Length
         p.check(dd < 1e-3, f"slot {n}: the one piece written in place ({dd:.5f})")
     n_after = len(pr.leaves)
-    nfx = sum(len(d["fx"]) for d in parts.values())
+    nfx = sum(len(d["fx"]) for d in parts.values()) + sum(len(e["fx"]) for e in ends.values())
     p.check(n_after == n_before - len(found) + nfx, f"solids: {n_before} - {len(found)} brackets + {nfx} fasteners = {n_after}")
     p.dump({"one_piece": {n: dict(volume_cm3=d["vol"], up=list(d["up"]), bores=d["bores"], near=d["near"], cast=d["cast"]) for n, d in parts.items()},
-            "fasteners": [lb for d in parts.values() for lb, _, _ in d["fx"]], "sweep_min_mm": sweep, "teardrop": TD,
+            "fasteners": [lb for d in parts.values() for lb, _, _ in d["fx"]] + [lb for e in ends.values() for lb, _, _ in e["fx"]],
+            "end_brackets": {side: dict(volume_cm3=e["vol"], **{k: e["checks"][k] for k in ("tol_max", "bores", "failed", "sharp", "overlaps")}) for side, e in ends.items()},
+            "sweep_min_mm": sweep, "teardrop": TD,
             "cast": "holder only (keep=upstream's plate, protect=keyslots); owner 2026-12-02", "src": os.path.basename(SRC)})
     p.check(len(DOCKS) == 3 or _PV, f"all three single docks built, or a preview ({sorted(DOCKS)})")
     return p.finish([(doc, DST)])
