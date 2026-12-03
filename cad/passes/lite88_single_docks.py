@@ -280,7 +280,10 @@ def main(p):
     for n, d in parts.items():
         o = obj(LABEL.format(n=n, k=DOCKS[n][1]))
         gsh = linkgeo.gshape(o)
-        dd = abs(gsh.Volume - d["shape"].Volume) + (gsh.BoundBox.Center - d["shape"].BoundBox.Center).Length
+        # centres of mass, not box centres: a tessellated shape's BoundBox comes from its mesh (the surface checks
+        # above mesh it), and moved 0.332 mm against the untessellated copy written here (2026-12-02)
+        cm = lambda s_: s_.Solids[0].CenterOfMass
+        dd = abs(gsh.Volume - d["shape"].Volume) + (cm(gsh) - cm(d["shape"])).Length
         p.check(dd < 1e-3, f"slot {n}: the one piece written in place ({dd:.5f})")
     n_after = len(pr.leaves)
     nfx = sum(len(d["fx"]) for d in parts.values())

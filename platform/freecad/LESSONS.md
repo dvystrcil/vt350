@@ -850,3 +850,6 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   layer isn't inside the shape; lite-88 passes the plate as the part has it (holes filled, cut to the outline prisms).
 - A 20³ grid of isInside points over the box missed the 0.5 mm skin. Check growth from the cast's surface points
   instead, by distance outside the raw part: inside blends add ≤ R(1 − 1/√2) (0.88 at R 3), the skin stood out 6.3 mm.
+- A shape's `BoundBox` uses its triangulation once it has one: `tessellate()` on its faces (a surface-sampling check)
+  moved a cast part's box centre 0.332 mm, while its untessellated copy kept the loose box from the B-spline poles.
+  Compare `CenterOfMass` (exact) when a check asks "is this the same shape?" (lite-88, 2026-12-02).
