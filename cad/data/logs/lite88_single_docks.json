@@ -751,8 +751,116 @@
   "M5x10 SHCS (ISO 4762), dock slot 5 front",
   "M5 drop-in T-nut, dock slot 5 front",
   "M5x10 SHCS (ISO 4762), dock slot 5 top",
-  "M5 drop-in T-nut, dock slot 5 top"
+  "M5 drop-in T-nut, dock slot 5 top",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) upright 1",
+  "M5 drop-in T-nut, dock bar end bracket (left) upright 1",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) upright 2",
+  "M5 drop-in T-nut, dock bar end bracket (left) upright 2",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) top",
+  "M5 drop-in T-nut, dock bar end bracket (left) top",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) front",
+  "M5 drop-in T-nut, dock bar end bracket (left) front",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (right) upright 1",
+  "M5 drop-in T-nut, dock bar end bracket (right) upright 1",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (right) upright 2",
+  "M5 drop-in T-nut, dock bar end bracket (right) upright 2",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (right) top",
+  "M5 drop-in T-nut, dock bar end bracket (right) top"
  ],
+ "end_brackets": {
+  "left": {
+   "volume_cm3": 12.56,
+   "tol_max": 0.0001,
+   "bores": [
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     4.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     2.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     2.75
+    ]
+   ],
+   "failed": [
+    [
+     "round",
+     [
+      -519.3,
+      -105.0,
+      -465.5
+     ],
+     2.4749999999999996
+    ]
+   ],
+   "sharp": 0,
+   "overlaps": [
+    [
+     "Dock bracket slot 1 (L) (keyslot plate to bar)",
+     922.609
+    ]
+   ]
+  },
+  "right": {
+   "volume_cm3": 8.6,
+   "tol_max": 0.0442,
+   "bores": [
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     2.75
+    ]
+   ],
+   "failed": [
+    [
+     "round",
+     [
+      509.3,
+      -110.0,
+      32.0
+     ],
+     2.4749999999999996
+    ],
+    [
+     "round",
+     [
+      519.3,
+      -105.0,
+      24.5
+     ],
+     2.4749999999999996
+    ]
+   ],
+   "sharp": 0,
+   "overlaps": []
+  }
+ },
  "sweep_min_mm": {
   "owner_ok": {
    "1": [
