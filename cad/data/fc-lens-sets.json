@@ -1,0 +1,19 @@
+{
+ "about": "Named part sets that platform/fc-lens/step_export.py exports as one STEP each, for the owner's fc-lens (Ondsel Lens) instance. Labels as in the lite-N model. Private views: some sets hold parts whose licence forbids sharing (cad/viewer/licences.json), so never make a public share link of them.",
+ "sets": {
+  "docks-1-2": {
+   "title": "Slots 1 and 2 docks on the 2020 bar, with their fixings",
+   "groups": ["Left Dock", "Dock slot 2 (L)"],
+   "parts": ["2020 dock bar (front; holds the 5 keyslot plates, #19)", "Dock bar end bracket (left)"],
+   "skip_containers": ["Carriage"],
+   "skip_labels": ["stand-in"]
+  },
+  "slot2-assembly": {
+   "title": "Slot 2: its dock with the toolhead parked, on the 2020 bar",
+   "groups": ["Dock slot 2 (L)", "Toolhead slot 2 (L)"],
+   "parts": ["2020 dock bar (front; holds the 5 keyslot plates, #19)", "Dock bar end bracket (left)"],
+   "skip_containers": ["Carriage"],
+   "skip_labels": ["stand-in"]
+  }
+ }
+}
