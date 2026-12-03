@@ -874,3 +874,10 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - Not the cause, though it looked like it: the leg's face 0.03 mm from the block's end (moving the end 2.5 mm away
   changed nothing). What worked: build the block as a `common` of the known-good block (the section extruded) with
   the moved plate, so it adds nothing the good one didn't. The moved plate alone added 2.4 mm³ of stray bits.
+
+## slice() can come back empty through solid material (2026-12-03, lite-88 slot 5)
+- On slot 5's cast, `sh.slice(V(1,0,0), x)` returned no wires anywhere in the first 0.5 mm above the bed (the first
+  layer chamfer's band), though a thin-box `common` there held 4,400 mm² of material. Slot 1 and 2, the same part
+  mirrored, sliced fine. The pass logged the band's hex walls as `[]` and nothing failed.
+- An empty slice is not "no material": fall back to a 0.002 mm slab's `common` and take its faces on the plane
+  (`_hex_walls` in `lite88_single_docks.py`). It gave slot 5 the same walls as slot 2 (1.42 mm at 0.1, 2.02 at 0.3).

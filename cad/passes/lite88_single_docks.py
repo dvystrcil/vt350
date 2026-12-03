@@ -88,7 +88,13 @@ def _hex_walls(sh, up, depths=(0.1, 0.3, 0.6, 1.0)):
     bed = min(v.Point.dot(u) for v in sh.Vertexes)
     walls = {}
     for d in depths:
-        ws = sh.slice(V(1, 0, 0), (bed + d) * (1 if u.x > 0 else -1))
+        x = (bed + d) * (1 if u.x > 0 else -1)
+        ws = sh.slice(V(1, 0, 0), x)
+        if not ws:      # slice() came back empty in slot 5's first-layer band, solid as it is there (2026-12-03): a
+            # thin slab's face on the plane instead
+            t = sh.common(Part.makeBox(0.002, 1000, 1000, V(x - 0.001, -500, -500)))
+            fs = [f for f in t.Faces if isinstance(f.Surface, Part.Plane) and abs(abs(f.Surface.Axis.x) - 1) < 1e-6]
+            ws = [w for f in fs for w in f.Wires] if fs else []
         if not ws: continue
         outer = max(ws, key=lambda w: w.BoundBox.DiagonalLength)
         for h in ws:
