@@ -881,3 +881,12 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   mirrored, sliced fine. The pass logged the band's hex walls as `[]` and nothing failed.
 - An empty slice is not "no material": fall back to a 0.002 mm slab's `common` and take its faces on the plane
   (`_hex_walls` in `lite88_single_docks.py`). It gave slot 5 the same walls as slot 2 (1.42 mm at 0.1, 2.02 at 0.3).
+
+## A straight chamfer refused next to a blend: cut a wedge instead (2026-12-03, lite-88)
+- `makeChamfer(1.0, [edge])` on the dock cap's back bottom edge (a 9.5 mm line between two planes) raised
+  `StdFail_NotDone` on all three slots, at 1.0 and 1.5 mm. The edge ends in an inside blend at one end and a cone at
+  the other; that is the likely cause, not checked.
+- A 45° triangular prism along the edge, `cut` from the part, gave the chamfer cleanly (one valid solid, tolerance
+  unchanged at 0.03). Make the triangle overshoot both faces by 0.5 mm so no sliver is left. Check the removed volume
+  against c²/2 per mm of edge (`cap_chamfer` in `lite88_single_docks.py`), since a cut can lie silently. The chamfer
+  then stops square where the prism ends; run it out through any free end of the part.
