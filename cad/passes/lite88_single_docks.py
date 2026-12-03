@@ -47,6 +47,10 @@ if _ONLY: DOCKS = {n: v for n, v in DOCKS.items() if str(n) in _ONLY.split(",")}
 LABEL = "Dock Asembly, one piece with holder, slot {n} ({k}) (MadMax remix, GPL-3.0)"
 FIX_GROUP = "Dock slot {n} fixings"
 HEX_WALL_MIN = 2.0               # mm: a magnet hex's wall to the outline at the bed (upstream's back one: 0.31)
+# owner-accepted approaches under CLEAR (head slot, part label prefix, holder slot) -> the floor it must stay above.
+# Slot 2's upper magnet hex edge, squared for its wall (owner 2026-12-03: "go with square", over a 1.2 chamfer that
+# gave the duct 1.81 and the wall 1.86): slot 1's right duct passes it at 1.64 mm (x+5 y-6), upstream's plate 2.02.
+OWNER_OK = {(1, "[a]_Duct-4010-right", "holder slot 2"): 1.60}
 MAGNET_R = 3.65                  # upstream's magnet pockets: round by design (they locate the magnets), never pointed
 
 
@@ -284,16 +288,20 @@ def main(p):
         # never checks the plates (they are the dock): where the plate itself is already closer than CLEAR at the same
         # pose, the holder passes when it is no closer than the plate (lite-87's Crossbow lever: 0.94 mm to the plate
         # at the park poses). Fasteners get no such allowance.
-        near, excused = [], []
+        near, excused, owner_ok = [], [], []
         for i, (d, k, plab) in enumerate(res):
             if d >= l86.CLEAR: continue
             if plab.startswith("holder slot "):
                 pl_sh = pr.shapes[found[int(plab.split()[-1])][0].Name]
                 dp = pl_sh.distToShape(tasks[i][1])[0]
                 if d >= dp - 0.01: excused.append((round(d, 2), round(dp, 2), k)); continue
+                ok = [f for (hs, lp, hp), f in OWNER_OK.items() if hs == s["n"] and k.startswith(lp) and plab == hp]
+                if ok and d >= ok[0]: owner_ok.append((round(d, 2), round(dp, 2), k, plab)); continue
             near.append((round(d, 2), k, plab[:24]))
         near.sort()
         if excused: p.log(f"slot {s['n']}: {len(excused)} pose pairs under {l86.CLEAR} mm where upstream's plate is as close (holder, plate): {sorted(excused)[:3]}")
+        if owner_ok: p.log(f"slot {s['n']}: {len(owner_ok)} pose pairs under {l86.CLEAR} mm the owner accepted (OWNER_OK; holder, plate): {sorted(owner_ok)}")
+        sweep.setdefault("owner_ok", {})[s["n"]] = sorted(owner_ok)
         sweep_plate = sweep.setdefault("plate_as_close", {}); sweep_plate[s["n"]] = sorted(excused)[:1]
         sweep[s["n"]] = round(dmin, 2) if res else None
         p.log(f"slot {s['n']}: nearest {sorted((round(d, 2), k, plab[:24]) for d, k, plab in res)[:3]}")
