@@ -49,7 +49,7 @@ flowchart TD
 | Full colour renders of the whole printer, here on the laptop | `cad/render/render_full.sh [N] [samples]` (below) | ~6 min; prints the image paths |
 | Where is part X? What sits below/above Z? (no FreeCAD) | `jq` on `~/Documents/VT350/<model>.parts.json` (below; `part_index.py --check` first) | instant |
 | A GLB of part of the printer for the 3D viewer (licence-checked) | `cad/viewer/export_glb.sh [N] [selection.json]` (below) | a few minutes; prints the GLB path, `glb-export: OK` |
-| Show a quick edit or how parts mount, in fc-lens (our self-hosted Ondsel Lens) | `platform/fc-lens/step_export.py` (a named set from `cad/data/fc-lens-sets.json` as a coloured STEP), then `platform/fc-lens/fclens.py push <set> <step> -m "<what changed>"` (below) | ~2 min export, seconds to push; prints the link |
+| Show a quick edit or how parts mount, as one STEP | `platform/freecad/step_export.py` (a named set from `cad/data/step-sets.json` as a coloured STEP with its assembly tree; below) | ~2 min; open it in any STEP viewer or slicer |
 | A render of a sweep pose (clash in red) | `export_pose.py`, then `gpu-batch-submit.py` (below) | ~5 min, result posted to the issue |
 | A new model change (lite-N) | a GUI pass script: Claude writes it, you click **Wait**; at the end a box says SAVED or NOT SAVED (#280; `PASS_GUI_NOTICE=report` for unattended runs) | 5–40 min |
 
@@ -235,26 +235,19 @@ cad/viewer/export_glb.sh 62 cad/viewer/toolhead.json -- --decimate 0.5   # a sma
   its `scene.json`; then `blender -b -P platform/render/render.py -- <export> <out> 128` renders just that view. The page's
   `RENDER_CAM` is that camera (printed by `frame_view.py`); the page shows the render beside the live model.
 
-### `platform/fc-lens/`: quick edits and assemblies in fc-lens (our Ondsel Lens)
+### `platform/freecad/step_export.py`: a set of parts as one STEP
 
 ```bash
-export FC_LENS_URL=http://localhost:3030 FC_LENS_EMAIL=admin@local.test \
-       FC_LENS_PASSWORD_FILE=~/.local/share/ondsel-lens/admin-password.txt \
-       FC_LENS_STATE=~/Documents/VT350/lens/fc-lens-state.json
-FC_LENS_SRC=~/Documents/VT350/vt350-lite-87.FCStd FC_LENS_SETS=cad/data/fc-lens-sets.json \
-  FC_LENS_SET=docks-1-2 FC_LENS_OUT=~/Documents/VT350/lens/docks-1-2.step \
-  xvfb-run -a $APP platform/fc-lens/step_export.py                        # "fc-lens-export: OK <n> parts -> ..."
-python3 platform/fc-lens/fclens.py push docks-1-2 ~/Documents/VT350/lens/docks-1-2.step -m "lite-87"
-python3 platform/fc-lens/fclens.py list
+STEP_EXPORT_SRC=~/Documents/VT350/vt350-lite-87.FCStd STEP_EXPORT_SETS=cad/data/step-sets.json \
+  STEP_EXPORT_SET=docks-1-2 STEP_EXPORT_OUT=~/Documents/VT350/step/docks-1-2.step \
+  xvfb-run -a $APP platform/freecad/step_export.py                       # "step-export: OK <n> parts -> ..."
 ```
 
-- **What happens:** the export copies the set's parts (groups and single parts named in `cad/data/fc-lens-sets.json`)
-  with their colours into one STEP, one assembly node per group. The first `push` of a name makes a new model; each
-  later push of that name is its next revision, so the file's version list is the edit history.
-- **Sets stay small** (a toolhead is ~110 MB of STEP; the browser meshes it): one set per area, not the whole
+- **What happens:** the export copies the set's parts (groups and single parts named in `cad/data/step-sets.json`)
+  with their colours into one STEP, one assembly node per group.
+- **Sets stay small** (a toolhead is ~110 MB of STEP; a browser viewer meshes it): one set per area, not the whole
   printer. The whole printer is the 3D viewer's job (above).
-- **Private:** some sets hold parts we may not share; never make a public share link. Setup notes and what we
-  learned: `platform/fc-lens/README.md`.
+- **Private:** some sets hold parts we may not share (`cad/viewer/licences.json`); never publish these STEPs.
 
 ### The public toolhead / printer pages: rebuilt from a new lite-N (#220)
 
