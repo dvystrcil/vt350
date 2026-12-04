@@ -747,6 +747,18 @@ derived STLs weren't closed solids, and nothing noticed because slicers repair q
   projection. It only worked by luck: on a fold, `Surface.parameter()` can project onto either sheet.
 - Where two machines' meshes of one part differ in facet count but not in point count or surface distance, suspect
   a defect like this before blaming tessellation noise (the lane's standing "1 STL changed" right duct).
+- **But most broken STLs were the mesher, not the part** (lite-90, vt350#357, 2026-12-04). 9 parts were closed
+  B-reps with self-crossing meshes and no folded face. Every crossing sat beside a sliver face a boolean left: a
+  0.001 mm² disc at a blunted cone tip, a 0.002 mm² plane, a 0.3 mm² blend. At 0.01 mm chord tolerance the mesher
+  packs needle triangles against the sliver, and they cross their neighbours. At 0.05 mm / 0.2 rad (worst case
+  0.1 / 0.3) the same parts mesh clean, within a few mm³. `meshcheck.clean_mesh` walks that ladder, finest first, and
+  `derive_stls` keeps the first clean setting: 17 of 18 parts clean.
+- What didn't work on those slivers: `Shape.defeaturing(<faces under 0.01 mm²>)` (left 5 of 9 invalid or open),
+  `removeSplitter()` (no change), and every mesh repair (`fixSelfIntersections`, `removeFoldsOnSurface`, `fillupHoles`):
+  they "fix" a crossing by deleting facets, up to 50 000 mm³ of the part. Never ship a repaired mesh without
+  comparing its volume with the CAD's.
+- A coarser setting can't close a real B-rep gap: the right A4Tv2 duct's open seam stays open at every setting. That
+  one needs the geometry fixed.
 
 ## Making an added block flush with a face that's already there (vt350#330, 2026-12-01)
 

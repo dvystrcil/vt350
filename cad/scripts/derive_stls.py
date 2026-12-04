@@ -90,17 +90,23 @@ except ImportError: meshcheck = None           # a lane pod staged before the su
 MESH_BAD = []                                  # (output, report, folded faces): the written meshes a slicer must repair
 
 
-def check_mesh(out, msh, shape):
-    """log the written STL's health (read back from out); a broken one also names the faces that fold (meshcheck.folded_faces)"""
+def write_mesh(out, shape):
+    """write shape's STL to out: the finest mesh setting that comes out clean (meshcheck.clean_mesh, vt350#357), log its
+    health; a broken one also names the faces that fold (meshcheck.folded_faces). -> the mesh as written"""
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     if meshcheck is None:
-        log("   mesh check unavailable (meshcheck.py not staged)"); return
-    r = meshcheck.mesh_report(Mesh.Mesh(out))   # the file as written (what a slicer reads): writing merges the seams'
-    # duplicate points, so the in-memory mesh can look open where the STL is closed
-    log("   " + meshcheck.report_text(r))
+        msh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.01, AngularDeflection=0.1); msh.write(out)
+        log("   mesh check unavailable (meshcheck.py not staged)"); return msh
+    # read back from out: writing merges the seams' duplicate points, so the in-memory mesh can look open where
+    # the STL is closed
+    msh, (ld, ad), r, tried = meshcheck.clean_mesh(shape, out)
+    log("   " + meshcheck.report_text(r) + f", deflection {ld} mm / {ad} rad"
+        + (f" (finer: {len(tried) - 1} not clean)" if len(tried) > 1 and r["ok"] else ""))
     if not r["ok"]:
         f = meshcheck.folded_faces(shape)
-        log(f"   MESH NOT CLEAN {os.path.basename(out)}: folded faces {f[:6]}")
+        log(f"   MESH NOT CLEAN {os.path.basename(out)} at every setting: folded faces {f[:6]}")
         MESH_BAD.append((os.path.relpath(out, REPO), r, f))
+    return msh
 def part(doc, label, group, which):
     """(shape, label); a label ending in ' *' matches by prefix (and must not be the old part's exact label)"""
     if label.endswith(" *"):
@@ -157,23 +163,19 @@ try:
         log(f"{os.path.basename(out)}: old part = component {ci} of {os.path.basename(up)} (volume {cm.Volume:.1f} vs {so.Volume:.1f}); "
             f"rotation {ang:.2f} deg; max vertex distance {dmax:.4f} mm (median {dmed:.4f})")
         r = moved(sn, R, t)
-        msh = MeshPart.meshFromShape(Shape=r, LinearDeflection=0.01, AngularDeflection=0.1)
-        os.makedirs(os.path.dirname(out), exist_ok=True); msh.write(out)
+        msh = write_mesh(out, r)
         b = r.BoundBox
         log(f"   wrote {os.path.relpath(out, REPO)}: {msh.CountFacets} facets, {b.XLength:.2f} x {b.YLength:.2f} x {b.ZLength:.2f} mm, volume {r.Volume:.1f} (old {so.Volume:.1f}); solid valid {r.isValid()}")
-        check_mesh(out, msh, r)
         res.append((out, dict(volume=r.Volume, size=(b.XLength, b.YLength, b.ZLength), old_volume=so.Volume)))
     for mn, out, (nl, ng), *up in FLAT:
         if ONLY and ONLY not in out: continue
         sn, nlab = part(model(mn), nl, ng, None)
         r = upright(sn.Solids[0], up[0]) if up else flat(sn.Solids[0])
-        msh = MeshPart.meshFromShape(Shape=r, LinearDeflection=0.01, AngularDeflection=0.1)
-        os.makedirs(os.path.dirname(out), exist_ok=True); msh.write(out)
+        msh = write_mesh(out, r)
         b = r.BoundBox
         log(f"{os.path.basename(out)}: our own part, " + (f"model {up[0]} up (lite-{mn})" if up else f"flat on its largest planar face (lite-{mn})"))
         log(f"   wrote {os.path.relpath(out, REPO)}: {msh.CountFacets} facets, {b.XLength:.2f} x {b.YLength:.2f} x {b.ZLength:.2f} mm, "
             f"volume {r.Volume:.1f}; solid valid {r.isValid()}")
-        check_mesh(out, msh, r)
         res.append((out, dict(volume=r.Volume, size=(b.XLength, b.YLength, b.ZLength))))
     if meshcheck is not None:
         n = sum(1 for _, x in res if x)

@@ -21,6 +21,6 @@ in its file's orientation, with no bridge over 5 mm (`slice-check.py --max-bridg
 - 2 × M4 threaded rod with nuts (lite-81).
 - 1 × M5x16 SHCS (ISO 4762) and 1 × M5 drop-in T-nut, into the gantry 2020's bottom slot (lite-89). The head sits in the cap's pocket; a 4 mm ball-end driver reaches it from below.
 
-**Material:** PET-GF (anything inside the chamber; owner 2026-11-20). **Known:** each cap's mesh self-intersects
-where the support cones were trimmed. It is closed and manifold, and both caps slice OK. It gets cleaned up with the
-refinements after the wear test (owner, 2026-12-04).
+**Material:** PET-GF (anything inside the chamber; owner 2026-11-20). The caps mesh at a coarser chord tolerance than the other sections (`derive_stls` picks the finest clean one,
+#357): at 0.01 mm their mesh crossed itself at the support cones' blunted tips. Refinements follow the wear test
+(owner, 2026-12-04).
