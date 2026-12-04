@@ -242,6 +242,7 @@ cad/viewer/export_glb.sh 62 cad/viewer/toolhead.json -- --decimate 0.5   # a sma
 cad/viewer/fcv.sh end-brackets 87 -m "lite-87: before"      # a subject from a lite-N
 cad/viewer/fcv.sh end-brackets ~/Documents/VT350/preview/vt350-lite-88-preview.FCStd -m "lite-88 preview"
 python3 platform/fcviewer/fcvpush.py end-brackets --link 1..2 --side   # a compare link, side by side
+cad/viewer/fcv.sh printer 88 --whole -m "lite-88"            # the whole printer + e-box + EMU, one bundle
 ```
 
 - **What it is:** fc-viewer keeps one name per **subject** (`end-brackets`, later `docks`, `toolbar`, the e-box...) and
@@ -253,10 +254,12 @@ python3 platform/fcviewer/fcvpush.py end-brackets --link 1..2 --side   # a compa
 - **Output:** `~/Documents/VT350/fcv/<subject>-<model>.FCStd` and `.log`; the last line is `fcvpush: compare rA -> rB: <link>`.
 - **Server:** `FC_VIEWER_URL` (or the values file's `fc_viewer_url`). It's LAN only: the links work at home, not
   from GitHub, so a PR keeps its render table and adds the compare link under it.
-- **A whole model (the printer, the e-box, the EMU):** push the file as it is, with no FreeCAD run:
-  `python3 platform/fcviewer/fcvpush.py printer ~/Documents/VT350/vt350-lite-88.FCStd -m "lite-88"`. lite-88
-  (48 MB) loads in the browser in reasonable time. Never cut it out with `fcv.sh`: copying all 4,196 parts in the
-  GUI took 14.5 GB and was OOM-killed (`platform/freecad/LESSONS.md`); the extract refuses over 1,500 parts.
+- **The whole printer:** `cad/viewer/fcv.sh printer 88 --whole -m "lite-88"`. No FreeCAD run: it pushes lite-88
+  as it is plus the files its envelopes name (`vt350-ebox-6.FCStd`, `vt350-emu-4.FCStd`, from `<model>.parts.json`;
+  `VT350_EXTRA` overrides) as one fc-viewer **bundle** (a .zip, ~80 MB; fc-viewer 1.3.0 or later), drawn in one
+  tree. lite-88 alone loads in about a minute. Any files by hand: `fcvpush.py <name> <file> <file>... -m msg`.
+  Never cut the whole printer out with a subject: copying all 4,196 parts in the GUI took 14.5 GB and was
+  OOM-killed (`platform/freecad/LESSONS.md`); the extract refuses over 1,500 parts.
 - **A new subject:** copy `end-brackets.json`, change the `include` matches (`platform/viewer/rules.py`) and the
   `clip` box (from the part index: `jq` on `<model>.parts.json`). Keep the box fixed between revisions, so a
   neighbour that didn't change cuts the same and shows as the same.
