@@ -941,5 +941,7 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   with `MemoryMax` (default 16G). The same whole-printer copy from lite-88 (4,219 parts) reached the 16 GB cap after
   8.5 min and the kernel killed only `freecad` (`CONSTRAINT_MEMCG`). The terminal and desktop stayed up, and the next
   queued job started 15 s later. So the copy needs **more than 16 GB**: it won't fit on the 30 GB laptop at all. The
-  14.5 GB of the first run was only where the machine ran out. `xvfb-run` exits 143 rather than 137 when its child is
-  killed: look for `OOM-KILLED` in the heavy-run log, not for a particular exit code.
+  14.5 GB of the first run was only where the machine ran out. That run exited 143, not 137, but
+  not because of `xvfb-run`: systemd's default `OOMPolicy=stop` sent SIGTERM to the rest of the scope after the kill,
+  and `xvfb-run` died before it could remove its `/tmp/xvfb-run.*` dir. homelab#2804 sets `OOMPolicy=continue` in heavy-run, so
+  `xvfb-run` cleans up after itself and exits 137. Look for `OOM-KILLED` in the heavy-run log either way.
