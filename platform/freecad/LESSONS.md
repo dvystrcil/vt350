@@ -925,3 +925,14 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - `derive_stls.py` names, on each row, the lite-N model it reads that part from. When a pass rebuilds a part that
   already has a row, move the row to the new lite-N; when it removes a part, drop the row and `git rm` its STL.
   lite-88's end brackets still came from lite-86 until we did (the refresh logged the old 6.10 cm3 volume).
+
+## Copying a whole printer into a new document in a GUI run took ~15 GB and the kernel killed the session (2026-12-03, vt350#383)
+- `fcv_extract.py` with the `printer` subject (every part of lite-87 + ebox-6 + emu-4: 4,196 parts) opened the three
+  files fine, then grew to 14.5 GB of anonymous memory while it made a `Part::Feature` per part in a new document under
+  `xvfb-run`. The kernel's OOM killer killed it after ~7 min, and the owner's terminal went down with it (the kill
+  landed in the terminal's process group).
+- `heavy-run.sh` checks free memory only **when a job starts** (it began with 15 GB available), so it can't stop a job
+  that grows. Copying a part into a new document in the GUI tessellates and draws it again; the source documents stay
+  open too, so a whole-printer copy costs far more than opening the model.
+- The small subjects are fine (end brackets: 31 parts, 0.6 MB, ~2 min). The whole printer needs another route: the
+  cluster batch lane, a headless run (no view objects; colours copied as data instead), or one subject per assembly.

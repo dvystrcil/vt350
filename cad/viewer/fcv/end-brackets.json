@@ -1,0 +1,21 @@
+{
+  "about": "fc-viewer subject end-brackets (vt350#383): the dock bar's two end brackets with their screws and T-nuts, and what they bolt to",
+  "include": [
+    {
+      "label_prefix": "Dock bar end bracket"
+    },
+    {
+      "label_contains": "dock bar end bracket"
+    }
+  ],
+  "exclude": [],
+  "near": 10,
+  "clip": [
+    -520,
+    30,
+    -150,
+    -30,
+    440,
+    590
+  ]
+}
