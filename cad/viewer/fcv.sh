@@ -4,6 +4,8 @@
 #
 #   cad/viewer/fcv.sh <subject> [N | model.FCStd] [-m "message"] [--no-push]
 #   cad/viewer/fcv.sh <name> [N | model.FCStd] --whole [-m "message"]
+#       A subject with a "subset" list (an assembly: toolbar, arms-dancers, ebox) is copied out of the model with no
+#       FreeCAD (platform/fcviewer/fcv_subset.py, seconds), from the model and its extras; several files make one bundle.
 #       --whole: no FreeCAD run. Pushes the model as it is plus the files its envelopes name (the e-box, the EMU) as
 #       one fc-viewer bundle under <name> (e.g. printer): the whole printer in one tree, ~1-2 min to load.
 #       subject = a selection in cad/viewer/fcv/<subject>.json (e.g. end-brackets); default model: the newest lite-N
@@ -35,8 +37,9 @@ if [[ -z "$MODEL" ]]; then MODEL="$(ls "$DOCS"/vt350-lite-[0-9]*.FCStd | sort -V
 elif [[ "$MODEL" =~ ^[0-9]+$ ]]; then MODEL="$DOCS/vt350-lite-$MODEL.FCStd"; fi
 SELECT="$HERE/fcv/$SUBJ.json"
 [[ -f "$MODEL" ]] || { echo "fcv: no model $MODEL" >&2; exit 1; }
+SUBSET=0; [[ -f "$SELECT" ]] && grep -q '"subset"' "$SELECT" && SUBSET=1
 (( WHOLE )) || [[ -f "$SELECT" ]] || { echo "fcv: no subject $SELECT (see cad/viewer/fcv/)" >&2; exit 1; }
-(( WHOLE )) || command -v xvfb-run >/dev/null || { echo "fcv: xvfb-run not found (apt install xvfb)" >&2; exit 1; }
+(( WHOLE || SUBSET )) || command -v xvfb-run >/dev/null || { echo "fcv: xvfb-run not found (apt install xvfb)" >&2; exit 1; }
 [[ -x "$QUEUE" ]] || QUEUE=""
 extras_of() {      # the contents files the model's envelopes name, from its parts.json (render_full.sh's rule)
     local idx="${1%.FCStd}.parts.json" out="" f
@@ -52,6 +55,16 @@ if (( WHOLE )); then      # the whole model and its contents files, as they are:
     FILES=("$MODEL"); IFS=: read -ra MORE <<< "$EXTRA"; FILES+=("${MORE[@]}")
     echo "[$(date +%T)] whole: ${FILES[*]##*/} -> fc-viewer $SUBJ"
     exec python3 "$ROOT/platform/fcviewer/fcvpush.py" "$SUBJ" "${FILES[@]}" -m "${MSG:-$NAME}"
+fi
+if (( SUBSET )); then     # an assembly copied out of the model and its extras: no FreeCAD, no queue
+    EXTRA="${VT350_EXTRA-$(extras_of "$MODEL")}"
+    NAME="$(basename "$MODEL" .FCStd)"; NAME="${NAME#vt350-}"
+    mkdir -p "$DOCS/fcv"; rm -f "$DOCS/fcv/$SUBJ-$NAME"-[0-9]*-*.FCStd
+    mapfile -t OUTS < <(python3 "$ROOT/platform/fcviewer/fcv_subset.py" "$SELECT" "$MODEL" --extra "$EXTRA" \
+        --out-dir "$DOCS/fcv" --name "$SUBJ-$NAME")
+    (( ${#OUTS[@]} )) || { echo "fcv: subset wrote nothing" >&2; exit 1; }
+    (( PUSH )) || exit 0
+    exec python3 "$ROOT/platform/fcviewer/fcvpush.py" "$SUBJ" "${OUTS[@]}" -m "${MSG:-$NAME}"
 fi
 SRC="$MODEL"
 if python3 -c "import json,sys; sys.exit(0 if json.load(open('$SELECT')).get('extras') else 1)"; then
