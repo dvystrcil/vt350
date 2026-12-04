@@ -29,6 +29,8 @@ it doesn't repeat them, so they can't drift apart.
   - Only a GUI run saves (`$APP <pass>`), because colours and visibility live in the GUI.
   - Back up before (`cad/backup-models.sh --verify`), and run `python3 cad/scripts/refresh.py N` after.
   - Add the pass's row to `cad/README.md`, and a sentence to `notes/status.md`.
+  - A saved pass pushes itself to fc-viewer (`cad/passes/after-save`): paste `~/Documents/VT350/fcv/lite-N-links.md`
+    (each name's link and its compare to the revision before) into the pass's PR.
   - If the pass changed parts the public pages show (`cad/viewer/pages/`), offer to refresh them (skill `public-pages`).
 - Show a design change to the owner (renders under `~/Documents/VT350/renders/`) before treating it as final.
 

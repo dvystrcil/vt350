@@ -37,6 +37,8 @@ if [[ -z "$MODEL" ]]; then MODEL="$(ls "$DOCS"/vt350-lite-[0-9]*.FCStd | sort -V
 elif [[ "$MODEL" =~ ^[0-9]+$ ]]; then MODEL="$DOCS/vt350-lite-$MODEL.FCStd"; fi
 SELECT="$HERE/fcv/$SUBJ.json"
 [[ -f "$MODEL" ]] || { echo "fcv: no model $MODEL" >&2; exit 1; }
+# the VT350's fc-viewer, unless the env var or a values file names another (fcvpush.py's default is localhost)
+[[ -n "${FC_VIEWER_URL+x}" || -n "${GPU_BATCH_VALUES:-}" ]] || export FC_VIEWER_URL="https://fc-viewer.sirddail.net"
 SUBSET=0; [[ -f "$SELECT" ]] && grep -q '"subset"' "$SELECT" && SUBSET=1
 (( WHOLE )) || [[ -f "$SELECT" ]] || { echo "fcv: no subject $SELECT (see cad/viewer/fcv/)" >&2; exit 1; }
 (( WHOLE || SUBSET )) || command -v xvfb-run >/dev/null || { echo "fcv: xvfb-run not found (apt install xvfb)" >&2; exit 1; }
