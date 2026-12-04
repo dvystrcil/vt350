@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# The VT350's after-save hook (vt350#383 AC5). litelib.Pass.finish starts it, detached, with the paths a pass
+# saved (platform/freecad/aftersave.py); its output is in cad/data/logs/<pass>.after-save.log.
+# For each new printer model (vt350-lite-N.FCStd) it pushes to fc-viewer, with no FreeCAD:
+#   printer       the whole printer + the e-box and EMU files, as one bundle (cad/viewer/fcv.sh --whole)
+#   toolbar, arms-dancers, ebox   the assemblies, copied out of the model (cad/viewer/fcv/*.json "subset")
+# and writes every link, with each one's compare to the revision before, to ~/Documents/VT350/fcv/lite-N-links.md,
+# for the pass's PR. Other saved files (an e-box document) are skipped: the printer's bundle picks them up.
+#
+# By hand (after a pass whose push failed, or to push again):   cad/passes/after-save ~/Documents/VT350/vt350-lite-89.FCStd
+# Off for one pass:   PASS_AFTER_SAVE= $APP <pass>       (an empty setting = no hook)
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+DOCS="${VT350_DOCS:-$HOME/Documents/VT350}"
+ASSEMBLIES=(toolbar arms-dancers ebox)
+rc=0
+for m in "$@"; do
+    base="$(basename "$m")"
+    [[ "$base" =~ ^vt350-lite-([0-9]+)\.FCStd$ ]] || { echo "after-save: $base is not a printer model, skipped"; continue; }
+    N="${BASH_REMATCH[1]}"; LINKS="$DOCS/fcv/lite-$N-links.md"; mkdir -p "$DOCS/fcv"
+    printf '## fc-viewer, lite-%s\n\nPushed after the pass, %s.\n\n' "$N" "$(date '+%Y-%m-%d %H:%M %Z')" > "$LINKS"
+    push() {    # subject, fcv.sh args...: run, keep the log, add its links to the list
+        local s="$1"; shift; local out
+        echo "[$(date +%T)] after-save: $s"
+        out="$("$ROOT/cad/viewer/fcv.sh" "$s" "$m" -m "lite-$N" "$@" 2>&1)"; local r=$?
+        echo "$out"
+        if (( r )); then rc=1; echo "- \`$s\`: push FAILED (exit $r), see the after-save log" >> "$LINKS"; return; fi
+        sed -n 's/^fcvpush: OK [^ ]* \(r[0-9]*\)\( (unchanged)\)\{0,1\}: \(.*\)$/- `'"$s"'` \1\2: \3/p; s/^fcvpush: compare \(.*\): \(.*\)$/  compare \1: \2/p' \
+            <<< "$out" >> "$LINKS"
+    }
+    push printer --whole
+    for s in "${ASSEMBLIES[@]}"; do push "$s"; done
+    echo "after-save: links in $LINKS"; cat "$LINKS"
+done
+exit $rc

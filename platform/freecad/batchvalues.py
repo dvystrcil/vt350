@@ -14,6 +14,7 @@ import json, os
 KNOWN = {
     "freecad_appimage",       # the FreeCAD AppImage (or AppRun) whose `freecadcmd` the checks run; env FREECAD_APPIMAGE
     "fc_viewer_url",          # the fc-viewer server platform/fcviewer/fcvpush.py pushes to; env FC_VIEWER_URL
+    "pass_after_save",        # what a model pass runs once it has saved (platform/freecad/aftersave.py); env PASS_AFTER_SAVE
 }
 
 

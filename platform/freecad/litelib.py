@@ -13,6 +13,7 @@
 #       p.no_overlap([("left", lip)], pr, lambda r: f"lip x printer: {r.hits[:5]}", exclude=(env.Name,))
 #       ... add_solids / resize_envelope / dump ...
 #       p.finish([(fd.doc, FDST), (pr.doc, DST)])                      # NOT SAVED / DRY RUN / SAVED, in that order
+#                                                                     # after SAVED: the after-save hook (aftersave.py)
 #   litelib.Pass("liteNN_what").run(main)                               # log at $VT350_WORK/logs/liteNN_what.log
 #
 # Every named check logs exactly one "ok   ..." or "FAIL ..." line, records a failure, and returns a result that is
@@ -63,6 +64,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 CODE_PATH = [_HERE] + [p for p in (os.path.join(os.path.dirname(os.path.dirname(_HERE)), d) for d in CODE_DIRS)
                        if os.path.isdir(p) and os.path.realpath(p) != os.path.realpath(_HERE)]
 sys.path[:0] = [p for p in CODE_PATH if p not in sys.path]
+import aftersave
 import batchvalues
 import litepool
 import outcome as _outcome
@@ -350,6 +352,7 @@ class Model:
 class Pass:
     def __init__(self, name, work=None, dry=None, volumes=None, workers=None, worker_doc_mb=None, heavy_faces=None):
         self.name = name
+        self.pass_file = sys._getframe(1).f_code.co_filename      # the pass script: its after-save hook sits beside it
         self.work = work or WORK
         self.dry = (not FreeCAD.GuiUp) if dry is None else dry
         self.workers = litepool.worker_count() if workers is None else int(workers)
@@ -595,9 +598,21 @@ class Pass:
         if not self.errs and not self.dry:
             for doc, path in saves:              # each SAVED line as it happens: a failing later save keeps the earlier
                 doc.saveAs(path); saved.append((path, os.path.getsize(path))); self.log("SAVED", *saved[-1])
+        if saved: self._after_save([p for p, _ in saved])
         o = _outcome.outcome(self.name, self.errs, self.dry, self.log_path, self.n_checks, saved)
         if o.kind != "saved": [self.log(line) for line in o.log_lines]
         if not self.dry: self._notice(o)
+
+    def _after_save(self, paths):
+        """The printer's after-save step (aftersave.py, vt350#383 AC5), started detached: it can't fail the pass."""
+        try:
+            cmd = aftersave.command(self.pass_file)
+            if cmd is None: return                   # no hook: the log stays as it always was
+            log = f"{self.work}/logs/{self.name}.after-save.log"
+            pid = aftersave.start(cmd, paths, log)
+            self.log(f"after-save: started {os.path.basename(cmd[0])} (pid {pid}), log {log}")
+        except Exception as e:
+            self.log(f"after-save: not started ({e!r:.200}); run it by hand with the saved model")
 
     def _notice(self, o):
         """GUI only: the outcome in the Report view and, unless PASS_GUI_NOTICE says otherwise, a message box. run()

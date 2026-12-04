@@ -42,9 +42,12 @@ SUBSET=0; [[ -f "$SELECT" ]] && grep -q '"subset"' "$SELECT" && SUBSET=1
 (( WHOLE || SUBSET )) || command -v xvfb-run >/dev/null || { echo "fcv: xvfb-run not found (apt install xvfb)" >&2; exit 1; }
 [[ -x "$QUEUE" ]] || QUEUE=""
 extras_of() {      # the contents files the model's envelopes name, from its parts.json (render_full.sh's rule)
-    local idx="${1%.FCStd}.parts.json" out="" f
-    [[ -f "$idx" ]] || { echo "fcv: no part index $idx to find the e-box / EMU files (set VT350_EXTRA)" >&2; exit 1; }
-    for f in $(grep -o 'contents in vt350-[^ )"]*\.FCStd' "$idx" | sed 's/^contents in //' | sort -u); do
+    local idx="${1%.FCStd}.parts.json" out="" f src
+    if [[ -f "$idx" ]]; then src="$(cat "$idx")"     # a model fresh from a pass has no index yet: read its labels
+    else src="$(python3 -c 'import sys, zipfile; sys.stdout.write(zipfile.ZipFile(sys.argv[1]).read("Document.xml").decode())' "$1")" \
+        || { echo "fcv: can't read $1 to find the e-box / EMU files (set VT350_EXTRA)" >&2; exit 1; }
+    fi
+    for f in $(grep -o 'contents in vt350-[^ )"]*\.FCStd' <<< "$src" | sed 's/^contents in //' | sort -u); do
         [[ -f "$DOCS/$f" ]] && out="${out:+$out:}$DOCS/$f"
     done
     echo "$out"
