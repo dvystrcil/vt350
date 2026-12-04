@@ -101,6 +101,21 @@ class Subset(unittest.TestCase):
         fcv_subset.subset(self.src, ["Left Toolhead"], [], self.out)
         self.assertEqual(open(self.out, "rb").read(), a)
 
+    def test_file_names_carry_no_model_number(self):
+        # a bundle's file names are in its bytes: an e-box unchanged from lite-88 to lite-89 must not look changed
+        import contextlib, io, json
+        subj = os.path.join(self.tmp.name, "s.json")
+        json.dump({"subset": [{"source": "model", "include": ["Dock bar"]}]}, open(subj, "w"))
+        outs = []
+        for n in (88, 89):
+            m = os.path.join(self.tmp.name, f"vt350-lite-{n}.FCStd"); make_fcstd(m)
+            d = os.path.join(self.tmp.name, f"out{n}"); buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+                fcv_subset.main([subj, m, "--out-dir", d, "--name", "s"])
+            outs.append(buf.getvalue().strip())
+        self.assertEqual([os.path.basename(o) for o in outs], ["s-1-model.FCStd"] * 2)
+        self.assertEqual(open(outs[0], "rb").read(), open(outs[1], "rb").read())
+
     def test_whole_copies_the_file_as_it_is(self):
         r = fcv_subset.subset(self.src, None, [], self.out)
         self.assertEqual(open(self.out, "rb").read(), open(self.src, "rb").read())

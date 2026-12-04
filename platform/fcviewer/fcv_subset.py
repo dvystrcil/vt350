@@ -140,7 +140,8 @@ def main(argv=None):
     os.makedirs(a.out_dir, exist_ok=True)
     for i, p in enumerate(load_subject(a.subject), 1):
         src = resolve(p["source"], a.model, extras)
-        stem = os.path.basename(src).removesuffix(".FCStd").removeprefix("vt350-")
+        # "model", not lite-N: the names are in a bundle's bytes, and an assembly unchanged by a pass must stay unchanged
+        stem = "model" if p["source"] == "model" else os.path.basename(src).removesuffix(".FCStd").removeprefix("vt350-")
         out = os.path.join(a.out_dir, f"{a.name}-{i}-{stem}.FCStd")
         r = subset(src, None if p.get("whole") else p["include"], p["exclude"], out)
         what = "the whole file" if r["selected"] == "all" else f"{r['selected']} picked, {r['kept']} objects"

@@ -59,9 +59,9 @@ fi
 if (( SUBSET )); then     # an assembly copied out of the model and its extras: no FreeCAD, no queue
     EXTRA="${VT350_EXTRA-$(extras_of "$MODEL")}"
     NAME="$(basename "$MODEL" .FCStd)"; NAME="${NAME#vt350-}"
-    mkdir -p "$DOCS/fcv"; rm -f "$DOCS/fcv/$SUBJ-$NAME"-[0-9]*-*.FCStd
+    OD="$DOCS/fcv/$SUBJ-$NAME"; mkdir -p "$OD"; rm -f "$OD"/*.FCStd
     mapfile -t OUTS < <(python3 "$ROOT/platform/fcviewer/fcv_subset.py" "$SELECT" "$MODEL" --extra "$EXTRA" \
-        --out-dir "$DOCS/fcv" --name "$SUBJ-$NAME")
+        --out-dir "$OD" --name "$SUBJ")
     (( ${#OUTS[@]} )) || { echo "fcv: subset wrote nothing" >&2; exit 1; }
     (( PUSH )) || exit 0
     exec python3 "$ROOT/platform/fcviewer/fcvpush.py" "$SUBJ" "${OUTS[@]}" -m "${MSG:-$NAME}"
