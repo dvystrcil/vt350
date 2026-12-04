@@ -1,0 +1,11 @@
+{
+  "about": "fc-viewer subject printer (vt350#383 AC4): the whole printer with the e-box and the EMU, every part, stand-ins drawn for the heavy ones",
+  "include": [{"label_prefix": ""}],
+  "exclude": [
+    {"label_prefix": "Ebox envelope"},
+    {"label_prefix": "EMU envelope"},
+    {"label_prefix": "Filter envelope"}
+  ],
+  "standins": true,
+  "extras": true
+}
