@@ -666,6 +666,27 @@ class Parallel(Base):
         self.assertEqual(self.pinned(0), 1)
 
 
+class ModelsDir(Base):
+    """MODELS follows VT350_MODELS, as REPO and WORK follow theirs, so a pass run in the
+    homelab batch lane reads its models from the job's in/ (homelab#2012)."""
+
+    def reload_with(self, value):
+        import importlib
+        if value is None:
+            os.environ.pop("VT350_MODELS", None)
+        else:
+            os.environ["VT350_MODELS"] = value
+        return importlib.reload(litelib).MODELS
+
+    def test_models_follows_vt350_models(self):
+        old = os.environ.get("VT350_MODELS")
+        try:
+            self.assertEqual(self.reload_with("/work/job/in"), "/work/job/in")
+            self.assertEqual(self.reload_with(None), "/home/dan/Documents/VT350")
+        finally:
+            self.reload_with(old)
+
+
 if __name__ in ("__main__", "test_litelib"):        # freecadcmd runs a script as module "test_litelib"
     ok = False
     try:

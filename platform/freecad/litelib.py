@@ -73,7 +73,7 @@ from linkgeo import gplace, link_target, gshape, is_mesh, gmesh, is_leaf  # noqa
 V = FreeCAD.Vector
 REPO = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
 WORK = os.environ.get("VT350_WORK", f"{REPO}/cad/data")
-MODELS = "/home/dan/Documents/VT350"
+MODELS = os.environ.get("VT350_MODELS", "/home/dan/Documents/VT350")   # the batch lane sets <job>/in (homelab#2012)
 BED_LOWEST_DZ = -242.00       # the bed's bottom of Z travel from the model pose: the bed-frame 2020 T on the
                               # backbone (#82 z_sweep, data/logs/z_sweep.log; #74's bisection gave -241.98)
 BED_FLOOR_DZ = BED_LOWEST_DZ + 5.0  # where printer.cfg stops the bed (position_max): contact.FLOOR_MARGIN above
