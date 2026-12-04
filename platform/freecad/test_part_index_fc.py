@@ -253,19 +253,25 @@ class Artifacts(Base):
 
 
     def test_export_meshes_writes_the_colour_audit(self):
-        # vt350#91 AC1, the real export on the fixture: no rule in the committed map matches it, so every exported
-        # part is listed, the Steel-Generic lid too (the old log listed only material Default). base and tool are
-        # consumed by holed, so they are not exported and not listed.
+        # vt350#91 AC1, the real export on the fixture: no rule in the map matches it, so every exported part is
+        # listed, the Steel-Generic lid too (the old log listed only material Default). base and tool are consumed
+        # by holed, so they are not exported and not listed. The map is the test's own (vt350#396): with the
+        # committed cad/render/colours.json, #254's hardware role matched the steel lid and this test went red.
         out = tempfile.mkdtemp(dir=self.tmp)
-        self.freecadcmd(EXPORT, VT350_MODEL=self.fixture, VT350_RENDER_OUT=out)
+        cmap = os.path.join(self.work, "colours.json")
+        with open(cmap, "w") as f:
+            json.dump({"roles": {"fixture": {"hex": "#808080"}},
+                       "rules": [{"role": "fixture", "label": "^no part in the fixture$"}]}, f)
+        self.freecadcmd(EXPORT, VT350_MODEL=self.fixture, VT350_RENDER_OUT=out, VT350_COLOURS=cmap)
         log = open(os.path.join(out, "export.log")).read()
         self.assertIn("] done: ", log, log)
         audit = open(os.path.join(out, "colour-audit.txt")).read()
         self.assertEqual(audit.splitlines()[0], "unmatched: 4 of 4 parts, in 3 group/material sets", audit)
-        # export_meshes.py's gpath takes the first group whose Group lists the part: the App::Part here, not the
-        # nested "Filter (fixture)" that part_index.py reports. The audit shows the path the colour rules saw.
-        self.assertIn("  1  Steel-Generic  Trident (fixture)", audit.splitlines())
-        self.assertIn("  1  Default  (no group)", audit.splitlines())
+        # export_meshes.py's gpath is the innermost container, the same path part_index.py reports (#220): the
+        # nested "Filter (fixture)", under the App::Part. The audit shows the path the colour rules saw.
+        self.assertIn("  1  Steel-Generic  Trident (fixture) / Filter (fixture)", audit.splitlines(), audit)
+        self.assertIn("  2  Default  Trident (fixture) / Filter (fixture)", audit.splitlines(), audit)
+        self.assertIn("  1  Default  (no group)", audit.splitlines(), audit)
         for lab in ("lid (fixture)", "ring (fixture)", "holed (fixture)", "loose (fixture)"):
             self.assertIn("       " + lab, audit.splitlines(), audit)
         self.assertNotIn("base (fixture)", audit)
