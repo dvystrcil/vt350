@@ -35,7 +35,8 @@
     "toolhead": "toolheads and docks: A4Tv2, MadMax carriage and tool plates, ducts, O2S wire restraints; dock arms and keyslot plates (#11, #12)",
     "door": "Clicky-Clack door: hinges, handle, latch, panel clip (#9, #14)",
     "jigs": "assembly jigs: drill guides, rail guides (#9, #10, #11)",
-    "ebox": "e-box: every electronics-bay part, in Ambrosia ASA (owner 2026-11-20): the BTT TMC5160 driver base (#13)"
+    "ebox": "e-box: every electronics-bay part, in Ambrosia ASA (owner 2026-11-20): the BTT TMC5160 driver base (#13)",
+    "dancers": "Bowden dancers: the dancer stacks, 6 sections printed standing (#382, #312; #12)"
   },
   "parts": {
     "voron-trident/z_carriage_left.stl": "kinematics",
@@ -77,7 +78,13 @@
     "clicky-clack/Handle-Hinge_Bottom.stl": "door",
     "clicky-clack/Latch.stl": "door",
     "clicky-clack/Panel_Clip.stl": "door",
-    "vt350/btt5160-base-4-middle-screws/btt5160-base-4-middle-screws.stl": "ebox"
+    "vt350/btt5160-base-4-middle-screws/btt5160-base-4-middle-screws.stl": "ebox",
+    "vt350/vt350-dancer-stacks/Dancer stack X -324.2 section 1 of 3.stl": "dancers",
+    "vt350/vt350-dancer-stacks/Dancer stack X -324.2 section 2 of 3.stl": "dancers",
+    "vt350/vt350-dancer-stacks/Dancer stack X -324.2 section 3 of 3.stl": "dancers",
+    "vt350/vt350-dancer-stacks/Dancer stack X -167 section 1 of 3.stl": "dancers",
+    "vt350/vt350-dancer-stacks/Dancer stack X -167 section 2 of 3.stl": "dancers",
+    "vt350/vt350-dancer-stacks/Dancer stack X -167 section 3 of 3.stl": "dancers"
   },
   "own_plate": [
     "ldo-monolith/Cable_management_clip_S.stl",

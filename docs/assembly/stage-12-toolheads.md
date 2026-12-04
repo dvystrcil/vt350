@@ -26,6 +26,12 @@ What to print and what to buy for this stage only. The tables are generated from
 | Orbitool O2S wire restraint, body | 2 | [O2S-WirerestrainBody.stl](../../parts/printed/orbiter-toolboards/O2S-WirerestrainBody.stl) | CC0-1.0 |
 | Orbitool O2S wire restraint, lock | 2 | [O2S-Wirestrain_Lock.stl](../../parts/printed/orbiter-toolboards/O2S-Wirestrain_Lock.stl) | CC0-1.0 |
 | MadMax dock keyslot plate with standoff pads, left | 1 | [Dock Asembly standoff pads left.stl](../../parts/printed/vt350/madmax-andrewmcgr-dock-keyslot-pads/Dock%20Asembly%20standoff%20pads%20left.stl) | GPL-3.0 |
+| Dancer stack X -324.2 (T0-T2, 3 plates), section 1 of 3, foot | 1 | [Dancer stack X -324.2 section 1 of 3.stl](../../parts/printed/vt350/vt350-dancer-stacks/Dancer%20stack%20X%20-324.2%20section%201%20of%203.stl) | GPL-3.0-or-later |
+| Dancer stack X -324.2 (T0-T2, 3 plates), section 2 of 3, middle | 1 | [Dancer stack X -324.2 section 2 of 3.stl](../../parts/printed/vt350/vt350-dancer-stacks/Dancer%20stack%20X%20-324.2%20section%202%20of%203.stl) | GPL-3.0-or-later |
+| Dancer stack X -324.2 (T0-T2, 3 plates), section 3 of 3, cap | 1 | [Dancer stack X -324.2 section 3 of 3.stl](../../parts/printed/vt350/vt350-dancer-stacks/Dancer%20stack%20X%20-324.2%20section%203%20of%203.stl) | GPL-3.0-or-later |
+| Dancer stack X -167 (T3-T4, 4 plates), section 1 of 3, foot | 1 | [Dancer stack X -167 section 1 of 3.stl](../../parts/printed/vt350/vt350-dancer-stacks/Dancer%20stack%20X%20-167%20section%201%20of%203.stl) | GPL-3.0-or-later |
+| Dancer stack X -167 (T3-T4, 4 plates), section 2 of 3, middle | 1 | [Dancer stack X -167 section 2 of 3.stl](../../parts/printed/vt350/vt350-dancer-stacks/Dancer%20stack%20X%20-167%20section%202%20of%203.stl) | GPL-3.0-or-later |
+| Dancer stack X -167 (T3-T4, 4 plates), section 3 of 3, cap | 1 | [Dancer stack X -167 section 3 of 3.stl](../../parts/printed/vt350/vt350-dancer-stacks/Dancer%20stack%20X%20-167%20section%203%20of%203.stl) | GPL-3.0-or-later |
 
 | Buy | Qty | Status | Vendor |
 |---|---|---|---|
