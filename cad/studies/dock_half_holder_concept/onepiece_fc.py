@@ -35,12 +35,16 @@ X = lambda u: xo + s * u
 up = V(s, 0, 0)              # away from the bed, in print
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/freecad"))
+import teardrop as td
+TD = td.profile(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "cad/data/print-profile.json"))
+
+
 def teardrop(c, axis, r, length):
-    """a cylinder along axis from c, with a 45-degree point toward `up` so it prints without support"""
-    a = axis.normalize(); t = up - a * up.dot(a); t.normalize(); n = a.cross(t)
-    k = r / math.sqrt(2)
-    pts = [c + t * k + n * k, c + t * (r * math.sqrt(2)), c + t * k - n * k, c - t * k - n * k, c - t * k + n * k, c + t * k + n * k]
-    return Part.Face(Part.makePolygon(pts)).extrude(a * length).fuse(Part.makeCylinder(r, length, c, a)).removeSplitter()
+    """a cylinder along axis from c with #364's slight point toward `up` (print-profile.json: flanks 50 deg from
+    horizontal, a 0.2 flat cap), so its apex prints round; rev F and before had a full 45 deg point (owner 2026-12-01)"""
+    a = V(axis); a.normalize()
+    return td.point(c, a, up, r, length, TD["apex"]).fuse(Part.makeCylinder(r, length, c, a)).removeSplitter()
 
 
 holes8 = [(y, z) for y in (-74.26, -65.26) for z in (385.3, 391.3, 469.3, 475.3)]
@@ -53,6 +57,24 @@ plate_f = plate
 for z0 in (385.3, 469.3):
     plate_f = plate_f.fuse(box(hx0, hx1, -74.26 - 3.0, -65.26 + 3.0, z0 - 3.0, z0 + 6.0 + 3.0))
 plate_f = plate_f.removeSplitter()
+plate_k = plate_f            # what a cast keeps as upstream drew it (lite-88's keep): without the edge fill below
+# the upper magnet hex's back wall (owner 2026-12-02: "too thin it will break as soon as the magnet is placed"):
+# upstream's plate has a 45 deg ~2.4 mm chamfer round its outer face, and on the back edge it runs into that hex's
+# mouth, leaving 0.31 mm at the face (0.62 one layer in). Squared locally (owner's choice: the back edge from the
+# notch's top to the plate's top, not the whole rim): the plate's own outline at EDGE_U, past the chamfer, carried
+# out to the outer face, so the hex and the outline stay as upstream draws them. A cast then gives it its 0.5 first
+# layer chamfer (the fill is not in plate_k), which leaves ~2.5 mm.
+EDGE_U, EDGE_Y0, EDGE_Z = 2.7, -65.5, (442.3, 462.3)
+# EDGE_C (default 0, square): a residual 45 deg chamfer left at the face, for trials only. Square, slot 1's carried
+# head (its right duct, detach pose x+5 y-6) passes 1.55 mm from this corner beside slot 2, under the sweep's 2.0;
+# no chamfer gets both >= 2.0 (2026-12-03: 1.0 gives the duct 1.86 and the wall 0.85 at the bed, 1.2 gives 1.81 and
+# 1.86 one layer up): the duct and the hex wall want the same material. The owner decides (PR #367).
+EDGE_CH, EDGE_C = 2.4, float(os.environ.get("ONEPIECE_EDGE_C", "0"))
+_sec = plate.slice(V(1, 0, 0), X(EDGE_U))
+edge_sq = Part.makeFace(_sec, "Part::FaceMakerBullseye").extrude(V(-s * EDGE_U, 0, 0)).common(
+    box(X(0), X(EDGE_U), EDGE_Y0, pb.YMax + 1.0, *EDGE_Z))       # square: the outline at EDGE_U carried to the face
+edge_fill = edge_sq.common(plate.translated(V(-s * (EDGE_CH - EDGE_C), 0, 0))) if EDGE_C > 0 else edge_sq
+plate_f = plate_f.fuse(edge_fill).removeSplitter()
 # ---- rev C (owner markup 2026-12-01 on rev B's front and side views; green = add, red = trim): the part is built
 # from blocks, then trimmed to two outlines, the front view's (u, z') and the side view's (y', z'), each extruded
 # through the part. u from the outer face inward, y' back from the front face, z' up from the plate's foot.
@@ -123,10 +145,64 @@ blend_f = box(X(win), X(W), YF, B.YMin, Z0 + STEP_ZC - 0.5, FRONT_Z0 + 0.5)
 add = web.fuse(blend_s)
 for sl in slots: add = add.cut(sl)
 part = plate_f.fuse(front).fuse(cap).fuse(keel).fuse(add).fuse(blend_f).common(PF).common(PS).removeSplitter()
+TOL_MAX = 0.05      # mm: upstream's plates carry 0.0098-0.0103
+def merged(sh):
+    """sh.removeSplitter() if it stays valid and tight, else sh as it is (its faces left unmerged). On slot 5's plate
+    removeSplitter came back valid with a vertex 6.1 mm out of tolerance, 9.85 after the M5 bores: isInside then took
+    the magnet bore's empty space for material (the pass's hole check failed on it, lite-88 preview, 2026-12-02)."""
+    # on a deep copy: the merge raised the shared vertex's tolerance in the ORIGINAL shape too (OCC shares sub-shapes
+    # between a shape and its results), so a refused merge still left slot 5 loose
+    r = sh.copy(True).removeSplitter()
+    return r if r.isValid() and r.getTolerance(1) <= TOL_MAX else sh
+
+
+def fuse_checked(a, b):
+    """a.fuse(b), refused if it lost volume: with the edge fill's residual chamfer the leg's fuse came back valid and
+    EMPTY (slot 2, 2026-12-03). Tries b.fuse(a) and a fuzzy fuse before giving up."""
+    lo, hi = max(a.Volume, b.Volume) - 1e-3, a.Volume + b.Volume + 1e-3
+    tries = [("plain", lambda: a.fuse(b)), ("reversed", lambda: b.fuse(a)), ("fuzzy 1e-4", lambda: a.fuse(b, 1e-4)),
+             ("copies", lambda: a.copy(True).fuse(b.copy(True)))]
+    for tag, f in tries:
+        try: r = f()
+        except Exception: continue
+        if r.isValid() and len(r.Solids) == 1 and lo <= r.Volume <= hi:
+            if tag != "plain": print(f"fuse_checked: the plain fuse lost volume; {tag} kept it", flush=True)
+            return r
+    if os.environ.get("ONEPIECE_DUMP"):
+        a.exportBrep(os.environ["ONEPIECE_DUMP"] + "/fuse_a.brep"); b.exportBrep(os.environ["ONEPIECE_DUMP"] + "/fuse_b.brep")
+    raise RuntimeError(f"fuse_checked: every fuse lost volume ({a.Volume:.1f} + {b.Volume:.1f} mm3)")
+
+
+def _tol(tag, sh=None):          # ONEPIECE_TOLTRACE=1: the largest tolerance after each step (a 9.85 mm vertex, slot 5)
+    if os.environ.get("ONEPIECE_TOLTRACE"):
+        sh = part if sh is None else sh
+        print(f"TOL {tag}: {sh.getTolerance(1):.4f} (vertex {sh.getTolerance(1, Part.Vertex):.4f}) valid {sh.isValid()}", flush=True)
+_tol("plate_f", plate_f); _tol("outline fuse")
 # rev D/E: concave R_LOBE blends where the keel's back meets the pad lobes, in the pad-side layer (owner markups). Per
 # lobe: its top, bottom and pad face measured R_LOBE behind the keel; the 0.7 mm gap to the keel filled, and an R_LOBE
 # quarter round above and below, all flush with that lobe's pad face (rev E, owner: "I would like to see the green parts
 # flush"). The magnet holes are cut back where a blend fills them (below), so they stay as upstream draws them.
+def magnet_pockets(pl):
+    """each magnet bore of the plate (a cylinder R 3.65 along X) with the faces sharing its axis (the mouth's cone):
+    -> [(bore face, (y, z) of the axis, X min, X max, the largest radius of those faces)]"""
+    out = []
+    for f in pl.Faces:
+        sf = f.Surface
+        if not (isinstance(sf, Part.Cylinder) and abs(abs(sf.Axis.x) - 1) < 1e-6 and abs(sf.Radius - 3.65) < 0.01): continue
+        ay, az = sf.Center.y, sf.Center.z
+        coax = []
+        for g in pl.Faces:
+            sg = g.Surface
+            if not isinstance(sg, (Part.Cylinder, Part.Cone, Part.Toroid)): continue
+            a_ = sg.Axis; c_ = sg.Center if hasattr(sg, "Center") else sg.Apex
+            if abs(abs(a_.x) - 1) < 1e-6 and math.hypot(c_.y - ay, c_.z - az) < 0.01: coax.append(g)
+        xa = min(g.BoundBox.XMin for g in coax); xb = max(g.BoundBox.XMax for g in coax)
+        rmax = max(math.hypot(v.Point.y - ay, v.Point.z - az) for g in coax for v in g.Vertexes)
+        rmax = max(rmax, max(math.hypot(p_.y - ay, p_.z - az) for g in coax for e in g.Edges for p_ in e.discretize(8)))
+        out.append((f, (ay, az), xa, xb, rmax))
+    return out
+
+
 TRIM = []
 OGEE_END = 23.3            # Y' where the S-curve lands: on the lobe top's flat (Y' 21-23.5 at the pad layer, measured)
 OGEE = {}
@@ -196,16 +272,24 @@ def lobe_blends():
     return out, zs_
 try:
     lb, lb_area = lobe_blends()
-    part = part.fuse(lb)
+    _tol("lobe blends", lb)
+    part = part.fuse(lb); _tol("+ lobe blends")
     for t_ in TRIM:
         if t_ is not None: part = part.cut(t_)
-    for f in plate.Faces:                      # the magnet holes (R 3.65, along X) cut back to their own depth
-        sf = f.Surface
-        if isinstance(sf, Part.Cylinder) and abs(abs(sf.Axis.x) - 1) < 1e-6 and abs(sf.Radius - 3.65) < 0.01:
-            fb = f.BoundBox; c_ = fb.Center
-            hole = Part.makeCylinder(sf.Radius, fb.XLength + 0.02, V(fb.XMin - 0.01, sf.Center.y, sf.Center.z), V(1, 0, 0))
-            part = part.cut(hole.cut(plate).common(lb))     # only what the blends filled of the hole
-    part = part.removeSplitter(); lobe_note = f"ok, lobes (z') {lb_area}"
+    _tol("trims")
+    # the magnet pockets cut back by their own faces: the bore (R 3.65, along X) and every face of the plate on its axis
+    # (the mouth's chamfer cone). The space they enclose, less the plate, is the pocket as upstream draws it; take out
+    # of the part only what the blends put there. Slot 5: the lower lobe's blend filled the mouth's cone (Y -88.3,
+    # Z 452.3), which a cut-back of the bore alone left filled (lite-88 preview; owner 2026-12-02: alter our part)
+    for f, ax_c, xa, xb, rmax in magnet_pockets(plate):
+        void = Part.makeCylinder(rmax + 0.01, xb - xa + 0.02, V(xa - 0.01, ax_c[0], ax_c[1]), V(1, 0, 0)).cut(plate)
+        part = part.cut(void.common(lb))
+    _tol("pocket cut-back")
+    # slot 5's plate (upstream's right-hand remix, not a mirror of the left) comes out of removeSplitter invalid here,
+    # though every cut before it is valid (lite-88 dry run, 2026-12-01): keep the unmerged faces then
+    _r = merged(part); merged_ok = _r is not part; part = _r
+    _tol("removeSplitter or not")
+    lobe_note = f"ok, lobes (z') {lb_area}" + ("" if merged_ok else "; faces left unmerged (removeSplitter invalid or loose)")
     # the upper lobe's face, from upstream's STEP, is a flat B-spline, not a plane, so it never merges with the keel's
     # plane and its edges stay drawn (owner markup 2026-12-01: keel, blend and upper lobe one plane). Swap each such
     # face in the keel's plane for a true plane face on the same edges, then merge. (A slab fused over it instead: the
@@ -218,9 +302,9 @@ try:
             if nf.normalAt(*nf.Surface.parameter(fb.Center)).dot(f.normalAt(*f.Surface.parameter(fb.Center))) < 0: nf.reverse()
             reps.append((f, nf))
     v0_ = part.Volume
-    p2_ = part.replaceShape(reps).removeSplitter() if reps else part
+    p2_ = merged(part.replaceShape(reps)) if reps else part
     print("resurface:", len(reps), "faces", round(v0_, 1), round(p2_.Volume, 1), p2_.isValid())
-    if p2_.isValid() and abs(p2_.Volume - v0_) < 1.0: part = p2_
+    if p2_.isValid() and p2_.getTolerance(1) <= TOL_MAX and abs(p2_.Volume - v0_) < 1.0: part = p2_
     lobe_note += f"; ogee {OGEE}"
     pad_faces = [f for f in part.Faces if f.BoundBox.XLength < 1e-6 and abs(f.BoundBox.XMin - X(win)) < 1e-3
                  and f.BoundBox.YMax < KEEL_BACK + 20 and f.BoundBox.ZMax < Z0 + WEB_TOP + 0.1]
@@ -233,7 +317,7 @@ xm = X(M5_U)
 part = part.cut(teardrop(V(xm, YF - 1, zs), V(0, 1, 0), hh.M5_CL, hh.FRONT_T + 2)).cut(teardrop(V(xm, YF - 1, zs), V(0, 1, 0), hh.CB5_R, hh.CB5_D + 1))
 zt = B.ZMax + hh.CAP_T
 part = part.cut(teardrop(V(xm, ys, B.ZMax - 1), V(0, 0, 1), hh.M5_CL, hh.CAP_T + 2)).cut(teardrop(V(xm, ys, zt - hh.CB5_D), V(0, 0, 1), hh.CB5_R, hh.CB5_D + 1))
-part = part.removeSplitter()
+part = merged(part); _tol("M5 bores")
 # what-ifs for the FEM study and its sheets, without drawing them properly yet (onepiece_fem_fc.py, #330):
 # ONEPIECE_CUTS='[[u0, u1, y0, y1, z0, z1], ...]' takes boxes out, in the part's frame (u from the outer face, y' back
 # from the front face, z' up from the plate's foot); ONEPIECE_ADDS fuses boxes on, clipped to the front and side
@@ -257,12 +341,12 @@ if LEG_U:
     if R_LEG_FOOT:           # concave: the box in front of the leg's face over the plate's top, less a cylinder
         fil = box(xa, xb, y0 - R_LEG_FOOT, y0, Z0 + WEB_TOP, Z0 + WEB_TOP + R_LEG_FOOT)
         leg = leg.fuse(fil.cut(Part.makeCylinder(R_LEG_FOOT, xb - xa + 4, V(xa - 2, y0 - R_LEG_FOOT, Z0 + WEB_TOP + R_LEG_FOOT), V(1, 0, 0))))
-    part = part.fuse(leg).removeSplitter()
-if WHATIF["cuts"] or WHATIF["adds"]: part = part.removeSplitter()
+    part = merged(fuse_checked(part, leg)); _tol("leg")
+if WHATIF["cuts"] or WHATIF["adds"]: part = merged(part)
 fil = [("outlines", "front + side", "ok"), ("lobe blends", R_LOBE, lobe_note)]
 slot_fill = round(sum(sl.common(part).Volume for sl in slots), 3)
 pbb = part.BoundBox
-checks = {"valid": part.isValid(), "solids": len(part.Solids),
+checks = {"valid": part.isValid(), "solids": len(part.Solids), "tolerance_mm": round(part.getTolerance(1), 4),
           "past_bed": round((xo - pbb.XMin) if s > 0 else (pbb.XMax - xo), 4),     # > 0: something passes the outer face
           "fillets": fil, "keyslots_filled_mm3": slot_fill, "n_keyslots": len(slots)}
 # the plate's own holes along X other than the 8 filled ones (magnets, pads): still open?
@@ -274,6 +358,10 @@ for f in plate.Faces:
         probe = cyl(sf.Radius - 0.05, (pb.XMin - 1, c.y, c.z), (1, 0, 0), win + 2)
         mag.append([round(c.y, 2), round(c.z, 2), round(sf.Radius, 2), round(probe.common(part).Volume - probe.common(plate).Volume, 3)])
 checks["plate_holes_filled_mm3"] = mag
+# each magnet pocket whole: the space its own faces enclose, less the plate, holds none of the part (mm3)
+checks["magnet_pockets_filled_mm3"] = [[round(ac[0], 2), round(ac[1], 2), round(rm, 2),
+    round(Part.makeCylinder(rm + 0.01, xb_ - xa_ + 0.02, V(xa_ - 0.01, ac[0], ac[1]), V(1, 0, 0)).cut(plate).common(part).Volume, 3)]
+    for _f, ac, xa_, xb_, rm in magnet_pockets(plate)]
 skip = ("Dock bracket slot %d" % SLOT, hh.SLOTS[SLOT][0], "2020 dock bar")
 near = hh.near_parts(part, skip, lim=6.0)
 checks["near"] = near[:10]

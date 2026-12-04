@@ -1,0 +1,923 @@
+{
+ "one_piece": {
+  "1": {
+   "volume_cm3": 45.6,
+   "up": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "bores": [
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -445.95,
+      -85.53,
+      506.7
+     ],
+     "length": 5.2,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "centre": [
+      -442.012,
+      -87.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "centre": [
+      -449.7,
+      -67.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -445.95,
+      -85.53,
+      501.7
+     ],
+     "length": 3.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -445.95,
+      -97.93,
+      489.3
+     ],
+     "length": 3.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -445.95,
+      -102.68,
+      489.3
+     ],
+     "length": 4.7,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "centre": [
+      -442.277,
+      -85.761,
+      404.55
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    }
+   ],
+   "near": [
+    [
+     "VT9-FIA001",
+     1.79,
+     0.0,
+     [
+      -454.7,
+      -102.7,
+      425.8
+     ]
+    ],
+    [
+     "VT9-FIB001",
+     1.79,
+     0.0,
+     [
+      -454.7,
+      -102.7,
+      454.2
+     ]
+    ],
+    [
+     "Crossbow - Lever",
+     2.21,
+     0.0,
+     [
+      -448.7,
+      -57.0,
+      457.9
+     ]
+    ],
+    [
+     "[a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.",
+     2.59,
+     0.0,
+     [
+      -441.3,
+      -75.9,
+      404.6
+     ]
+    ],
+    [
+     "Dock bar end bracket (left)",
+     3.3,
+     0.0,
+     [
+      -454.7,
+      -78.4,
+      501.8
+     ]
+    ]
+   ],
+   "cast": {
+    "volume_cm3": [
+     46.09,
+     45.6
+    ],
+    "failed": [
+     [
+      "round",
+      [
+       -417.1,
+       -92.6,
+       -441.0
+      ],
+      3.0
+     ],
+     [
+      "round",
+      [
+       -386.3,
+       -92.6,
+       -448.4
+      ],
+      3.0
+     ]
+    ],
+    "holder_sharp": [
+     [
+      -454.7,
+      -79.8,
+      449.8,
+      3.4
+     ],
+     [
+      -454.7,
+      -78.3,
+      452.3,
+      3.4
+     ],
+     [
+      -454.7,
+      -79.8,
+      454.8,
+      3.4
+     ],
+     [
+      -454.7,
+      -82.7,
+      454.8,
+      3.4
+     ],
+     [
+      -454.7,
+      -84.2,
+      452.3,
+      3.4
+     ],
+     [
+      -454.7,
+      -82.7,
+      449.8,
+      3.4
+     ],
+     [
+      -448.7,
+      -78.9,
+      386.3,
+      27.3
+     ],
+     [
+      -448.7,
+      -75.5,
+      484.8,
+      29.0
+     ],
+     [
+      -448.7,
+      -85.5,
+      462.3,
+      4.0
+     ]
+    ]
+   }
+  },
+  "2": {
+   "volume_cm3": 45.6,
+   "up": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "bores": [
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -360.79,
+      -85.53,
+      506.7
+     ],
+     "length": 5.2,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "centre": [
+      -356.852,
+      -87.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "centre": [
+      -364.54,
+      -67.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -360.79,
+      -85.53,
+      501.7
+     ],
+     "length": 3.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -360.79,
+      -97.93,
+      489.3
+     ],
+     "length": 3.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -360.79,
+      -102.68,
+      489.3
+     ],
+     "length": 4.7,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "centre": [
+      -357.117,
+      -85.761,
+      404.55
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    }
+   ],
+   "near": [
+    [
+     "Crossbow - Lever002",
+     2.21,
+     0.0,
+     [
+      -363.5,
+      -57.0,
+      457.9
+     ]
+    ],
+    [
+     "[a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.",
+     2.59,
+     0.0,
+     [
+      -356.1,
+      -75.9,
+      404.6
+     ]
+    ]
+   ],
+   "cast": {
+    "volume_cm3": [
+     46.09,
+     45.6
+    ],
+    "failed": [
+     [
+      "round",
+      [
+       -417.1,
+       -92.6,
+       -441.0
+      ],
+      3.0
+     ],
+     [
+      "round",
+      [
+       -386.3,
+       -92.6,
+       -448.4
+      ],
+      3.0
+     ]
+    ],
+    "holder_sharp": [
+     [
+      -369.5,
+      -79.8,
+      449.8,
+      3.4
+     ],
+     [
+      -369.5,
+      -78.3,
+      452.3,
+      3.4
+     ],
+     [
+      -369.5,
+      -79.8,
+      454.8,
+      3.4
+     ],
+     [
+      -369.5,
+      -82.7,
+      454.8,
+      3.4
+     ],
+     [
+      -369.5,
+      -84.2,
+      452.3,
+      3.4
+     ],
+     [
+      -369.5,
+      -82.7,
+      449.8,
+      3.4
+     ],
+     [
+      -363.5,
+      -78.9,
+      386.3,
+      27.3
+     ],
+     [
+      -363.5,
+      -75.5,
+      484.8,
+      29.0
+     ],
+     [
+      -363.5,
+      -85.5,
+      462.3,
+      4.0
+     ]
+    ]
+   }
+  },
+  "5": {
+   "volume_cm3": 46.2,
+   "up": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "bores": [
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -44.05,
+      -85.53,
+      506.7
+     ],
+     "length": 5.2,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      -1.0,
+      -0.0,
+      -0.0
+     ],
+     "centre": [
+      -47.988,
+      -87.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      -1.0,
+      -0.0,
+      -0.0
+     ],
+     "centre": [
+      -44.461,
+      -67.261,
+      452.3
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "centre": [
+      -44.05,
+      -85.53,
+      501.7
+     ],
+     "length": 3.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 2.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -44.05,
+      -97.93,
+      489.3
+     ],
+     "length": 3.8,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 4.75,
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "centre": [
+      -44.05,
+      -102.68,
+      489.3
+     ],
+     "length": 4.7,
+     "kind": "flat",
+     "action": "teardrop"
+    },
+    {
+     "r": 3.65,
+     "axis": [
+      -1.0,
+      -0.0,
+      -0.0
+     ],
+     "centre": [
+      -47.723,
+      -85.761,
+      404.55
+     ],
+     "length": 2.0,
+     "kind": "upright",
+     "action": "excluded"
+    }
+   ],
+   "near": [
+    [
+     "VT9-FIB",
+     1.79,
+     0.0,
+     [
+      -35.3,
+      -102.7,
+      425.8
+     ]
+    ],
+    [
+     "VT9-FIA",
+     1.79,
+     0.0,
+     [
+      -35.3,
+      -102.7,
+      454.2
+     ]
+    ],
+    [
+     "[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4",
+     2.47,
+     0.0,
+     [
+      -45.5,
+      -56.6,
+      449.8
+     ]
+    ],
+    [
+     "Dock bar end bracket (right)",
+     3.3,
+     0.0,
+     [
+      -35.3,
+      -78.4,
+      501.8
+     ]
+    ],
+    [
+     "F695 flanged bearing",
+     4.29,
+     0.0,
+     [
+      -35.3,
+      -95.6,
+      425.1
+     ]
+    ]
+   ],
+   "cast": {
+    "volume_cm3": [
+     46.69,
+     46.2
+    ],
+    "failed": [
+     [
+      "round",
+      [
+       417.1,
+       -92.6,
+       49.0
+      ],
+      3.0
+     ],
+     [
+      "round",
+      [
+       386.3,
+       -92.6,
+       41.6
+      ],
+      3.0
+     ]
+    ],
+    "holder_sharp": [
+     [
+      -35.3,
+      -79.8,
+      449.8,
+      3.4
+     ],
+     [
+      -35.3,
+      -82.7,
+      449.8,
+      3.4
+     ],
+     [
+      -35.3,
+      -84.2,
+      452.3,
+      3.4
+     ],
+     [
+      -35.3,
+      -82.7,
+      454.8,
+      3.4
+     ],
+     [
+      -35.3,
+      -79.8,
+      454.8,
+      3.4
+     ],
+     [
+      -35.3,
+      -78.3,
+      452.3,
+      3.4
+     ],
+     [
+      -41.3,
+      -78.9,
+      386.3,
+      27.3
+     ],
+     [
+      -41.3,
+      -75.5,
+      484.8,
+      29.0
+     ],
+     [
+      -41.3,
+      -85.5,
+      462.3,
+      4.0
+     ]
+    ]
+   }
+  }
+ },
+ "fasteners": [
+  "M5x10 SHCS (ISO 4762), dock slot 1 front",
+  "M5 drop-in T-nut, dock slot 1 front",
+  "M5x10 SHCS (ISO 4762), dock slot 1 top",
+  "M5 drop-in T-nut, dock slot 1 top",
+  "M5x10 SHCS (ISO 4762), dock slot 2 front",
+  "M5 drop-in T-nut, dock slot 2 front",
+  "M5x10 SHCS (ISO 4762), dock slot 2 top",
+  "M5 drop-in T-nut, dock slot 2 top",
+  "M5x10 SHCS (ISO 4762), dock slot 5 front",
+  "M5 drop-in T-nut, dock slot 5 front",
+  "M5x10 SHCS (ISO 4762), dock slot 5 top",
+  "M5 drop-in T-nut, dock slot 5 top",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) upright 1",
+  "M5 drop-in T-nut, dock bar end bracket (left) upright 1",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) upright 2",
+  "M5 drop-in T-nut, dock bar end bracket (left) upright 2",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) top",
+  "M5 drop-in T-nut, dock bar end bracket (left) top",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (left) front",
+  "M5 drop-in T-nut, dock bar end bracket (left) front",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (right) upright 1",
+  "M5 drop-in T-nut, dock bar end bracket (right) upright 1",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (right) upright 2",
+  "M5 drop-in T-nut, dock bar end bracket (right) upright 2",
+  "M5x10 SHCS (ISO 4762), dock bar end bracket (right) top",
+  "M5 drop-in T-nut, dock bar end bracket (right) top"
+ ],
+ "end_brackets": {
+  "left": {
+   "volume_cm3": 12.56,
+   "tol_max": 0.0001,
+   "bores": [
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     4.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     2.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     2.75
+    ]
+   ],
+   "failed": [
+    [
+     "round",
+     [
+      -519.3,
+      -105.0,
+      -465.5
+     ],
+     2.4749999999999996
+    ]
+   ],
+   "sharp": 0,
+   "overlaps": [
+    [
+     "Dock bracket slot 1 (L) (keyslot plate to bar)",
+     922.609
+    ]
+   ]
+  },
+  "right": {
+   "volume_cm3": 8.6,
+   "tol_max": 0.0442,
+   "bores": [
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "upright",
+     "none",
+     2.75
+    ],
+    [
+     "flat",
+     "teardrop",
+     2.75
+    ]
+   ],
+   "failed": [
+    [
+     "round",
+     [
+      509.3,
+      -110.0,
+      32.0
+     ],
+     2.4749999999999996
+    ],
+    [
+     "round",
+     [
+      519.3,
+      -105.0,
+      24.5
+     ],
+     2.4749999999999996
+    ]
+   ],
+   "sharp": 0,
+   "overlaps": []
+  }
+ },
+ "sweep_min_mm": {
+  "owner_ok": {
+   "1": [
+    [
+     1.64,
+     2.02,
+     "[a]_Duct-4010-right @x+5 y-6",
+     "holder slot 2"
+    ],
+    [
+     1.98,
+     2.37,
+     "[a]_Duct-4010-right @x+5 y-4",
+     "holder slot 2"
+    ]
+   ],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": []
+  },
+  "plate_as_close": {
+   "1": [
+    [
+     0.94,
+     0.94,
+     "Crossbow - Lever @x+0 y-4"
+    ]
+   ],
+   "2": [
+    [
+     0.94,
+     0.94,
+     "Crossbow - Lever002 @x+0 y-4"
+    ]
+   ],
+   "3": [],
+   "4": [],
+   "5": [
+    [
+     1.44,
+     1.44,
+     "[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) @x+0 y-6"
+    ]
+   ]
+  },
+  "1": 0.94,
+  "2": 0.94,
+  "3": null,
+  "4": null,
+  "5": 1.44
+ },
+ "teardrop": {
+  "flank_deg": 50.0,
+  "apex": 0.2,
+  "overhang_deg": 45.0
+ },
+ "cast": "holder only (keep=upstream's plate, protect=keyslots); owner 2026-12-02",
+ "src": "vt350-lite-87.FCStd"
+}

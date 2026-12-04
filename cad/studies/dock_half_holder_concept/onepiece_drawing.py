@@ -112,7 +112,7 @@ if pr_:
                  "yes" if m_["ok"] and pr_["mesh_components"] == 1 and pr_["shells"] == 1 and not pr_["folded_faces"]
                  else f"NO ({m_}, {pr_['mesh_components']} bodies)"))
 html = open(f"{HERE}/onepiece_sheet.html").read()
-html = (html.replace("%QUAD%", quadrant()).replace("%ASSY%", assembly()).replace("%RCAP%", f"{L['r']['cap']:g}").replace("%RSTEP%", f"{L['r']['step']:g}").replace("%RFOOT%", f"{L['r']['foot']:g}").replace("%RBLEND%", f"{L['r']['blend']:g}").replace("%RBT%", f"{L['r']['back_top']:g}").replace("%RBF%", f"{L['r']['back_foot']:g}").replace("%WEBTOP%", f"{L['web_top']:g}").replace("%W%", f"{Q['W']:g}").replace("%M5U%", f"{L['m5_x']:g}").replace("%TIPWALL%", f"{Q['W'] - L['m5_x'] - 4.75 * 2 ** 0.5:.1f}").replace("%RLOBE%", "5")
+html = (html.replace("%QUAD%", quadrant()).replace("%ASSY%", assembly()).replace("%RCAP%", f"{L['r']['cap']:g}").replace("%RSTEP%", f"{L['r']['step']:g}").replace("%RFOOT%", f"{L['r']['foot']:g}").replace("%RBLEND%", f"{L['r']['blend']:g}").replace("%RBT%", f"{L['r']['back_top']:g}").replace("%RBF%", f"{L['r']['back_foot']:g}").replace("%WEBTOP%", f"{L['web_top']:g}").replace("%W%", f"{Q['W']:g}").replace("%M5U%", f"{L['m5_x']:g}").replace("%TIPWALL%", f"{Q['W'] - L['m5_x'] - 4.75 - 0.2:.1f}").replace("%RLOBE%", "5")
             .replace("%LEGU%", f"{L['leg']['u'][1] - L['leg']['u'][0]:g}").replace("%LEGD%", f"{L['leg']['y'][1] - L['leg']['y'][0]:g}").replace("%RLT%", f"{L['leg']['r_top']:g}").replace("%RLF%", f"{L['leg']['r_foot']:g}")
             .replace("%CHECKS%", "\n".join(f"  <tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)))
 if "notes/reference" in os.path.abspath(OUT):

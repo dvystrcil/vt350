@@ -25,8 +25,7 @@ What to print and what to buy for this stage only. The tables are generated from
 | A4Tv2 4010 duct for the MadMax dock (3 inserts), right | 2 | [A4Tv2 Duct-4010-right MadMax dock.stl](../../parts/printed/vt350/a4tv2-duct-4010-madmax-dock/A4Tv2%20Duct-4010-right%20MadMax%20dock.stl) | CC BY-NC-SA 4.0 |
 | Orbitool O2S wire restraint, body | 2 | [O2S-WirerestrainBody.stl](../../parts/printed/orbiter-toolboards/O2S-WirerestrainBody.stl) | CC0-1.0 |
 | Orbitool O2S wire restraint, lock | 2 | [O2S-Wirestrain_Lock.stl](../../parts/printed/orbiter-toolboards/O2S-Wirestrain_Lock.stl) | CC0-1.0 |
-| MadMax dock keyslot plate with standoff pads, left | 3 | [Dock Asembly standoff pads left.stl](../../parts/printed/vt350/madmax-andrewmcgr-dock-keyslot-pads/Dock%20Asembly%20standoff%20pads%20left.stl) | GPL-3.0 |
-| MadMax dock keyslot plate with standoff pads, right | 2 | [Dock Asembly standoff pads right.stl](../../parts/printed/vt350/madmax-andrewmcgr-dock-keyslot-pads/Dock%20Asembly%20standoff%20pads%20right.stl) | GPL-3.0 |
+| MadMax dock keyslot plate with standoff pads, left | 1 | [Dock Asembly standoff pads left.stl](../../parts/printed/vt350/madmax-andrewmcgr-dock-keyslot-pads/Dock%20Asembly%20standoff%20pads%20left.stl) | GPL-3.0 |
 
 | Buy | Qty | Status | Vendor |
 |---|---|---|---|

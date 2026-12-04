@@ -23,8 +23,9 @@ The screw clamps on the standoff, so the hook height is the standoff's body, not
 in **from the pad side**, flush with the channel floor, so it sits right behind the screw head as on the upstream plate.
 Step by step: `docs/assembly/stage-12-toolheads.md`.
 
-**Print:** outer face down, pads up, no supports. `standoff pads left`: 3 (slots 1, 2, 4); `standoff pads right`: 1
-(slot 5); `pair slot 3 (R)`: 1 (slot 3). The mounting holes and their heat-sets are unchanged, except on the slot 3 variant.
+**Print:** outer face down, pads up, no supports. `standoff pads left`: 1 (slot 4); `pair slot 3 (R)`: 1 (slot 3);
+`one piece slot 1 (L)`, `slot 2 (L)`, `slot 5 (R)`: 1 each (lite-88: plate and holder as one part, printed on the plate's outer
+face; `standoff pads right` was slot 5's and is gone). The mounting holes and their heat-sets are unchanged, except on the slot 3 variant.
 
 ## Slot 3 in the 3+4 pair (lite-87, vt350#330)
 

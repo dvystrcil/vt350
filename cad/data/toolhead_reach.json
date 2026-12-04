@@ -1,6 +1,6 @@
 {
- "lite": 87,
- "chain": "vt350-lite-87-20261201t211226-17aa",
+ "lite": 88,
+ "chain": "vt350-lite-88-20261204t015756-bf24",
  "heads": {
   "Left": {
    "dock": [
@@ -61,6 +61,6 @@
    28.0
   ]
  },
- "generated": "2026-12-01 22:03 UTC",
+ "generated": "2026-12-04 03:13 UTC",
  "svg": true
 }

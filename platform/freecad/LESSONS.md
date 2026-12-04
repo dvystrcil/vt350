@@ -802,6 +802,99 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - Check the solver on a textbook beam first: a 100 × 10 × 10 cantilever, C3D10, tip deflection 0.995 vs 1.008 mm
   (`platform/fem/test_solid.py` builds its own tet mesh, so it needs no gmsh).
 
+## A pass can run a study script on its own open model (2026-12-02, lite-88)
+- `FreeCAD.openDocument(path)` on a file that's already open returns **the same document** (checked on lite-87:
+  `a is b`, one document listed). So lite-88 runs `onepiece_fc.py` (which opens `VT350_MODEL` itself, through
+  `sections_fc`) with `runpy.run_path` inside the pass, on the pass's own model, once per slot, and the pass and the
+  drawing build the part from the same code. Build every part before the pass changes the model.
+
+## removeSplitter can make a valid solid invalid (2026-12-02, lite-88)
+- Slot 5's one piece (upstream's right-hand keyslot plate, a different part from the left, not its mirror): every fuse
+  and cut was valid, then `removeSplitter()` returned an invalid solid. Check `isValid()` after it and keep the
+  unmerged shape when it fails (`onepiece_fc.py`). The cost: faces you wanted merged stay separate edges.
+- Even then, test the result by points, not only by booleans: on that part, `probe.common(part)` read 0 where
+  `part.cut(probe)` removed 112 mm³, and `isInside` showed a magnet pocket filled at its mouth (a cone face), which a
+  cylinder-only cut-back had missed. A wider cut-back over the pocket's cone made slot 1 worse, so the fix is still open.
+
+## A fillet or chamfer can come back valid with a 2 mm tolerance (2026-12-02, lite-88)
+- lite-86's 0.5 edge breaks (`makeChamfer`) returned solids that pass `isValid()` but carry a **1.96 mm** tolerance on
+  some edge. Their `BoundBox` grows with it: lite-86's three side brackets read 22.5 × 49.5 × 41.5 for a 20 × 40.3 ×
+  41 part (`optimalBoundingBox()` gives the true size), and a drawing framed on `BoundBox` put every view and
+  dimension off. Booleans and meshes on such a shape aren't to be trusted.
+- So accept a fillet/chamfer result only if `getTolerance(1)` is small too (`lite86_dock_cast.good()`, 0.05 mm;
+  upstream's keyslot plates carry 0.0103 of their own), and fall back as for an invalid one. With that, lite-88's end
+  brackets come out at 0.0001.
+- Check a model's own parts with `shape.getTolerance(1)` and `BoundBox` against `optimalBoundingBox()`.
+
+## removeSplitter can loosen a vertex by 10 mm, in the original shape too (2026-12-02, lite-88 slot 5)
+- On slot 5's one piece (upstream's right-hand keyslot plate, whose pad face is a flat B-spline), `removeSplitter()`
+  returned a solid that passes `isValid()` with one vertex at a **6.1 mm** tolerance (9.85 after the next cuts). The
+  part looked fine and had the right volume, but `isInside(p, tol, True)` counts every point within 9.85 mm of that
+  vertex's faces as inside, so the empty magnet bore read as filled, and booleans against the plate gave nonsense
+  (-490 mm3, the whole plate "missing" at slot 1). I first reported it as the blend filling the pocket: it wasn't.
+- **The merge loosens the shape it was called on as well**: OCC shares sub-shapes between a shape and its results, so
+  refusing the merged result still left the original at 6.1 mm. Merge a deep copy: `sh.copy(True).removeSplitter()`,
+  and keep it only if valid and `getTolerance(1)` is small (`onepiece_fc.merged()`, 0.05 mm).
+- Find the step: print `getTolerance(1)` (and `getTolerance(1, Part.Vertex)`) after each step; check a suspicious
+  "inside" with the common of a 0.2 mm box, not `isInside`.
+
+## isValid() is not enough: check(True) finds what makes booleans lie (2026-12-02, lite-88)
+- lite-88's cast one pieces pass `isValid()`, yet `piece.cut(plate)` came back as the whole piece in 22 bits,
+  `piece.common(plate)` as 0 (the right answer is ~14 cm3), and a box cut as nothing at all, fuzzy or not. `s.check(True)`
+  (OCC's boolean check) names why: self-intersecting vertices, too-small edges, invalid curves on surface. Upstream's
+  MadMax keyslot plates already fail it, and so do lite-86's cast side brackets; only the pair hanger is clean.
+- So a `common().Volume` of 0 on such parts proves nothing. For a clash check use distances, then sample the touching
+  pairs' surface points with `isInside` (lite-88's `_depth`), which still works on them.
+
+## A cast's `keep` must lie inside the shape (2026-12-02, lite-88)
+- lite-86's `taper(keep=...)` puts keep's first layer back after the 45° band. lite-88 passed upstream's whole keyslot
+  plate as keep, but the one piece fills its heat-set holes and trims it to the owner's outline: the cast put a 0.5 mm
+  skin of the plate back where the outline had cut it away (5 mm off the foot, a corner under the bar), with the holes'
+  mouths in it. The owner saw it in a render ("what are these artifacts?"). `taper` now refuses a keep whose first
+  layer isn't inside the shape; lite-88 passes the plate as the part has it (holes filled, cut to the outline prisms).
+- A 20³ grid of isInside points over the box missed the 0.5 mm skin. Check growth from the cast's surface points
+  instead, by distance outside the raw part: inside blends add ≤ R(1 − 1/√2) (0.88 at R 3), the skin stood out 6.3 mm.
+- A shape's `BoundBox` uses its triangulation once it has one: `tessellate()` on its faces (a surface-sampling check)
+  moved a cast part's box centre 0.332 mm, while its untessellated copy kept the loose box from the B-spline poles.
+  Compare `CenterOfMass` (exact) when a check asks "is this the same shape?" (lite-88, 2026-12-02).
+
+## A coplanar split makes OCC refuse a round at every radius (2026-12-02, lite-88 slot 5)
+- Slot 5's leg-back corner would not take `makeFillet` at R3, 2.5, 2, 1.5, 1 or 0.6: each result came back invalid.
+  Its foot ended at a vertex with five edges, two of them stubs (0.27 and 2.0 mm) from a face split the build never
+  merged. After `removeSplitter()` the same edge rounds at R2.975, and 8 of the part's other 9 refused rounds go too.
+- When a round fails everywhere, look at the edge's end vertices (how many edges, how long) before trying radii.
+  Merge first only if the result stays good (valid, one solid, tolerance tight): on this same plate an earlier
+  `removeSplitter()` left a vertex 6.1 mm out of tolerance, so check it every time.
+- The fallback hid it: the print rule's 1.0 top chamfer took the edge, so the part looked "finished" and passed
+  every check. The owner saw a flat bevel among R3 rounds in a render.
+
+## A fuse came back valid and empty (2026-12-03, lite-88 slot 2)
+- `part.fuse(leg)` returned a shape with no solids, `isValid()` True, volume 0. Just before, a block had been fused
+  into the part: upstream's plate moved 1.2 mm along X, cut to a box. The reversed fuse, a fuzzy fuse (1e-4) and
+  fusing deep copies all came back empty too. `check(True)` on the part showed BOPAlgo SelfIntersect at vertices.
+- The empty part went on through three more steps before a BoundBox call raised "Invalid bounding box argument", far
+  from the cause. Guard each fuse by volume: the result is at least the larger input and at most their sum
+  (`fuse_checked` in `onepiece_fc.py`), and raise there.
+- Not the cause, though it looked like it: the leg's face 0.03 mm from the block's end (moving the end 2.5 mm away
+  changed nothing). What worked: build the block as a `common` of the known-good block (the section extruded) with
+  the moved plate, so it adds nothing the good one didn't. The moved plate alone added 2.4 mm³ of stray bits.
+
+## slice() can come back empty through solid material (2026-12-03, lite-88 slot 5)
+- On slot 5's cast, `sh.slice(V(1,0,0), x)` returned no wires anywhere in the first 0.5 mm above the bed (the first
+  layer chamfer's band), though a thin-box `common` there held 4,400 mm² of material. Slot 1 and 2, the same part
+  mirrored, sliced fine. The pass logged the band's hex walls as `[]` and nothing failed.
+- An empty slice is not "no material": fall back to a 0.002 mm slab's `common` and take its faces on the plane
+  (`_hex_walls` in `lite88_single_docks.py`). It gave slot 5 the same walls as slot 2 (1.42 mm at 0.1, 2.02 at 0.3).
+
+## A straight chamfer refused next to a blend: cut a wedge instead (2026-12-03, lite-88)
+- `makeChamfer(1.0, [edge])` on the dock cap's back bottom edge (a 9.5 mm line between two planes) raised
+  `StdFail_NotDone` on all three slots, at 1.0 and 1.5 mm. The edge ends in an inside blend at one end and a cone at
+  the other; that is the likely cause, not checked.
+- A 45° triangular prism along the edge, `cut` from the part, gave the chamfer cleanly (one valid solid, tolerance
+  unchanged at 0.03). Make the triangle overshoot both faces by 0.5 mm so no sliver is left. Check the removed volume
+  against c²/2 per mm of edge (`cap_chamfer` in `lite88_single_docks.py`), since a cut can lie silently. The chamfer
+  then stops square where the prism ends; run it out through any free end of the part.
+
 ## A chamfer bigger than its edge can crash FreeCAD outright (2026-12-02, lite-88 slot 5)
 - `makeChamfer(1.0, [e])` on a 0.5 mm edge, whose end an earlier 0.5 edge break had already cut, killed FreeCAD with
   SIGSEGV in OCC's `ChFi3d_Builder::PerformIntersectionAtEnd`: no Python exception, so no `try` saves the run, and a
@@ -821,6 +914,17 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   point 0.3 mm below its middle. 2 on the old rig (Z 219.5 and 311.5, the owner's two spots), 0 on the fixed one.
 - Orca bridges every 45-degree roof's apex with ~1.6 mm lines (`slice-check.py` now lists exposed bridges, mapped
   back through the 90-degree turn Orca's Arrange gives a long part on the Neptune): that's normal, not the fault.
+
+## The same shape writes a different brep in a headless run and a GUI run (2026-12-03, lite-88's cache)
+- lite-88 caches each slot's cast part, keyed by `raw.exportBrepToString()` plus the code's hash. The headless dry
+  run and the GUI save read the same lite-87 and build the same parts, but got different keys for all three slots
+  (headless `5b47…`, `9d7d…`, `cfd7…`; GUI `4976…`, `e453…`, `af16…`, the same in every GUI run). So the dry run
+  didn't warm the cache for the save, which cast everything again (49 min, not 26).
+- Two GUI runs agree, and two headless runs should too, so the cache works within one mode. To share it across
+  modes, key on something mode-free (rounded vertices and face count, volume) instead of the brep text.
+- `derive_stls.py` names, on each row, the lite-N model it reads that part from. When a pass rebuilds a part that
+  already has a row, move the row to the new lite-N; when it removes a part, drop the row and `git rm` its STL.
+  lite-88's end brackets still came from lite-86 until we did (the refresh logged the old 6.10 cm3 volume).
 
 ## Copying a whole printer into a new document in a GUI run took ~15 GB and the kernel killed the session (2026-12-03, vt350#383)
 - `fcv_extract.py` with the `printer` subject (every part of lite-87 + ebox-6 + emu-4: 4,196 parts) opened the three

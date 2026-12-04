@@ -124,8 +124,8 @@ class Deck(unittest.TestCase):
 
  stresses (elmcode,integ.pnt.,sxx,syy,szz,sxy,sxz,syz) for set EALL and time  0.1000000E+01
 
-         3   1  1.0E+00  0.0E+00  0.0E+00  0.0E+00  0.0E+00  0.0E+00
-         3   2  3.0E+00  0.0E+00  0.0E+00  0.0E+00  0.0E+00  0.0E+00
+         3   1  1.0E+00  0.0E+00 -4.0E+00  0.0E+00  0.0E+00  0.0E+00
+         3   2  3.0E+00  0.0E+00 -2.0E+00  0.0E+00  0.0E+00  0.0E+00
 
  energy (element, energy) for set EALL and time  0.1000000E+01
 
@@ -138,7 +138,8 @@ class Deck(unittest.TestCase):
         st = S.read_dat(dat)
         self.assertEqual(len(st), 2)
         self.assertEqual(st[0]["u"][4], (-1e-3, 0.0, -2e-2))
-        self.assertAlmostEqual(st[0]["vm"][3], 3.0)             # the peak over the integration points
+        self.assertAlmostEqual(st[0]["vm"][3], (0.5 * (1 + 16 + 25)) ** 0.5)     # the peak over the integration points (point 1)
+        self.assertEqual(st[0]["sn"][3], (3.0, 0.0, -2.0))      # each normal stress at its most tensile point
         self.assertEqual(st[0]["energy"][3], 5e-3)
         self.assertAlmostEqual(S.mean_disp(st[0], [4], (0, 0, -2)), 0.02)
         self.assertEqual(st[1]["u"][4], (0.02, 0.0, 0.0))

@@ -589,7 +589,9 @@ class Aligned(unittest.TestCase):
     SHARED = {"export_meshes.py", "export_exploded.py"}
     DIAGNOSTIC = {"export_pose.py": "colours by sweep role (head, plate, clash volumes), not the printer's look",
                   "export_hanger_exploded.py": "colours by assembly piece (bar, hanger, plates, fasteners) so an "
-                                               "exploded view reads, not the printer's look"}
+                                               "exploded view reads, not the printer's look",
+                  "export_single_dock_exploded.py": "colours by assembly piece (bar, one-piece dock, M5s, T-nuts), as "
+                                                    "export_hanger_exploded.py does"}
 
     def exports(self):
         return sorted(f for d in (HERE, PRINTER_RENDER) for f in os.listdir(d) if f.startswith("export_") and f.endswith(".py"))
