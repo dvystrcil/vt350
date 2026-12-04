@@ -25,7 +25,7 @@ reads it with the standard library only: about 25 MB of XML for the printer, a f
 import argparse, json, os, shutil, sys, zipfile
 import xml.etree.ElementTree as ET
 
-CONTAINERS_WITH_GROUP = None   # any object with a Group list is followed (App::Part, groups, PartDesign::Body)
+FIXED_DATE = (1980, 1, 1, 0, 0, 0)   # every entry's date: see subset()
 
 
 def label_of(obj):
@@ -103,10 +103,12 @@ def subset(src, include, exclude, out):
             vpd.set("Count", str(len(vpd)))
             files |= {el.get("file") for vp in vpd for el in vp.iter() if el.get("file")}
     files &= names
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as w:
-        w.writestr("Document.xml", ET.tostring(doc, encoding="utf-8", xml_declaration=True))
-        if gui is not None: w.writestr("GuiDocument.xml", ET.tostring(gui, encoding="utf-8", xml_declaration=True))
-        for f in sorted(files): w.writestr(f, z.read(f))
+    def put(w, name, data):                  # a fixed date: the same cut is the same bytes, so fc-viewer sees no change
+        w.writestr(zipfile.ZipInfo(name, date_time=FIXED_DATE), data, compress_type=zipfile.ZIP_DEFLATED)
+    with zipfile.ZipFile(out, "w") as w:
+        put(w, "Document.xml", ET.tostring(doc, encoding="utf-8", xml_declaration=True))
+        if gui is not None: put(w, "GuiDocument.xml", ET.tostring(gui, encoding="utf-8", xml_declaration=True))
+        for f in sorted(files): put(w, f, z.read(f))
     return {"selected": len(picked), "kept": len(keep), "files": len(files)}
 
 

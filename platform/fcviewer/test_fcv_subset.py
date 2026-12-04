@@ -93,6 +93,14 @@ class Subset(unittest.TestCase):
         with self.assertRaises(SystemExit):
             fcv_subset.subset(self.src, ["No such label"], [], self.out)
 
+    def test_the_same_cut_twice_is_the_same_bytes(self):
+        # so fc-viewer sees an unchanged assembly as unchanged (same hash), not as a new revision
+        import time
+        fcv_subset.subset(self.src, ["Left Toolhead"], [], self.out); a = open(self.out, "rb").read()
+        time.sleep(2.1)                                  # the zip clock counts in 2 s steps
+        fcv_subset.subset(self.src, ["Left Toolhead"], [], self.out)
+        self.assertEqual(open(self.out, "rb").read(), a)
+
     def test_whole_copies_the_file_as_it_is(self):
         r = fcv_subset.subset(self.src, None, [], self.out)
         self.assertEqual(open(self.out, "rb").read(), open(self.src, "rb").read())
