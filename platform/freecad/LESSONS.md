@@ -945,3 +945,10 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   not because of `xvfb-run`: systemd's default `OOMPolicy=stop` sent SIGTERM to the rest of the scope after the kill,
   and `xvfb-run` died before it could remove its `/tmp/xvfb-run.*` dir. homelab#2804 sets `OOMPolicy=continue` in heavy-run, so
   `xvfb-run` cleans up after itself and exits 137. Look for `OOM-KILLED` in the heavy-run log either way.
+
+## A detached child of the AppImage outlives its mount (2026-12-04, lite-89's after-save)
+- The after-save hook (`aftersave.start`, #383 AC5) is started detached from a GUI pass run from FreeCAD's AppImage.
+  It inherited `PATH`, `LD_LIBRARY_PATH`, `PYTHONHOME` and `PYTHONPATH` pointing into the AppImage's mount (`$APPDIR`).
+  FreeCAD exits a few seconds later, the mount goes, and every `python3` the hook ran died with "Failed to import
+  encodings module". All four fc-viewer pushes failed. `aftersave.outside_env()` now drops every entry under
+  `$APPDIR` before starting it; anything else a pass starts and leaves running needs the same.

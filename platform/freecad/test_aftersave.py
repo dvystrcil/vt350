@@ -60,5 +60,37 @@ class Start(unittest.TestCase):
                 aftersave.start(["/no/such/hook"], ["/m/a.FCStd"], os.path.join(d, "after.log"))
 
 
+
+class OutsideEnv(unittest.TestCase):
+    """The hook runs outside FreeCAD's AppImage (lite-89: its python3 died, the mount gone)"""
+    E = {"APPDIR": "/tmp/.mount_FreeCAx", "PATH": "/tmp/.mount_FreeCAx/usr/bin:/usr/bin:/bin",
+         "PYTHONHOME": "/tmp/.mount_FreeCAx/usr", "PYTHONPATH": "/tmp/.mount_FreeCAx/usr/lib/python3.11",
+         "LD_LIBRARY_PATH": "/tmp/.mount_FreeCAx/usr/lib:/opt/lib", "HOME": "/home/u", "EMPTY": "",
+         "OTHER": "/tmp/.mount_FreeCAxy/bin"}
+
+    def test_appimage_entries_go(self):
+        e = aftersave.outside_env(self.E)
+        self.assertEqual(e["PATH"], "/usr/bin:/bin")
+        self.assertEqual(e["LD_LIBRARY_PATH"], "/opt/lib")
+        self.assertNotIn("PYTHONHOME", e); self.assertNotIn("PYTHONPATH", e)
+
+    def test_the_rest_stays(self):
+        e = aftersave.outside_env(self.E)
+        self.assertEqual((e["HOME"], e["EMPTY"], e["OTHER"], e["APPDIR"]), ("/home/u", "", "/tmp/.mount_FreeCAxy/bin", "/tmp/.mount_FreeCAx"))
+
+    def test_no_appimage_no_change(self):
+        e = {"PATH": "/usr/bin", "PYTHONHOME": "/usr"}
+        self.assertEqual(aftersave.outside_env(e), e)
+
+    def test_the_hook_gets_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = os.path.join(d, "log")
+            pid = aftersave.start(["/bin/sh", "-c", 'echo "PH=${PYTHONHOME-unset} P=$PATH"'], [], log,
+                                  environ=dict(self.E, PATH="/tmp/.mount_FreeCAx/usr/bin:/usr/bin:/bin"))
+            for _ in range(50):
+                if open(log).read(): break
+                time.sleep(0.1)
+            self.assertEqual(open(log).read().strip(), "PH=unset P=/usr/bin:/bin")
+
 if __name__ == "__main__":
     unittest.main()
