@@ -38,7 +38,7 @@ code. The printer side imports from here, not the other way round.
 Every tool runs without Claude and without the cluster. Run these from the repo root:
 
 ```bash
-APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 
 python3 platform/parts/check-printed.py                         # "check-printed: OK"
 python3 platform/parts/slice-check.py parts/printed/vt350/<part>/*.stl
@@ -79,7 +79,7 @@ code. With no values file, nothing changes. A missing or non-JSON file, or an un
 
 | Key | Env var | Default | Used by |
 |---|---|---|---|
-| `freecad_appimage` | `FREECAD_APPIMAGE` | `/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage` | `freecad/litelib.py`, `freecad/clashlib.py` |
+| `freecad_appimage` | `FREECAD_APPIMAGE` | `/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage` | `freecad/litelib.py`, `freecad/clashlib.py` |
 | `fc_viewer_url` | `FC_VIEWER_URL` | `http://localhost:8642` (the VT350's `cad/viewer/fcv.sh` passes its own) | `fcviewer/fcvpush.py` |
 | `pass_after_save` | `PASS_AFTER_SAVE` | an executable `after-save` next to the pass, else none; empty = none | `freecad/aftersave.py` (from `litelib.Pass.finish`) |
 

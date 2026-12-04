@@ -6,7 +6,7 @@ import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import batchvalues
 
-DEFAULT = "/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage"
+DEFAULT = "/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage"
 
 
 def appimage(environ):

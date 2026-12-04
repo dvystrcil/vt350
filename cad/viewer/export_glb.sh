@@ -15,7 +15,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-APP="${VT350_APP:-/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage}"
+APP="${VT350_APP:-/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage}"
 DOCS="${VT350_DOCS:-/home/dan/Documents/VT350}"
 export VT350_COLOURS="${VT350_COLOURS:-$ROOT/cad/render/colours.json}"
 arg="${1:-62}"; SELECT="${2:-$HERE/toolhead.json}"

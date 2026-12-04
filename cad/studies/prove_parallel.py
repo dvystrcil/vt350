@@ -12,7 +12,7 @@
 import argparse, difflib, json, os, re, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP = os.environ.get("FREECAD_APPIMAGE", "/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage")
+APP = os.environ.get("FREECAD_APPIMAGE", "/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage")
 DONE = "DRY RUN (headless): all checks passed, not saved"
 TS = re.compile(r"^\[ *[0-9]+\.[0-9]s\] ")
 

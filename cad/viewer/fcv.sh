@@ -20,7 +20,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-APP="${VT350_APP:-/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage}"
+APP="${VT350_APP:-/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage}"
 DOCS="${VT350_DOCS:-/home/dan/Documents/VT350}"
 QUEUE="${HEAVY_RUN:-$HOME/.claude/scripts/heavy-run.sh}"   # one heavy FreeCAD job at a time; absent: run directly
 SUBJ="${1:?usage: fcv.sh <subject> [N | model.FCStd] [-m message] [--no-push | --whole]}"; shift

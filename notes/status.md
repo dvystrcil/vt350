@@ -77,7 +77,7 @@ partial versions that have to be rebuilt in order (lite-67 to lite-71 did this).
 | Cut list (draft) | `notes/cut-list.md` |
 | Parts already owned + design impact | `notes/parts-owned.md` |
 | Source STEP files (frame variants, toolheads, boards) | `~/Documents/VT350/` |
-| FreeCAD | `~/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage`, launched from `~/Desktop/freecad-26.3rc2.desktop` (on the RTX 2070) |
+| FreeCAD | `~/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage`, launched from `~/Desktop/freecad-26.3.desktop` (on the RTX 2070) |
 | Tracking | GitHub project "3D Printer Projects"; label `build-stage` |
 
 ## Not in this repo / not done yet

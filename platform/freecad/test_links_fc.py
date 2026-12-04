@@ -3,7 +3,7 @@
 # every walker (litelib.Model, clashlib, part_index, player, export_meshes, tess_cost) silently dropped links.
 # Needs FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_links_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit code 0/1
 #
 # Not in CI (no FreeCAD there).

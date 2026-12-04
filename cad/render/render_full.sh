@@ -18,7 +18,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # the generic export + render scripts (vt350#122); this printer's colour map is colours.json beside this script
 PLATFORM="$(cd "$HERE/../../platform/render" && pwd)"
 export VT350_COLOURS="${VT350_COLOURS:-$HERE/colours.json}"
-APP="${VT350_APP:-/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage}"
+APP="${VT350_APP:-/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage}"
 DOCS="${VT350_DOCS:-/home/dan/Documents/VT350}"
 arg="${1:-26}"; SAMPLES="${2:-128}"
 if [[ "$arg" =~ ^[0-9]+$ ]]; then MODEL="$DOCS/vt350-lite-$arg.FCStd"; else MODEL="$arg"; fi

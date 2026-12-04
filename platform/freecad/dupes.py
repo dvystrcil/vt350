@@ -6,7 +6,7 @@
 # once for all its links. Links are only for copies a rigid move reproduces: a reflected copy stays a real part.
 #
 # Report (headless, read-only, never saves):
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   DUPES_MODEL=~/Documents/VT350/vt350-lite-50.FCStd $APP freecadcmd $PWD/platform/freecad/dupes.py
 #   optional: DUPES_OUT=<file.json> (every group), DUPES_TOP=25 (groups printed), DUPES_MIN_KB=0 (smaller groups hidden)
 #

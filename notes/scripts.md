@@ -5,7 +5,7 @@ needs a person. Per-script history (which lite-N each pass made, and what it fou
 [`cad/README.md`](../cad/README.md). This page is the "what do I type" view.
 
 ```bash
-APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage     # FreeCAD 26.3; used below
+APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage     # FreeCAD 26.3; used below
 NV="env __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia"
 cd ~/Code/vt350
 ```

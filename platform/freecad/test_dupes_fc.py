@@ -1,7 +1,7 @@
 # Tests for dupes.py's FreeCAD side (vt350#195): finding copies, fitting them, and replacing them with App::Links that
 # land exactly where the copies were. Needs FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_dupes_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit code 0/1
 #
 # Not in CI (no FreeCAD there); the plain-python side is test_dupes.py, which is.

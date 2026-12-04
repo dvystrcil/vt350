@@ -1,7 +1,7 @@
 # Tests for meshcheck.py (vt350#357): is a printable mesh a closed solid, and which faces of a CAD shape fold. Needs
 # FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_meshcheck_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
 #
 # Not in CI (no FreeCAD there). Fixtures: a box (clean); its mesh with one facet removed (open); a face swept from a

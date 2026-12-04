@@ -1,7 +1,7 @@
 # Tests for part_index.py's FreeCAD side (#90 AC5) on a small fixture document built here: the index's boxes are
 # checked against FreeCAD's own optimal boxes and against the fixture's known geometry. Needs FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_part_index_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit code 0/1
 #
 # Not in CI (no FreeCAD there); the plain-python3 side (schema, staleness, --check) is test_part_index.py, which is.
@@ -24,7 +24,7 @@ import litelib, part_index
 V = FreeCAD.Vector
 ROOT_PL = FreeCAD.Placement(V(100, 0, 0), FreeCAD.Rotation(V(0, 0, 1), 90))
 STEEL = "90bbd8ef-8623-4d78-b3bf-e0bdb9b74dd3"
-APP = os.environ.get("FREECAD_APPIMAGE", "/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage")
+APP = os.environ.get("FREECAD_APPIMAGE", "/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage")
 EXPORT = os.path.join(os.path.dirname(HERE), "render", "export_meshes.py")
 TOL = 1e-4                                      # the index rounds to 0.1 um
 
