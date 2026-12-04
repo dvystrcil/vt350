@@ -26,8 +26,27 @@ def command(pass_file, environ=None):
     return [p] if os.path.isfile(p) and os.access(p, os.X_OK) else None
 
 
-def start(cmd, paths, log_path):
-    """Start cmd + paths detached, output to log_path; returns the pid at once. OSError if it can't start."""
+def outside_env(environ=None):
+    """The environment without the AppImage's own entries. Run from FreeCAD's AppImage, PATH, LD_LIBRARY_PATH,
+    PYTHONHOME and PYTHONPATH point into its mount ($APPDIR); the hook outlives FreeCAD, the mount goes, and its
+    python3 died with "Failed to import encodings module" (lite-89, 2026-12-04). Each entry under $APPDIR goes; a
+    setting left empty goes; APPDIR, APPIMAGE and the like stay (harmless)."""
+    environ = dict(os.environ if environ is None else environ)
+    root = environ.get("APPDIR", "").rstrip("/")
+    if not root: return environ
+    out = {}
+    for k, v in environ.items():
+        if k in ("APPDIR", "APPIMAGE", "ARGV0", "OWD"): out[k] = v; continue
+        parts = v.split(":")
+        kept = [x for x in parts if not (x == root or x.startswith(root + "/"))]
+        if len(kept) == len(parts): out[k] = v
+        elif kept: out[k] = ":".join(kept)
+    return out
+
+
+def start(cmd, paths, log_path, environ=None):
+    """Start cmd + paths detached, output to log_path, outside the AppImage's environment; returns the pid at once.
+    OSError if it can't start."""
     with open(log_path, "w") as log:
         return subprocess.Popen(list(cmd) + list(paths), stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                start_new_session=True, close_fds=True).pid
+                                start_new_session=True, close_fds=True, env=outside_env(environ)).pid
