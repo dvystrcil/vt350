@@ -40,7 +40,7 @@
        "filament": 1,
        "path": "vt350/vt350-dancer-stacks/Dancer stack X -324.2 section 3 of 3.stl",
        "qty": 1,
-       "sha256": "892f9e6d62d78aa08b918428f673235ece8f0c9eedb7b7e71e2c3f43ce12e0df"
+       "sha256": "784e04959d1efd52961abd7b04022d40fe9be9c120b871cdff1c35a152106834"
       },
       {
        "filament": 1,
@@ -67,7 +67,7 @@
        "filament": 1,
        "path": "vt350/vt350-dancer-stacks/Dancer stack X -167 section 3 of 3.stl",
        "qty": 1,
-       "sha256": "3a939b876f8d7eaa86a17e6bb79da9cf94b3bd868af1307400be818708689210"
+       "sha256": "891de8dc66da327f8f005d37714f18514f0fcd87feb016344518ace21306285e"
       }
      ]
     }
@@ -479,13 +479,13 @@
        "filament": 1,
        "path": "vt350/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl",
        "qty": 4,
-       "sha256": "790882c3ef472ba29d2c67861647535e56b99847e6610dfdfdbe918248b03472"
+       "sha256": "61eb3e3ee40cc3fe1261297f3740312558cc008b67b42d9311a7b3c38ec3329d"
       },
       {
        "filament": 1,
        "path": "vt350/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-left MadMax dock.stl",
        "qty": 2,
-       "sha256": "92fcc06ca9e79815273298fd3cb82d2e5f04cca09cc1ca67c1780cee27ad8a12"
+       "sha256": "2dfc8cd92725c0e57f47604b0e31071b1e9ca0d7ac589cb10bef8dc70dd6fe9e"
       },
       {
        "filament": 1,

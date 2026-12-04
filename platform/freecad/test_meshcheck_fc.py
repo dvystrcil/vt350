@@ -31,6 +31,22 @@ class MeshCheck(unittest.TestCase):
         self.assertTrue(r["ok"], r); self.assertTrue(r["closed"]); self.assertAlmostEqual(r["volume"], 6000, delta=1)
         self.assertEqual(meshcheck.folded_faces(b), [])
 
+    def test_clean_mesh_keeps_the_finest_clean_setting(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            m, s, r, tried = meshcheck.clean_mesh(Part.makeCylinder(5, 10), os.path.join(d, "c.stl"))
+            self.assertTrue(r["ok"], r); self.assertEqual(s, meshcheck.LADDER[0]); self.assertEqual(len(tried), 1)
+            self.assertLess(abs(r["dv"]), 0.005)
+
+    def test_clean_mesh_steps_down_the_ladder_and_falls_back_to_the_first(self):
+        # a volume guard nothing can meet: every setting is tried, and the finest one is what gets written
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "c.stl")
+            m, s, r, tried = meshcheck.clean_mesh(Part.makeCylinder(5, 10), p, max_dv=-1)
+            self.assertEqual(len(tried), len(meshcheck.LADDER)); self.assertEqual(s, meshcheck.LADDER[0])
+            self.assertEqual(Mesh.Mesh(p).CountFacets, meshcheck.shape_mesh(Part.makeCylinder(5, 10)).CountFacets)
+
     def test_open_mesh_is_not_closed(self):
         m = meshcheck.shape_mesh(Part.makeBox(10, 20, 30))
         m.removeFacets([0])
