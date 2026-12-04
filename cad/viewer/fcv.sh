@@ -3,6 +3,9 @@
 # revision, then print the links (the revision, and the overlay compare with the revision before).
 #
 #   cad/viewer/fcv.sh <subject> [N | model.FCStd] [-m "message"] [--no-push]
+#   cad/viewer/fcv.sh <name> [N | model.FCStd] --whole [-m "message"]
+#       --whole: no FreeCAD run. Pushes the model as it is plus the files its envelopes name (the e-box, the EMU) as
+#       one fc-viewer bundle under <name> (e.g. printer): the whole printer in one tree, ~1-2 min to load.
 #       subject = a selection in cad/viewer/fcv/<subject>.json (e.g. end-brackets); default model: the newest lite-N
 #       A subject with "extras": true also reads the files the model's envelopes name (the e-box, the EMU), as
 #       cad/render/render_full.sh does; VT350_EXTRA overrides the list (':'-separated).
@@ -18,12 +21,13 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 APP="${VT350_APP:-/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage}"
 DOCS="${VT350_DOCS:-/home/dan/Documents/VT350}"
 QUEUE="${HEAVY_RUN:-$HOME/.claude/scripts/heavy-run.sh}"   # one heavy FreeCAD job at a time; absent: run directly
-SUBJ="${1:?usage: fcv.sh <subject> [N | model.FCStd] [-m message] [--no-push]}"; shift
-MODEL=""; MSG=""; PUSH=1
+SUBJ="${1:?usage: fcv.sh <subject> [N | model.FCStd] [-m message] [--no-push | --whole]}"; shift
+MODEL=""; MSG=""; PUSH=1; WHOLE=0
 while (( $# )); do
     case "$1" in
         -m) MSG="$2"; shift 2 ;;
         --no-push) PUSH=0; shift ;;
+        --whole) WHOLE=1; shift ;;
         *) MODEL="$1"; shift ;;
     esac
 done
@@ -31,8 +35,8 @@ if [[ -z "$MODEL" ]]; then MODEL="$(ls "$DOCS"/vt350-lite-[0-9]*.FCStd | sort -V
 elif [[ "$MODEL" =~ ^[0-9]+$ ]]; then MODEL="$DOCS/vt350-lite-$MODEL.FCStd"; fi
 SELECT="$HERE/fcv/$SUBJ.json"
 [[ -f "$MODEL" ]] || { echo "fcv: no model $MODEL" >&2; exit 1; }
-[[ -f "$SELECT" ]] || { echo "fcv: no subject $SELECT (see cad/viewer/fcv/)" >&2; exit 1; }
-command -v xvfb-run >/dev/null || { echo "fcv: xvfb-run not found (apt install xvfb)" >&2; exit 1; }
+(( WHOLE )) || [[ -f "$SELECT" ]] || { echo "fcv: no subject $SELECT (see cad/viewer/fcv/)" >&2; exit 1; }
+(( WHOLE )) || command -v xvfb-run >/dev/null || { echo "fcv: xvfb-run not found (apt install xvfb)" >&2; exit 1; }
 [[ -x "$QUEUE" ]] || QUEUE=""
 extras_of() {      # the contents files the model's envelopes name, from its parts.json (render_full.sh's rule)
     local idx="${1%.FCStd}.parts.json" out="" f
@@ -42,6 +46,13 @@ extras_of() {      # the contents files the model's envelopes name, from its par
     done
     echo "$out"
 }
+if (( WHOLE )); then      # the whole model and its contents files, as they are: one bundle, no FreeCAD
+    EXTRA="${VT350_EXTRA-$(extras_of "$MODEL")}"
+    NAME="$(basename "$MODEL" .FCStd)"; NAME="${NAME#vt350-}"
+    FILES=("$MODEL"); IFS=: read -ra MORE <<< "$EXTRA"; FILES+=("${MORE[@]}")
+    echo "[$(date +%T)] whole: ${FILES[*]##*/} -> fc-viewer $SUBJ"
+    exec python3 "$ROOT/platform/fcviewer/fcvpush.py" "$SUBJ" "${FILES[@]}" -m "${MSG:-$NAME}"
+fi
 SRC="$MODEL"
 if python3 -c "import json,sys; sys.exit(0 if json.load(open('$SELECT')).get('extras') else 1)"; then
     EXTRA="${VT350_EXTRA-$(extras_of "$MODEL")}"; SRC="$MODEL${EXTRA:+:$EXTRA}"

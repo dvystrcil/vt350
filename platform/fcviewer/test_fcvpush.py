@@ -93,6 +93,30 @@ class FcvPush(unittest.TestCase):
         self.assertEqual(fcvpush.server({"GPU_BATCH_VALUES": vals}), "http://values:1")
         self.assertEqual(fcvpush.server({}), fcvpush.DEFAULT_URL)
 
+    def test_several_files_go_up_as_one_bundle(self):
+        import zipfile
+        a, b = self.file("lite-88.FCStd", b"frame"), self.file("ebox-6.FCStd", b"box")
+        r = fcvpush.push_files(self.url, "printer", [a, b], "lite-88 + e-box")
+        self.assertEqual((r["rev"], r["filename"]), (1, "printer.zip"))
+        z = zipfile.ZipFile(io.BytesIO(Stub.store["printer"][0]["body"]))
+        self.assertEqual(z.namelist(), ["lite-88.FCStd", "ebox-6.FCStd"])   # top level, in order, no bundle.json
+        self.assertEqual({i.compress_type for i in z.infolist()}, {zipfile.ZIP_STORED})   # .FCStd is a zip already
+        self.assertEqual(z.read("ebox-6.FCStd"), b"box")
+        r = fcvpush.push_files(self.url, "printer", [a, b], "again")
+        self.assertEqual((r["rev"], r.get("unchanged")), (1, True))   # the same files make the same zip
+
+    def test_one_file_goes_up_as_it_is(self):
+        a = self.file("a.FCStd", b"one")
+        self.assertEqual(fcvpush.push_files(self.url, "x", [a], "m")["filename"], "a.FCStd")
+        self.assertEqual(Stub.store["x"][0]["body"], b"one")
+
+    def test_a_bundle_refuses_two_files_of_one_name(self):
+        os.makedirs(os.path.join(self.tmp.name, "d"))
+        a, b = self.file("a.FCStd", b"one"), self.file(os.path.join("d", "a.FCStd"), b"two")
+        with self.assertRaises(SystemExit):
+            fcvpush.push_files(self.url, "x", [a, b], "m")
+        self.assertNotIn("x", Stub.store)
+
     def test_the_printers_selection_files_load(self):
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "viewer"))
         import rules

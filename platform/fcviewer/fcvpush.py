@@ -2,6 +2,8 @@
 """Push a file to fc-viewer as the next revision of a name, and print the links to look at it (vt350#383).
 
   fcvpush.py <name> <file> -m "<message>"            prints the revision's link and the overlay compare with the one before
+  fcvpush.py <name> <file> <file>... -m "<message>"  several files as one revision: an fc-viewer bundle (a .zip of
+                                                     them, drawn in one tree; fc-viewer 1.3.0 or later)
   fcvpush.py <name> --link A..B [--side]              prints a compare link, pushes nothing
 
 fc-viewer keeps every push of a name as its next revision (an identical file stores nothing and answers the latest).
@@ -9,7 +11,7 @@ The server is FC_VIEWER_URL, else the values file's "fc_viewer_url" (platform/fr
 http://localhost:8642. Plain python 3, no packages. The same as:
   curl --data-binary @<file> "<url>/api/models/<name>?filename=<file>&message=<message>"
 """
-import argparse, json, os, sys, urllib.error, urllib.parse, urllib.request
+import argparse, io, json, os, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "freecad"))
 import batchvalues
@@ -27,10 +29,36 @@ def quote(name):
 
 def push(url, name, path, message, timeout=600):
     """POST the file; the stored revision as fc-viewer returns it ({"rev": n, ..., "unchanged": true if a repeat})."""
-    q = urllib.parse.urlencode({"filename": os.path.basename(path), "message": message})
     with open(path, "rb") as f:
-        req = urllib.request.Request(f"{url}/api/models/{quote(name)}?{q}", data=f.read(), method="POST",
-                                     headers={"Content-Type": "application/octet-stream"})
+        return push_bytes(url, name, os.path.basename(path), f.read(), message, timeout)
+
+
+def bundle(paths):
+    """fc-viewer's bundle: the files at the top level of a .zip, in this order, stored (an .FCStd is a zip already).
+    No bundle.json, so each file's own groups go straight into the tree and its part paths stay as in the file:
+    a revision compares with the next part by part, whatever the files are called. A fixed date makes the same
+    files the same zip, so a repeat push stores nothing."""
+    names = [os.path.basename(p) for p in paths]
+    if len(set(names)) != len(names):
+        raise SystemExit(f"fcvpush: a bundle needs distinct file names: {names}")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+        for p, n in zip(paths, names):
+            with open(p, "rb") as f:
+                z.writestr(zipfile.ZipInfo(n, date_time=(1980, 1, 1, 0, 0, 0)), f.read())
+    return buf.getvalue()
+
+
+def push_files(url, name, paths, message, timeout=600):
+    """One file as it is; several as one bundle, <name>.zip."""
+    if len(paths) == 1: return push(url, name, paths[0], message, timeout)
+    return push_bytes(url, name, f"{name}.zip", bundle(paths), message, timeout)
+
+
+def push_bytes(url, name, filename, data, message, timeout=600):
+    q = urllib.parse.urlencode({"filename": filename, "message": message})
+    req = urllib.request.Request(f"{url}/api/models/{quote(name)}?{q}", data=data, method="POST",
+                                 headers={"Content-Type": "application/octet-stream"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
@@ -46,7 +74,7 @@ def link(url, name, rev=None, before=None, mode="overlay"):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("name"); ap.add_argument("file", nargs="?")
+    ap.add_argument("name"); ap.add_argument("file", nargs="*", help="one file, or several to push as one bundle")
     ap.add_argument("-m", "--message", default="")
     ap.add_argument("--link", help="A..B: print the compare link of two revisions, push nothing")
     ap.add_argument("--side", action="store_true", help="side by side instead of overlay")
@@ -56,7 +84,7 @@ def main(argv=None):
         b0, b1 = a.link.split("..")
         print(link(url, a.name, int(b1), int(b0), mode)); return 0
     if not a.file: ap.error("a file to push, or --link")
-    r = push(url, a.name, a.file, a.message)
+    r = push_files(url, a.name, a.file, a.message)
     n = r["rev"]
     print(f"fcvpush: OK {a.name} r{n}{' (unchanged)' if r.get('unchanged') else ''}: {link(url, a.name, n)}")
     if n > 1: print(f"fcvpush: compare r{n - 1} -> r{n}: {link(url, a.name, n, n - 1, mode)}")
