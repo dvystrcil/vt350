@@ -13,6 +13,7 @@ import json, os
 # one entry per setting a script has moved here; add the key when the next script moves
 KNOWN = {
     "freecad_appimage",       # the FreeCAD AppImage (or AppRun) whose `freecadcmd` the checks run; env FREECAD_APPIMAGE
+    "fc_viewer_url",          # the fc-viewer server platform/fcviewer/fcvpush.py pushes to; env FC_VIEWER_URL
 }
 
 

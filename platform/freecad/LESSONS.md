@@ -821,3 +821,14 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   point 0.3 mm below its middle. 2 on the old rig (Z 219.5 and 311.5, the owner's two spots), 0 on the fixed one.
 - Orca bridges every 45-degree roof's apex with ~1.6 mm lines (`slice-check.py` now lists exposed bridges, mapped
   back through the 90-degree turn Orca's Arrange gives a long part on the Neptune): that's normal, not the fault.
+
+## Copying a whole printer into a new document in a GUI run took ~15 GB and the kernel killed the session (2026-12-03, vt350#383)
+- `fcv_extract.py` with the `printer` subject (every part of lite-87 + ebox-6 + emu-4: 4,196 parts) opened the three
+  files fine, then grew to 14.5 GB of anonymous memory while it made a `Part::Feature` per part in a new document under
+  `xvfb-run`. The kernel's OOM killer killed it after ~7 min, and the owner's terminal went down with it (the kill
+  landed in the terminal's process group).
+- `heavy-run.sh` checks free memory only **when a job starts** (it began with 15 GB available), so it can't stop a job
+  that grows. Copying a part into a new document in the GUI tessellates and draws it again; the source documents stay
+  open too, so a whole-printer copy costs far more than opening the model.
+- The small subjects are fine (end brackets: 31 parts, 0.6 MB, ~2 min). The whole printer needs another route: the
+  cluster batch lane, a headless run (no view objects; colours copied as data instead), or one subject per assembly.

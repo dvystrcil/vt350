@@ -15,6 +15,10 @@ jobs:
         run: python3 platform/viewer/test_rules.py 2>&1 | tee test.log
       - name: Confirm every test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test.log && tail -1 test.log | grep -qx 'OK'
+      - name: Test the fc-viewer push client and the printer's fc-viewer selections (vt350#383)
+        run: python3 platform/fcviewer/test_fcvpush.py 2>&1 | tee test-fcvpush.log
+      - name: Confirm every fcvpush test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-fcvpush.log && tail -1 test-fcvpush.log | grep -qx 'OK'
       - name: Test the GLB -> embedded-JSON conversion
         run: python3 platform/viewer/test_glbjson.py 2>&1 | tee test-glbjson.log
       - name: Confirm every glbjson test ran

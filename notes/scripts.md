@@ -236,6 +236,27 @@ cad/viewer/export_glb.sh 62 cad/viewer/toolhead.json -- --decimate 0.5   # a sma
   its `scene.json`; then `blender -b -P platform/render/render.py -- <export> <out> 128` renders just that view. The page's
   `RENDER_CAM` is that camera (printed by `frame_view.py`); the page shows the render beside the live model.
 
+### `cad/viewer/fcv.sh`: show a change in fc-viewer for approval (#383)
+
+```bash
+cad/viewer/fcv.sh end-brackets 87 -m "lite-87: before"      # a subject from a lite-N
+cad/viewer/fcv.sh end-brackets ~/Documents/VT350/preview/vt350-lite-88-preview.FCStd -m "lite-88 preview"
+python3 platform/fcviewer/fcvpush.py end-brackets --link 1..2 --side   # a compare link, side by side
+```
+
+- **What it is:** fc-viewer keeps one name per **subject** (`end-brackets`, later `docks`, `toolbar`, the e-box...) and
+  every push as that name's next revision. Its compare (overlay or side by side) marks each part changed, moved,
+  added, removed or the same, so the previous pass's revision is the "before".
+- **What happens:** FreeCAD (GUI under `xvfb-run`, through the heavy-job queue) cuts out the parts
+  `cad/viewer/fcv/<subject>.json` names, plus every part within its `near` mm, cut to its `clip` box, into a small
+  FCStd with the model's colours and group tree. Then it's pushed, and the links are printed. Never saves a model.
+- **Output:** `~/Documents/VT350/fcv/<subject>-<model>.FCStd` and `.log`; the last line is `fcvpush: compare rA -> rB: <link>`.
+- **Server:** `FC_VIEWER_URL` (or the values file's `fc_viewer_url`). It's LAN only: the links work at home, not
+  from GitHub, so a PR keeps its render table and adds the compare link under it.
+- **A new subject:** copy `end-brackets.json`, change the `include` matches (`platform/viewer/rules.py`) and the
+  `clip` box (from the part index: `jq` on `<model>.parts.json`). Keep the box fixed between revisions, so a
+  neighbour that didn't change cuts the same and shows as the same.
+
 ### `platform/freecad/step_export.py`: a set of parts as one STEP
 
 ```bash
