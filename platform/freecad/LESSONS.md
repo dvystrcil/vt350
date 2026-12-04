@@ -934,5 +934,6 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - `heavy-run.sh` checks free memory only **when a job starts** (it began with 15 GB available), so it can't stop a job
   that grows. Copying a part into a new document in the GUI tessellates and draws it again; the source documents stay
   open too, so a whole-printer copy costs far more than opening the model.
-- The small subjects are fine (end brackets: 31 parts, 0.6 MB, ~2 min). The whole printer needs another route: the
-  cluster batch lane, a headless run (no view objects; colours copied as data instead), or one subject per assembly.
+- The small subjects are fine (end brackets: 31 parts, 0.6 MB, ~2 min). The whole printer needs no copy at all:
+  fc-viewer opens the model file as it is (lite-88, 48 MB, 227 MB unzipped, loaded in the owner's browser in
+  "not too bad" time), so a whole model is pushed straight, with no FreeCAD run.
