@@ -80,6 +80,8 @@ code. With no values file, nothing changes. A missing or non-JSON file, or an un
 | Key | Env var | Default | Used by |
 |---|---|---|---|
 | `freecad_appimage` | `FREECAD_APPIMAGE` | `/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage` | `freecad/litelib.py`, `freecad/clashlib.py` |
+| `fc_viewer_url` | `FC_VIEWER_URL` | `http://localhost:8642` (the VT350's `cad/viewer/fcv.sh` passes its own) | `fcviewer/fcvpush.py` |
+| `pass_after_save` | `PASS_AFTER_SAVE` | an executable `after-save` next to the pass, else none; empty = none | `freecad/aftersave.py` (from `litelib.Pass.finish`) |
 
 ```json
 {
@@ -131,6 +133,12 @@ Moving the code here didn't make it generic yet. These VT350 assumptions are sti
   the log's path. The box waits for a click. For an unattended GUI run (an agent, a script) set
   `PASS_GUI_NOTICE=report` (Report view only) or `none` (the log only). Headless runs are unchanged. The log's lines
   are the same as before.
+- **A saved pass runs the printer's after-save hook** (`freecad/aftersave.py`, vt350#383 AC5). After the SAVED
+  lines, `litelib.Pass.finish` starts `pass_after_save` (above), or else an executable file named `after-save` next to
+  the pass script, with the saved files' paths as arguments. It runs detached, in its own session, with its output in
+  `<work>/logs/<pass>.after-save.log`, so FreeCAD ends when the pass does and a failing hook never touches the saved
+  model. No hook: the log is as before. The VT350's hook is `cad/passes/after-save` (it pushes to fc-viewer). By
+  hand: run the hook with the saved model's path.
 - `parts/check-printed.py` names this repository (`THIS_REPO`) and its licence.
 - The default paths in the tables above are the VT350's folders.
 

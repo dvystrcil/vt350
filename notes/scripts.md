@@ -243,6 +243,7 @@ cad/viewer/fcv.sh end-brackets 87 -m "lite-87: before"      # a subject from a l
 cad/viewer/fcv.sh end-brackets ~/Documents/VT350/preview/vt350-lite-88-preview.FCStd -m "lite-88 preview"
 python3 platform/fcviewer/fcvpush.py end-brackets --link 1..2 --side   # a compare link, side by side
 cad/viewer/fcv.sh toolbar 88 -m "lite-88"                     # an assembly (toolbar, arms-dancers, ebox): no FreeCAD
+cad/passes/after-save ~/Documents/VT350/vt350-lite-88.FCStd   # what a saved pass pushes: printer + the assemblies + links
 cad/viewer/fcv.sh printer 88 --whole -m "lite-88"            # the whole printer + e-box + EMU, one bundle
 ```
 
@@ -253,7 +254,7 @@ cad/viewer/fcv.sh printer 88 --whole -m "lite-88"            # the whole printer
   `cad/viewer/fcv/<subject>.json` names, plus every part within its `near` mm, cut to its `clip` box, into a small
   FCStd with the model's colours and group tree. Then it's pushed, and the links are printed. Never saves a model.
 - **Output:** `~/Documents/VT350/fcv/<subject>-<model>.FCStd` and `.log`; the last line is `fcvpush: compare rA -> rB: <link>`.
-- **Server:** `FC_VIEWER_URL` (or the values file's `fc_viewer_url`). It's LAN only: the links work at home, not
+- **Server:** https://fc-viewer.sirddail.net, unless `FC_VIEWER_URL` (or the values file's `fc_viewer_url`) names another. It's LAN only: the links work at home, not
   from GitHub, so a PR keeps its render table and adds the compare link under it.
 - **An assembly:** `cad/viewer/fcv.sh toolbar 88 -m "lite-88"`, also `arms-dancers` and `ebox`. A subject with a
   `"subset"` list is copied out of the model with **no FreeCAD** (`platform/fcviewer/fcv_subset.py`, a few seconds,
@@ -426,6 +427,13 @@ $APP freecadcmd $PWD/cad/passes/liteNN_<what>.py   # headless = dry run: all che
 ```
 
 - **Each pass saves a NEW file.** It refuses to save if a check fails. Never save over `vt350-good.FCStd`. Hand edits go in a `-dan` copy (File → Save As).
+- **A saved pass pushes itself to fc-viewer** (#383 AC5). After the SAVED lines, the pass starts `cad/passes/after-save`
+  in the background, with no FreeCAD: the whole printer (`printer`) and the assemblies (`toolbar`, `arms-dancers`,
+  `ebox`), each as its next revision. The links and their compares to the revision before go to
+  `~/Documents/VT350/fcv/lite-NN-links.md`; **paste that file into the pass's PR**. An unchanged assembly says
+  `(unchanged)` and makes no new revision. Its log: `cad/data/logs/<pass>.after-save.log`.
+  - By hand (the push failed, say the server was down): `cad/passes/after-save ~/Documents/VT350/vt350-lite-NN.FCStd`
+  - Off for one run: `PASS_AFTER_SAVE= $NV $APP $PWD/cad/passes/liteNN_<what>.py` (an empty setting = no hook)
 - **"FreeCAD Not Responding"** during a pass means **click Wait**, not Force Quit.
 - **Closing FreeCAD:** use File → Quit. A killed window leaves recovery files behind.
 - **New passes are built on `platform/freecad/litelib.py`** (#93): a short spec of parts plus named checks. See "Writing a new lite-N pass" in `cad/README.md`.

@@ -305,6 +305,33 @@ class WriteAndFinish(Base):
         self.assertTrue(os.path.exists(out))
         self.assertTrue(open(p.log_path).read().splitlines()[-1].split("] ", 1)[1].startswith(f"SAVED {out} "))
 
+    def _with_hook(self, line, name):
+        old = os.environ.get("PASS_AFTER_SAVE"); os.environ["PASS_AFTER_SAVE"] = line
+        p = litelib.Pass(name, work=self.work, dry=False, workers=1)
+        out = os.path.join(self.work, name + ".FCStd")
+        try: p.finish([(self.m.doc, out)])
+        finally:
+            p.close()
+            if old is None: del os.environ["PASS_AFTER_SAVE"]
+            else: os.environ["PASS_AFTER_SAVE"] = old
+        return p, out, [l.split("] ", 1)[1].rstrip("\n") for l in open(p.log_path)]
+
+    def test_finish_starts_the_after_save_hook_with_the_saved_paths(self):   # vt350#383 AC5
+        got = os.path.join(self.work, "hook-args")
+        p, out, lines = self._with_hook(f"/bin/sh -c 'echo \"$@\" > {got}' hook", "t5")
+        self.assertTrue(lines[-2].startswith(f"SAVED {out} "))
+        self.assertTrue(lines[-1].startswith("after-save: started sh (pid "), lines[-1])
+        import time
+        for _ in range(100):
+            if os.path.exists(got) and open(got).read(): break
+            time.sleep(0.05)
+        self.assertEqual(open(got).read().strip(), out)
+
+    def test_a_hook_that_cannot_start_leaves_the_pass_saved(self):
+        p, out, lines = self._with_hook("/no/such/hook", "t6")
+        self.assertTrue(os.path.exists(out))
+        self.assertTrue(lines[-1].startswith("after-save: not started (FileNotFoundError"), lines[-1])
+
     def test_dump_writes_the_pass_json(self):
         self.p.dump({"a": 1})
         self.assertEqual(open(os.path.join(self.work, "logs", "t.json")).read(), '{\n "a": 1\n}')

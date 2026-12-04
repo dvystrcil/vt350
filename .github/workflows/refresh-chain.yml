@@ -49,6 +49,10 @@ jobs:
         run: python3 platform/freecad/test_batchvalues.py 2>&1 | tee test-batchvalues.log
       - name: Confirm every batchvalues test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-batchvalues.log && tail -1 test-batchvalues.log | grep -qx 'OK'
+      - name: Test the after-save hook a saved pass starts (aftersave, #383 AC5; plain python3)
+        run: python3 platform/freecad/test_aftersave.py 2>&1 | tee test-aftersave.log
+      - name: Confirm every aftersave test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-aftersave.log && tail -1 test-aftersave.log | grep -qx 'OK'
       - name: Test the coil fit behind the spring stand-ins (standins, #195 AC3; no FreeCAD)
         run: python3 platform/freecad/test_standins.py 2>&1 | tee test-standins.log
       - name: Confirm every standins test ran
