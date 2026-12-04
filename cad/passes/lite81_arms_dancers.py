@@ -341,9 +341,13 @@ def window(u0, u1, a, b, w0, w1, across):
     return Part.Face(wire).extrude(d)
 
 
-def stack_body(cx, ycs, slot):
+def stack_body(cx, ycs, slot, through_post=True):
     """One stack's plates (widened to the post) and its post, full height, with the tie-rod holes and nut pockets;
-    -> (body, rods, post X)."""
+    -> (body, rods, post X). through_post=False (the wear rig, owner 2026-12-03): the middle band's window is the
+    outer bands' (rail edge to the post's near face) and the post stays solid between the tie rods. Through the post,
+    the middle window is 11 mm wider, so its peak sits 5.5 mm off the outer ones' and closes between two solid sides:
+    Orca bridges it across the band (27 mm, Bridge at both rungs of the rig). Aligned, all three peaks close together
+    at 45 degrees with nothing bridged."""
     side = POST_SIDE[round(cx, 1)]
     px = cx + side * POST_DX
     xa, xb = sorted((cx - side * PLATE_W / 2, px + side * POST_W / 2))
@@ -369,7 +373,8 @@ def stack_body(cx, ycs, slot):
         # overlapping chevrons would leave a V-notch tooth in the ceiling). Separate windows (a chevron in Y through the post, the plates'
         # in X) left the middle plate's rung ending at the post's face in a corner 26 below its peak with the post's
         # window under it: a floating region (owner's Orca on the wear rig: "rig_1 has floating regions")
-        body = body.cut(window(*sorted((cx + side * PLATE_W / 2, px + side * (POST_W / 2 + 1.0))), a, b, py0, py1, "x"))
+        far = px + side * (POST_W / 2 + 1.0) if through_post else px - side * POST_W / 2
+        body = body.cut(window(*sorted((cx + side * PLATE_W / 2, far)), a, b, py0, py1, "x"))
         if b <= slot[0] - RUNG or a >= slot[1] + RUNG:   # outside the axle grooves the rail itself is a frame too:
             bar = FLANGE[0] + 1.0                       # two side bars (the flanges' width + 1) and the rungs
             body = body.cut(window(cx - PLATE_W / 2 + bar, cx + PLATE_W / 2 - bar, a, b, y0 - 1, y1 + 1, "x"))

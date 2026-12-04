@@ -63,7 +63,7 @@ Python packages are pinned by version and sha256 (`pip install --require-hashes`
 | restic | 0.19.1 | model backups (`cad/backup-models.sh`) | BSD-2-Clause | https://restic.net |
 | Python | 3.15.2 (CI: ubuntu-latest's python3) | every script and test | PSF-2.0 | https://www.python.org |
 | PrusaSlicer (flatpak `com.prusa3d.PrusaSlicer`) | 2.9.7 | the printed-parts slice check (`platform/parts/slice-check.py`) | AGPL-3.0 | https://github.com/prusa3d/PrusaSlicer |
-| OrcaSlicer (flatpak `com.orcaslicer.OrcaSlicer`) | 2.5.1 | the printed-parts slice check (`ORCA_SLICER`) | AGPL-3.0 | https://github.com/SoftFever/OrcaSlicer |
+| OrcaSlicer (flatpak `com.orcaslicer.OrcaSlicer`) | 2.5.3 | the printed-parts slice check (`ORCA_SLICER`); the gpu-batch-orcaslicer image pins the same Flathub commit (gpu-batch-docker `Dockerfile`, `ORCASLICER_COMMIT`) | AGPL-3.0 | https://github.com/SoftFever/OrcaSlicer |
 | xvfb-run (Xvfb) | the distribution's | FreeCAD GUI exports without a display (`cad/motion/render_frames.py`) | MIT/X11 | https://www.x.org |
 
 ## The batch lane

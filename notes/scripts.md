@@ -36,6 +36,7 @@ flowchart TD
 | Changed a file in `parts/printed/` or `manifest.csv` | `python3 platform/parts/check-printed.py` (add `--write-index` to rebuild the README table) | seconds |
 | Will a part print without supports? (before any PETG test-fit) | `python3 platform/parts/slice-check.py <stl…>`: report + red-support preview; see `parts/slice/README.md` | ~1 s/part, up to ~1 min for big ones |
 | Changed a printed part's STL, its qty or material, or `parts/slice/sets.json` (#217) | `python3 platform/parts/orca_projects.py parts/slice/sets.json`: regenerates the stale OrcaSlicer projects in `parts/slice/projects/` (one 3MF per work unit, a plate per material, MMU filament slots, Neptune presets selected); `--check` (CI, no Orca) names the stale ones; `--all` redoes all; see `parts/slice/README.md` | a few s per project |
+| Tuned a preset in Orca and synced it to the preset store (#376) | `python3 platform/parts/import_presets.py --store <store> --sets parts/slice/orca/orca.json --sets parts/slice/sets.json` (`<store>`: your preset store's git URL or path; `--ref` for a branch or commit other than `main`): copies the five presets the sets files name into `parts/slice/orca/`, blanks the print-host fields (address, API key, passwords), rewrites only the ones that changed, "import-presets: OK 5 presets". Then regenerate the projects (row above) and open a PR. Its tests run in CI (`printed-parts`) | seconds |
 | Changed `parts/printed/manifest.csv` or `bom/bom.csv`, or added an assembly page | `python3 platform/docs/step_parts.py`: rewrites each `docs/assembly/stage-N-*.md` page's Print and Buy tables; CI runs `--check` | instant |
 | What has the build cost, and what's left to buy? (or after editing `bom/bom.csv`) | `python3 bom/totals.py [--heads N]`: spent / still to spend / grand total per currency for N toolheads (default 2; `per head` rows list one head's parts and are multiplied by N), unpriced and `decide` (undecided, not counted) rows listed; `--check` only validates the CSV (rules in the script's docstring) | instant |
 | What do I buy first, if not everything at once? (or after editing `bom/bom.csv` / `bom/rounds.json`) | `python3 bom/totals.py --rounds --write-page [--heads N]`: rewrites `bom/buying-rounds.md`, the still-to-buy rows split into buying rounds in build order (`bom/rounds.json` puts each stage #7–#15 in one round), with each round's priced cost, unpriced count and the `decide` rows to settle first; `--rounds` alone prints it, `--check-page` fails if the page is stale (CI) | instant |
@@ -49,6 +50,7 @@ flowchart TD
 | Full colour renders of the whole printer, here on the laptop | `cad/render/render_full.sh [N] [samples]` (below) | ~6 min; prints the image paths |
 | Where is part X? What sits below/above Z? (no FreeCAD) | `jq` on `~/Documents/VT350/<model>.parts.json` (below; `part_index.py --check` first) | instant |
 | A GLB of part of the printer for the 3D viewer (licence-checked) | `cad/viewer/export_glb.sh [N] [selection.json]` (below) | a few minutes; prints the GLB path, `glb-export: OK` |
+| Show a quick edit or how parts mount, as one STEP | `platform/freecad/step_export.py` (a named set from `cad/data/step-sets.json` as a coloured STEP with its assembly tree; below) | ~2 min; open it in any STEP viewer or slicer |
 | A render of a sweep pose (clash in red) | `export_pose.py`, then `gpu-batch-submit.py` (below) | ~5 min, result posted to the issue |
 | A new model change (lite-N) | a GUI pass script: Claude writes it, you click **Wait**; at the end a box says SAVED or NOT SAVED (#280; `PASS_GUI_NOTICE=report` for unattended runs) | 5–40 min |
 
@@ -233,6 +235,20 @@ cad/viewer/export_glb.sh 62 cad/viewer/toolhead.json -- --decimate 0.5   # a sma
 - **The AC2 comparison render:** `python3 platform/viewer/frame_view.py <export>` adds a camera framed on the export to
   its `scene.json`; then `blender -b -P platform/render/render.py -- <export> <out> 128` renders just that view. The page's
   `RENDER_CAM` is that camera (printed by `frame_view.py`); the page shows the render beside the live model.
+
+### `platform/freecad/step_export.py`: a set of parts as one STEP
+
+```bash
+STEP_EXPORT_SRC=~/Documents/VT350/vt350-lite-87.FCStd STEP_EXPORT_SETS=cad/data/step-sets.json \
+  STEP_EXPORT_SET=docks-1-2 STEP_EXPORT_OUT=~/Documents/VT350/step/docks-1-2.step \
+  xvfb-run -a $APP platform/freecad/step_export.py                       # "step-export: OK <n> parts -> ..."
+```
+
+- **What happens:** the export copies the set's parts (groups and single parts named in `cad/data/step-sets.json`)
+  with their colours into one STEP, one assembly node per group.
+- **Sets stay small** (a toolhead is ~110 MB of STEP; a browser viewer meshes it): one set per area, not the whole
+  printer. The whole printer is the 3D viewer's job (above).
+- **Private:** some sets hold parts we may not share (`cad/viewer/licences.json`); never publish these STEPs.
 
 ### The public toolhead / printer pages: rebuilt from a new lite-N (#220)
 

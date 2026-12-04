@@ -254,6 +254,10 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
   shows where it died. (A syntax error shows only as "Exception while processing file: ... [message]".)
   - **`os._exit(0)` loses it too** (2026-11-27): it skips the flush, so a probe that ends that way (to dodge the
     GUI's exit handler, as `litelib.Pass.run` does) prints nothing at all. Write results to a file and flush.
+  - **In a GUI run, `print(..., flush=True)` before `os._exit` is lost too, or cut off mid-line** (2026-12-02,
+    STEP export): `print` goes to FreeCAD's console, not the process's stdout, and that buffer is never flushed. A line
+    the caller must see (an "OK" marker): `os.write(1, (line + "\n").encode())`, straight to file descriptor 1
+    (`platform/freecad/step_export.py`, `say()`).
   - **"Exception while processing file: <path> [Unknown file: <path>]"** means the script isn't there: check the
     path (a heredoc that wrote it may have been blocked), not the code.
 - **Notch a panel round what the overlap check finds** (lite-59): build the plain slab, list the parts it overlaps
@@ -890,3 +894,23 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   unchanged at 0.03). Make the triangle overshoot both faces by 0.5 mm so no sliver is left. Check the removed volume
   against c²/2 per mm of edge (`cap_chamfer` in `lite88_single_docks.py`), since a cut can lie silently. The chamfer
   then stops square where the prism ends; run it out through any free end of the part.
+
+## A chamfer bigger than its edge can crash FreeCAD outright (2026-12-02, lite-88 slot 5)
+- `makeChamfer(1.0, [e])` on a 0.5 mm edge, whose end an earlier 0.5 edge break had already cut, killed FreeCAD with
+  SIGSEGV in OCC's `ChFi3d_Builder::PerformIntersectionAtEnd`: no Python exception, so no `try` saves the run, and a
+  pass would die mid-way. `printchamfer.py` now never asks for a chamfer longer than half its edge (`STUB_FRAC`), in
+  its selection and in its one-edge retries (on the edge as it is then).
+- To find which call crashes: write each call to a file and flush before making it (`CAST_TRACE=<file>` in
+  `printchamfer.py` and `lite86_dock_cast.py`); the file's last line is the culprit.
+
+## A chevron end hung between two supports: neither floating-region check nor Orca's support check finds it (2026-12-03, dancer wear rig)
+- The owner saw the wear rig's middle chevrons "printing in mid air" in Orca's preview. The middle window ran through
+  the post between the tie rods, wider than the outer windows, so each middle chevron's lower end was a 10.6 mm edge
+  across the post, held only by the post's side columns at its ends.
+- `floating.floating_starts` misses it: the edge's ends touch faces that go on down, so it isn't lower than
+  everything it touches. Orca's support check at 45 or 44 degrees places nothing there, and its CLI prints no warning.
+  A `slice()` layer-by-layer scan was no help either (it flagged whole layers of both versions).
+- What finds it: `floating.hanging_edges(shape, bed_z)`, an edge off the bed with no material within 0.6 mm around the
+  point 0.3 mm below its middle. 2 on the old rig (Z 219.5 and 311.5, the owner's two spots), 0 on the fixed one.
+- Orca bridges every 45-degree roof's apex with ~1.6 mm lines (`slice-check.py` now lists exposed bridges, mapped
+  back through the 90-degree turn Orca's Arrange gives a long part on the Neptune): that's normal, not the fault.

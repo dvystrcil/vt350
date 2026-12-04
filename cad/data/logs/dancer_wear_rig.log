@@ -6,13 +6,25 @@ ok   the wheel at axle Z 287.7 clear of the rig (0.00 mm3)
 ok   the dowel at Z 287.7 clear in its grooves
 ok   the pin stops the wheel at axle Z 325.2, the dowel still 30.3 below the grooves' open top
 ok   the rig print-chamfered: 4 bed, 34 top, failed []
+ok   no edge of the rig prints in mid air, held only at its ends (x, y, z, length): []
 ok   the rig prints standing: 146 x 70 x 203 tall
 ok   the wheel weighs ~41 g = 0.40 N (the dancer study's pick 0.4 N): no extra weight
-wrote /home/dan/Documents/VT350/prints/dancer-wear-rig/rig.stl (196.1 cm3)
+wrote /home/dan/Documents/VT350/prints/dancer-wear-rig/rig.stl (205.1 cm3)
 ok   rig.stl has no region starting in mid-air as it prints (the slicer's 'floating regions'): []
 wrote /home/dan/Documents/VT350/prints/dancer-wear-rig/half1.stl (13.3 cm3)
 ok   half1.stl has no region starting in mid-air as it prints (the slicer's 'floating regions'): []
 wrote /home/dan/Documents/VT350/prints/dancer-wear-rig/half2.stl (13.4 cm3)
 ok   half2.stl has no region starting in mid-air as it prints (the slicer's 'floating regions'): []
+slice-check: rig.stl: support yes (16.43 cm3), 5h 1m 50s, 156.38 cm3, 201.74 g, cost 2.82; warnings none; keep-out clear
+    (Orca turned the part 90 deg on the bed; positions are mapped back to the STL's)
+    bridge at Z 95.2 (STL coordinates), X -27.5..-24.1, Y -13.7..13.7: longest line 1.6 mm
+    bridge at Z 187.2 (STL coordinates), X -27.5..-24.1, Y -13.7..13.7: longest line 1.6 mm
+    bridge at Z 198.2 (STL coordinates), X -46.1..-42.7, Y -13.7..13.7: longest line 3.2 mm
+  report: /home/dan/Documents/VT350/prints/dancer-wear-rig/slice/report.md
+  slice-check: OK
+  Orca bridge at Z 95.2 (rig.stl), X -27.5..-24.1, Y -13.7..13.7: lines up to 1.6 mm
+  Orca bridge at Z 187.2 (rig.stl), X -27.5..-24.1, Y -13.7..13.7: lines up to 1.6 mm
+  Orca bridge at Z 198.2 (rig.stl), X -46.1..-42.7, Y -13.7..13.7: lines up to 3.2 mm
+ok   the rig slices (Orca, Neptune presets) with no bridge line over 5.0 mm: []
 stroke 68.5 mm (axle Z [219.2, 287.7]); rig [145.6, 70.0, 203.0] mm
 dancer wear rig: OK
