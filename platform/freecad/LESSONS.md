@@ -914,3 +914,14 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   point 0.3 mm below its middle. 2 on the old rig (Z 219.5 and 311.5, the owner's two spots), 0 on the fixed one.
 - Orca bridges every 45-degree roof's apex with ~1.6 mm lines (`slice-check.py` now lists exposed bridges, mapped
   back through the 90-degree turn Orca's Arrange gives a long part on the Neptune): that's normal, not the fault.
+
+## The same shape writes a different brep in a headless run and a GUI run (2026-12-03, lite-88's cache)
+- lite-88 caches each slot's cast part, keyed by `raw.exportBrepToString()` plus the code's hash. The headless dry
+  run and the GUI save read the same lite-87 and build the same parts, but got different keys for all three slots
+  (headless `5b47…`, `9d7d…`, `cfd7…`; GUI `4976…`, `e453…`, `af16…`, the same in every GUI run). So the dry run
+  didn't warm the cache for the save, which cast everything again (49 min, not 26).
+- Two GUI runs agree, and two headless runs should too, so the cache works within one mode. To share it across
+  modes, key on something mode-free (rounded vertices and face count, volume) instead of the brep text.
+- `derive_stls.py` names, on each row, the lite-N model it reads that part from. When a pass rebuilds a part that
+  already has a row, move the row to the new lite-N; when it removes a part, drop the row and `git rm` its STL.
+  lite-88's end brackets still came from lite-86 until we did (the refresh logged the old 6.10 cm3 volume).

@@ -27,18 +27,9 @@ FLAT = [
     # lite-68 (vt350#59): the dock reaches to the cowl. The keyslot plate gets a pad per keyslot (and the moved
     # rear-bottom keyslot a wing); printed on its outer face, pads up. lite-67's spacers are gone. lite-72 fills the old
     # keyslot and the pad overhang past the edge, and lowers the left rear-top keyslot flush (its 0.16 mm pad dropped).
+    # Since lite-88 only slot 4 uses one (the left, the same part); the right was slot 5's and is gone.
     (72, f"{KEYPLATES}/Dock Asembly standoff pads left.stl",
      ("Dock Asembly, standoff pads left (MadMax remix, GPL-3.0)", "Left Dock")),
-    (72, f"{KEYPLATES}/Dock Asembly standoff pads right.stl",
-     ("Dock Asembly, standoff pads right (MadMax remix, GPL-3.0)", "Right Dock")),
-    # lite-86 (vt350#330): the dock brackets of our own in the cast style, each in the print orientation the pass
-    # settled (owner 2026-11-30): the side brackets on their front face, the end brackets standing as fitted (the
-    # slots 3+4 hanger is redesigned in lite-87)
-    (86, f"{DOCKCAST}/Dock bracket slot 1 (L).stl", ("Dock bracket slot 1 (L) (keyslot plate to bar)", "Left Dock"), (0, 1, 0)),
-    (86, f"{DOCKCAST}/Dock bracket slot 2 (L).stl", ("Dock bracket slot 2 (L) (keyslot plate to bar)", "Dock slot 2 (L)"), (0, 1, 0)),
-    (86, f"{DOCKCAST}/Dock bracket slot 5 (R).stl", ("Dock bracket slot 5 (R) (keyslot plate to bar)", "Right Dock"), (0, 1, 0)),
-    (86, f"{DOCKCAST}/Dock bar end bracket (left).stl", ("Dock bar end bracket (left)", "Horizontals"), (0, 0, 1)),
-    (86, f"{DOCKCAST}/Dock bar end bracket (right).stl", ("Dock bar end bracket (right)", "Horizontals"), (0, 0, 1)),
     # lite-87 (vt350#330): the slots 3+4 pair hanger redesigned (owner 2026-11-30): a tongue between the two keyslot
     # plates, a front plate on the bar's front face with flush M5 counterbores, a cap and a keel; printed on its front
     # face (+Y up). Slot 3's plate becomes its own variant: the 8 heat-set holes filled and re-drilled as M3
@@ -56,6 +47,11 @@ FLAT = [
      ("Dock Asembly, one piece with holder, slot 2 (L) (MadMax remix, GPL-3.0)", "Dock slot 2 (L)"), (1, 0, 0)),
     (88, f"{KEYPLATES}/Dock Asembly one piece slot 5 (R).stl",
      ("Dock Asembly, one piece with holder, slot 5 (R) (MadMax remix, GPL-3.0)", "Right Dock"), (-1, 0, 0)),
+    # lite-88 also makes the bar's end brackets tall (owner 2026-12-02, option A), printed on the face that sits on the
+    # upright (owner: "the new positioning on the plate"), so their two M5s print upright and round. They replace
+    # lite-86's end brackets; lite-86's side brackets (slots 1, 2, 5) are gone, into the one pieces.
+    (88, f"{DOCKCAST}/Dock bar end bracket (left).stl", ("Dock bar end bracket (left)", "Horizontals"), (1, 0, 0)),
+    (88, f"{DOCKCAST}/Dock bar end bracket (right).stl", ("Dock bar end bracket (right)", "Horizontals"), (-1, 0, 0)),
 ]
 ONLY = os.environ.get("VT350_ONLY")          # write only the jobs whose output name contains this
 # (old model, new model, output, upstream STL, old label + group, new label + group, which solid: "low" = lowest Z)
