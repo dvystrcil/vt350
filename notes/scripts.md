@@ -242,6 +242,7 @@ cad/viewer/export_glb.sh 62 cad/viewer/toolhead.json -- --decimate 0.5   # a sma
 cad/viewer/fcv.sh end-brackets 87 -m "lite-87: before"      # a subject from a lite-N
 cad/viewer/fcv.sh end-brackets ~/Documents/VT350/preview/vt350-lite-88-preview.FCStd -m "lite-88 preview"
 python3 platform/fcviewer/fcvpush.py end-brackets --link 1..2 --side   # a compare link, side by side
+cad/viewer/fcv.sh toolbar 88 -m "lite-88"                     # an assembly (toolbar, arms-dancers, ebox): no FreeCAD
 cad/viewer/fcv.sh printer 88 --whole -m "lite-88"            # the whole printer + e-box + EMU, one bundle
 ```
 
@@ -254,6 +255,13 @@ cad/viewer/fcv.sh printer 88 --whole -m "lite-88"            # the whole printer
 - **Output:** `~/Documents/VT350/fcv/<subject>-<model>.FCStd` and `.log`; the last line is `fcvpush: compare rA -> rB: <link>`.
 - **Server:** `FC_VIEWER_URL` (or the values file's `fc_viewer_url`). It's LAN only: the links work at home, not
   from GitHub, so a PR keeps its render table and adds the compare link under it.
+- **An assembly:** `cad/viewer/fcv.sh toolbar 88 -m "lite-88"`, also `arms-dancers` and `ebox`. A subject with a
+  `"subset"` list is copied out of the model with **no FreeCAD** (`platform/fcviewer/fcv_subset.py`, a few seconds,
+  ~200 MB): the groups whose labels start with its `include` prefixes, the containers above them (so the placements
+  hold) and the targets of their links. `"source"` picks the file (`model`, or an extra such as `ebox`); `"whole":
+  true` takes a file as it is. Several files go up as one bundle (`ebox` = the e-box file + the model's e-box door and
+  panels). Part paths stay those of the model, so the next pass compares part by part. A link target outside the
+  selection comes along in its own place (the toolbar has one: the carriage's `COMPOUND`, linked from a toolhead).
 - **The whole printer:** `cad/viewer/fcv.sh printer 88 --whole -m "lite-88"`. No FreeCAD run: it pushes lite-88
   as it is plus the files its envelopes name (`vt350-ebox-6.FCStd`, `vt350-emu-4.FCStd`, from `<model>.parts.json`;
   `VT350_EXTRA` overrides) as one fc-viewer **bundle** (a .zip, ~80 MB; fc-viewer 1.3.0 or later), drawn in one

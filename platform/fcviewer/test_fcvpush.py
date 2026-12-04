@@ -125,6 +125,7 @@ class FcvPush(unittest.TestCase):
         self.assertTrue(files)
         for f in files:
             data = json.load(open(os.path.join(d, f)))
+            if "subset" in data: continue      # an assembly copied with no FreeCAD: test_fcv_subset.py checks it
             rules.Selection(data)
             self.assertTrue(data.get("include"), f)
             if "clip" in data:

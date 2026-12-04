@@ -1,0 +1,24 @@
+{
+  "about": "fc-viewer subject toolbar (vt350#383 AC3): the dock bar with its end brackets and pair hanger, the five docks and the five toolheads. Copied out of the model with no FreeCAD (platform/fcviewer/fcv_subset.py)",
+  "subset": [
+    {
+      "source": "model",
+      "include": [
+        "2020 dock bar",
+        "Dock bar end bracket",
+        "M5x10 SHCS (ISO 4762), dock bar end bracket",
+        "M5 drop-in T-nut, dock bar end bracket",
+        "Dock pair hanger",
+        "M5x10 SHCS (ISO 4762), pair hanger",
+        "M5 drop-in T-nut, pair hanger",
+        "Left Dock",
+        "Right Dock",
+        "Dock slot ",
+        "Left Toolhead",
+        "Right Toolhead",
+        "Toolhead slot "
+      ],
+      "exclude": []
+    }
+  ]
+}

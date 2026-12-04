@@ -1,0 +1,7 @@
+{
+  "about": "fc-viewer subject ebox (vt350#383 AC3): the e-box's contents (vt350-ebox-N, the whole file) with its door, panels and grille from the model, as one fc-viewer bundle. No FreeCAD (platform/fcviewer/fcv_subset.py)",
+  "subset": [
+    {"source": "ebox", "whole": true},
+    {"source": "model", "include": ["E-box "], "exclude": []}
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "about": "fc-viewer subject arms-dancers (vt350#383 AC3): the bowden arms and their dancers (lite-81, #312), as one group in the model. Copied out with no FreeCAD (platform/fcviewer/fcv_subset.py)",
+  "subset": [
+    {"source": "model", "include": ["Bowden arms + dancers"], "exclude": []}
+  ]
+}
