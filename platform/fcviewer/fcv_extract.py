@@ -13,6 +13,7 @@
 #                "clip": [x0, x1, y0, y1, z0, z1], cut the context parts to this box (a fixed box, so a part that
 #                        didn't change cuts the same in every revision and the compare calls it the same)
 #                "standins": true, draw a stand-in's cheap geometry instead of its real part (whole-printer files)
+#                "max_parts": n, refuse a selection of more parts than this (default MAX_PARTS; env FCV_MAX_PARTS)
 #   FCV_OUT    = the .FCStd to write (overwritten); FCV_LOG = the log (default <FCV_OUT>.log)
 #
 # Run it as a GUI script under a virtual display to keep the model's colours (headless has no ViewObjects, so every
@@ -29,6 +30,9 @@ import linkgeo, rules, colours
 
 LOG = os.environ.get("FCV_LOG") or (os.environ.get("FCV_OUT", "fcv_extract") + ".log")
 open(LOG, "w").close()
+
+
+MAX_PARTS = 1500   # a whole printer (4,196 parts) in one GUI run took 14.5 GB and was OOM-killed
 
 
 def log(*a):
@@ -94,6 +98,10 @@ def main():
         keep, _ = sel.pick(o.Label, path)
         (picked if keep else rest).append((o, path, geo))
     if not picked: raise SystemExit(f"FAILED: the selection {os.environ['FCV_SELECT']} took no part")
+    cap = int(os.environ.get("FCV_MAX_PARTS") or sel_data.get("max_parts") or MAX_PARTS)
+    if len(picked) > cap:     # a GUI copy of 4,196 parts grew to 14.5 GB and was OOM-killed (LESSONS.md, 2026-12-03)
+        raise SystemExit(f"FAILED: the selection took {len(picked)} parts, over the limit of {cap}: copying that many in "
+                         f"one run can run the machine out of memory (raise max_parts / FCV_MAX_PARTS only where it fits)")
     shapes = {id(o): linkgeo.gshape(geo) for o, _, geo in picked}
     context = []
     if near > 0:
