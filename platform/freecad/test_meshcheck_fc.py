@@ -44,8 +44,23 @@ class MeshCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "c.stl")
             m, s, r, tried = meshcheck.clean_mesh(Part.makeCylinder(5, 10), p, max_dv=-1)
-            self.assertEqual(len(tried), len(meshcheck.LADDER)); self.assertEqual(s, meshcheck.LADDER[0])
+            self.assertEqual(len(tried), len(meshcheck.LADDER)); self.assertEqual(s, meshcheck.LADDER[0])   # all equal
             self.assertEqual(Mesh.Mesh(p).CountFacets, meshcheck.shape_mesh(Part.makeCylinder(5, 10)).CountFacets)
+
+    def test_rank_prefers_closed_then_manifold_then_fewer_crossings(self):
+        r = lambda c, m, n: dict(closed=c, manifold=m, crossings=n)
+        got = sorted([r(False, True, 0), r(True, True, 9), r(True, False, 0), r(True, True, 2)], key=meshcheck._rank)
+        self.assertEqual(got, [r(True, True, 2), r(True, True, 9), r(True, False, 0), r(False, True, 0)])
+
+    def test_without_slivers(self):
+        # a box with a 0.05 x 0.01 x 0.01 mm nub on one face: faces of 0.0005 mm2 and less
+        b = Part.makeBox(10, 10, 10).fuse(Part.makeBox(0.05, 0.01, 0.01, V(10, 5, 5))).removeSplitter()
+        self.assertTrue(any(f.Area < meshcheck.SLIVER_MM2 for f in b.Faces))
+        r = meshcheck.without_slivers(b, max_dv=1.0)
+        self.assertIsNotNone(r); self.assertTrue(r.isValid())
+        self.assertFalse(any(f.Area < meshcheck.SLIVER_MM2 for f in r.Faces))
+        self.assertIsNone(meshcheck.without_slivers(Part.makeBox(10, 10, 10)))     # nothing to remove
+        self.assertIsNone(meshcheck.without_slivers(b, max_dv=-1.0))               # the volume guard
 
     def test_open_mesh_is_not_closed(self):
         m = meshcheck.shape_mesh(Part.makeBox(10, 20, 30))

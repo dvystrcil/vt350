@@ -757,8 +757,13 @@ derived STLs weren't closed solids, and nothing noticed because slicers repair q
   `removeSplitter()` (no change), and every mesh repair (`fixSelfIntersections`, `removeFoldsOnSurface`, `fillupHoles`):
   they "fix" a crossing by deleting facets, up to 50 000 mm³ of the part. Never ship a repaired mesh without
   comparing its volume with the CAD's.
-- A coarser setting can't close a real B-rep gap: the right A4Tv2 duct's open seam stays open at every setting. That
-  one needs the geometry fixed.
+- A coarser setting can't close a real B-rep gap: the right A4Tv2 duct's mesh stayed open at every setting. Its
+  seam ran beside a **0.00055 mm² plane** between two cylinders. `Shape.defeaturing([that face])` took it out
+  (−0.004 mm³) and the mesh closed; at 0.1 / 0.3 it is clean. `meshcheck.without_slivers` does this when the ladder
+  finds nothing clean: faces under 0.002 mm², smallest first, as many as keep one valid solid within 0.01 mm³. Removing
+  all three under 0.002 mm² there "healed" 1.3 mm³ of real recess, so the guard and the smallest-first order matter.
+- When nothing is clean, write the **best** mesh tried, not the finest: closed first, then manifold, then fewest
+  crossings (`meshcheck._rank`).
 
 ## Making an added block flush with a face that's already there (vt350#330, 2026-12-01)
 

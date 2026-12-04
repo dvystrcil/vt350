@@ -101,7 +101,8 @@ def write_mesh(out, shape):
     # the STL is closed
     msh, (ld, ad), r, tried = meshcheck.clean_mesh(shape, out)
     log("   " + meshcheck.report_text(r) + f", deflection {ld} mm / {ad} rad"
-        + (f" (finer: {len(tried) - 1} not clean)" if len(tried) > 1 and r["ok"] else ""))
+        + (f" (finer: {len(tried) - 1} not clean)" if len(tried) > 1 and r["ok"] else "")
+        + (f", after removing {r['slivers_removed']} sliver face(s) under {meshcheck.SLIVER_MM2} mm2" if r.get("slivers_removed") else ""))
     if not r["ok"]:
         f = meshcheck.folded_faces(shape)
         log(f"   MESH NOT CLEAN {os.path.basename(out)} at every setting: folded faces {f[:6]}")
