@@ -142,3 +142,9 @@ path = "parts/slice/projects/ebox.3mf"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Daniel Vystrcil"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "parts/slice/projects/dancers.3mf"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Daniel Vystrcil"
+SPDX-License-Identifier = "GPL-3.0-or-later"
