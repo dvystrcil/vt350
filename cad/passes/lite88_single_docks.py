@@ -20,6 +20,11 @@
 # open; every bore that bridges in print has its point (teardrop.missing); no new overlap with the printer beyond the
 # old plate's and bracket's own; the new parts clear of each other; lite-33's dock poses: every carried head clears the
 # holder (the one piece less upstream's plate) and the fasteners by >= 2 mm; solids: -3 brackets + 12 fasteners.
+# Speed (owner 2026-12-03, "how can we make the chain run faster?"): each cast part and what the checks measure on it
+# are cached (LITE88_CACHE, default ~/.cache/vt350/lite88; "off" for none), keyed on the raw one piece's BREP, the
+# source model and the cast and measuring code, so a rerun that changes no dock shape skips the casts; every check
+# still runs on the cached numbers. Slot 2's raw part is slot 1's moved along the bar: when its vertices say so, its
+# cast is slot 1's moved (no second cast). The surface, sharp-edge and plate-distance checks run on the worker pool.
 import FreeCAD, Part, json, os, runpy, sys
 _REPO = os.environ.get("VT350_REPO") or (os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
                                          if "__file__" in globals() else "/home/dan/Code/vt350")
@@ -63,21 +68,125 @@ CAP_CH = 1.0                     # mm, 45 deg: the cap's back bottom edge on the
 MAGNET_R = 3.65                  # upstream's magnet pockets: round by design (they locate the magnets), never pointed
 
 
-def _grown(sh, raw, step=0.3, allow=1.0):
+def _grown(p, sh, raw, step=0.3, allow=1.0):
     """sh's surface points (tessellated, every 2nd) more than `allow` outside raw. The cast takes material away but
     for its inside blends, which add at most R(1 - 1/sqrt 2) = 0.88 mm at R 3; a first layer put back where the part
     has none hangs out by the outline's trim (5 mm off the foot). Surface points, not a grid: a 20^3 grid missed that
-    0.5 mm skin (lite-88 preview, 2026-12-02). -> (points beyond allow, the largest distance outside)"""
-    RF = Part.Compound(raw.Faces); far, worst = [], 0.0
-    for f in sh.Faces:
-        try: P = f.tessellate(step)[0]
-        except Exception: continue
-        for q in P[::2]:
-            if raw.isInside(q, 0.02, True): continue
-            d = RF.distToShape(Part.Vertex(q))[0]; worst = max(worst, d)
-            if d > allow: far.append((round(d, 2), tuple(round(c, 1) for c in q)))
-    far.sort(reverse=True)
-    return far, round(worst, 3)
+    0.5 mm skin (lite-88 preview, 2026-12-02). On the worker pool, the faces in chunks.
+    -> (points beyond allow, the largest distance outside)"""
+    nf = len(sh.Faces); k = max(1, nf // (4 * max(1, p.workers)))
+    res = p.map(litelib._t_outside, [(sh, raw, i, min(nf, i + k), step, allow) for i in range(0, nf, k)])
+    bad = [r for r in res if isinstance(r, litelib._Err)]
+    if bad: raise RuntimeError(f"the surface check failed on the pool: {bad[:2]}")
+    far = sorted((tuple(x) for r in res for x in r[0]), reverse=True)
+    return far, round(max([r[1] for r in res] + [0.0]), 3)
+
+
+def cast_piece(raw, g, nb, side):
+    """raw one piece -> (cast part, cast info, cast log): lite-86's cast on the holder only, then the cap's chamfer"""
+    # keep = the plate with its 8 M3 heat-set holes filled (what the one piece is built from): with upstream's
+    # plate as drawn, the cast put its first layer back with the holes' mouths, 0.5 mm recesses in the bed face
+    # (owner 2026-12-02: "what are these artifacts?")
+    # ... and trimmed as the one piece trims it (the outline prisms): with the whole plate, the cast put its first
+    # layer back where the outline cut the plate away, a 0.5 mm skin off the foot and the top corner
+    # ... and without the plate's squared back edge at the upper magnet hex (onepiece_fc.py's edge_fill, owner
+    # 2026-12-02): that fill is the holder's, so the cast gives it a first-layer chamfer
+    keep = g.get("plate_k", g["plate_f"]).common(g["PF"]).common(g["PS"])
+    clog = []
+    sh, cinfo = l86.cast(raw, g["up"], nb, log=clog, keep=keep, protect=g["slots"])
+    sh, dv, el = cap_chamfer(sh, g["hh"].B, side)
+    cinfo = dict(cinfo); cinfo["chamfer"] = (dv, el)
+    return sh, cinfo, clog
+
+
+def measure(p, sh, raw, g, nb):
+    """everything the checks read off a cast part, the slow parts on the worker pool -> a dict (JSON, for the cache)"""
+    m = {"rec": _bed_recesses(sh, g["up"])}
+    m["grown"], m["worst"] = _grown(p, sh, raw)
+    m["walls"] = _hex_walls(sh, g["up"], depths=(0.6, 1.0, 1.5, 2.0))
+    m["band"] = _hex_walls(sh, g["up"], depths=(0.1, 0.3))
+    sharp, _m, _s = l86.convex_sharp(sh, nb)
+    # on upstream's plate: 2 of 5 points along the edge on a plate face. The edge by its midpoint and length, as
+    # convex_sharp gives them (a nearest-edge search by distToShape over every edge took 3 min a slot)
+    mids = [(l86._mid(e), round(e.Length, 2), e) for e in sh.Edges]
+    def _edge(rec):
+        c = [e for mid, ln, e in mids if ln == rec[3] and max(abs(a_ - b_) for a_, b_ in zip(mid, rec[:3])) < 0.051]
+        return c[0] if c else min(sh.Edges, key=lambda x: x.distToShape(Part.Vertex(V(*rec[:3])))[0])
+    PF = Part.Compound(g["plate"].Faces)
+    tasks = []
+    for rec in sharp:
+        e = _edge(rec); a, b = e.FirstParameter, e.LastParameter
+        tasks.append((PF, [tuple(e.valueAt(a + (b - a) * k / 4)) for k in range(5)], 1e-3))
+    near = p.map(litelib._t_near, tasks)
+    if any(isinstance(x, litelib._Err) for x in near): raise RuntimeError(f"sharp edges vs the plate: {near}")
+    m["sharp_n"] = len(sharp)
+    m["holder_sharp"] = [tuple(round(x, 1) for x in s_[:4]) for s_, k in zip(sharp, near) if k < 2]
+    excl = lambda centre, axis, r: abs(r - MAGNET_R) < 0.01
+    rep = td.classify(sh, g["up"], **TD, exclude=excl)
+    m["bores"] = [r_ for r_, _ in rep]; m["pointed"] = len([r_ for r_, c_ in rep if c_ is not None])
+    m["missing"] = td.missing(sh, g["up"], **TD, exclude=excl)
+    bad, okh = l86.overhangs(sh, g["up"], [])
+    m["overhangs"] = len(bad)
+    return m
+
+
+# ---- the cache (LITE88_CACHE: a directory, default ~/.cache/vt350/lite88; "off" for none): a cast part and its
+# measurements, keyed on everything they come from: the raw one piece itself (its BREP), the source model, and the
+# code from the cast on. A raw part that changes for any reason (onepiece_fc, sections_fc, the plates) misses.
+CACHE = os.environ.get("LITE88_CACHE", os.path.expanduser("~/.cache/vt350/lite88"))
+CACHE_CODE = [os.path.join(_REPO, f) for f in ("cad/passes/lite86_dock_cast.py", "platform/freecad/printchamfer.py",
+              "platform/freecad/teardrop.py", "cad/data/print-profile.json")]
+CACHE_FNS = ("cast_piece", "cap_chamfer", "measure", "_grown", "_bed_recesses", "_hex_walls")
+
+
+def _file_sha(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for blk in iter(lambda: f.read(1 << 20), b""): h.update(blk)
+    return h.hexdigest()
+
+
+def _code_sha():
+    import ast, hashlib
+    h = hashlib.sha256()
+    me = os.path.join(_REPO, "cad/passes/lite88_single_docks.py"); src = open(me).read()
+    for nd in ast.parse(src).body:
+        if isinstance(nd, ast.FunctionDef) and nd.name in CACHE_FNS: h.update(ast.get_source_segment(src, nd).encode())
+    for f in CACHE_CODE: h.update(_file_sha(f).encode())
+    h.update(repr((CAP_CH, MAGNET_R, TD)).encode())
+    return h.hexdigest()
+
+
+def _cache_key(raw, src_sha):
+    import hashlib
+    return hashlib.sha256((raw.exportBrepToString() + src_sha + _code_sha()).encode()).hexdigest()
+
+
+def _cache_get(key):
+    if CACHE == "off": return None
+    b, j = os.path.join(CACHE, key + ".brep"), os.path.join(CACHE, key + ".json")
+    if not (os.path.exists(b) and os.path.exists(j)): return None
+    sh = Part.Shape(); sh.importBrep(b)
+    return sh, json.load(open(j))
+
+
+def _cache_put(key, sh, m):
+    if CACHE == "off": return
+    os.makedirs(CACHE, exist_ok=True)
+    sh.exportBrep(os.path.join(CACHE, key + ".brep")); json.dump(m, open(os.path.join(CACHE, key + ".json"), "w"))
+
+
+def _twin(raw, other, tol=2e-3):
+    """the move taking `other` onto raw when raw is other moved: the same vertex count, each moved vertex within tol
+    of one of raw's, the volumes within 1e-6 of each other (slot 1's and 2's cast parts differ by 0.005 mm3 of
+    rounding, 2026-12-03: a 1e-3 mm3 bound missed the match) -> the move, else None"""
+    if other is None or len(raw.Vertexes) != len(other.Vertexes) or abs(raw.Volume - other.Volume) > 1e-6 * raw.Volume: return None
+    dx = raw.Solids[0].CenterOfMass - other.Solids[0].CenterOfMass
+    pa = [v.Point + dx for v in other.Vertexes]; pb = [v.Point for v in raw.Vertexes]
+    for q in pa:
+        if min((q - r).Length for r in pb) > tol: return None
+    return dx
 
 
 def _bed_recesses(sh, up):
@@ -184,6 +293,7 @@ def build(slot):
 def main(p):
     pr = p.open(SRC); doc = pr.doc
     n_before = len(pr.leaves)
+    src_sha = _file_sha(SRC)
     obj = lambda lab: next(o for o in doc.Objects if o.Label == lab)
     found = {}
     for n, (dock, k) in DOCKS.items():
@@ -213,59 +323,55 @@ def main(p):
         skip = {o.Name for o in found[n]}
         nb = [pr.shapes[o.Name] for o in pr.leaves if o.Name not in skip and pr.boxes[o.Name].intersect(sh.BoundBox)
               and l86.box_gap(pr.boxes[o.Name], sh.BoundBox) < l86.NEAR]
-        clog = []
         raw = sh
-        # keep = the plate with its 8 M3 heat-set holes filled (what the one piece is built from): with upstream's
-        # plate as drawn, the cast put its first layer back with the holes' mouths, 0.5 mm recesses in the bed face
-        # (owner 2026-12-02: "what are these artifacts?")
-        # ... and trimmed as the one piece trims it (the outline prisms): with the whole plate, the cast put its first
-        # layer back where the outline cut the plate away, a 0.5 mm skin off the foot and the top corner
-        # ... and without the plate's squared back edge at the upper magnet hex (onepiece_fc.py's edge_fill, owner
-        # 2026-12-02): that fill is the holder's, so the cast gives it a first-layer chamfer
-        keep = g.get("plate_k", g["plate_f"]).common(g["PF"]).common(g["PS"])
-        try: sh, cinfo = l86.cast(raw, g["up"], nb, log=clog, keep=keep, protect=g["slots"])
-        except Exception as ex: p.check(False, f"slot {n}: cast ({ex!r:.200})"); continue
+        key = _cache_key(raw, src_sha)
+        hit = _cache_get(key)
+        if hit:
+            sh, m = hit; p.log(f"slot {n}: the cast part and its measurements from the cache ({key[:12]}; {CACHE})")
+        else:
+            m = None
+            twin = _twin(raw, parts.get(1, {}).get("raw")) if n == 2 else None
+            if twin is not None:     # slot 2's raw part is slot 1's moved along the bar: its cast is slot 1's moved too
+                sh = parts[1]["shape"].translated(twin); cinfo, clog = parts[1]["cinfo"], parts[1]["clog"]
+                p.log(f"slot {n}: the raw part is slot 1's moved {tuple(round(c, 3) for c in twin)}: the cast part is slot 1's moved (no cast run)")
+            else:
+                try: sh, cinfo, clog = cast_piece(raw, g, nb, DOCKS[n][1])
+                except Exception as ex: p.check(False, f"slot {n}: cast ({ex!r:.200})"); continue
+        if m is None:
+            m = measure(p, sh, raw, g, nb); m.update(cinfo=cinfo, clog=clog, chamfer=list(cinfo["chamfer"]))
+            m = json.loads(json.dumps(m, default=str))      # as the cache gives it back, so a hit and a miss check alike
+            _cache_put(key, sh, m)
+        cinfo, clog = m["cinfo"], m["clog"]
         for ln in clog: p.log(f"slot {n} cast: {ln}")
-        try: sh, dv, el = cap_chamfer(sh, g["hh"].B, DOCKS[n][1])
-        except Exception as ex: p.check(False, f"slot {n}: the cap's {CAP_CH} mm chamfer on the bar ({ex!r:.200})"); continue
-        # a 45 deg chamfer of c over the edge's run (and on through the round end, less) takes about c^2/2 per mm
+        dv, el = m["chamfer"]
         p.check(0.3 * CAP_CH ** 2 / 2 * el < dv < 2.5 * CAP_CH ** 2 / 2 * el, f"slot {n}: the cap's {CAP_CH} mm chamfer on the bar took "
                 f"{dv:.2f} mm3 (its {el:.1f} mm edge: about {CAP_CH ** 2 / 2 * el:.2f})")
         p.check(sh.isValid() and len(sh.Solids) == 1, f"slot {n}: the cast one piece one valid solid ({len(sh.Solids)})")
         p.check(sh.getTolerance(1) <= 0.05, f"slot {n}: the cast geometry tight ({sh.getTolerance(1):.4f} mm)")
         p.check(abs(sh.Volume - raw.Volume) < 0.05 * raw.Volume, f"slot {n}: the cast keeps the part's volume within 5% "
                 f"({raw.Volume / 1000:.2f} -> {sh.Volume / 1000:.2f} cm3; a taper once returned 0.86 of 45.6, 2026-12-02)")
-        rec = _bed_recesses(sh, g["up"])
+        rec = m["rec"]
         p.check(not rec, f"slot {n}: the bed face flat, no recess within 1 mm of it (x, area mm2): {rec}")
-        grown, worst = _grown(sh, raw)
+        grown, worst = m["grown"], m["worst"]
         p.check(not grown, f"slot {n}: the cast adds nothing but its inside blends (surface <= 1.0 mm outside the raw part; "
                            f"largest {worst} mm; beyond: {len(grown)} points {grown[:4]})")
         # above the first layer's 0.5 chamfer band (owner's print rule): in the band the outline steps in 45 deg and the
         # hex mouth has its 0.3 break, so the wall there is thinner by design (logged, slot 1: 1.42 at 0.1, 2.02 at 0.3)
-        walls = _hex_walls(sh, g["up"], depths=(0.6, 1.0, 1.5, 2.0))
-        band = _hex_walls(sh, g["up"], depths=(0.1, 0.3))
+        walls, band = m["walls"], m["band"]
         p.log(f"slot {n}: magnet hex walls in the first-layer band (0.1-0.3 mm above the bed; y, z, mm): {band}")
         p.check(len(walls) == 3 and all(w[2] >= HEX_WALL_MIN for w in walls), f"slot {n}: every magnet hex has >= {HEX_WALL_MIN} mm of wall to the "
                 f"outline above the first-layer band (owner 2026-12-02: upstream's 0.31 'will break as soon as the magnet "
                 f"is placed'): (y, z, mm) {walls}")
-        sharp, _m, _s = l86.convex_sharp(sh, nb)
-        PF = Part.Compound(g["plate"].Faces)
-        def _on_plate(pt):
-            e = min(sh.Edges, key=lambda x: x.distToShape(Part.Vertex(pt))[0]); a, b = e.FirstParameter, e.LastParameter
-            return sum(PF.distToShape(Part.Vertex(e.valueAt(a + (b - a) * k / 4)))[0] < 1e-3 for k in range(5)) >= 2
-        hs = [tuple(round(x, 1) for x in s_[:4]) for s_ in sharp if not _on_plate(V(*s_[:3]))]
-        p.log(f"slot {n}: sharp convex edges after the cast: {len(sharp)}, on upstream's plate (kept) {len(sharp) - len(hs)}, "
+        hs = m["holder_sharp"]
+        p.log(f"slot {n}: sharp convex edges after the cast: {m['sharp_n']}, on upstream's plate (kept) {m['sharp_n'] - len(hs)}, "
               f"on the holder {len(hs)} (x, y, z, length; OCC refused their rounds and breaks; owner judges in the renders): {hs}")
         cast_info = dict(volume_cm3=(round(raw.Volume / 1000, 2), round(sh.Volume / 1000, 2)),
                          failed=cinfo.get("failed", [])[:12], holder_sharp=hs)
-        excl = lambda centre, axis, r: abs(r - MAGNET_R) < 0.01
-        rep = td.classify(sh, g["up"], **TD, exclude=excl)
-        for r_, _ in rep: p.log(f"slot {n} bore: {r_}")
-        miss = td.missing(sh, g["up"], **TD, exclude=excl)
-        p.check(not miss, f"slot {n}: every bore that bridges in print has its point ({len([r for r, c_ in rep if c_ is not None])} pointed; missing {miss})")
-        p.check(sum(1 for r_, _ in rep if r_["action"] == "teardrop") == 4, f"slot {n}: the 4 M5 diameters pointed (bore + counterbore, front and top)")
-        bad, okh = l86.overhangs(sh, g["up"], [])
-        p.log(f"slot {n}: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): {len(bad)}")
+        rep, miss = m["bores"], m["missing"]
+        for r_ in rep: p.log(f"slot {n} bore: {r_}")
+        p.check(not miss, f"slot {n}: every bore that bridges in print has its point ({m['pointed']} pointed; missing {miss})")
+        p.check(sum(1 for r_ in rep if r_["action"] == "teardrop") == 4, f"slot {n}: the 4 M5 diameters pointed (bore + counterbore, front and top)")
+        p.log(f"slot {n}: faces looking down past 45 deg in print (upstream's keyslot pockets among them; the slicer check judges): {m['overhangs']}")
         # the sweep checks the whole one piece: piece.cut(plate) can't be trusted here (upstream's plates already fail
         # OCC's boolean check, and the cast pieces do too: the cut came back as the whole piece in 22 bits, LESSONS.md).
         # Where upstream's plate is as close at a pose, the piece passes when it is no closer than the plate (below).
@@ -282,8 +388,8 @@ def main(p):
             if "SHCS" in lb:      # each screw in its bore: the shank clear of the part, the head flush in its counterbore
                 ov = s_.common(sh).Volume
                 p.check(ov < l86.CONTACT_TOL, f"slot {n}: {lb} clear of the part ({ov:.3f} mm3)")
-        parts[n] = dict(shape=sh, holder=holder, fx=fx, up=g["up"], vol=round(sh.Volume / 1000, 2),
-                        bores=[r_ for r_, _ in rep], near=c["near"][:5], cast=cast_info)
+        parts[n] = dict(shape=sh, holder=holder, fx=fx, up=g["up"], vol=round(sh.Volume / 1000, 2), raw=raw, cinfo=cinfo, clog=clog,
+                        bores=rep, near=c["near"][:5], cast=cast_info)
     if p.errs: return p.finish([])
     # ---- the tall end brackets (built on the model as it was: the study reads the bar and the neighbours)
     ebo = {side: obj(EB_LABEL.format(side=side)) for side in ("left", "right")}
@@ -372,11 +478,15 @@ def main(p):
         # pose, the holder passes when it is no closer than the plate (lite-87's Crossbow lever: 0.94 mm to the plate
         # at the park poses). Fasteners get no such allowance.
         near, excused, owner_ok = [], [], []
+        hp = [i for i, (d, k, plab) in enumerate(res) if d < l86.CLEAR and plab.startswith("holder slot ")]
+        dps = p.map(litelib._t_dist, [(pr.shapes[found[int(res[i][2].split()[-1])][0].Name], tasks[i][1]) for i in hp])
+        bad = [x for x in dps if isinstance(x, litelib._Err)]
+        if bad: raise RuntimeError(f"plate distances failed on the pool: {bad[:2]}")
+        dps = dict(zip(hp, dps))
         for i, (d, k, plab) in enumerate(res):
             if d >= l86.CLEAR: continue
             if plab.startswith("holder slot "):
-                pl_sh = pr.shapes[found[int(plab.split()[-1])][0].Name]
-                dp = pl_sh.distToShape(tasks[i][1])[0]
+                dp = dps[i]
                 if d >= dp - 0.01: excused.append((round(d, 2), round(dp, 2), k)); continue
                 ok = [f for (hs, lp, hp), f in OWNER_OK.items() if hs == s["n"] and k.startswith(lp) and plab == hp]
                 if ok and d >= ok[0]: owner_ok.append((round(d, 2), round(dp, 2), k, plab)); continue

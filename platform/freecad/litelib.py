@@ -160,6 +160,27 @@ def _t_dist(a, b):
     return _S(a).distToShape(_S(b))[0]
 
 
+def _t_outside(s, ref, i0, i1, step, allow):
+    """s's faces i0..i1, tessellated at step (every 2nd point): the points outside ref -> ([(distance, (x, y, z)) for
+    those over allow], the largest distance). Chunks of one shape's faces spread a surface check over the workers."""
+    s, ref = _S(s), _S(ref)
+    RF = Part.Compound(ref.Faces); far, worst = [], 0.0
+    for f in s.Faces[i0:i1]:
+        try: P = f.tessellate(step)[0]
+        except Exception: continue
+        for q in P[::2]:
+            if ref.isInside(q, 0.02, True): continue
+            d = RF.distToShape(Part.Vertex(q))[0]; worst = max(worst, d)
+            if d > allow: far.append((round(d, 2), tuple(round(c, 1) for c in q)))
+    return far, worst
+
+
+def _t_near(s, pts, tol):
+    """how many of pts (x, y, z tuples) lie within tol of s"""
+    s = _S(s)
+    return sum(1 for q in pts if s.distToShape(Part.Vertex(FreeCAD.Vector(*q)))[0] < tol)
+
+
 def _t_obb(s):
     b = obb(_S(s)); return b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax
 
