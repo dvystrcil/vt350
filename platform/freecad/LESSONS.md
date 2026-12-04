@@ -977,3 +977,10 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   narrow strip fails too: a 1.4 mm-wide one got 16 mm lines.
 - The slice check can't run with `--out` in the session scratchpad: the Orca flatpak can't write there, and every part
   "fails" in under a second (`slicing failed (253)`). Write under `~/Documents`.
+
+## An App::Link has no ShapeColor, and the dry run can't tell you (2026-12-04, lite-89)
+- lite-89 adds a screw and a T-nut and copies their colour from a T-nut already in the model. That T-nut is an
+  `App::Link` (dupes.py turned the copies into links), and `link.ViewObject.ShapeColor` raises `AttributeError`. The
+  headless dry run passed, because `FreeCAD.GuiUp` is false there and the line never ran; the GUI run failed after
+  10 min of checks (nothing saved). Take colour and material from `obj.getLinkedObject(True)`, and treat every
+  `if FreeCAD.GuiUp:` line as untested until a GUI run has passed it.

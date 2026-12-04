@@ -555,8 +555,9 @@ def main(p):
             par = o.getGlobalPlacement().multiply(o.Placement.inverse())
             t_ = s_.copy(); t_.Placement = par.inverse().multiply(t_.Placement); o.Placement = FreeCAD.Placement(); o.Shape = t_
             o.Label = lb; nfx += 1
-            if hasattr(like, "ShapeMaterial") and hasattr(o, "ShapeMaterial"): o.ShapeMaterial = like.ShapeMaterial
-            if FreeCAD.GuiUp: o.ViewObject.ShapeColor = like.ViewObject.ShapeColor
+            src = like.getLinkedObject(True)         # the model's T-nuts are App::Links (dupes.py): no ShapeColor of their own
+            if hasattr(src, "ShapeMaterial") and hasattr(o, "ShapeMaterial"): o.ShapeMaterial = src.ShapeMaterial
+            if FreeCAD.GuiUp and hasattr(src.ViewObject, "ShapeColor"): o.ViewObject.ShapeColor = src.ViewObject.ShapeColor
     doc.recompute(); pr.refresh()
     for (cx, k), o in found.items():
         g, s = linkgeo.gshape(o), info[(cx, k)]["shape"]
