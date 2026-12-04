@@ -1,6 +1,6 @@
 # Unit tests for litelib.py (#93), on a small fixture document built here from boxes. Needs FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_litelib.py      # prints "Ran N tests" + "OK"/"FAILED", exit code 0/1
 #
 # Not in CI: the workflows run plain python3 on ubuntu-latest, with no FreeCAD.

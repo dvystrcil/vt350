@@ -169,7 +169,7 @@ FreeCAD held **9.8 GB of RAM** with it open. On top of that:
 
 | Problem | Fix (applied 2026-11-04) |
 |---|---|
-| Rendered on the **Intel UHD iGPU**, not the RTX 2070 | `~/Desktop/freecad-26.3rc2.desktop`: `Exec=env __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia /home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage`. Check with `glxinfo -B` under the same env |
+| Rendered on the **Intel UHD iGPU**, not the RTX 2070 | `~/Desktop/freecad-26.3.desktop`: `Exec=env __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia /home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage`. Check with `glxinfo -B` under the same env |
 | Autosave every 15 min wrote a full recovery copy (1.3 GB in `~/.cache/FreeCAD`) | Preferences → General → Document: autosave **30 min** |
 | Save compression level 7 | Compression **3** |
 
@@ -186,7 +186,7 @@ Data in / logs out go to `VT350_WORK` (default: `~/Code/vt350/cad/data`).
 Input and output model paths are constants at the top of each script.
 
 ```bash
-APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 NV="env __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia"
 
 # Headless (read-only passes: no colours needed)

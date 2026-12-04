@@ -57,7 +57,7 @@ the caller. The summary (STLs changed, reach vs the committed sweep log, Z trave
 cad/data/logs/refresh.log. Every step is checked for a completion marker as well as its exit code, because a step can
 crash and still exit 0, and a marker read from a separate log only counts if this run rewrote that log.
 
-Plain python3 (stdlib). FreeCAD comes from VT350_APP (default: the 26.3rc2 AppImage).
+Plain python3 (stdlib). FreeCAD comes from VT350_APP (default: the 26.3 AppImage).
 """
 import argparse
 import csv
@@ -75,7 +75,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-APP = os.environ.get("VT350_APP", "/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage")
+APP = os.environ.get("VT350_APP", "/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage")
 MODELS_DIR = "/home/dan/Documents/VT350"
 MODELS = MODELS_DIR + "/vt350-lite-{}.FCStd"
 COMPANION_S = 600             # a pass saves its documents seconds apart (finish()); 10 min still excludes the next pass

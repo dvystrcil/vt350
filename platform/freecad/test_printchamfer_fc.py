@@ -1,7 +1,7 @@
 # Tests for printchamfer.py (vt350 owner rule 2026-11-18: 0.5 mm on the bed face's edges, 1.0 mm on the top edges).
 # Needs FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_printchamfer_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
 #
 # Not in CI (no FreeCAD there).

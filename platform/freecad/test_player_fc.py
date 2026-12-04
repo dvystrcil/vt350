@@ -2,7 +2,7 @@
 # translation moves objects inside a ROTATED App::Part by exactly that translation, Stop puts every Placement back,
 # and the saved model's bytes never change. Needs FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_player_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit code 0/1
 #
 # Not in CI (no FreeCAD there); the plain-python3 side is test_player.py, which is.

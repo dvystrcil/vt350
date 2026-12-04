@@ -25,7 +25,7 @@ import glob, json, os, re, shlex, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-APP = os.environ.get("VT350_APP", os.path.expanduser("~/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage"))
+APP = os.environ.get("VT350_APP", os.path.expanduser("~/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage"))
 DOCS = os.environ.get("VT350_DOCS", os.path.expanduser("~/Documents/VT350"))
 SUBMIT = os.environ.get("VT350_BATCH_SUBMIT", os.path.expanduser("~/Code/homelab/bin/gpu-batch-submit.py"))
 LANE = os.environ.get("VT350_BATCH_ROOT", "/mnt/nfs/media/gpu-batch")

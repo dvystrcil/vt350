@@ -1,7 +1,7 @@
 # vt350#174: each bowden tube's stored route (Inlet, ExitPoint, ExitDir, HandleInlet, HandleExit, the curve
 # bezier.tube_poles builds) must run down the middle of its own solid. Needs FreeCAD and the model (not in git):
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   VT350_MODEL=~/Documents/VT350/vt350-lite-N.FCStd $APP freecadcmd $PWD/cad/studies/test_bowden_props_fc.py
 #
 # Prints "Ran N tests" + "OK"/"FAILED". Not in CI (no FreeCAD there).

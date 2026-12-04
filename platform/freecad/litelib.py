@@ -81,7 +81,7 @@ BED_FLOOR_DZ = BED_LOWEST_DZ + 5.0  # where printer.cfg stops the bed (position_
 BED_Z = (230.0, 300.0)        # bed-side solids at the model pose: ZMin in this band and ZMax <= its top
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = batchvalues.setting("freecad_appimage", env="FREECAD_APPIMAGE",
-                          default="/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage")
+                          default="/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage")
 FREECADCMD = os.environ.get("FREECADCMD", f"{APP} freecadcmd").split()
 WORKER_DOC_MB = 100.0         # tasks on shapes of a saved document bigger than this run in the parent (#45): a worker
                               # that opens the 173 MB printer model costs GBs; the 49 MB filter document is fine

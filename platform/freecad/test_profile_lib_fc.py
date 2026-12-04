@@ -1,6 +1,6 @@
 # Tests for profile_lib.py (vt350#195) on synthetic members built here. Needs FreeCAD:
 #
-#   APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage
+#   APP=/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage
 #   $APP freecadcmd $PWD/platform/freecad/test_profile_lib_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit code 0/1
 #
 # Not in CI (no FreeCAD there).
