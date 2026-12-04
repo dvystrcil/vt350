@@ -937,3 +937,9 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - The small subjects are fine (end brackets: 31 parts, 0.6 MB, ~2 min). The whole printer needs no copy at all:
   fc-viewer opens the model file as it is (lite-88, 48 MB, 227 MB unzipped, loaded in the owner's browser in
   "not too bad" time), so a whole model is pushed straight, with no FreeCAD run.
+- Re-run under a cap (2026-12-03 23:16 PST, homelab#2797): `heavy-run.sh` now runs each job in its own systemd scope
+  with `MemoryMax` (default 16G). The same whole-printer copy from lite-88 (4,219 parts) reached the 16 GB cap after
+  8.5 min and the kernel killed only `freecad` (`CONSTRAINT_MEMCG`). The terminal and desktop stayed up, and the next
+  queued job started 15 s later. So the copy needs **more than 16 GB**: it won't fit on the 30 GB laptop at all. The
+  14.5 GB of the first run was only where the machine ran out. `xvfb-run` exits 143 rather than 137 when its child is
+  killed: look for `OOM-KILLED` in the heavy-run log, not for a particular exit code.
