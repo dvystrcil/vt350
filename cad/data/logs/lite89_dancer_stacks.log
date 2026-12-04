@@ -1,0 +1,131 @@
+[   80.8s] opened /home/dan/Documents/VT350/vt350-lite-88.FCStd
+[  115.9s] ok   two stacks, X [-324.2, -167.0]
+[  115.9s] ok   stack X -324.2 section 1/3: one object in the model ['Dancer stack X -324.2, section 1/3, with']
+[  116.0s] ok   stack X -324.2 section 1/3: lite-81's code with the old window rebuilds the model's shape (volume 0.00000 mm3, centre 0.00000 mm apart)
+[  116.0s] ok   stack X -324.2 section 1/3: one valid solid (1)
+[  116.7s] ok   stack X -324.2 section 1/3: the change (+7.37 / -3.41 cm3; X -395.2..-333.2, Y 447.2..457.8) only in the middle band between the tie rods (Y 447.2..457.8), rail edge to post (X -396.2..-333.2)
+[  116.7s] ok   stack X -324.2 section 1/3: the added material clear of the wheels' and legs' space, every height (0.0000 mm3)
+[  119.5s] stack X -324.2 section 1/3: lite-81's section hangs 15 edges in mid air: [(-395.2, 452.5, 8.0, 30.2), (-364.2, 437.4, 8.0, 62.0), (-359.2, 441.6, 8.0, 52.0), (-385.2, 446.0, 8.0, 8.8), (-359.2, 450.4, 8.0, 52.0), (-359.2, 454.6, 8.0, 52.0), (-385.2, 459.0, 8.0, 8.8), (-359.2, 463.4, 8.0, 52.0), (-364.2, 467.6, 8.0, 62.0), (-394.6, 443.4, 8.0, 27.6), (-394.6, 461.6, 8.0, 27.6), (-392.4, 443.4, 12.0, 13.8), (-392.4, 461.6, 12.0, 13.8), (-395.2, 452.5, 49.5, 10.6), (-395.2, 452.5, 116.5, 10.6)]
+[  119.5s] ok   no chevron edge of the stack X -324.2 section 1/3 prints in mid air, held only at its ends (x, y, z, length): []
+[  119.5s] ok   stack X -324.2 section 1/3: no new hanging edge at its foot or cap (13, all lite-81's: True)
+[  119.5s] stack X -324.2 section 1/3: KNOWN, lite-81's own, not this pass's: 13 edges hang at the foot/cap face: [(-395.2, 452.5, 8.0, 30.2), (-364.2, 437.4, 8.0, 62.0), (-359.2, 441.6, 8.0, 52.0), (-385.2, 446.0, 8.0, 8.8), (-359.2, 450.4, 8.0, 52.0), (-359.2, 454.6, 8.0, 52.0), (-385.2, 459.0, 8.0, 8.8), (-359.2, 463.4, 8.0, 52.0), (-364.2, 467.6, 8.0, 62.0), (-394.6, 443.4, 8.0, 27.6), (-394.6, 461.6, 8.0, 27.6), (-392.4, 443.4, 12.0, 13.8), (-392.4, 461.6, 12.0, 13.8)]
+[  119.5s] ok   stack X -324.2 section 1/3: no region starts in mid air as it prints standing: []
+[  119.5s] ok   stack X -324.2 section 1/3: the tie rods clear (0.0000 mm3)
+[  119.9s] stack X -324.2 section 1/3: bores [('upright', 'none', 2.2, [-390.2, 443.4, 83.5]), ('upright', 'none', 2.2, [-390.2, 461.6, 83.5]), ('roof', 'cone', 4.4, [-390.2, 443.4, 5.0]), ('roof', 'cone', 4.4, [-390.2, 461.6, 5.0])]
+[  120.0s] ok   stack X -324.2 section 1/3: every bore that bridges has its point or cone (teardrop.missing: [])
+[  120.0s] ok   stack X -324.2 section 1/3: with the full-width foot, one valid solid (1)
+[  120.0s] ok   stack X -324.2 section 1/3: the foot fill (8.36 cm3, X -395.2..-333.2, Z -2..8) only under Z 8, inside the section's own outline
+[  121.3s] ok   no edge of the stack X -324.2 section 1/3 prints in mid air with the full-width foot: []
+[  121.3s] ok   stack X -324.2 section 1/3: the tie rods clear of the full-width foot (0.0000 mm3)
+[  121.3s] ok   stack X -324.2 section 2/3: one object in the model ['Dancer stack X -324.2, section 2/3, the ']
+[  121.3s] ok   stack X -324.2 section 2/3: lite-81's code with the old window rebuilds the model's shape (volume 0.00000 mm3, centre 0.00000 mm apart)
+[  121.3s] ok   stack X -324.2 section 2/3: one valid solid (1)
+[  121.5s] ok   stack X -324.2 section 2/3: the change (+12.46 / -3.41 cm3; X -395.2..-333.2, Y 447.2..457.8) only in the middle band between the tie rods (Y 447.2..457.8), rail edge to post (X -396.2..-333.2)
+[  121.5s] ok   stack X -324.2 section 2/3: the added material clear of the wheels' and legs' space, every height (0.0000 mm3)
+[  122.6s] stack X -324.2 section 2/3: lite-81's section hangs 2 edges in mid air: [(-395.2, 452.5, 219.5, 10.6), (-395.2, 452.5, 311.5, 10.6)]
+[  122.6s] ok   no chevron edge of the stack X -324.2 section 2/3 prints in mid air, held only at its ends (x, y, z, length): []
+[  122.6s] ok   stack X -324.2 section 2/3: no new hanging edge at its foot or cap (0, all lite-81's: True)
+[  122.6s] ok   stack X -324.2 section 2/3: no region starts in mid air as it prints standing: []
+[  122.6s] ok   stack X -324.2 section 2/3: the tie rods clear (0.0000 mm3)
+[  122.6s] ok   stack X -324.2 section 3/3: one object in the model ['Dancer stack X -324.2, section 3/3, with']
+[  122.6s] ok   stack X -324.2 section 3/3: lite-81's code with the old window rebuilds the model's shape (volume 0.00000 mm3, centre 0.00000 mm apart)
+[  122.6s] ok   stack X -324.2 section 3/3: one valid solid (1)
+[  122.8s] ok   stack X -324.2 section 3/3: the change (+2.68 / -1.71 cm3; X -395.2..-333.2, Y 447.2..457.8) only in the middle band between the tie rods (Y 447.2..457.8), rail edge to post (X -396.2..-333.2)
+[  122.8s] ok   stack X -324.2 section 3/3: the added material clear of the wheels' and legs' space, every height (0.0000 mm3)
+[  124.4s] stack X -324.2 section 3/3: lite-81's section hangs 15 edges in mid air: [(-395.2, 452.5, 379.5, 10.6), (-339.2, 483.8, 418.0, 32.4), (-312.2, 466.5, 418.0, 6.0), (-309.2, 483.2, 418.0, 33.5), (-324.2, 500.0, 418.0, 30.0), (-324.2, 492.8, 418.0, 12.0), (-332.9, 490.0, 418.0, 8.6), (-316.3, 491.9, 418.0, 4.3), (-324.2, 487.2, 418.0, 12.0), (-316.3, 488.1, 418.0, 4.3), (-315.2, 446.0, 418.0, 8.8), (-333.2, 446.0, 418.0, 8.8), (-315.2, 459.0, 418.0, 8.8), (-333.2, 459.0, 418.0, 8.8), (-324.2, 429.4, 418.0, 12.0)]
+[  124.4s] ok   no chevron edge of the stack X -324.2 section 3/3 prints in mid air, held only at its ends (x, y, z, length): []
+[  124.4s] ok   stack X -324.2 section 3/3: no new hanging edge at its foot or cap (14, all lite-81's: True)
+[  124.4s] stack X -324.2 section 3/3: KNOWN, lite-81's own, not this pass's: 14 edges hang at the foot/cap face: [(-339.2, 483.8, 418.0, 32.4), (-312.2, 466.5, 418.0, 6.0), (-309.2, 483.2, 418.0, 33.5), (-324.2, 500.0, 418.0, 30.0), (-324.2, 492.8, 418.0, 12.0), (-332.9, 490.0, 418.0, 8.6), (-316.3, 491.9, 418.0, 4.3), (-324.2, 487.2, 418.0, 12.0), (-316.3, 488.1, 418.0, 4.3), (-315.2, 446.0, 418.0, 8.8), (-333.2, 446.0, 418.0, 8.8), (-315.2, 459.0, 418.0, 8.8), (-333.2, 459.0, 418.0, 8.8), (-324.2, 429.4, 418.0, 12.0)]
+[  124.4s] ok   stack X -324.2 section 3/3: no region starts in mid air as it prints standing: []
+[  124.4s] ok   stack X -324.2 section 3/3: the tie rods clear (0.0000 mm3)
+[  173.7s] ok   stack X -324.2 section 3/3: the gantry 2020 over the cap ['2020'] and a T-nut to copy (1)
+[  197.0s] stack X -324.2 section 3/3: under the cap, 4 regions with nothing below (area mm2, [support depth per edge] mm): [(632.8, [4.3, 9.8, 9.8, 4.3, 5.95, 6.05, 10.45, 6.05, 5.95, 6.05, 10.45, 6.05], {'-334.95,494.75': (11.07, (-338.95, 484.75)), '-333.2,475.6': (12.51, (-334.45, 487.75)), '-330.2,475.6': (11.53, (-324.45, 485.25)), '-318.2,475.6': (11.53, (-323.95, 485.25)), '-315.2,475.6': (12.51, (-313.95, 487.75)), '-313.45,494.75': (11.07, (-309.45, 484.75))}), (158.4, [4.55, 4.35], {}), (158.4, [4.55, 4.35], {}), (96.0, [6.05, 6.05, 6.05], {})]
+[  197.1s] ok   stack X -324.2 section 3/3: with the cap supported, one valid solid (1)
+[  199.3s] ok   no edge of the stack X -324.2 section 3/3 prints in mid air with the cap supported (x, y, z, length): []
+[  199.4s] stack X -324.2 section 3/3: flat ceilings above the bed (x0, x1, y0, y1, z, area mm2): []
+[  199.4s] ok   no flat ceiling of the stack X -324.2 section 3/3 over 1 mm2 (Orca bridges it): []
+[  199.4s] ok   stack X -324.2 section 3/3: the cap's support clear of the wheels' travel (tops up to Z 408.2, + 1) (0.0000 mm3)
+[  199.4s] ok   stack X -324.2 section 3/3: the tie rods clear of the cap's support (0.0000 mm3)
+[  199.4s] ok   stack X -324.2 section 3/3: M5x16 SHCS, head on the cone at Z 419.20 (+1.20 into the cap), tip Z 435.20: 3.8 mm in the T-nut (Z 431.4..435.7; >= 3.0), clear of the 2020's slot floor (0.0000 mm3); grip 10.8
+[  199.5s] ok   stack X -324.2 section 3/3: the screw clear of the cap section, head in its pocket, shank in the slot (0.0000 mm3)
+[  199.5s] ok   stack X -324.2 section 3/3: the T-nut in the 2020's slot, clear of the bar (0.0000 mm3)
+[  226.3s] ok   stack X -324.2 section 3/3: a 4 mm hex key reaches the head from below, its long arm out along ['driver from below', '-X', '+X']
+[  226.3s] ok   stack X -167 section 1/3: one object in the model ['Dancer stack X -167, section 1/3, with i']
+[  226.4s] ok   stack X -167 section 1/3: lite-81's code with the old window rebuilds the model's shape (volume 0.00000 mm3, centre 0.00000 mm apart)
+[  226.4s] ok   stack X -167 section 1/3: one valid solid (1)
+[  226.7s] ok   stack X -167 section 1/3: the change (+16.18 / -6.83 cm3; X -158.0..-96.0, Y 447.2..470.8) only in the middle band between the tie rods (Y 447.2..470.8), rail edge to post (X -158.0..-95.0)
+[  226.7s] ok   stack X -167 section 1/3: the added material clear of the wheels' and legs' space, every height (0.0000 mm3)
+[  231.6s] stack X -167 section 1/3: lite-81's section hangs 18 edges in mid air: [(-132.0, 441.6, 8.0, 52.0), (-127.0, 437.4, 8.0, 62.0), (-96.0, 459.0, 8.0, 43.2), (-127.0, 480.6, 8.0, 62.0), (-132.0, 476.4, 8.0, 52.0), (-106.0, 472.0, 8.0, 8.8), (-132.0, 467.6, 8.0, 52.0), (-132.0, 463.4, 8.0, 52.0), (-106.0, 459.0, 8.0, 8.8), (-132.0, 454.6, 8.0, 52.0), (-132.0, 450.4, 8.0, 52.0), (-106.0, 446.0, 8.0, 8.8), (-105.4, 443.4, 8.0, 27.6), (-105.4, 474.6, 8.0, 27.6), (-103.2, 443.4, 12.0, 13.8), (-103.2, 474.6, 12.0, 13.8), (-96.0, 459.0, 49.5, 23.6), (-96.0, 459.0, 116.5, 23.6)]
+[  231.6s] ok   no chevron edge of the stack X -167 section 1/3 prints in mid air, held only at its ends (x, y, z, length): []
+[  231.6s] ok   stack X -167 section 1/3: no new hanging edge at its foot or cap (16, all lite-81's: True)
+[  231.6s] stack X -167 section 1/3: KNOWN, lite-81's own, not this pass's: 16 edges hang at the foot/cap face: [(-132.0, 441.6, 8.0, 52.0), (-127.0, 437.4, 8.0, 62.0), (-96.0, 459.0, 8.0, 43.2), (-127.0, 480.6, 8.0, 62.0), (-132.0, 476.4, 8.0, 52.0), (-106.0, 472.0, 8.0, 8.8), (-132.0, 467.6, 8.0, 52.0), (-132.0, 463.4, 8.0, 52.0), (-106.0, 459.0, 8.0, 8.8), (-132.0, 454.6, 8.0, 52.0), (-132.0, 450.4, 8.0, 52.0), (-106.0, 446.0, 8.0, 8.8), (-105.4, 443.4, 8.0, 27.6), (-105.4, 474.6, 8.0, 27.6), (-103.2, 443.4, 12.0, 13.8), (-103.2, 474.6, 12.0, 13.8)]
+[  231.6s] ok   stack X -167 section 1/3: no region starts in mid air as it prints standing: []
+[  231.6s] ok   stack X -167 section 1/3: the tie rods clear (0.0000 mm3)
+[  232.1s] stack X -167 section 1/3: bores [('upright', 'none', 2.2, [-101.0, 443.4, 83.5]), ('upright', 'none', 2.2, [-101.0, 474.6, 83.5]), ('roof', 'cone', 4.4, [-101.0, 443.4, 5.0]), ('roof', 'cone', 4.4, [-101.0, 474.6, 5.0])]
+[  232.3s] ok   stack X -167 section 1/3: every bore that bridges has its point or cone (teardrop.missing: [])
+[  232.3s] ok   stack X -167 section 1/3: with the full-width foot, one valid solid (1)
+[  232.3s] ok   stack X -167 section 1/3: the foot fill (11.84 cm3, X -158.0..-96.0, Z -2..8) only under Z 8, inside the section's own outline
+[  234.5s] ok   no edge of the stack X -167 section 1/3 prints in mid air with the full-width foot: []
+[  234.5s] ok   stack X -167 section 1/3: the tie rods clear of the full-width foot (0.0000 mm3)
+[  234.5s] ok   stack X -167 section 2/3: one object in the model ['Dancer stack X -167, section 2/3, the mi']
+[  234.5s] ok   stack X -167 section 2/3: lite-81's code with the old window rebuilds the model's shape (volume 0.00000 mm3, centre 0.00000 mm apart)
+[  234.5s] ok   stack X -167 section 2/3: one valid solid (1)
+[  234.8s] ok   stack X -167 section 2/3: the change (+27.51 / -6.83 cm3; X -158.0..-96.0, Y 447.2..470.8) only in the middle band between the tie rods (Y 447.2..470.8), rail edge to post (X -158.0..-95.0)
+[  234.8s] ok   stack X -167 section 2/3: the added material clear of the wheels' and legs' space, every height (0.0000 mm3)
+[  236.4s] stack X -167 section 2/3: lite-81's section hangs 2 edges in mid air: [(-96.0, 459.0, 219.5, 23.6), (-96.0, 459.0, 311.5, 23.6)]
+[  236.4s] ok   no chevron edge of the stack X -167 section 2/3 prints in mid air, held only at its ends (x, y, z, length): []
+[  236.4s] ok   stack X -167 section 2/3: no new hanging edge at its foot or cap (0, all lite-81's: True)
+[  236.4s] ok   stack X -167 section 2/3: no region starts in mid air as it prints standing: []
+[  236.4s] ok   stack X -167 section 2/3: the tie rods clear (0.0000 mm3)
+[  236.4s] ok   stack X -167 section 3/3: one object in the model ['Dancer stack X -167, section 3/3, with i']
+[  236.5s] ok   stack X -167 section 3/3: lite-81's code with the old window rebuilds the model's shape (volume 0.00000 mm3, centre 0.00000 mm apart)
+[  236.5s] ok   stack X -167 section 3/3: one valid solid (1)
+[  236.7s] ok   stack X -167 section 3/3: the change (+5.85 / -3.41 cm3; X -158.0..-96.0, Y 447.2..470.8) only in the middle band between the tie rods (Y 447.2..470.8), rail edge to post (X -158.0..-95.0)
+[  236.7s] ok   stack X -167 section 3/3: the added material clear of the wheels' and legs' space, every height (0.0000 mm3)
+[  239.2s] stack X -167 section 3/3: lite-81's section hangs 16 edges in mid air: [(-96.0, 459.0, 379.5, 23.6), (-179.0, 466.5, 418.0, 6.0), (-152.0, 472.0, 418.0, 8.8), (-152.0, 490.3, 418.0, 19.4), (-158.0, 446.0, 418.0, 8.8), (-176.0, 446.0, 418.0, 8.8), (-158.0, 459.0, 418.0, 8.8), (-176.0, 459.0, 418.0, 8.8), (-175.4, 491.4, 418.0, 5.8), (-167.0, 492.8, 418.0, 12.0), (-159.1, 491.9, 418.0, 4.3), (-158.3, 489.3, 418.0, 1.5), (-167.0, 500.0, 418.0, 30.0), (-182.0, 483.2, 418.0, 33.5), (-167.0, 429.4, 418.0, 12.0), (-167.0, 487.2, 418.0, 12.0)]
+[  239.2s] ok   no chevron edge of the stack X -167 section 3/3 prints in mid air, held only at its ends (x, y, z, length): []
+[  239.2s] ok   stack X -167 section 3/3: no new hanging edge at its foot or cap (15, all lite-81's: True)
+[  239.2s] stack X -167 section 3/3: KNOWN, lite-81's own, not this pass's: 15 edges hang at the foot/cap face: [(-179.0, 466.5, 418.0, 6.0), (-152.0, 472.0, 418.0, 8.8), (-152.0, 490.3, 418.0, 19.4), (-158.0, 446.0, 418.0, 8.8), (-176.0, 446.0, 418.0, 8.8), (-158.0, 459.0, 418.0, 8.8), (-176.0, 459.0, 418.0, 8.8), (-175.4, 491.4, 418.0, 5.8), (-167.0, 492.8, 418.0, 12.0), (-159.1, 491.9, 418.0, 4.3), (-158.3, 489.3, 418.0, 1.5), (-167.0, 500.0, 418.0, 30.0), (-182.0, 483.2, 418.0, 33.5), (-167.0, 429.4, 418.0, 12.0), (-167.0, 487.2, 418.0, 12.0)]
+[  239.2s] ok   stack X -167 section 3/3: no region starts in mid air as it prints standing: []
+[  239.2s] ok   stack X -167 section 3/3: the tie rods clear (0.0000 mm3)
+[  239.3s] ok   stack X -167 section 3/3: the gantry 2020 over the cap ['2020'] and a T-nut to copy (1)
+[  244.5s] stack X -167 section 3/3: under the cap, 6 regions with nothing below (area mm2, [support depth per edge] mm): [(158.4, [4.55, 4.35], {}), (158.4, [4.55, 4.35], {}), (395.1, [6.05, 4.45, 4.45, 6.05, 5.3, 4.3], {'-177.75,494.75': (6.7, (-181.75, 489.75)), '-176,467.6': (7.39, (-181.75, 471.75)), '-176,476.4': (7.39, (-181.75, 472.25)), '-176,486.317': (6.75, (-181.75, 489.25))}), (96.0, [6.05, 6.05, 6.05], {}), (99.3, [5.05, 6.05, 4.3, 5.7], {'-158,486.317': (6.8, (-152.25, 489.35)), '-156.25,494.75': (6.63, (-152.25, 489.85))}), (55.8, [4.55, 4.05, 4.05], {})]
+[  244.5s] ok   stack X -167 section 3/3: with the cap supported, one valid solid (1)
+[  247.6s] ok   no edge of the stack X -167 section 3/3 prints in mid air with the cap supported (x, y, z, length): []
+[  247.6s] stack X -167 section 3/3: flat ceilings above the bed (x0, x1, y0, y1, z, area mm2): [(-168.9, -165.1, 485.1, 485.2, 418.0, 0.4)]
+[  247.6s] ok   no flat ceiling of the stack X -167 section 3/3 over 1 mm2 (Orca bridges it): []
+[  247.6s] ok   stack X -167 section 3/3: the cap's support clear of the wheels' travel (tops up to Z 408.2, + 1) (0.0000 mm3)
+[  247.6s] ok   stack X -167 section 3/3: the tie rods clear of the cap's support (0.0000 mm3)
+[  247.7s] ok   stack X -167 section 3/3: M5x16 SHCS, head on the cone at Z 419.20 (+1.20 into the cap), tip Z 435.20: 3.8 mm in the T-nut (Z 431.4..435.7; >= 3.0), clear of the 2020's slot floor (0.0000 mm3); grip 10.8
+[  247.7s] ok   stack X -167 section 3/3: the screw clear of the cap section, head in its pocket, shank in the slot (0.0000 mm3)
+[  247.7s] ok   stack X -167 section 3/3: the T-nut in the 2020's slot, clear of the bar (0.0000 mm3)
+[  292.6s] ok   stack X -167 section 3/3: a 4 mm hex key reaches the head from below, its long arm out along ['driver from below', '-X', '+X']
+[  337.8s]   boolean failed: added to stack X -167 section 2/3 vs O2S USB cable slot 5 (Ø5.1; modelled lock to Hexa port 1, li: Null shape; 1.85 mm apart (clear)
+[  340.6s]   boolean failed: added to stack X -167 section 2/3 vs Bowden Right: Null shape; 2.34 mm apart (clear)
+[  364.2s]   boolean failed: added to stack X -167 section 3/3 vs O2S USB cable slot 5 (Ø5.1; modelled lock to Hexa port 1, li: Null shape; 1.85 mm apart (clear)
+[  367.0s]   boolean failed: added to stack X -167 section 3/3 vs Bowden Right: Null shape; 2.34 mm apart (clear)
+[  407.1s]   boolean failed: cap support of stack X -167 vs O2S USB cable slot 5 (Ø5.1; modelled lock to Hexa port 1, li: Null shape; 1.85 mm apart (clear)
+[  410.1s]   boolean failed: cap support of stack X -167 vs Bowden Right: Null shape; 2.34 mm apart (clear)
+[  453.8s]   boolean failed: M5x16 SHCS (ISO 4762), dancer stack X -1 vs O2S USB cable slot 5 (Ø5.1; modelled lock to Hexa port 1, li: Null shape; 47.30 mm apart (clear)
+[  469.5s]   boolean failed: M5 drop-in T-nut, dancer stack X -167 ca vs O2S USB cable slot 5 (Ø5.1; modelled lock to Hexa port 1, li: Null shape; 44.13 mm apart (clear)
+[  472.9s] ok   the added material clear of the printer (14 pieces, 126 pairs by box): []
+[  473.0s] wrote /home/dan/Documents/VT350/prints/dancer-stacks-lite89/stackm324.2_s1.stl (139.13 cm3, 80 x 46 x 157)
+[  473.0s] wrote /home/dan/Documents/VT350/prints/dancer-stacks-lite89/stackm324.2_s2.stl (158.82 cm3, 80 x 46 x 195)
+[  473.2s] wrote /home/dan/Documents/VT350/prints/dancer-stacks-lite89/stackm324.2_s3.stl (91.28 cm3, 93 x 76 x 80)
+[  473.3s] wrote /home/dan/Documents/VT350/prints/dancer-stacks-lite89/stackm167_s1.stl (187.03 cm3, 80 x 59 x 157)
+[  473.3s] wrote /home/dan/Documents/VT350/prints/dancer-stacks-lite89/stackm167_s2.stl (212.08 cm3, 80 x 59 x 195)
+[  473.5s] wrote /home/dan/Documents/VT350/prints/dancer-stacks-lite89/stackm167_s3.stl (108.85 cm3, 88 x 72 x 80)
+[  475.2s] render parts: /home/dan/Documents/VT350/prints/dancer-stacks-lite89/render-foot-x324.2 (11 parts)
+[  495.4s] render parts: /home/dan/Documents/VT350/prints/dancer-stacks-lite89/render-cap-x324.2 (40 parts)
+[  495.7s] render parts: /home/dan/Documents/VT350/prints/dancer-stacks-lite89/render-foot-x167 (6 parts)
+[  521.3s] render parts: /home/dan/Documents/VT350/prints/dancer-stacks-lite89/render-cap-x167 (47 parts)
+[  534.3s] ok   stack X -324.2 section 1/3: written in place (0.00000)
+[  534.3s] ok   stack X -324.2 section 2/3: written in place (0.00000)
+[  534.4s] ok   stack X -324.2 section 3/3: written in place (0.00000)
+[  534.5s] ok   stack X -167 section 1/3: written in place (0.00000)
+[  534.5s] ok   stack X -167 section 2/3: written in place (0.00000)
+[  534.6s] ok   stack X -167 section 3/3: written in place (0.00000)
+[  534.6s] ok   solids: 1853 before + 4 cap fixings = 1857 (the sections' shapes replaced)
+[  534.6s] verify: 0 problems
+[  562.2s] SAVED /home/dan/Documents/VT350/vt350-lite-89.FCStd 48513846
+[  562.2s] after-save: started after-save (pid 612584), log /home/dan/Code/vt350-l89/cad/data/logs/lite89_dancer_stacks.after-save.log

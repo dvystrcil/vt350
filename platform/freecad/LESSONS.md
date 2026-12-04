@@ -952,3 +952,35 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   FreeCAD exits a few seconds later, the mount goes, and every `python3` the hook ran died with "Failed to import
   encodings module". All four fc-viewer pushes failed. `aftersave.outside_env()` now drops every entry under
   `$APPDIR` before starting it; anything else a pass starts and leaves running needs the same.
+
+## multiFuse changes its inputs: a valid piece came out of a fuse invalid (2026-12-04, lite-89 cap)
+- The cap supports for `lite89_dancer_stacks.py` are many wedges and cones, each cut to a region, then fused. One
+  region's piece was valid (4,110 mm³) when built; after a `multiFuse` attempt that used it, the same Python object
+  was invalid, and `fix()` cut it to 3,642 mm³. `shape.copy()` before the fuse didn't help when the copy was made once
+  and reused: the next attempt used the damaged copy.
+- So every attempt gets **fresh copies** of the pieces, and the result is checked: `isValid()`, and each piece all inside
+  it (`r.common(piece).Volume` within 0.1 % of the piece's). `safe_fuse()` in the pass tries a plain fuse, then a fuzzy
+  one (1e-3), then one at a time, and raises if every way loses a piece.
+- The same fuses, with every piece's top on the cap's underside (coplanar), dropped whole pieces outright: a 1.4 x 12.5 mm
+  strip of one channel roof went missing and Orca bridged it with 16 mm lines. Fusing the raw wedges first and cutting
+  the result to the region **once** fixed that one.
+
+## BoundBox is loose round a cone (2026-12-04, lite-89 cap)
+- `shape.BoundBox` of a cone cut to a region reported the whole cone's box, 2.5 mm outside the region, though the cut
+  was right (its volume was 300 of the cone's 765 mm³). A check "the support stays inside its region" built on it raised
+  for nothing. Use `shape.optimalBoundingBox(False, False)` when the box has to be tight.
+
+## A flat ceiling between two slopes hangs no edge (2026-12-04, lite-89 cap)
+- `floating.hanging_edges` passed a cap whose support left a flat patch at Z 418 between two 45° faces: every edge of the
+  patch meets a slope, so none hangs. Orca bridged it. The pass now also lists every plane face that looks straight down
+  above the part's lowest point (`flat_ceilings()`) and fails any over 1 mm². Orca lays bridge lines the long way, so a
+  narrow strip fails too: a 1.4 mm-wide one got 16 mm lines.
+- The slice check can't run with `--out` in the session scratchpad: the Orca flatpak can't write there, and every part
+  "fails" in under a second (`slicing failed (253)`). Write under `~/Documents`.
+
+## An App::Link has no ShapeColor, and the dry run can't tell you (2026-12-04, lite-89)
+- lite-89 adds a screw and a T-nut and copies their colour from a T-nut already in the model. That T-nut is an
+  `App::Link` (dupes.py turned the copies into links), and `link.ViewObject.ShapeColor` raises `AttributeError`. The
+  headless dry run passed, because `FreeCAD.GuiUp` is false there and the line never ran; the GUI run failed after
+  10 min of checks (nothing saved). Take colour and material from `obj.getLinkedObject(True)`, and treat every
+  `if FreeCAD.GuiUp:` line as untested until a GUI run has passed it.
