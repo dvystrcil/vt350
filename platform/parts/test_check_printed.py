@@ -172,6 +172,23 @@ class CheckPrinted(unittest.TestCase):
         self.fx.save()
         self.assertEqual(self.fx.errors(), [])
 
+    def test_own_design_cut_from_our_model_needs_no_licence_file(self):
+        # the dancer stacks (vt350#382): designed here, cut from the model into cad/derived/, copied by sync_printed
+        os.remove(os.path.join(self.fx.root, "parts/printed/src/LICENSE"))
+        self.fx.write("cad/derived/widget.stl", self.fx.widget)
+        self.fx.rows[0].update(repo=cp.THIS_REPO, commit="", source=cp.OWN_SOURCE, upstream_path="cad/derived/widget.stl",
+                               license=cp.REPO_LICENSE)
+        self.fx.save()
+        self.assertEqual(self.fx.errors(), [])
+
+    def test_remix_cut_from_our_model_still_needs_its_licence_file(self):
+        # a remix of someone else's part (the MadMax dock plates) copies from cad/derived/ too, under their licence
+        os.remove(os.path.join(self.fx.root, "parts/printed/src/LICENSE"))
+        self.fx.write("cad/derived/widget.stl", self.fx.widget)
+        self.fx.rows[0].update(repo=cp.THIS_REPO, commit="", source="vt350 remix", upstream_path="cad/derived/widget.stl")
+        self.fx.save()
+        self.assertFails("no LICENSE")
+
     def test_third_party_part_under_the_repo_licence_still_needs_its_licence_file(self):
         # the old "MIT needs no LICENSE" rule keyed on the licence string; GPL-3.0 parts from upstream must still ship
         # their own LICENSE even though the repo is GPL now

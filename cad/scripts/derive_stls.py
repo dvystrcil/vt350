@@ -18,6 +18,12 @@ ARMS = f"{REPO}/cad/derived/madmax-andrewmcgr-dock-arm"
 CARRIAGE = f"{REPO}/cad/derived/madmax-andrewmcgr-carriage-beacon"
 KEYPLATES = f"{REPO}/cad/derived/madmax-andrewmcgr-dock-keyslot-pads"
 DOCKCAST = f"{REPO}/cad/derived/vt350-dock-cast"
+STACKS = f"{REPO}/cad/derived/vt350-dancer-stacks"
+_DANCERS = "Bowden arms + dancers (lite-81, #312)"
+_SEC = {1: "with its foot (rests on the backbone) (printed standing, Z -2..155",
+        2: "the middle: the axle grooves (printed standing, Z 155..350",
+        3: "with its cap (M5 + drop-in T-nut in the gantry 2020's bottom slot, +-6 along X) (printed standing, Z 350..430"}
+_POST = {"-324.2": "3 plates tied by a post at X -390.2", "-167": "4 plates tied by a post at X -101"}
 # Parts of our own, with no upstream to register to: each printed on its largest planar face, or, with a 4th field,
 # with that model direction up (the pass settled the part's print orientation). (model, output, label + group[, up].)
 # A separate table, because these have no upstream STL to register to. derive_stls runs them on the batch lane too
@@ -52,6 +58,13 @@ FLAT = [
     # lite-86's end brackets; lite-86's side brackets (slots 1, 2, 5) are gone, into the one pieces.
     (88, f"{DOCKCAST}/Dock bar end bracket (left).stl", ("Dock bar end bracket (left)", "Horizontals"), (1, 0, 0)),
     (88, f"{DOCKCAST}/Dock bar end bracket (right).stl", ("Dock bar end bracket (right)", "Horizontals"), (-1, 0, 0)),
+] + [
+    # lite-89 (vt350#382): the dancer stacks, 2 stacks x 3 sections, printed standing (model +Z up), as the pass checked
+    # them: one chevron line across the post, a full-width foot, the cap supported at 45 deg with its M5 head pocket and
+    # a web behind it down to the bed face. No bridge over 5 mm (slice-check). Their own labels still say lite-81.
+    (89, f"{STACKS}/Dancer stack X {x} section {k} of 3.stl",
+     (f"Dancer stack X {x}, section {k}/3, {_SEC[k]}; {_POST[x]}) [lite-81, #312]", _DANCERS), (0, 0, 1))
+    for x in ("-324.2", "-167") for k in (1, 2, 3)
 ]
 ONLY = os.environ.get("VT350_ONLY")          # write only the jobs whose output name contains this
 # (old model, new model, output, upstream STL, old label + group, new label + group, which solid: "low" = lowest Z)

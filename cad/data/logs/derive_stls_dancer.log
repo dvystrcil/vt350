@@ -1,0 +1,22 @@
+[    3.9s] Dancer stack X -324.2 section 1 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[    3.9s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 1 of 3.stl: 3484 facets, 80.00 x 46.20 x 157.00 mm, volume 139132.8; solid valid True
+[    3.9s]    mesh closed True, manifold True, self-intersecting False (facets 3484, volume 139135.36)
+[    4.0s] Dancer stack X -324.2 section 2 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[    4.0s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 2 of 3.stl: 1340 facets, 80.00 x 46.20 x 195.00 mm, volume 158816.1; solid valid True
+[    4.0s]    mesh closed True, manifold True, self-intersecting False (facets 1340, volume 158818.64)
+[    4.1s] Dancer stack X -324.2 section 3 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[    4.2s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 3 of 3.stl: 8336 facets, 86.00 x 70.60 x 80.00 mm, volume 91283.2; solid valid True
+[    4.2s]    mesh closed True, manifold True, self-intersecting True (facets 8336, volume 91280.48)
+[    4.4s]    MESH NOT CLEAN Dancer stack X -324.2 section 3 of 3.stl: folded faces [(12, 'Cone', 71.726, 37, (80.0, 37.1, 55.5)), (77, 'Cone', 192.004, 76, (56.0, 38.9, 55.5)), (78, 'Cone', 93.41, 79, (56.0, 56.1, 56.9)), (86, 'Cone', 78.039, 66, (64.0, 46.2, 56.5)), (89, 'Cone', 52.053, 35, (65.0, 39.5, 56.5)), (93, 'Cone', 130.092, 61, (71.0, 39.5, 56.5))]
+[    4.5s] Dancer stack X -167 section 1 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[    4.5s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 1 of 3.stl: 3624 facets, 80.00 x 59.20 x 157.00 mm, volume 187032.4; solid valid True
+[    4.5s]    mesh closed True, manifold True, self-intersecting False (facets 3624, volume 187035.25)
+[    4.6s] Dancer stack X -167 section 2 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[    4.6s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 2 of 3.stl: 1444 facets, 80.00 x 59.20 x 195.00 mm, volume 212075.0; solid valid True
+[    4.6s]    mesh closed True, manifold True, self-intersecting False (facets 1444, volume 212077.23)
+[    4.7s] Dancer stack X -167 section 3 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[    4.8s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 3 of 3.stl: 7620 facets, 86.00 x 70.60 x 80.00 mm, volume 108849.3; solid valid True
+[    4.8s]    mesh closed True, manifold True, self-intersecting True (facets 7620, volume 108849.68)
+[    4.9s]    MESH NOT CLEAN Dancer stack X -167 section 3 of 3.stl: folded faces [(7, 'Cone', 58.555, 76, (2.5, 59.8, 61.3)), (61, 'Cone', 75.252, 74, (2.5, 37.1, 60.6)), (67, 'Cone', 91.906, 64, (2.5, 42.6, 60.6)), (89, 'Cone', 17.956, 31, (26.5, 53.9, 61.2)), (93, 'Cone', 42.09, 45, (2.5, 53.9, 61.2)), (95, 'Cone', 24.541, 21, (26.5, 56.9, 61.2))]
+[    5.0s] meshes: 4 of 6 clean (closed, manifold, no self-intersection); not clean: ['cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 3 of 3.stl', 'cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 3 of 3.stl']
+[    5.0s] done: 6 of 6 written
