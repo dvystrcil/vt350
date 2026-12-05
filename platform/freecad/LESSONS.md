@@ -1014,3 +1014,18 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
 - **Headless works:** Sketcher, Spreadsheet expressions (`sketch.setExpression("Constraints[i]", "Params.X")`) and
   PartDesign recompute under `freecadcmd`, and `sketch.FullyConstrained`, `DoF`, `ConflictingConstraints`,
   `RedundantConstraints` read straight off the object. A saved file reopened with a changed cell rebuilds (tested).
+
+## A sketch's frame can follow the sheet too (2026-12-05, picture-frame-stand)
+
+A part whose profile tilts (a frame's backing leaning back, a stand at the angle that lands its foot) needs its sketches'
+*placements* driven by the sheet, not just their dimensions. Measured in FreeCAD 26.3, headless
+(`~/Code/picture-frame-stand/cad/frame_stand_fc.py`, its `history:` checks):
+
+- **Derived cells are plain formulas:** `sheet.set("B20", "=atan2(HINGE_Y - FOOT_TOP; HINGE_X - FOOT_X)")`, then an
+  alias. Inside a cell, other rows are named by alias alone. Trig functions take and give **degrees**; the arguments
+  are separated by `;`.
+- **A Deactivated sketch's placement binds like a constraint:** `sk.setExpression(".Placement.Base.x", "Params.X0")`,
+  `".Placement.Base.y"`, `".Placement.Rotation.Angle"` (degrees). After a cell edit and a recompute the sketch's angle
+  equals the cell to 1e-4 deg, and the body rebuilds (lean 15 -> 20 deg, joint 140 -> 125: one valid solid).
+- Binding `Rotation.Angle` keeps the rotation's axis, so give the sketch a frame turned about +Z only (its normal +Z) and
+  choose its x so the angle stays in 0..180. (Not tested: a negative angle may leave the axis at -Z.)
