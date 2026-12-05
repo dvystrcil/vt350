@@ -20,7 +20,7 @@ jobs:
       # Sickle's static build (GPL-3.0, includes libx264); old-releases/ URLs don't move. Bump URL, sha256 and key together.
       - name: Restore static ffmpeg
         id: ffmpeg-cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/ffmpeg-static
           key: ffmpeg-static-6.0.1-28268bf402f1
