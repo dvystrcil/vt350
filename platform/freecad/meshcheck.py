@@ -18,12 +18,14 @@ def mesh_report(mesh):
     manifold = not mesh.hasNonManifolds()
     selfint = bool(mesh.hasSelfIntersections())
     return dict(closed=closed, manifold=manifold, selfint=selfint, ok=closed and manifold and not selfint,
+                crossings=len(mesh.getSelfIntersections()) if selfint else 0,
                 facets=mesh.CountFacets, volume=round(mesh.Volume, 2))
 
 
 def report_text(r):
     """one log line: 'mesh closed True, manifold True, self-intersecting False (facets N, volume V)'"""
-    return (f"mesh closed {r['closed']}, manifold {r['manifold']}, self-intersecting {r['selfint']} "
+    return (f"mesh closed {r['closed']}, manifold {r['manifold']}, self-intersecting {r['selfint']}"
+            + (f" ({r['crossings']} crossings)" if r.get("crossings") else "") + " "
             f"(facets {r['facets']}, volume {r['volume']})")
 
 
@@ -56,21 +58,58 @@ def shape_mesh(shape, linear=0.01, angular=0.1):
 LADDER = [(0.01, 0.1), (0.02, 0.1), (0.05, 0.2), (0.1, 0.3)]
 
 
-def clean_mesh(shape, path, ladder=LADDER, max_dv=0.005):
+SLIVER_MM2 = 0.002      # a face smaller than this is a boolean's leftover, not a feature (0.045 x 0.045 mm)
+SLIVER_DV = 0.01        # mm3: removing the slivers may change the solid by at most this
+
+
+def without_slivers(shape, area=SLIVER_MM2, max_dv=SLIVER_DV):
+    """shape with its sliver faces (under `area` mm2) removed by Shape.defeaturing: all of them, else the smallest k
+    (halving) that leave one valid solid within max_dv of the shape's volume; None when none do. An open seam beside a 0.0006 mm2 plane (the
+    right A4Tv2 duct, vt350#357) meshes closed once the plane is gone."""
+    tiny = sorted((f for f in shape.Faces if f.Area < area), key=lambda f: f.Area)
+    ks, k = [], len(tiny)                      # all of them, else fewer, halving: the smallest k (one may fill a real
+    while k:                                   # recess). Halving keeps a part with 100+ slivers to ~8 defeaturings
+        ks.append(k); k //= 2
+    for k in ks:
+        try: r = shape.defeaturing(tiny[:k])
+        except Exception: continue
+        if len(r.Solids) == 1 and r.isValid() and abs(r.Volume - shape.Volume) <= max_dv:
+            return r.Solids[0]
+    return None
+
+
+def _rank(r):
+    """a broken mesh's badness: open first, then non-manifold, then crossings (lower is better)"""
+    return (not r["closed"], not r["manifold"], r.get("crossings", 0))
+
+
+def clean_mesh(shape, path, ladder=LADDER, max_dv=0.005, slivers=True):
     """write shape's mesh to path at the first (linear, angular) of ladder whose written STL is clean (mesh_report ok)
-    and holds the shape's volume to max_dv (a fraction). None clean: the first setting's mesh is written (the caller
-    reports it). A B-rep defect (an open seam, overlapping faces) stays broken at every setting: fix the part.
-    -> (mesh as read back, (linear, angular), report, [(linear, angular, report) tried])"""
+    and holds the shape's volume to max_dv (a fraction). None clean: the shape's sliver faces are removed
+    (without_slivers) and the ladder walked again. Still none: the best mesh tried is written (closed, then manifold,
+    then fewest crossings; within max_dv), and the caller reports it. A larger B-rep defect (faceted faces fused to true
+    ones) stays broken: fix the part.
+    -> (mesh as read back, (linear, angular), report, [(linear, angular, report) tried]); the report carries
+    "slivers_removed" (a face count) when the mesh written is of the shape without its slivers"""
     import Mesh
-    tried, first = [], None
-    for ld, ad in ladder:
-        shape_mesh(shape, ld, ad).write(path)
-        m = Mesh.Mesh(path); r = mesh_report(m)
-        r["dv"] = (m.Volume - shape.Volume) / shape.Volume if shape.Volume else 0.0
-        tried.append((ld, ad, r))
-        if first is None: first = (m, (ld, ad), r)
-        if r["ok"] and abs(r["dv"]) <= max_dv:
-            return m, (ld, ad), r, tried
-    m, s, r = first
-    shape_mesh(shape, *s).write(path)
+    tried, cands = [], []
+    def walk(sh, tag):
+        for ld, ad in ladder:
+            shape_mesh(sh, ld, ad).write(path)
+            m = Mesh.Mesh(path); r = mesh_report(m)
+            r["dv"] = (m.Volume - shape.Volume) / shape.Volume if shape.Volume else 0.0
+            if tag: r["slivers_removed"] = tag
+            tried.append((ld, ad, r))
+            if abs(r["dv"]) <= max_dv: cands.append((sh, (ld, ad), r))
+            if r["ok"] and abs(r["dv"]) <= max_dv:
+                return m, (ld, ad), r
+        return None
+    got = walk(shape, 0)
+    if got is None and slivers:
+        fixed = without_slivers(shape)
+        if fixed is not None: got = walk(fixed, len(shape.Faces) - len(fixed.Faces) or 1)
+    if got is not None: return got[0], got[1], got[2], tried
+    if not cands: cands = [(shape, ladder[0], tried[0][2])]
+    sh, s, r = min(cands, key=lambda c: _rank(c[2]))
+    shape_mesh(sh, *s).write(path)
     return Mesh.Mesh(path), s, r, tried
