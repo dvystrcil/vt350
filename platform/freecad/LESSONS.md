@@ -1069,3 +1069,13 @@ A part whose profile tilts (a frame's backing leaning back, a stand at the angle
   takes faces, wires and edges, not solids. Step it instead: `plate.common(nut.translated(v * t)).Volume` for t in
   0.25 mm steps. It found that the CYD mount's lower nuts leave their pockets cleanly and clip the flange only from
   11.5 mm out, so the build guide's explode moves them 9.
+
+## slice() along X through the carried head kills FreeCAD (rc 139); run one plane per process (2026-12-05, #54)
+- `so.slice(V(1, 0, 0), x)` over the slot-3 head's solids (O2S, Hexa, plate; moved onto the carriage) ended
+  `freecadcmd` with a segfault, rc 139, at X −264 and X −245. No Python exception, so `try/except` round each slice
+  is no help. Z and Y planes through the same solids sliced fine, and so did X planes through the carriage alone.
+- A run that slices several planes loses all of them to one bad plane. Run each plane in its own process, with the
+  plane named in an env var, and merge the JSONs afterwards (`cad/studies/beacon_cord/channel_sections_fc.py`).
+  Which solid crashes it was not traced.
+- Also: heavy-run printed `rc=0` for a script that died with an `Exception while processing file`. FreeCAD reports
+  that and exits 0, so grep the run's output for `Exception`, not only the rc.

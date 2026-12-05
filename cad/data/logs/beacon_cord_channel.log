@@ -1,0 +1,51 @@
+XPROF parts ['VC9-JLB', 'VC9-JLA', 'O2S USB cable slot 1 (Ø5.1; modelled lock to Hexa port 5, lite-82)', 'M3x8 FHCS018', 'M3x8 FHCS019', 'M3x8 FHCS021', 'M3x8 FHCS022', '_MGN9H001', 'F695 flanged bearing022', 'F695 flanged bearing023', 'F695 flanged bearing024', 'F695 flanged bearing025', '_GT2 20T toothed core007', 'M3x6 FHCS006', 'M3x6 FHCS007', 'VC9-JSC001', '695 W5 bearing005', 'M5 disc spring012', 'M5 disc spring013', '_Pulley flange 15x10x1.5mm010', '_Pulley flange 15x10x1.5mm011', 'Custom M3x30 standoff (5mm OD, F-F threads)003', 'M5x0.5mm shim007', 'M5x13 spacer (8mm OD, no threads)003', '_LDO 5 mm shaft003', '2040 (3)001', 'MGN9 Y rail (L) - Hiwin MGNR9 490 mm, one piece (Motion Constrained; vt350#291)']
+XPROF 400 405 (-999, '')
+XPROF 405 410 (-999, '')
+XPROF 410 415 (-999, '')
+XPROF 415 420 (-999, '')
+XPROF 420 425 (-444.71, 'VC9-JLB')
+XPROF 425 430 (-445.75, 'VC9-JLB')
+XPROF 430 435 (-450.75, 'Custom M3x30 standoff (5mm OD, F-F threa')
+XPROF 435 440 (-449.25, 'Custom M3x30 standoff (5mm OD, F-F threa')
+XPROF 440 445 (-445.75, 'F695 flanged bearing025')
+XPROF 445 450 (-446.75, 'F695 flanged bearing022')
+XPROF 450 455 (-445.35, 'VC9-JLA')
+XPROF 455 460 (-444.71, 'VC9-JLA')
+XPROF 460 465 (-999, '')
+XPROF 465 470 (-999, '')
+XPROF 470 475 (-999, '')
+XPROF 475 480 (-999, '')
+XPROF 480 485 (-999, '')
+XPROF 485 490 (-999, '')
+XPROF 490 495 (-999, '')
+XPROF 495 500 (-999, '')
+XPROF 500 505 (-999, '')
+XPROF 505 510 (-999, '')
+XPROF 510 515 (-999, '')
+XPROF 515 520 (-999, '')
+XPROF 520 525 (-999, '')
+XPROF 525 530 (-999, '')
+XPROF 530 535 (-999, '')
+XPROF 535 540 (-999, '')
+XPROF 540 545 (-999, '')
+XPROF 545 550 (-999, '')
+XPROF 550 555 (-999, '')
+XPROF 555 560 (-999, '')
+XPROF 560 565 (-999, '')
+XPROF 565 570 (-999, '')
+XPROF 570 575 (-999, '')
+XPROF 575 580 (-999, '')
+XPROF 580 585 (-999, '')
+XPROF 585 590 (-999, '')
+XPROF 590 595 (-999, '')
+XPROF 595 600 (-999, '')
+j start ok True 8.46 goal ok True 12.0
+j length 82.3 mm, min clearance (centre to obstacle) 2.93 (cord r 2.55, so gap 0.38), min bend R 4.5 mm at Z 452.7; inside carriage material: 30.2 mm
+b start ok True 8.46 goal ok True 12.0
+b length 79.3 mm, min clearance (centre to obstacle) 1.87 (cord r 1.5, so gap 0.37), min bend R 4.7 mm at Z 454.7; inside carriage material: 32.1 mm
+jacket length 80.0, centre clearance min 3.16 -> gap 0.61 mm at [-251.1  257.8  452.3]; tightest bend R 3.0 at [-251.1  257.8  452.3]; in the carriage 30.5 mm
+bare length 75.2, centre clearance min 2.00 -> gap 0.50 mm at [-259.   257.8  449.5]; tightest bend R 2.9 at [-261.4  257.1  457.5]; in the carriage 32.0 mm
+band_jacket.json | over 2mm: R 3.0 at Z 414.1 X -245.0 ; over 4mm: R 3.9 at Z 452.4 X -251.2 ; over 6mm: R 4.6 at Z 452.4 X -251.2
+band_bare.json | over 2mm: R 3.1 at Z 457.7 X -261.6 ; over 4mm: R 4.4 at Z 457.7 X -261.6 ; over 6mm: R 6.1 at Z 457.7 X -261.6
+EXPORT channel cut from carriage: 326.9 mm3
+EXPORT done
