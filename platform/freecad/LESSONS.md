@@ -1045,4 +1045,27 @@ A part whose profile tilts (a frame's backing leaning back, a stand at the angle
 - Rounding a C-clip profile (extruded 50 mm) corner group by corner group with `makeFillet` (0.8-3 mm, convex and
   concave) failed with `StdFail_NotDone` on a profile that had worked as a 6 mm gauge slice. Building the outline with
   each corner's arc already in it (`Part.Arc` through the tangent points + `LineSegment`s, one `Part.Wire`, then
-  `Part.Face(...).extrude`) gives the same shape with no 3D fillet to fail (`rounded_face()` in `kbmount_fc.py`).
+  `Part.Face(...).extrude`) gives the same shape with no 3D fillet to fail. The leg is now a sketch with the rounds in
+  it (`paramdoc.outline()`, corners given a radius), which is the same idea with a history.
+
+## Fasteners-workbench parts from a script: their frames, their labels (2026-12-05, cyd-media-remote kbmount)
+- `FastenersCmd.FSScrewObject(o, "ISO7380-1", None)` on a `Part::FeaturePython`, then `Diameter`, `Length` (a table
+  value, else `"Custom"` + `LengthCustom`) and `Thread = False` (as `cad/passes/rebuild_fasteners.py`). Headless needs
+  `~/.local/share/FreeCAD/v26-3/Mod/fasteners` on `sys.path`.
+- **Frames:** a screw's origin is the underside of its head, its shank down **-Z**; a nut sits on z = 0 and goes **+Z**.
+  So a screw seated at P pointing along d is `Placement(P, Rotation(Z, -d))`. A hex nut's corners are at some angle
+  about Z: read it off the shape (the vertex farthest from the axis) and turn the nut to its pocket's corners, or it
+  clashes with a pocket that fits it.
+- **Fasteners rewrites `Label` on every recompute** ("M3x12-Screw", then "M3x12-Screw007" for FreeCAD's uniqueness), so a
+  label you set is gone after the next recompute or reopen. Put your own name in `Label2` or a custom property
+  (`Role`), and make the tree say what each one is by grouping (a `DocumentObjectGroup` "Board fastening 1" holding a
+  screw and its nut).
+- A check that a fastener is "clear of the printed parts" passes for a fastener floating in the wrong place. Also check
+  it is where it belongs: reopen the file and measure each nut's centre against its screw's axis (0.000 off, 10.2 mm
+  along a 12 mm shank here).
+
+## `Shape.extrude()` of a solid raises "Solids are not Processed" (2026-12-05)
+- To ask whether a nut can travel out of its pocket along its axis, sweeping the nut (`nut.extrude(v)`) fails: extrude
+  takes faces, wires and edges, not solids. Step it instead: `plate.common(nut.translated(v * t)).Volume` for t in
+  0.25 mm steps. It found that the CYD mount's lower nuts leave their pockets cleanly and clip the flange only from
+  11.5 mm out, so the build guide's explode moves them 9.
