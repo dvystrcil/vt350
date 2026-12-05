@@ -1001,3 +1001,16 @@ the AppImage, `gmsh` needs OCC's libraries, so extracting it like ccx isn't wort
   headless dry run passed, because `FreeCAD.GuiUp` is false there and the line never ran; the GUI run failed after
   10 min of checks (nothing saved). Take colour and material from `obj.getLinkedObject(True)`, and treat every
   `if FreeCAD.GuiUp:` line as untested until a GUI run has passed it.
+
+## A part as a history: what the Sketcher and Spreadsheet refuse from a script (2026-12-04, paramdoc.py)
+- **A spreadsheet alias can't be a unit symbol or look like a cell.** `setAlias` refuses `W`, `T`, `H`, `L`, `A`
+  (watt, tesla, henry, litre, ampere: "name conflicts with a reserved unit token") and `R1` (a cell address: "Invalid
+  alias"). Use longer names (`LEG_W`, `RAD_A`); `paramdoc.params()` says which name and why.
+- **An edge its two rounds take whole is a redundant constraint set.** A 3 mm end with two R1.5 rounds: the edge's
+  length and both radii must agree exactly, so the solver reports DoF 1 *and* a redundant constraint, and one of the
+  three dimensions can't drive the sketch. `paramdoc.outline()` refuses it; leave a straight (the CYD mount's foot went
+  1.5 -> 1.45).
+- **`Pocket.Midplane` is deprecated in 26.3** ("replaced by the 'SideType' property"): `SideType = "Symmetric"`.
+- **Headless works:** Sketcher, Spreadsheet expressions (`sketch.setExpression("Constraints[i]", "Params.X")`) and
+  PartDesign recompute under `freecadcmd`, and `sketch.FullyConstrained`, `DoF`, `ConflictingConstraints`,
+  `RedundantConstraints` read straight off the object. A saved file reopened with a changed cell rebuilds (tested).
