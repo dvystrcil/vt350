@@ -1,0 +1,89 @@
+ROOM backbone-350 v2                                                                   42608 X -482.0..-390.0 Y 420.0..480.0 Z -10.0..-2.0
+ROOM 4040(Mirror) upright Z -10..650 (lite-46)                                         36677 X -482.0..-480.0 Y 480.0..520.0 Z -10.0..650.0
+ROOM Dancer stack X -324.2, section 1/3, with its foot (rests on the backbone) (pri    21273 X -395.2..-389.8 Y 437.4..467.6 Z -2.0..155.0
+ROOM Dancer stack X -324.2 tie rod 1, M4 threaded rod x 408 (2 nuts in pockets) [li     2889 X -392.2..-390.0 Y 441.4..445.4 Z 9.0..417.0
+ROOM Dancer stack X -324.2 tie rod 2, M4 threaded rod x 408 (2 nuts in pockets) [li     2889 X -392.2..-390.0 Y 459.6..463.6 Z 9.0..417.0
+ROOM Back felt (pad 2)                                                                177999 X -480.0..-390.0 Y 515.6..519.5 Z 142.0..650.0
+ROOM Back felt liner, inner                                                            22860 X -480.0..-390.0 Y 515.1..515.6 Z 142.0..650.0
+ROOM Back felt liner, outer                                                            22860 X -480.0..-390.0 Y 519.5..520.0 Z 142.0..650.0
+ROOM Dancer stack X -324.2, section 2/3, the middle: the axle grooves (printed stan    27315 X -395.2..-390.0 Y 437.4..467.6 Z 155.0..350.0
+ROOM Dancer stack X -324.2, section 3/3, with its cap (M5 + drop-in T-nut in the ga     9336 X -395.2..-390.0 Y 437.4..467.6 Z 350.0..418.0
+ROOM _Stepper_shaft_S45R001                                                             1756 X -460.0..-455.0 Y 476.5..481.5 Z 413.5..503.0
+ROOM M3x4 special BHCS002                                                                 74 X -461.2..-453.8 Y 484.9..492.3 Z 420.0..425.5
+ROOM M3x4 special BHCS003                                                                 74 X -461.2..-453.8 Y 465.7..473.1 Z 420.0..425.5
+ROOM F695 flanged bearing014                                                             450 X -465.0..-450.0 Y 471.5..486.5 Z 421.4..425.4
+ROOM VT9-RLB                                                                           26307 X -482.1..-389.9 Y 441.0..501.0 Z 421.5..431.5
+ROOM M5x10 LP SHCS016                                                                    368 X -413.0..-404.5 Y 485.8..494.3 Z 421.5..435.0
+ROOM M5x10 LP SHCS017                                                                    355 X -397.5..-389.6 Y 485.8..494.3 Z 421.5..435.0
+ROOM VT_NP_spacer002                                                                      56 X -482.0..-480.2 Y 476.0..479.9 Z 421.5..430.0
+ROOM M5x10 ULP SHCS001                                                                   303 X -413.8..-403.8 Y 468.1..478.1 Z 421.5..433.2
+ROOM M3x40 FHCS003                                                                       296 X -476.0..-470.0 Y 460.5..466.5 Z 421.7..461.7
+ROOM M3x40 FHCS004                                                                       296 X -445.0..-439.0 Y 491.5..497.5 Z 421.7..461.7
+ROOM M3x40 FHCS005                                                                       296 X -476.0..-470.0 Y 491.5..497.5 Z 421.7..461.7
+ROOM F695 flanged bearing013                                                             450 X -465.0..-450.0 Y 450.8..465.8 Z 422.0..426.0
+ROOM _LDO 5 mm shaft001                                                                  706 X -460.0..-455.0 Y 455.8..460.8 Z 422.0..458.0
+ROOM M5 disc spring007                                                                    14 X -413.8..-403.8 Y 468.1..478.1 Z 422.9..423.5
+ROOM M5 disc spring008                                                                    14 X -462.5..-452.5 Y 453.3..463.3 Z 425.9..426.5
+ROOM VC9-RTB001                                                                         2937 X -416.2..-401.4 Y 465.7..480.5 Z 426.0..458.5
+ROOM _GT2 20T toothed core004                                                           1087 X -463.6..-451.4 Y 452.1..464.4 Z 426.5..440.5
+ROOM _Pulley flange 15x10x1.5mm005                                                       145 X -465.0..-450.0 Y 450.8..465.8 Z 426.5..428.0
+ROOM M3x25mm spacer (6mm OD, no threads)003                                              516 X -445.0..-439.0 Y 491.5..497.5 Z 427.5..452.5
+ROOM M3x25mm spacer (6mm OD, no threads)004                                              516 X -476.0..-470.0 Y 460.5..466.5 Z 427.5..452.5
+ROOM M3x25mm spacer (6mm OD, no threads)005                                              516 X -476.0..-470.0 Y 491.5..497.5 Z 427.5..452.5
+ROOM VC9-RTA001                                                                        10553 X -448.5..-390.0 Y 466.4..479.8 Z 428.5..456.3
+ROOM GT2 9mm belt, lower (Monolith 2WD)                                                 1446 X -465.0..-390.0 Y 420.0..465.7 Z 428.8..437.8
+ROOM M3x8 FHCS010                                                                         70 X -446.5..-440.5 Y 468.5..474.5 Z 428.9..436.9
+ROOM 2020                                                                               4409 X -415.0..-390.0 Y 480.0..500.0 Z 430.0..450.0
+ROOM 2040 (3)001                                                                        1654 X -482.0..-480.0 Y 420.0..480.0 Z 430.0..450.0
+ROOM Custom M3x24mm standoff (5mm OD, F-F threads)001                                    343 X -446.0..-441.0 Y 469.0..474.0 Z 430.8..454.8
+ROOM M5 2020 drop-in T-nut016                                                            130 X -397.4..-390.0 Y 486.2..493.9 Z 431.4..435.7
+ROOM M5 2020 drop-in T-nut019                                                            273 X -412.9..-399.9 Y 486.2..493.9 Z 431.4..435.7
+ROOM _GT2 20T toothed core005                                                           1396 X -463.6..-451.4 Y 472.9..485.1 Z 433.5..453.5
+ROOM _Pulley removable hub 15x10x7.5mm003                                                688 X -465.0..-450.0 Y 471.5..486.5 Z 433.5..441.0
+ROOM _M4x4 set screw006                                                                   40 X -464.0..-460.0 Y 477.0..480.9 Z 435.3..439.2
+ROOM _M4x4 set screw007                                                                   40 X -459.4..-455.5 Y 472.5..476.5 Z 435.3..439.2
+ROOM MGN9 Y rail (L) - Hiwin MGNR9 490 mm, one piece (Motion Constrained; vt350#291      994 X -480.0..-473.5 Y 420.0..438.0 Z 435.5..444.5
+ROOM _Pulley flange 15x10x1.5mm006                                                       145 X -465.0..-450.0 Y 450.8..465.8 Z 439.0..440.5
+ROOM M5x0.5mm shim004                                                                     15 X -447.5..-439.5 Y 467.5..475.5 Z 439.5..440.0
+ROOM F695 flanged bearing015                                                             450 X -451.0..-436.0 Y 464.0..479.0 Z 440.0..444.0
+ROOM M5 disc spring009                                                                    14 X -462.5..-452.5 Y 453.3..463.3 Z 440.5..441.0
+ROOM M5x13 spacer (8mm OD, no threads)001                                                386 X -461.5..-453.5 Y 454.3..462.3 Z 441.0..454.0
+ROOM GT2 9mm belt, upper (Monolith 2WD)                                                 1896 X -465.0..-390.0 Y 420.0..486.5 Z 442.2..451.2
+ROOM 695 W5 bearing003                                                                   519 X -450.0..-437.0 Y 465.0..478.0 Z 444.0..449.0
+ROOM M5x40 LP SHCS001                                                                    704 X -426.0..-390.0 Y 470.6..475.6 Z 444.0..449.0
+ROOM M5 2020 drop-in T-nut017                                                            130 X -397.4..-390.0 Y 486.2..493.9 Z 444.3..448.6
+ROOM M5 2020 drop-in T-nut018                                                            273 X -412.9..-399.9 Y 486.2..493.9 Z 444.3..448.6
+ROOM M5x10 LP SHCS018                                                                    355 X -397.5..-389.6 Y 485.8..494.3 Z 445.0..458.5
+ROOM M5x10 LP SHCS019                                                                    368 X -413.0..-404.5 Y 485.8..494.3 Z 445.0..458.5
+ROOM M3x8 FHCS011                                                                         70 X -446.5..-440.5 Y 468.5..474.5 Z 447.9..455.9
+ROOM VT9-RLA                                                                           21032 X -482.1..-389.9 Y 441.0..501.0 Z 448.5..458.5
+ROOM F695 flanged bearing017                                                             450 X -451.0..-436.0 Y 464.0..479.0 Z 449.0..453.0
+ROOM VT_NP_spacer003                                                                      56 X -482.0..-480.2 Y 476.0..479.9 Z 450.0..458.5
+ROOM _Pulley flange 15x10x1.5mm007                                                       145 X -465.0..-450.0 Y 471.5..486.5 Z 452.0..453.5
+ROOM M5x0.5mm shim005                                                                     15 X -447.5..-439.5 Y 467.5..475.5 Z 453.0..453.5
+ROOM F695 flanged bearing016                                                             450 X -465.0..-450.0 Y 450.8..465.8 Z 454.0..458.0
+ROOM M3x5 LP SHCS001                                                                      76 X -444.7..-439.2 Y 460.8..466.3 Z 454.5..461.5
+ROOM _Stepper_stator001 front cap                                                      13610 X -478.5..-436.5 Y 458.0..500.0 Z 456.5..466.3
+ROOM _Stepper_stator001                                                                51235 X -478.8..-436.2 Y 457.7..500.3 Z 466.3..496.7
+ROOM _Stepper_stator001 rear cap                                                       14855 X -478.5..-436.5 Y 458.0..500.0 Z 496.7..505.5
+ROOM O2S USB cable slot 1 (Ø5.1; modelled lock to Hexa port 5, lite-82)                 2190 X -422.9..-390.7 Y 422.0..473.7 Z 572.1..703.7
+ROOM Bowden arm hinge bracket left (printed; under the rear top 4040) [lite-81, #31     2134 X -432.0..-424.0 Y 482.0..498.0 Z 632.0..650.0
+ROOM Bowden arm T0 (printed, raised; loop at the tip) [lite-81, #312]                   7709 X -420.2..-399.2 Y 420.0..497.0 Z 633.0..651.5
+ROOM Bowden arm hinge shaft, 5 mm (steel) [lite-81, #312]                                825 X -432.0..-390.0 Y 487.5..492.5 Z 637.5..642.5
+ROOM LED channel left (24 V COB, warm white)                                            6400 X -480.0..-464.0 Y 420.0..470.0 Z 642.0..650.0
+ROOM 4040 (1)004 one piece X -520..140 (lite-53)                                       44391 X -482.0..-390.0 Y 480.0..520.0 Z 650.0..690.0
+ROOM 4040 (1)002                                                                        3334 X -482.0..-480.0 Y 420.0..480.0 Z 650.0..690.0
+ROOM Back panel M5 T-nut 8 (drop-in, slot 6)                                             161 X -480.0..-470.0 Y 515.0..518.0 Z 656.3..663.7
+ROOM Back panel M5 T-nut 9 (drop-in, slot 6)                                             161 X -423.3..-413.3 Y 515.0..518.0 Z 656.3..663.7
+ROOM Back panel M5x10 FHCS 8 (ISO 10642)                                                  98 X -477.5..-472.5 Y 515.0..520.0 Z 657.5..662.5
+ROOM Back panel M5x10 FHCS 9 (ISO 10642)                                                  98 X -420.8..-415.8 Y 515.0..520.0 Z 657.5..662.5
+ROOM Roof felt liner, inner                                                              810 X -480.0..-390.0 Y 420.0..438.0 Z 679.0..679.5
+ROOM Roof felt strip liner, inner                                                       1176 X -480.0..-390.0 Y 438.0..480.0 Z 679.0..679.5
+ROOM Roof felt (pad 1)                                                                 16200 X -480.0..-390.0 Y 420.0..438.0 Z 679.5..689.5
+ROOM Roof felt strip (pad 3)                                                           23525 X -480.0..-390.0 Y 438.0..480.0 Z 679.5..689.5
+ROOM Roof panel (3 mm)                                                                 25298 X -482.0..-390.0 Y 420.0..520.0 Z 687.4..695.6
+ROOM Roof panel (3 mm) paint, outside                                                   1815 X -482.0..-390.0 Y 420.0..520.0 Z 687.4..698.2
+ROOM Roof exit clamp base slot 1 (vt350, GPL-3.0-or-later)                              7666 X -430.8..-394.8 Y 444.0..498.0 Z 688.0..703.0
+ROOM Roof felt strip liner, outer                                                       1176 X -480.0..-390.0 Y 438.0..480.0 Z 689.5..690.0
+ROOM Roof felt liner, outer                                                              810 X -480.0..-390.0 Y 420.0..438.0 Z 689.5..690.0
+ROOM Roof exit clamp cap slot 1 (vt350, GPL-3.0-or-later)                                558 X -425.8..-399.8 Y 458.3..469.8 Z 695.8..701.7

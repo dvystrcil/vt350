@@ -1,0 +1,65 @@
+[    0.0s] beacon cord route (vt350#54): 54 arm designs clear the moving parts; gaps on the shaft [(-397.3, -337.0), (-312.1, -260.9), (-236.0, -168.9), (-144.0, -92.7)]
+[    0.0s] cord: OD 5.1, rated R 28.0, w 0.00035 N/mm, take-up 0.2 N, EI [300.0, 1000.0]; clip at [-282.0, 252.0] (from the carried lock [-37.28, -16.64]); bundles EI 2000.0; step 48.0
+[   12.5s] bowden slot 1: 84/84 solved, parked ok
+[   12.5s] bowden slot 2: 85/85 solved, parked ok
+[   12.5s] bowden slot 3: 87/87 solved, parked ok
+[   12.5s] bowden slot 4: 85/85 solved, parked ok
+[   12.5s] bowden slot 5: 84/84 solved, parked ok
+[  533.9s] PASS loop X -450.0 left, Z 590, arm 150, clip Z 470 R body  105.0 clip   23.6  gap active   27.8 parked   61.1  L    120..   521  
+[  534.8s] PASS loop X -450.0 left, Z 590, arm 240, clip Z 470 R body  103.5 clip   23.9  gap active   29.1 parked   55.3  L    120..   457  
+[  535.7s] PASS loop X -450.0 left, Z 590, arm 330, clip Z 470 R body  103.0 clip   24.1  gap active   29.2 parked   46.2  L    121..   434  
+[  536.6s] PASS loop X -450.0 left, Z 610, arm 150, clip Z 470 R body  107.0 clip   24.3  gap active   28.8 parked   59.5  L    140..   522  
+[  537.5s] PASS loop X -450.0 left, Z 610, arm 240, clip Z 470 R body  109.5 clip   24.7  gap active   30.4 parked   52.9  L    140..   461  
+[  538.4s] PASS loop X -450.0 left, Z 610, arm 330, clip Z 470 R body  106.6 clip   24.9  gap active   29.0 parked   40.8  L    140..   441  
+[  539.3s] PASS loop X -450.0 left, Z 630, arm 150, clip Z 470 R body  112.2 clip   25.0  gap active   29.0 parked   57.9  L    160..   525  
+[  540.2s] PASS loop X -450.0 left, Z 630, arm 240, clip Z 470 R body  111.6 clip   25.5  gap active   20.6 parked   38.3  L    160..   466  
+[  541.1s] PASS loop X -450.0 left, Z 630, arm 330, clip Z 470 R body  111.7 clip   25.7  gap active   29.0 parked   24.0  L    160..   449  
+[  542.0s] PASS loop X -450.0 left, Z 590, arm 150, clip Z 520 R body   92.4 clip   21.9  gap active   27.8 parked   19.6  L     70..   512  
+[  542.8s] PASS loop X -450.0 left, Z 590, arm 240, clip Z 520 R body   92.4 clip   21.9  gap active   29.1 parked   13.9  L     70..   447  
+[  543.7s] PASS loop X -450.0 left, Z 590, arm 330, clip Z 520 R body   92.4 clip   21.9  gap active   29.4 parked    8.2  L     71..   424  
+[  544.6s] PASS loop X -450.0 left, Z 610, arm 150, clip Z 520 R body   97.9 clip   22.4  gap active   28.9 parked   18.4  L     90..   511  
+[  545.5s] PASS loop X -450.0 left, Z 610, arm 240, clip Z 520 R body   98.4 clip   22.6  gap active   29.1 parked   12.5  L     90..   449  
+[  546.4s] PASS loop X -450.0 left, Z 610, arm 330, clip Z 520 R body   98.5 clip   22.6  gap active   29.0 parked    6.5  L     90..   429  
+[  547.3s] PASS loop X -450.0 left, Z 630, arm 150, clip Z 520 R body  102.9 clip   23.1  gap active   29.2 parked   17.4  L    110..   513  
+[  548.2s] PASS loop X -450.0 left, Z 630, arm 240, clip Z 520 R body  104.0 clip   23.3  gap active   16.0 parked   11.3  L    110..   452  
+[  549.0s] fail loop X -450.0 left, Z 630, arm 330, clip Z 520 R body  102.5 clip   23.4  gap active   29.1 parked    5.0  L    110..   434  
+[  549.9s] PASS loop X -450.0 left, Z 590, arm 150, clip Z 560 R body   75.5 clip   17.9  gap active   25.5 parked    5.8  L     30..   509  
+[  550.8s] fail loop X -450.0 left, Z 590, arm 240, clip Z 560 R body   75.2 clip   17.9  gap active   25.9 parked   -0.9  L     31..   443  
+[  551.7s] fail loop X -450.0 left, Z 590, arm 330, clip Z 560 R body   74.4 clip   17.9  gap active   26.6 parked   -4.6  L     32..   420  
+[  552.5s] fail loop X -450.0 left, Z 610, arm 150, clip Z 560 R body   88.8 clip   21.0  gap active   24.1 parked    4.9  L     50..   506  
+[  553.4s] fail loop X -450.0 left, Z 610, arm 240, clip Z 560 R body   88.7 clip   21.0  gap active   25.0 parked   -1.9  L     50..   443  
+[  554.3s] fail loop X -450.0 left, Z 610, arm 330, clip Z 560 R body   87.8 clip   21.0  gap active   26.0 parked   -3.7  L     51..   423  
+[  555.1s] fail loop X -450.0 left, Z 630, arm 150, clip Z 560 R body   93.6 clip   21.7  gap active   21.1 parked    4.2  L     70..   506  
+[  556.0s] fail loop X -450.0 left, Z 630, arm 240, clip Z 560 R body   93.6 clip   21.7  gap active   11.5 parked   -2.8  L     70..   444  
+[  556.9s] fail loop X -450.0 left, Z 630, arm 330, clip Z 560 R body   93.7 clip   21.7  gap active   23.4 parked   -2.7  L     70..   426  
+[  557.8s] PASS loop X -38.0 right, Z 590, arm 150, clip Z 470 R body  103.5 clip   23.6  gap active   29.3 parked   60.8  L    120..   522  
+[  558.6s] PASS loop X -38.0 right, Z 590, arm 240, clip Z 470 R body  106.6 clip   23.9  gap active   30.6 parked   54.8  L    120..   459  
+[  559.5s] PASS loop X -38.0 right, Z 590, arm 330, clip Z 470 R body  105.0 clip   24.1  gap active   30.1 parked   48.1  L    121..   436  
+[  560.4s] PASS loop X -38.0 right, Z 610, arm 150, clip Z 470 R body  106.7 clip   24.3  gap active   30.0 parked   59.0  L    140..   523  
+[  561.2s] PASS loop X -38.0 right, Z 610, arm 240, clip Z 470 R body  106.8 clip   24.7  gap active   30.9 parked   52.5  L    140..   462  
+[  562.1s] PASS loop X -38.0 right, Z 610, arm 330, clip Z 470 R body  107.9 clip   24.8  gap active   30.6 parked   41.4  L    140..   443  
+[  563.0s] PASS loop X -38.0 right, Z 630, arm 150, clip Z 470 R body  112.9 clip   25.0  gap active   29.4 parked   57.3  L    160..   527  
+[  563.8s] PASS loop X -38.0 right, Z 630, arm 240, clip Z 470 R body  114.2 clip   25.5  gap active   21.5 parked   39.1  L    160..   467  
+[  564.7s] PASS loop X -38.0 right, Z 630, arm 330, clip Z 470 R body  112.4 clip   25.7  gap active   30.1 parked   24.7  L    160..   450  
+[  565.6s] PASS loop X -38.0 right, Z 590, arm 150, clip Z 520 R body   92.5 clip   21.9  gap active   29.3 parked   22.5  L     70..   514  
+[  566.4s] PASS loop X -38.0 right, Z 590, arm 240, clip Z 520 R body   93.4 clip   21.9  gap active   29.4 parked   16.5  L     70..   449  
+[  567.3s] PASS loop X -38.0 right, Z 590, arm 330, clip Z 520 R body   93.4 clip   21.9  gap active   29.5 parked    8.7  L     71..   426  
+[  568.2s] PASS loop X -38.0 right, Z 610, arm 150, clip Z 520 R body   98.0 clip   22.4  gap active   29.3 parked   21.5  L     90..   512  
+[  569.0s] PASS loop X -38.0 right, Z 610, arm 240, clip Z 520 R body   99.0 clip   22.6  gap active   29.3 parked   15.3  L     90..   450  
+[  569.9s] PASS loop X -38.0 right, Z 610, arm 330, clip Z 520 R body   97.8 clip   22.6  gap active   29.3 parked    7.0  L     90..   430  
+[  570.8s] PASS loop X -38.0 right, Z 630, arm 150, clip Z 520 R body  103.1 clip   23.1  gap active   29.4 parked   20.7  L    110..   514  
+[  571.6s] PASS loop X -38.0 right, Z 630, arm 240, clip Z 520 R body  104.6 clip   23.3  gap active   16.7 parked   14.3  L    110..   453  
+[  572.5s] PASS loop X -38.0 right, Z 630, arm 330, clip Z 520 R body  103.3 clip   23.3  gap active   29.3 parked    5.6  L    110..   435  
+[  573.4s] PASS loop X -38.0 right, Z 590, arm 150, clip Z 560 R body   74.6 clip   17.9  gap active   25.4 parked   11.3  L     30..   510  
+[  574.2s] fail loop X -38.0 right, Z 590, arm 240, clip Z 560 R body   74.6 clip   17.9  gap active   25.7 parked    4.4  L     31..   445  
+[  575.1s] fail loop X -38.0 right, Z 590, arm 330, clip Z 560 R body   75.4 clip   17.9  gap active   26.5 parked   -5.3  L     32..   422  
+[  576.0s] PASS loop X -38.0 right, Z 610, arm 150, clip Z 560 R body   87.7 clip   21.0  gap active   24.1 parked   10.3  L     50..   507  
+[  576.8s] fail loop X -38.0 right, Z 610, arm 240, clip Z 560 R body   87.8 clip   21.0  gap active   25.0 parked    3.0  L     50..   444  
+[  577.7s] fail loop X -38.0 right, Z 610, arm 330, clip Z 560 R body   87.3 clip   21.0  gap active   25.9 parked   -5.8  L     51..   424  
+[  578.5s] PASS loop X -38.0 right, Z 630, arm 150, clip Z 560 R body   94.1 clip   21.7  gap active   21.0 parked    9.4  L     70..   507  
+[  579.4s] fail loop X -38.0 right, Z 630, arm 240, clip Z 560 R body   94.0 clip   21.7  gap active   12.0 parked    1.8  L     70..   446  
+[  580.3s] fail loop X -38.0 right, Z 630, arm 330, clip Z 560 R body   95.2 clip   21.7  gap active   23.3 parked   -6.3  L     70..   427  
+[  580.3s] best: loop X -38.0 right, Z 610, arm 240, clip Z 470 (passes)
+[  625.8s] verify EI 300, step 34: PASS  R body 106.8 clip 24.7  gap active 29.0 parked 52.5  L 140..462  worst at {'minR_body': (1, [-415.72, 413.88]), 'minR_clip': (1, [-409.42, -9.08]), 'gap_active': (5, [-73.72, 243.88]), 'gap_parked': (2, 3, [-324.26, -9.08])}
+[  675.9s] verify EI 1000, step 34: PASS  R body 86.2 clip 40.1  gap active 29.1 parked 37.8  L 140..468  worst at {'minR_body': (5, [-381.72, 73.88]), 'minR_clip': (1, [-409.42, -9.08]), 'gap_active': (5, [-73.72, 243.88]), 'gap_parked': (2, 3, [-324.26, -9.08])}
+[  675.9s] done
