@@ -9,7 +9,7 @@
 #   plate.stl       all eight on one plate.
 # Variant marks: 1..4 grooves on the top face = opening 3.4 / 3.6 / 3.8 / 4.0 mm.
 # Headless, no model file:
-#   heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/clip_test_fc.py
+#   heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/clip_trial_fc.py
 # Out: ~/Documents/VT350/prints/beacon-clip-test/ (not in git); log cad/data/logs/beacon_clip_test.log.
 # Then the slice: python3 platform/parts/slice-check.py ~/Documents/VT350/prints/beacon-clip-test/plate.stl --out <dir>
 import os, sys, json, math, traceback

@@ -138,7 +138,7 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
        below the bed in this pose. So it is a separate part, printed standing with the cord bore vertical (no
        support). Its insert hole is horizontal and gets a teardrop roof (#364).
    - **Test print (2026-12-05).** The owner measured the cord's jacket at **Ø4.43**, not 5.1, and keeps the jacket
-     on. `side/clip_test_fc.py` makes four sizes of each clip (bore Ø4.65; pinch opening 3.4 / 3.6 / 3.8 / 4.0,
+     on. `side/clip_trial_fc.py` makes four sizes of each clip (bore Ø4.65; pinch opening 3.4 / 3.6 / 3.8 / 4.0,
      marked by 1–4 grooves on the top): the clip block itself, and a piece of the lower standoff printed as it will
      be in the carriage. Out: `~/Documents/VT350/prints/beacon-clip-test/` (`plate.stl`, ~18 min, 12 g, no support in
      Orca with the Neptune presets). The pinch mouths stay sharp, with a 0.5 lead-in on their corners; the bores'
@@ -184,7 +184,7 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
     $S2 cad/studies/beacon_cord/side/verify_side_clip.py                                   # the arm with the clip moved
     heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/standoffs_fc.py        # bodies, meshes, fc-viewer file
     $S2 cad/studies/beacon_cord/side/side_check.py; $S2 cad/studies/beacon_cord/side/side_draw.py
-    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/clip_test_fc.py        # the test print (no model file)
+    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/clip_trial_fc.py        # the test print (no model file)
     python3 platform/parts/slice-check.py ~/Documents/VT350/prints/beacon-clip-test/plate.stl --out ~/Documents/VT350/prints/beacon-clip-test/slice --max-bridge 5
     FC_VIEWER_URL=https://fc-viewer.sirddail.net python3 platform/fcviewer/fcvpush.py beacon-standoffs ~/Documents/VT350/fcv/beacon-standoffs-study.FCStd -m "..."
 
