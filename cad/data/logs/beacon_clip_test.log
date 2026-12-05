@@ -1,0 +1,66 @@
+ok   block 3.4: every bridged bore has its point (['flat/teardrop', 'upright/none'])
+ok   block 3.4: print-chamfered (6 bed, 6 top, left 4) failed []
+ok   block 3.4: lead-in on the mouth's 2 corners
+ok   block 3.4: one valid solid, 1851 mm3
+ok   block 3.4: opening measures 3.39 (at the face: + the lead-in)
+     block 3.4: bore 4.65 (cord 4.43: 0.22 slack), opening 3.4 = 0.77 of the OD
+ok   block 3.4: no edge prints held only at its ends: []
+ok   block_3.4.stl: nothing starts in mid-air: []
+ok   lower 3.4: every bridged bore has its point (['upright/none'])
+ok   lower 3.4: print-chamfered (5 bed, 5 top, left 4) failed []
+ok   lower 3.4: lead-in on the mouth's 2 corners
+ok   lower 3.4: one valid solid, 1699 mm3
+ok   lower 3.4: opening measures 3.39 (at the face: + the lead-in)
+     lower 3.4: bore 4.65 (cord 4.43: 0.22 slack), opening 3.4 = 0.77 of the OD
+ok   lower 3.4: no edge prints held only at its ends: []
+ok   lower_3.4.stl: nothing starts in mid-air: []
+ok   block 3.6: every bridged bore has its point (['flat/teardrop', 'upright/none'])
+ok   block 3.6: print-chamfered (6 bed, 6 top, left 4) failed []
+ok   block 3.6: lead-in on the mouth's 2 corners
+ok   block 3.6: one valid solid, 1843 mm3
+ok   block 3.6: opening measures 3.59 (at the face: + the lead-in)
+     block 3.6: bore 4.65 (cord 4.43: 0.22 slack), opening 3.6 = 0.81 of the OD
+ok   block 3.6: no edge prints held only at its ends: []
+ok   block_3.6.stl: nothing starts in mid-air: []
+ok   lower 3.6: every bridged bore has its point (['upright/none'])
+ok   lower 3.6: print-chamfered (5 bed, 5 top, left 4) failed []
+ok   lower 3.6: lead-in on the mouth's 2 corners
+ok   lower 3.6: one valid solid, 1688 mm3
+ok   lower 3.6: opening measures 3.59 (at the face: + the lead-in)
+     lower 3.6: bore 4.65 (cord 4.43: 0.22 slack), opening 3.6 = 0.81 of the OD
+ok   lower 3.6: no edge prints held only at its ends: []
+ok   lower_3.6.stl: nothing starts in mid-air: []
+ok   block 3.8: every bridged bore has its point (['flat/teardrop', 'upright/none'])
+ok   block 3.8: print-chamfered (6 bed, 6 top, left 4) failed []
+ok   block 3.8: lead-in on the mouth's 2 corners
+ok   block 3.8: one valid solid, 1840 mm3
+ok   block 3.8: opening measures 3.79 (at the face: + the lead-in)
+     block 3.8: bore 4.65 (cord 4.43: 0.22 slack), opening 3.8 = 0.86 of the OD
+ok   block 3.8: no edge prints held only at its ends: []
+ok   block_3.8.stl: nothing starts in mid-air: []
+ok   lower 3.8: every bridged bore has its point (['upright/none'])
+ok   lower 3.8: print-chamfered (5 bed, 5 top, left 4) failed []
+ok   lower 3.8: lead-in on the mouth's 2 corners
+ok   lower 3.8: one valid solid, 1683 mm3
+ok   lower 3.8: opening measures 3.79 (at the face: + the lead-in)
+     lower 3.8: bore 4.65 (cord 4.43: 0.22 slack), opening 3.8 = 0.86 of the OD
+ok   lower 3.8: no edge prints held only at its ends: []
+ok   lower_3.8.stl: nothing starts in mid-air: []
+ok   block 4.0: every bridged bore has its point (['flat/teardrop', 'upright/none'])
+ok   block 4.0: print-chamfered (6 bed, 7 top, left 4) failed []
+ok   block 4.0: lead-in on the mouth's 2 corners
+ok   block 4.0: one valid solid, 1833 mm3
+ok   block 4.0: opening measures 3.99 (at the face: + the lead-in)
+     block 4.0: bore 4.65 (cord 4.43: 0.22 slack), opening 4.0 = 0.90 of the OD
+ok   block 4.0: no edge prints held only at its ends: []
+ok   block_4.0.stl: nothing starts in mid-air: []
+ok   lower 4.0: every bridged bore has its point (['upright/none'])
+ok   lower 4.0: print-chamfered (5 bed, 5 top, left 4) failed []
+ok   lower 4.0: lead-in on the mouth's 2 corners
+ok   lower 4.0: one valid solid, 1672 mm3
+ok   lower 4.0: opening measures 3.99 (at the face: + the lead-in)
+     lower 4.0: bore 4.65 (cord 4.43: 0.22 slack), opening 4.0 = 0.90 of the OD
+ok   lower 4.0: no edge prints held only at its ends: []
+ok   lower_4.0.stl: nothing starts in mid-air: []
+ok   plate 97 x 34 fits the 220 bed
+OK

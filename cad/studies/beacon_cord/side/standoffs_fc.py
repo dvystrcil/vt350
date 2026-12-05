@@ -34,7 +34,8 @@ up = box(-272.5, -267.5, 254.0, 262.0, 455.0, 462.5).fuse(box(-290.0, -267.5, FR
 up = up.cut(Part.makeCylinder(1.7, 13, V(CORD[0], FRONT - 1, 465.5), V(0, 1, 0)))           # M3 clearance
 up = up.removeSplitter()
 # clip block (separate): bore vertical, opening to the front (-Y); M3 heat-set insert hole from its back face
-blk = box(-290.0, -276.5, 234.5, FRONT, 462.0, 469.0)
+blk = box(-290.0, -276.5, 234.5, FRONT, 460.0, 470.0)         # 10 tall (clip_test_fc.py: the insert hole's cover)
+blk = blk.makeFillet(3.0, [e for e in blk.Edges if all(abs(v.X + 290) < 1e-6 and abs(v.Y - 234.5) < 1e-6 for v in e.Vertexes)])  # R3, as clip_test_fc
 blk = blk.cut(Part.makeCylinder(BORE / 2, 9, V(CORD[0], CORD[1], 461.0), V(0, 0, 1)))
 blk = blk.cut(box(CORD[0] - SLOT / 2, CORD[0] + SLOT / 2, 233.5, CORD[1], 461.0, 470.0))
 ins = Part.makeCylinder(2.0, 6.0, V(CORD[0], FRONT - 6.0, 465.5), V(0, 1, 0))
