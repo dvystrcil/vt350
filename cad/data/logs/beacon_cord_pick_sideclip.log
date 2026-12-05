@@ -1,0 +1,3 @@
+pick, side-standoff clip (X -283, Y 239.5, Z 468): {'name': 'loop X -450.0 left, Z 610, arm 240, clip Z 470', 'x': -450.0, 'clip_x': -283.0, 'loop': [251.88, 610.0], 'arm': 240.0, 'clip_z': 468.0, 'clear_moving': 35.6}
+EI 300: PASS  R body 108.4  clip 24.7  gap active 28.7  parked 50.0  L 142..468  at {'minR_body': (4, [-101.19, 73.88]), 'minR_clip': (5, [-80.02, -9.08]), 'gap_active': (1, [-415.72, 243.88]), 'gap_parked': (3, 2, [-248.14, -9.08])}
+EI 1000: PASS  R body 86.7  clip 40.2  gap active 28.9  parked 35.5  L 142..474  at {'minR_body': (1, [-73.72, 413.88]), 'minR_clip': (5, [-80.02, -9.08]), 'gap_active': (1, [-415.72, 243.88]), 'gap_parked': (3, 2, [-248.14, -9.08])}

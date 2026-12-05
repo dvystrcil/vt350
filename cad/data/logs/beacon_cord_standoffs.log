@@ -1,0 +1,4 @@
+lower  min gap  0.72 mm at [-274.1, 251.2, 401.4] (points 11688)
+upper  min gap  0.72 mm at [-267.6, 251.2, 463.0] (points 14666)
+block  min gap  1.01 mm at [-290.0, 234.7, 462.0] (points 11915)
+cord   min gap  1.52 mm at [-281.0, 239.5, 411.0] (points 19859)
