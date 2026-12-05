@@ -92,6 +92,59 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
      bracket must stay right of X −272.7 (carriage frame), the gantry's left end at the far-left stop (Z 420..460
      only, `channel_xend_fc.py`).
 
+8. **Two standoffs beside the carriage (the owner's idea, 2026-12-05)** (`side/`; `logs/beacon_cord_standoffs.log`,
+   `logs/beacon_cord_pick_sideclip.log`). The cord is held by two pinch clips on the carriage's left side, and it rises
+   in front of the belts, clear of the head and the docks. The carriage itself gets no channel.
+   - **Where the cord can rise.** Everything that passes the carriage's left side was swept into one voxel map:
+     - each of the five slots at its pickup, through its own detach (slots 1, 2 and 4 by +X, slots 3 and 5 by −X);
+     - the Y moves in and out at the park X and at the detach X;
+     - the carried head;
+     - the gantry end at the far-left stop.
+
+     A vertical Ø5.1 cord fits only in one column, centred near **X −283, Y 239.5**. That is ~9 mm left of the
+     carriage, ~18 mm in front of the belts and ~12 mm in front of the carriage's front face. Centres with ≥ 1 mm
+     gap span X −285.2..−280.8, Y 238.2..240.8, over Z 418–468 (`side2_free.py`).
+   - **No standoff can cross Z 420–460** beside the carriage. There the gantry end sits against the carriage's left
+     face (Y ≥ 243), and the L-slot dock plates pass X −279..−274 at pickup. So one standoff goes below the belts and
+     one goes above the carriage:
+     - **Lower standoff**, one piece with the carriage: X −289..−273.9, Y 251.2..262, Z 395–405. It holds a Ø5.3 pinch
+       bore along Y at Z 400, with a 4.3 opening to −X. Gap to anything that moves: **0.72 mm**. That is the same as
+       the carriage's own front-left edge.
+     - **Upper standoff**, one piece with the carriage: a riser on the top-left (X −272.5..−267.5, from Y 254) and
+       an arm out to X −290 at Z 462–469. That is under the head's O2S restraint (Z 470.1). Gap **0.72 mm**, at the
+       arm's front-right corner, again equal to the carriage's own edge.
+     - **Clip block**, a separate part (13.5 × 16.7 × 7): it holds the cord vertical at (−283, 239.5) with a 4.3
+       opening to the front. It fixes to the arm's front face with an M3 × 16 from behind the arm into an M3 heat-set
+       insert. The screw runs straight behind the cord, so it misses the bore. Gap **1.0 mm**.
+   - **The cord's route** (`side_de.py`: a B-spline, widest bends with ≥ 1.2 mm gap). Out of the plug, it swings back
+     under the rail block (Y ≈ 281, Z ≈ 411). It passes behind the lower standoff, through the lower clip, forward and
+     up into the column, then on to the clip block. Length plug → upper clip ≈ 143 mm. Gap ≥ **1.5 mm**.
+     - Bends: R ≥ 10 after the first 7 mm, then R ≈ 3 out of the housing.
+     - All of this run rides on the carriage and never flexes. But R 10 is about 2 × OD on a cord rated R 28 for
+       flexing. Bare cores (finding 7) would be easy on it; the jacket is tight.
+   - **The arm still passes with the clip moved** from (−282, 252, 470) to (−283, 239.5, 468) (`verify_side_clip.py`,
+     same rod model as `verify_pick.py`):
+     - EI 300: R body 108, clip 25, active gap 28.7, parked gap 50;
+     - EI 1000: R body 87, clip 40, active gap 28.9, parked gap 35.5.
+   - **Printing.** The carriage prints on its front face, as upstream does (the four Ø6 counterbores are on the bed
+     face):
+     - The lower standoff and the arm sit flush with that face, so they print as straight extensions with no
+       support. The lower clip's bore and the arm's M3 hole run along print Z, so they come out round with no
+       support.
+     - The riser starts 2.8 mm above the bed: it is a 6.4 mm bridge between the carriage's top and the arm. No
+       slicer support is needed. If the bridge sags, a built-in sacrificial rib under it (one-layer air gap) would fix
+       it.
+     - The clip block can't be one piece with the carriage. It reaches 17 mm in front of the front face, which is
+       below the bed in this pose. So it is a separate part, printed standing with the cord bore vertical (no
+       support). Its insert hole is horizontal and gets a teardrop roof (#364).
+   - Pictures: `img/side_standoffs_sheet.png` (sections A–D, print pose) and `img/side_standoffs_{front,below,head,top}.png`.
+     In fc-viewer: subject `beacon-standoffs` r1.
+   - **Open:**
+     - the cast rounds and the print chamfers on the real remix;
+     - whether the riser hides a SpeedClip insertion path;
+     - the pinch force on a Ø5.1 jacket (test print);
+     - the jacket's static R ≈ 10 vs cutting it back to bare cores.
+
 ## Run
 
     APP=/home/dan/FreeCAD/FreeCAD_26.3rc2-Linux-x86_64.AppImage   # every FreeCAD run via ~/.claude/scripts/heavy-run.sh
@@ -113,6 +166,17 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
     heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/channel_export_fc.py      # then platform/render/render_parts.py on $O/r3d_*
     heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/channel_fcv_fc.py         # one FCStd for fc-viewer, subject beacon-channel
     FC_VIEWER_URL=https://fc-viewer.sirddail.net python3 platform/fcviewer/fcvpush.py beacon-channel ~/Documents/VT350/fcv/beacon-channel-study.FCStd -m "..."
+
+    # the side standoffs (finding 8), after channel_slices_fc (vox.json) + extract_fc + head_probe_fc:
+    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/side_fc.py; $PY cad/studies/beacon_cord/side/side_map.py  # carried + xend
+    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/side2_fc.py           # the dock row at every pickup, detach 0..5
+    S2="uv run --with numpy --with scipy --with trimesh --with shapely --with matplotlib --with rtree --with networkx python3"
+    $S2 cad/studies/beacon_cord/side/side2_map.py; $S2 cad/studies/beacon_cord/side/side2_free.py; $S2 cad/studies/beacon_cord/side/side2_bound.py
+    $S2 cad/studies/beacon_cord/side/side_path.py; $S2 cad/studies/beacon_cord/side/side_de.py          # clearance field, then the route
+    $S2 cad/studies/beacon_cord/side/verify_side_clip.py                                   # the arm with the clip moved
+    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/standoffs_fc.py        # bodies, meshes, fc-viewer file
+    $S2 cad/studies/beacon_cord/side/side_check.py; $S2 cad/studies/beacon_cord/side/side_draw.py
+    FC_VIEWER_URL=https://fc-viewer.sirddail.net python3 platform/fcviewer/fcvpush.py beacon-standoffs ~/Documents/VT350/fcv/beacon-standoffs-study.FCStd -m "..."
 
 The estimates the results depend on: the cord's EI (300–1000 N mm², not measured) and weight (35 g/m); the carried
 head's place from the slot 3 head's magnets (+3.42, +277.72, −0.315), which puts the carried nozzle where
