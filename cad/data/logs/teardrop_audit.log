@@ -1,0 +1,120 @@
+teardrop audit (vt350#364) on vt350-lite-89.FCStd; profile {'flank_deg': 50.0, 'apex': 0.2, 'overhang_deg': 45.0}
+== our own parts (derive_stls FLAT rows, the pass's print direction)
+MISSING Dock pair hanger slots 3+4 (tongue between the keyslot plates, to bar)                 up (0.0, 1.0, 0.0) (the pass's direction): 14 bores {'flat': 10, 'upright': 4}, 10 bridge, 10 without a point
+          - flat r 2.75 len 4.8 at (-202.42, -85.53, 501.7) axis (0.0, 0.0, 1.0)
+          - flat r 1.7 len 2.0 at (-202.42, -65.26, 385.3) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 2.0 at (-202.42, -65.26, 391.3) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 2.0 at (-202.42, -65.26, 469.3) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 2.0 at (-202.42, -65.26, 475.3) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 2.0 at (-202.42, -74.26, 385.3) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 2.0 at (-202.42, -74.26, 391.3) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 2.0 at (-202.42, -74.26, 469.3) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 2.0 at (-202.42, -74.26, 475.3) axis (1.0, 0.0, 0.0)
+          - flat r 4.75 len 5.2 at (-202.42, -85.53, 506.7) axis (0.0, 0.0, 1.0)
+ok      Dock Asembly, pair slot 3 (R) (MadMax remix, GPL-3.0)                                  up (-1.0, 0.0, -0.0) (largest face down, as derive_stls prints it): 19 bores {'upright': 19}, 0 bridge, 0 without a point
+ok      Dock Asembly, one piece with holder, slot 1 (L) (MadMax remix, GPL-3.0)                up (1.0, 0.0, 0.0) (the pass's direction): 7 bores {'flat': 4, 'upright': 3}, 4 bridge, 0 without a point
+ok      Dock Asembly, one piece with holder, slot 2 (L) (MadMax remix, GPL-3.0)                up (1.0, 0.0, 0.0) (the pass's direction): 7 bores {'flat': 4, 'upright': 3}, 4 bridge, 0 without a point
+ok      Dock Asembly, one piece with holder, slot 5 (R) (MadMax remix, GPL-3.0)                up (-1.0, 0.0, 0.0) (the pass's direction): 7 bores {'flat': 4, 'upright': 3}, 4 bridge, 0 without a point
+ok      Dock bar end bracket (left)                                                            up (1.0, 0.0, 0.0) (the pass's direction): 5 bores {'flat': 3, 'upright': 2}, 3 bridge, 0 without a point
+ok      Dock bar end bracket (right)                                                           up (-1.0, 0.0, 0.0) (the pass's direction): 3 bores {'flat': 1, 'upright': 2}, 1 bridge, 0 without a point
+ok      Dancer stack X -324.2, section 1/3, with its foot (rests on the backbone) (printed sta up (0.0, 0.0, 1.0) (the pass's direction): 4 bores {'upright': 4}, 0 bridge, 0 without a point
+ok      Dancer stack X -324.2, section 2/3, the middle: the axle grooves (printed standing, Z  up (0.0, 0.0, 1.0) (the pass's direction): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+ok      Dancer stack X -324.2, section 3/3, with its cap (M5 + drop-in T-nut in the gantry 202 up (0.0, 0.0, 1.0) (the pass's direction): 4 bores {'upright': 4}, 0 bridge, 0 without a point
+ok      Dancer stack X -167, section 1/3, with its foot (rests on the backbone) (printed stand up (0.0, 0.0, 1.0) (the pass's direction): 4 bores {'upright': 4}, 0 bridge, 0 without a point
+ok      Dancer stack X -167, section 2/3, the middle: the axle grooves (printed standing, Z 15 up (0.0, 0.0, 1.0) (the pass's direction): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+ok      Dancer stack X -167, section 3/3, with its cap (M5 + drop-in T-nut in the gantry 2020' up (0.0, 0.0, 1.0) (the pass's direction): 4 bores {'upright': 4}, 0 bridge, 0 without a point
+== other printed or cast parts (no STL row yet: print direction guessed, largest planar face down)
+MISSING E-box grille panel 1 of 3, Z -50..195, 8 M3 fixings (lite-60) (printed ABS, vt350, GPL up (0.0, 1.0, 0.0) (guessed): 8 bores {'upright': 5, 'flat': 3}, 3 bridge, 3 without a point
+          - flat r 1.7 len 3.0 at (31.5, -100.0, 100.0) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 3.0 at (31.5, -100.0, 10.0) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 3.0 at (31.5, -100.0, 180.0) axis (1.0, 0.0, 0.0)
+MISSING E-box grille panel 2 of 3, Z 195..400, 4 M3 fixings (lite-60) (printed ABS, vt350, GPL up (0.0, 1.0, 0.0) (guessed): 4 bores {'upright': 2, 'flat': 2}, 2 bridge, 2 without a point
+          - flat r 1.7 len 3.0 at (31.5, -100.0, 260.0) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 3.0 at (31.5, -100.0, 380.0) axis (1.0, 0.0, 0.0)
+MISSING E-box grille panel 3 of 3, Z 400..690, 6 M3 fixings (lite-60) (printed ABS, vt350, GPL up (-0.0, -1.0, -0.0) (guessed): 6 bores {'upright': 4, 'flat': 2}, 2 bridge, 2 without a point
+          - flat r 1.7 len 3.0 at (31.5, -100.0, 640.0) axis (1.0, 0.0, 0.0)
+          - flat r 1.7 len 3.0 at (31.5, -100.0, 560.0) axis (1.0, 0.0, 0.0)
+ok      E-box grille mesh 1 (printed ABS, vt350, GPL-3.0-or-later)                             up (-0.0, 1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      E-box grille mesh 2 (printed ABS, vt350, GPL-3.0-or-later)                             up (-0.0, 1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      E-box grille mesh 3 (printed ABS, vt350, GPL-3.0-or-later)                             up (-0.0, 1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      E-box grille badge (printed ABS, vt350, GPL-3.0-or-later)                              up (-0.0, 1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+MISSING Roof exit clamp base slot 1 (vt350, GPL-3.0-or-later)                                  up (0.0, 0.0, 1.0) (guessed): 8 bores {'tilted': 4, 'upright': 4}, 2 bridge, 2 without a point
+          - tilted r 3.55 len 9.708 at (-415.911, 463.92, 693.922) axis (0.0, 0.7072, 0.707)
+          - tilted r 3.06 len 9.218 at (-409.701, 464.094, 694.095) axis (0.0, 0.7072, 0.707)
+ok      Roof exit clamp cap slot 1 (vt350, GPL-3.0-or-later)                                   up (-0.0, 0.707, -0.707) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+MISSING Roof exit clamp base slot 2 (vt350, GPL-3.0-or-later)                                  up (0.0, 0.0, 1.0) (guessed): 8 bores {'tilted': 4, 'upright': 4}, 2 bridge, 2 without a point
+          - tilted r 3.55 len 9.708 at (-330.751, 463.92, 693.922) axis (0.0, 0.7072, 0.707)
+          - tilted r 3.06 len 9.218 at (-324.541, 464.094, 694.095) axis (0.0, 0.7072, 0.707)
+ok      Roof exit clamp cap slot 2 (vt350, GPL-3.0-or-later)                                   up (-0.0, 0.707, -0.707) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+MISSING Roof exit clamp base slot 3 (vt350, GPL-3.0-or-later)                                  up (0.0, 0.0, 1.0) (guessed): 8 bores {'tilted': 4, 'upright': 4}, 2 bridge, 2 without a point
+          - tilted r 3.06 len 9.218 at (-248.421, 464.094, 694.095) axis (0.0, 0.7072, 0.707)
+          - tilted r 3.55 len 9.708 at (-242.211, 463.92, 693.922) axis (0.0, 0.7072, 0.707)
+ok      Roof exit clamp cap slot 3 (vt350, GPL-3.0-or-later)                                   up (-0.0, 0.707, -0.707) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+MISSING Roof exit clamp base slot 4 (vt350, GPL-3.0-or-later)                                  up (0.0, 0.0, 1.0) (guessed): 8 bores {'tilted': 4, 'upright': 4}, 2 bridge, 2 without a point
+          - tilted r 3.55 len 9.708 at (-162.631, 463.92, 693.922) axis (0.0, 0.7072, 0.707)
+          - tilted r 3.06 len 9.218 at (-156.421, 464.094, 694.095) axis (0.0, 0.7072, 0.707)
+ok      Roof exit clamp cap slot 4 (vt350, GPL-3.0-or-later)                                   up (-0.0, 0.707, -0.707) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+MISSING Roof exit clamp base slot 5 (vt350, GPL-3.0-or-later)                                  up (0.0, 0.0, 1.0) (guessed): 8 bores {'tilted': 4, 'upright': 4}, 2 bridge, 2 without a point
+          - tilted r 3.06 len 9.218 at (-80.301, 464.094, 694.095) axis (0.0, 0.7072, 0.707)
+          - tilted r 3.55 len 9.708 at (-74.091, 463.92, 693.922) axis (0.0, 0.7072, 0.707)
+ok      Roof exit clamp cap slot 5 (vt350, GPL-3.0-or-later)                                   up (-0.0, 0.707, -0.707) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+MISSING Nozzle offset probe bracket (low, lite-78) (printed ABS, vt350, GPL-3.0-or-later)      up (-0.0, 1.0, -0.0) (guessed): 4 bores {'upright': 3, 'roof': 1}, 1 bridge, 1 without a point
+          - roof r 2.0 len 9.0 at (-365.0, 34.1, 250.161) axis (0.0, 1.0, 0.0)
+MISSING Bowden arm T0 (printed, raised; loop at the tip) [lite-81, #312]                       up (-1.0, -0.0, -0.0) (guessed): 5 bores {'tilted': 4, 'upright': 1}, 4 bridge, 4 without a point
+          - tilted r 6.2 len 3.0 at (-407.113, 426.763, 638.881) axis (-0.0862, 0.2281, 0.9698)
+          - tilted r 6.2 len 3.0 at (-407.848, 429.288, 647.482) axis (-0.077, 0.3331, 0.9397)
+          - tilted r 6.2 len 3.0 at (-407.367, 427.5, 641.777) axis (-0.0832, 0.2633, 0.9611)
+          - tilted r 6.2 len 3.0 at (-407.612, 428.341, 644.646) axis (-0.0801, 0.298, 0.9512)
+ok      Bowden arm T1 (printed, raised; loop at the tip) [lite-81, #312]                       up (-1.0, -0.0, -0.0) (guessed): 5 bores {'tilted': 4, 'upright': 1}, 4 bridge, 0 without a point
+MISSING Bowden arm T2 (printed, raised; loop at the tip) [lite-81, #312]                       up (-1.0, -0.0, -0.0) (guessed): 5 bores {'tilted': 4, 'upright': 1}, 4 bridge, 4 without a point
+          - tilted r 6.2 len 3.0 at (-245.736, 426.586, 638.983) axis (-0.1126, 0.2418, 0.9638)
+          - tilted r 6.2 len 3.0 at (-246.658, 429.19, 647.543) axis (-0.0912, 0.3386, 0.9365)
+          - tilted r 6.2 len 3.0 at (-246.064, 427.358, 641.863) axis (-0.1061, 0.2733, 0.9561)
+          - tilted r 6.2 len 3.0 at (-246.372, 428.225, 644.718) axis (-0.0994, 0.3047, 0.9472)
+ok      Bowden arm T3 (printed, raised; loop at the tip) [lite-81, #312]                       up (-1.0, -0.0, -0.0) (guessed): 5 bores {'tilted': 4, 'upright': 1}, 4 bridge, 0 without a point
+ok      Bowden arm T4 (printed, raised; loop at the tip) [lite-81, #312]                       up (-1.0, -0.0, 0.0) (guessed): 2 bores {'upright': 1, 'tilted': 1}, 1 bridge, 0 without a point
+ok      Bowden arm hinge bracket left (printed; under the rear top 4040) [lite-81, #312]       up (1.0, 0.0, -0.0) (guessed): 1 bores {'upright': 1}, 0 bridge, 0 without a point
+ok      Bowden arm hinge bracket right (printed; under the rear top 4040) [lite-81, #312]      up (1.0, 0.0, -0.0) (guessed): 1 bores {'upright': 1}, 0 bridge, 0 without a point
+MISSING Dancer sheave T0, half 1/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (0.0, 1.0, 0.0) (guessed): 9 bores {'upright': 6, 'roof': 3}, 3 bridge, 3 without a point
+          - roof r 2.1 len 2.2 at (-334.159, 443.1, 279.24) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-314.241, 443.1, 279.24) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-324.2, 443.1, 296.49) axis (0.0, 1.0, 0.0)
+ok      Dancer sheave T0, half 2/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (-0.0, -1.0, -0.0) (guessed): 6 bores {'upright': 6}, 0 bridge, 0 without a point
+MISSING Dancer sheave T1, half 1/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (0.0, 1.0, 0.0) (guessed): 9 bores {'upright': 6, 'roof': 3}, 3 bridge, 3 without a point
+          - roof r 2.1 len 2.2 at (-334.159, 456.1, 314.78) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-314.241, 456.1, 314.78) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-324.2, 456.1, 332.03) axis (0.0, 1.0, 0.0)
+ok      Dancer sheave T1, half 2/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (-0.0, -1.0, -0.0) (guessed): 6 bores {'upright': 6}, 0 bridge, 0 without a point
+ok      Dancer leg guide bridge X -324.2 (printed; M5 + drop-in T-nut in the gantry 2020's fro up (-0.0, -0.0, -1.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      Dancer leg guide X -377.8, exit legs, Z 470, sleeves down to Z 424 past the belts (pri up (-0.0, -1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      Dancer leg guide X -270.6, return legs, Z 470, sleeves down to Z 424 past the belts (p up (-0.0, -1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+MISSING Dancer sheave T2, half 1/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (0.0, 1.0, 0.0) (guessed): 9 bores {'upright': 6, 'roof': 3}, 3 bridge, 3 without a point
+          - roof r 2.1 len 2.2 at (-176.959, 443.1, 334.25) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-157.041, 443.1, 334.25) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-167.0, 443.1, 351.5) axis (0.0, 1.0, 0.0)
+ok      Dancer sheave T2, half 2/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (-0.0, -1.0, -0.0) (guessed): 6 bores {'upright': 6}, 0 bridge, 0 without a point
+MISSING Dancer sheave T3, half 1/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (0.0, 1.0, 0.0) (guessed): 9 bores {'upright': 6, 'roof': 3}, 3 bridge, 3 without a point
+          - roof r 2.1 len 2.2 at (-176.959, 456.1, 311.38) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-157.041, 456.1, 311.38) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-167.0, 456.1, 328.63) axis (0.0, 1.0, 0.0)
+ok      Dancer sheave T3, half 2/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (-0.0, -1.0, -0.0) (guessed): 6 bores {'upright': 6}, 0 bridge, 0 without a point
+MISSING Dancer sheave T4, half 1/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (0.0, 1.0, 0.0) (guessed): 9 bores {'upright': 6, 'roof': 3}, 3 bridge, 3 without a point
+          - roof r 2.1 len 2.2 at (-176.959, 469.1, 279.49) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-157.041, 469.1, 279.49) axis (0.0, 1.0, 0.0)
+          - roof r 2.1 len 2.2 at (-167.0, 469.1, 296.74) axis (0.0, 1.0, 0.0)
+ok      Dancer sheave T4, half 2/2 (printed outer face down, R 58.2 x 4, 6 curved spokes; 3 M2 up (-0.0, -1.0, -0.0) (guessed): 6 bores {'upright': 6}, 0 bridge, 0 without a point
+ok      Dancer leg guide bridge X -167 (printed; M5 + drop-in T-nut in the gantry 2020's front up (-0.0, -0.0, -1.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      Dancer leg guide X -220.6, exit legs, Z 470, sleeves down to Z 424 past the belts (pri up (-0.0, -1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      Dancer leg guide X -113.4, return legs, Z 470, sleeves down to Z 424 past the belts (p up (-0.0, -1.0, -0.0) (guessed): 0 bores {}, 0 bridge, 0 without a point
+ok      Bundle split clip T0: the PTFE leaves the O2S cable here for the Orbiter inlet (printe up (-0.001, 0.966, 0.259) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+ok      Bundle split clip T1: the PTFE leaves the O2S cable here for the Orbiter inlet (printe up (-0.001, 0.966, 0.259) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+ok      Bundle split clip T2: the PTFE leaves the O2S cable here for the Orbiter inlet (printe up (-0.001, 0.966, 0.259) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+ok      Bundle split clip T3: the PTFE leaves the O2S cable here for the Orbiter inlet (printe up (-0.001, 0.971, 0.24) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+ok      Bundle split clip T4: the PTFE leaves the O2S cable here for the Orbiter inlet (printe up (-0.001, 0.971, 0.24) (guessed): 2 bores {'upright': 2}, 0 bridge, 0 without a point
+ok      Nitehawk Hexa holder (cast; plate + 2 arms in one; M5 to the rear top 4040; printed on up (-0.0, 1.0, -0.0) (guessed): 8 bores {'upright': 8}, 0 bridge, 0 without a point
+== upstream parts we remixed (derive_stls JOBS: upstream's orientation and holes; not audited)
+   [a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.0) (Left Toolhead)
+   [a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0) (Right Toolhead)
+   Dock Arm v1 Bottom * (Left Dock)
+   COMPOUND (Carriage (1))
+== 60 parts, 271 bores, 76 bridge, 51 without a point (38 s)
