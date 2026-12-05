@@ -1,0 +1,3 @@
+pick: {'name': 'loop X -450.0 left, Z 610, arm 240, clip Z 470', 'x': -450.0, 'clip_x': -282.0, 'loop': [251.88, 610.0], 'arm': 240.0, 'clip_z': 470.0, 'clear_moving': 35.6}
+EI 300: PASS  R body 107.7  clip 24.7  gap active 28.3  parked 52.9  L 140..461  at {'minR_body': (4, [-75.72, 107.88]), 'minR_clip': (5, [-80.02, -9.08]), 'gap_active': (1, [-415.72, 243.88]), 'gap_parked': (3, 2, [-248.14, -9.08])}
+EI 1000: PASS  R body 86.7  clip 40.1  gap active 28.4  parked 37.9  L 140..466  at {'minR_body': (1, [-75.72, 413.88]), 'minR_clip': (5, [-80.02, -9.08]), 'gap_active': (1, [-415.72, 243.88]), 'gap_parked': (5, 4, [-80.02, -9.08])}
