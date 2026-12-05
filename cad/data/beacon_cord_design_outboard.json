@@ -1,0 +1,1400 @@
+{
+ "design": {
+  "name": "loop X -38.0 right, Z 610, arm 240, clip Z 470",
+  "x": -38.0,
+  "clip_x": -208.0,
+  "loop": [
+   251.88,
+   610.0
+  ],
+  "arm": 240.0,
+  "clip_z": 470.0,
+  "clear_moving": 35.6
+ },
+ "verify": {
+  "300.0": {
+   "solved": true,
+   "minR_body": 106.78230124647483,
+   "minR_clip": 24.687751173151664,
+   "gap_active": 29.025640975662064,
+   "gap_parked": 52.4736647649237,
+   "L": [
+    140.38626404229294,
+    462.1598938746866
+   ],
+   "at": {
+    "minR_body": [
+     1,
+     [
+      -415.72,
+      413.88
+     ]
+    ],
+    "minR_clip": [
+     1,
+     [
+      -409.42,
+      -9.08
+     ]
+    ],
+    "gap_active": [
+     5,
+     [
+      -73.72,
+      243.88
+     ]
+    ],
+    "gap_parked": [
+     2,
+     3,
+     [
+      -324.26,
+      -9.08
+     ]
+    ]
+   },
+   "passes": true
+  },
+  "1000.0": {
+   "solved": true,
+   "minR_body": 86.23116903357754,
+   "minR_clip": 40.11170116226261,
+   "gap_active": 29.120299488700127,
+   "gap_parked": 37.8030069211171,
+   "L": [
+    140.38626404229294,
+    467.9343097767695
+   ],
+   "at": {
+    "minR_body": [
+     5,
+     [
+      -381.72,
+      73.88
+     ]
+    ],
+    "minR_clip": [
+     1,
+     [
+      -409.42,
+      -9.08
+     ]
+    ],
+    "gap_active": [
+     5,
+     [
+      -73.72,
+      243.88
+     ]
+    ],
+    "gap_parked": [
+     2,
+     3,
+     [
+      -324.26,
+      -9.08
+     ]
+    ]
+   },
+   "passes": true
+  }
+ },
+ "search": [
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 150, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     348.58,
+     590.0
+    ],
+    "arm": 150.0,
+    "clip_z": 470.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 105.01204068425628,
+   "minR_clip": 23.63204947841256,
+   "gap_active": 27.806067069966552,
+   "gap_parked": 61.069707425713865,
+   "L": [
+    120.14399427619718,
+    521.1537987191338
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 240, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     255.27,
+     590.0
+    ],
+    "arm": 240.0,
+    "clip_z": 470.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 103.4781256731506,
+   "minR_clip": 23.92335154868165,
+   "gap_active": 29.084439763848998,
+   "gap_parked": 55.31659707395625,
+   "L": [
+    120.24894956813645,
+    457.39695109441925
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 330, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     163.81,
+     590.0
+    ],
+    "arm": 330.0,
+    "clip_z": 470.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 103.00070295892203,
+   "minR_clip": 24.060480600396073,
+   "gap_active": 29.16779866676947,
+   "gap_parked": 46.16628351170028,
+   "L": [
+    120.56222150856885,
+    434.4057407100695
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 150, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     343.03,
+     610.0
+    ],
+    "arm": 150.0,
+    "clip_z": 470.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 106.95577178126203,
+   "minR_clip": 24.30832384343462,
+   "gap_active": 28.84051489628895,
+   "gap_parked": 59.459808258619084,
+   "L": [
+    140.11960208183228,
+    521.8793843702134
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 240, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     251.88,
+     610.0
+    ],
+    "arm": 240.0,
+    "clip_z": 470.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 109.4593915218736,
+   "minR_clip": 24.699029748062863,
+   "gap_active": 30.365831491518335,
+   "gap_parked": 52.9079161102015,
+   "L": [
+    140.12705118424637,
+    460.68652842390424
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 330, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     161.37,
+     610.0
+    ],
+    "arm": 330.0,
+    "clip_z": 470.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 106.55941840294989,
+   "minR_clip": 24.85736958787476,
+   "gap_active": 28.957444609803126,
+   "gap_parked": 40.77876432790646,
+   "L": [
+    140.33808077522733,
+    441.3781500141531
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 150, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     340.33,
+     630.0
+    ],
+    "arm": 150.0,
+    "clip_z": 470.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 112.1518053742171,
+   "minR_clip": 25.0143032932244,
+   "gap_active": 28.960041107010632,
+   "gap_parked": 57.89256317981329,
+   "L": [
+    160.18348109707514,
+    525.4751452628074
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 240, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     250.21,
+     630.0
+    ],
+    "arm": 240.0,
+    "clip_z": 470.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 111.62847001652105,
+   "minR_clip": 25.513841560016857,
+   "gap_active": 20.63345775816962,
+   "gap_parked": 38.28651071825376,
+   "L": [
+    160.1110778284414,
+    465.8989485149583
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 330, clip Z 470",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     160.15,
+     630.0
+    ],
+    "arm": 330.0,
+    "clip_z": 470.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 111.72044844697113,
+   "minR_clip": 25.69978397233388,
+   "gap_active": 28.967763808131842,
+   "gap_parked": 24.004289431794128,
+   "L": [
+    160.25732826391132,
+    448.51696890103176
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 150, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     348.58,
+     590.0
+    ],
+    "arm": 150.0,
+    "clip_z": 520.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 92.35465440943423,
+   "minR_clip": 21.86565721184912,
+   "gap_active": 27.806067069966552,
+   "gap_parked": 19.5633984406702,
+   "L": [
+    70.17889273591383,
+    512.2592794518933
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 240, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     255.27,
+     590.0
+    ],
+    "arm": 240.0,
+    "clip_z": 520.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 92.3752098915699,
+   "minR_clip": 21.90755540683393,
+   "gap_active": 29.084439763848998,
+   "gap_parked": 13.913815537551598,
+   "L": [
+    70.36442586681295,
+    447.4519814135333
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 330, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     163.81,
+     590.0
+    ],
+    "arm": 330.0,
+    "clip_z": 520.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 92.4365466152874,
+   "minR_clip": 21.93269651039601,
+   "gap_active": 29.398971257752216,
+   "gap_parked": 8.164685762365517,
+   "L": [
+    70.96594015669007,
+    423.99081299082115
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 150, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     343.03,
+     610.0
+    ],
+    "arm": 150.0,
+    "clip_z": 520.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 97.90752730076073,
+   "minR_clip": 22.449964219941762,
+   "gap_active": 28.928579604108577,
+   "gap_parked": 18.421360933669547,
+   "L": [
+    90.12213941408085,
+    511.01546769030625
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 240, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     251.88,
+     610.0
+    ],
+    "arm": 240.0,
+    "clip_z": 520.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 98.4401442956174,
+   "minR_clip": 22.57102514172266,
+   "gap_active": 29.126100258986,
+   "gap_parked": 12.520575105980067,
+   "L": [
+    90.13372065210888,
+    448.5406305314817
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 330, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     161.37,
+     610.0
+    ],
+    "arm": 330.0,
+    "clip_z": 520.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 98.5179000819662,
+   "minR_clip": 22.624067478372595,
+   "gap_active": 28.957444609803126,
+   "gap_parked": 6.5294188473049015,
+   "L": [
+    90.46145057799053,
+    428.73978705256184
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 150, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     340.33,
+     630.0
+    ],
+    "arm": 150.0,
+    "clip_z": 520.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 102.92428676084215,
+   "minR_clip": 23.06890830006363,
+   "gap_active": 29.225002749140756,
+   "gap_parked": 17.35197338991287,
+   "L": [
+    110.20546375464795,
+    512.7031202159231
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 240, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     250.21,
+     630.0
+    ],
+    "arm": 240.0,
+    "clip_z": 520.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 103.95854207087163,
+   "minR_clip": 23.276955289580336,
+   "gap_active": 16.046579085072047,
+   "gap_parked": 11.2992784411749,
+   "L": [
+    110.10019922046109,
+    451.6304909594389
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 330, clip Z 520",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     160.15,
+     630.0
+    ],
+    "arm": 330.0,
+    "clip_z": 520.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 102.54768369188832,
+   "minR_clip": 23.357490109919198,
+   "gap_active": 29.080223570935892,
+   "gap_parked": 4.96919964354082,
+   "L": [
+    110.31277300152972,
+    433.7231421657524
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 150, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     348.58,
+     590.0
+    ],
+    "arm": 150.0,
+    "clip_z": 560.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 75.53589532323203,
+   "minR_clip": 17.92943111854184,
+   "gap_active": 25.513009659245974,
+   "gap_parked": 5.81014756860432,
+   "L": [
+    30.390283254554802,
+    508.65174620069973
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 240, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     255.27,
+     590.0
+    ],
+    "arm": 240.0,
+    "clip_z": 560.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 75.20660457213768,
+   "minR_clip": 17.893067371464586,
+   "gap_active": 25.874175803492754,
+   "gap_parked": -0.9242450257016728,
+   "L": [
+    30.872764768829487,
+    443.49972574345736
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 590, arm 330, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     163.81,
+     590.0
+    ],
+    "arm": 330.0,
+    "clip_z": 560.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 74.41637228285684,
+   "minR_clip": 17.893744264657,
+   "gap_active": 26.60728884255964,
+   "gap_parked": -4.647549950548483,
+   "L": [
+    32.2803682898146,
+    419.8807011447271
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 150, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     343.03,
+     610.0
+    ],
+    "arm": 150.0,
+    "clip_z": 560.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 88.76263902568253,
+   "minR_clip": 21.01485321619369,
+   "gap_active": 24.0507940604081,
+   "gap_parked": 4.949370076578381,
+   "L": [
+    50.16371808958169,
+    505.8027351052349
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 240, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     251.88,
+     610.0
+    ],
+    "arm": 240.0,
+    "clip_z": 560.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 88.73930545996829,
+   "minR_clip": 21.014806656686694,
+   "gap_active": 25.039059088454252,
+   "gap_parked": -1.9384911014179549,
+   "L": [
+    50.18452150406935,
+    442.7605828520759
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 610, arm 330, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     161.37,
+     610.0
+    ],
+    "arm": 330.0,
+    "clip_z": 560.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 87.79138838755534,
+   "minR_clip": 21.014843199123924,
+   "gap_active": 25.98743728775667,
+   "gap_parked": -3.6732801018776122,
+   "L": [
+    50.85593247989329,
+    422.73839321025747
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 150, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     340.33,
+     630.0
+    ],
+    "arm": 150.0,
+    "clip_z": 560.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 93.64447496169777,
+   "minR_clip": 21.665253812637104,
+   "gap_active": 21.08285940176799,
+   "gap_parked": 4.244605357360987,
+   "L": [
+    70.27120634639073,
+    505.903689711707
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 240, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     250.21,
+     630.0
+    ],
+    "arm": 240.0,
+    "clip_z": 560.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 93.62498252164706,
+   "minR_clip": 21.686872050515966,
+   "gap_active": 11.549016518255707,
+   "gap_parked": -2.761223832319561,
+   "L": [
+    70.10600593661876,
+    444.0533207032165
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -450.0 left, Z 630, arm 330, clip Z 560",
+    "x": -450.0,
+    "clip_x": -282.0,
+    "loop": [
+     160.15,
+     630.0
+    ],
+    "arm": 330.0,
+    "clip_z": 560.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 93.66436914514186,
+   "minR_clip": 21.700819908296722,
+   "gap_active": 23.35025747842142,
+   "gap_parked": -2.653042695332756,
+   "L": [
+    70.45513638090193,
+    425.8688439977947
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 150, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     348.58,
+     590.0
+    ],
+    "arm": 150.0,
+    "clip_z": 470.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 103.53420577927012,
+   "minR_clip": 23.62717843680952,
+   "gap_active": 29.299138878717024,
+   "gap_parked": 60.84867094289421,
+   "L": [
+    120.11066296810995,
+    522.4621656971614
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 240, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     255.27,
+     590.0
+    ],
+    "arm": 240.0,
+    "clip_z": 470.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 106.64962688111284,
+   "minR_clip": 23.915184271107346,
+   "gap_active": 30.595087759866182,
+   "gap_parked": 54.7588693161166,
+   "L": [
+    120.21564736023437,
+    458.88035270028723
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 330, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     163.81,
+     590.0
+    ],
+    "arm": 330.0,
+    "clip_z": 470.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 105.02190151660449,
+   "minR_clip": 24.050318582938644,
+   "gap_active": 30.08405648730743,
+   "gap_parked": 48.07670385556251,
+   "L": [
+    120.52900585784828,
+    435.99543687992974
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 150, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     343.03,
+     610.0
+    ],
+    "arm": 150.0,
+    "clip_z": 470.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 106.6709761121842,
+   "minR_clip": 24.301472395265353,
+   "gap_active": 29.97440386726769,
+   "gap_parked": 59.01650058753297,
+   "L": [
+    140.0910235724296,
+    523.1859519902468
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 240, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     251.88,
+     610.0
+    ],
+    "arm": 240.0,
+    "clip_z": 470.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 106.80904355773238,
+   "minR_clip": 24.687751173151664,
+   "gap_active": 30.869691115262896,
+   "gap_parked": 52.4736647649237,
+   "L": [
+    140.09847419437656,
+    462.1598938746866
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 330, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     161.37,
+     610.0
+    ],
+    "arm": 330.0,
+    "clip_z": 470.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 107.85108721445829,
+   "minR_clip": 24.84375996381677,
+   "gap_active": 30.559018980875116,
+   "gap_parked": 41.398082737632286,
+   "L": [
+    140.3095467659782,
+    442.9435756902503
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 150, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     340.33,
+     630.0
+    ],
+    "arm": 150.0,
+    "clip_z": 470.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 112.92147184618632,
+   "minR_clip": 25.005335594787027,
+   "gap_active": 29.377413677948795,
+   "gap_parked": 57.256218643854574,
+   "L": [
+    160.1584828049299,
+    526.7730582166718
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 240, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     250.21,
+     630.0
+    ],
+    "arm": 240.0,
+    "clip_z": 470.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 114.24923638504033,
+   "minR_clip": 25.49921589043325,
+   "gap_active": 21.535195223320315,
+   "gap_parked": 39.09031364783327,
+   "L": [
+    160.08606823014057,
+    467.356408140815
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 330, clip Z 470",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     160.15,
+     630.0
+    ],
+    "arm": 330.0,
+    "clip_z": 470.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 112.36464331354695,
+   "minR_clip": 25.682390986467293,
+   "gap_active": 30.1253206726649,
+   "gap_parked": 24.74604295598442,
+   "L": [
+    160.23234149286787,
+    450.0581940250911
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 150, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     348.58,
+     590.0
+    ],
+    "arm": 150.0,
+    "clip_z": 520.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 92.5006868168451,
+   "minR_clip": 21.865176693261127,
+   "gap_active": 29.299138878717024,
+   "gap_parked": 22.52537868334629,
+   "L": [
+    70.1218153190496,
+    513.5859927918855
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 240, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     255.27,
+     590.0
+    ],
+    "arm": 240.0,
+    "clip_z": 520.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 93.41495911144789,
+   "minR_clip": 21.906136402910544,
+   "gap_active": 29.410587385872233,
+   "gap_parked": 16.529983108102087,
+   "L": [
+    70.3014899930309,
+    448.96380548935304
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 330, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     163.81,
+     590.0
+    ],
+    "arm": 330.0,
+    "clip_z": 520.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 93.39122490279719,
+   "minR_clip": 21.93070928260013,
+   "gap_active": 29.54482133080907,
+   "gap_parked": 8.692534519451153,
+   "L": [
+    70.90232001001411,
+    425.61490360281783
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 150, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     343.03,
+     610.0
+    ],
+    "arm": 150.0,
+    "clip_z": 520.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 97.97028040935854,
+   "minR_clip": 22.448030957004825,
+   "gap_active": 29.2565625952245,
+   "gap_parked": 21.52784685083595,
+   "L": [
+    90.07769985168929,
+    512.3455485001194
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 240, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     251.88,
+     610.0
+    ],
+    "arm": 240.0,
+    "clip_z": 520.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 99.01481932390126,
+   "minR_clip": 22.567322228362574,
+   "gap_active": 29.25289445909486,
+   "gap_parked": 15.287533286883379,
+   "L": [
+    90.08928680255161,
+    450.0495998971053
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 330, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     161.37,
+     610.0
+    ],
+    "arm": 330.0,
+    "clip_z": 520.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 97.75651416007679,
+   "minR_clip": 22.619277825870586,
+   "gap_active": 29.272501715972233,
+   "gap_parked": 7.025450610121746,
+   "L": [
+    90.41717778538668,
+    430.3470893315366
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 150, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     340.33,
+     630.0
+    ],
+    "arm": 150.0,
+    "clip_z": 520.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 103.12972581544614,
+   "minR_clip": 23.06534669797374,
+   "gap_active": 29.37296161320986,
+   "gap_parked": 20.724879371936282,
+   "L": [
+    110.1691256177384,
+    514.0292177232792
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 240, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     250.21,
+     630.0
+    ],
+    "arm": 240.0,
+    "clip_z": 520.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 104.64059645823225,
+   "minR_clip": 23.27067242473829,
+   "gap_active": 16.660380089364367,
+   "gap_parked": 14.269201665795103,
+   "L": [
+    110.06382632993105,
+    453.1299380716807
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 330, clip Z 520",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     160.15,
+     630.0
+    ],
+    "arm": 330.0,
+    "clip_z": 520.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 103.26915833190174,
+   "minR_clip": 23.349910891731398,
+   "gap_active": 29.32378682012604,
+   "gap_parked": 5.60628080594031,
+   "L": [
+    110.27647022500777,
+    435.31286672251855
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 150, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     348.58,
+     590.0
+    ],
+    "arm": 150.0,
+    "clip_z": 560.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 74.63072758662635,
+   "minR_clip": 17.927906940737273,
+   "gap_active": 25.37639485863751,
+   "gap_parked": 11.346125607813113,
+   "L": [
+    30.235857312018574,
+    509.98435513341104
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 240, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     255.27,
+     590.0
+    ],
+    "arm": 240.0,
+    "clip_z": 560.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 74.60259539417278,
+   "minR_clip": 17.892171282384716,
+   "gap_active": 25.72823273079012,
+   "gap_parked": 4.396231257427667,
+   "L": [
+    30.72028856391931,
+    445.02103917043405
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 590, arm 330, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     163.81,
+     590.0
+    ],
+    "arm": 330.0,
+    "clip_z": 560.0,
+    "clear_moving": 15.6
+   },
+   "solved": true,
+   "minR_body": 75.36716055456344,
+   "minR_clip": 17.891327122702705,
+   "gap_active": 26.498336511631635,
+   "gap_parked": -5.33778278067998,
+   "L": [
+    32.13333892333602,
+    421.5162687504451
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 150, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     343.03,
+     610.0
+    ],
+    "arm": 150.0,
+    "clip_z": 560.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 87.71458101387243,
+   "minR_clip": 21.014847548805523,
+   "gap_active": 24.05788542179691,
+   "gap_parked": 10.333028556288488,
+   "L": [
+    50.08383582126098,
+    507.14308597622846
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 240, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     251.88,
+     610.0
+    ],
+    "arm": 240.0,
+    "clip_z": 560.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 87.81899397502666,
+   "minR_clip": 21.014846752419313,
+   "gap_active": 24.972562942579792,
+   "gap_parked": 2.971131668445044,
+   "L": [
+    50.10467240280491,
+    444.2854857906278
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 610, arm 330, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     161.37,
+     610.0
+    ],
+    "arm": 330.0,
+    "clip_z": 560.0,
+    "clear_moving": 35.6
+   },
+   "solved": true,
+   "minR_body": 87.30669961949037,
+   "minR_clip": 21.014844399192725,
+   "gap_active": 25.877004859660047,
+   "gap_parked": -5.801468391175039,
+   "L": [
+    50.765359447484165,
+    424.3644865967119
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 150, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     340.33,
+     630.0
+    ],
+    "arm": 150.0,
+    "clip_z": 560.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 94.07218853832772,
+   "minR_clip": 21.665182552773814,
+   "gap_active": 20.951821782581995,
+   "gap_parked": 9.358176383235095,
+   "L": [
+    70.21420397168242,
+    507.24427060553313
+   ],
+   "passes": true
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 240, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     250.21,
+     630.0
+    ],
+    "arm": 240.0,
+    "clip_z": 560.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 94.02320153863047,
+   "minR_clip": 21.685881479192933,
+   "gap_active": 11.988045387395205,
+   "gap_parked": 1.810408751837211,
+   "L": [
+    70.04886912995258,
+    445.5748206212019
+   ],
+   "passes": false
+  },
+  {
+   "design": {
+    "name": "loop X -38.0 right, Z 630, arm 330, clip Z 560",
+    "x": -38.0,
+    "clip_x": -208.0,
+    "loop": [
+     160.15,
+     630.0
+    ],
+    "arm": 330.0,
+    "clip_z": 560.0,
+    "clear_moving": 55.6
+   },
+   "solved": true,
+   "minR_body": 95.22493737548677,
+   "minR_clip": 21.699367601290717,
+   "gap_active": 23.33592667117074,
+   "gap_parked": -6.316265929687367,
+   "L": [
+    70.39114469172343,
+    427.48426498546814
+   ],
+   "passes": false
+  }
+ ]
+}
