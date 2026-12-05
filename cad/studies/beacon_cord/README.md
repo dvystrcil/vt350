@@ -111,6 +111,8 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
     $PY cad/studies/beacon_cord/channel_relax.py $O 2.55 0.4 jacket j; $PY cad/studies/beacon_cord/channel_relax.py $O 1.5 0.5 bare b
     $PY cad/studies/beacon_cord/channel_bend.py $O/band_jacket.json $O/band_bare.json; $PY cad/studies/beacon_cord/channel_draw.py $O cad/studies/beacon_cord/img
     heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/channel_export_fc.py      # then platform/render/render_parts.py on $O/r3d_*
+    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/channel_fcv_fc.py         # one FCStd for fc-viewer, subject beacon-channel
+    FC_VIEWER_URL=https://fc-viewer.sirddail.net python3 platform/fcviewer/fcvpush.py beacon-channel ~/Documents/VT350/fcv/beacon-channel-study.FCStd -m "..."
 
 The estimates the results depend on: the cord's EI (300–1000 N mm², not measured) and weight (35 g/m); the carried
 head's place from the slot 3 head's magnets (+3.42, +277.72, −0.315), which puts the carried nozzle where
