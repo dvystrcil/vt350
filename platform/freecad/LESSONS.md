@@ -1029,3 +1029,20 @@ A part whose profile tilts (a frame's backing leaning back, a stand at the angle
   equals the cell to 1e-4 deg, and the body rebuilds (lean 15 -> 20 deg, joint 140 -> 125: one valid solid).
 - Binding `Rotation.Angle` keeps the rotation's axis, so give the sketch a frame turned about +Z only (its normal +Z) and
   choose its x so the angle stays in 0..180. (Not tested: a negative angle may leave the axis at -Z.)
+
+## A flat bore's shallow teardrop still gets Orca support when the bore is long or wide (2026-12-04, cyd-media-remote kbmount)
+- The CYD keyboard mount's leg prints on its side, so its vertical holes lie flat: four 8.5 mm pad recesses (1 mm deep),
+  two 6 mm hex-key holes (3 mm) and two 3.4 mm screw bores (8 mm long). With `teardrop.teardrop()`'s profile point
+  (apex 0.2 over the circle) Orca put support in all eight (0.18 cm³ in all, then 0.04 cm³ in the 3.4 mm bores alone):
+  over r 1.7-4.25 an apex that low leaves the flanks far flatter than 45°. A steep point fixed it, 0 support:
+  `td.point(c, axis, up, r, L, apex=r / sin(90° - 50°) - r)`, flanks 50° from horizontal (`cyd-media-remote/cad/kbmount_fc.py`,
+  `pointed()`). The shallow point is for giving the seam a place on a short bore; where the slice shows support, steepen it.
+- `floating.hanging_edges` flags those same shallow points' ridge and flank edges (20 of them here): its docstring says a
+  teardrop's apex has material within r below it, which holds for small bores but not for r 3-4.25. The mount's script
+  drops edges that lie on a bore `teardrop()` reported as pointed and logs how many; the slice is the real test.
+
+## makeFillet on a 12-corner extruded profile: draw the arcs into the 2D outline instead (2026-12-04, kbmount)
+- Rounding a C-clip profile (extruded 50 mm) corner group by corner group with `makeFillet` (0.8-3 mm, convex and
+  concave) failed with `StdFail_NotDone` on a profile that had worked as a 6 mm gauge slice. Building the outline with
+  each corner's arc already in it (`Part.Arc` through the tangent points + `LineSegment`s, one `Part.Wire`, then
+  `Part.Face(...).extrude`) gives the same shape with no 3D fillet to fail (`rounded_face()` in `kbmount_fc.py`).
