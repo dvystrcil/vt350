@@ -64,10 +64,13 @@ SLIVER_DV = 0.01        # mm3: removing the slivers may change the solid by at m
 
 def without_slivers(shape, area=SLIVER_MM2, max_dv=SLIVER_DV):
     """shape with its sliver faces (under `area` mm2) removed by Shape.defeaturing: all of them, else the smallest k
-    that leave one valid solid within max_dv of the shape's volume; None when none do. An open seam beside a 0.0006 mm2 plane (the
+    (halving) that leave one valid solid within max_dv of the shape's volume; None when none do. An open seam beside a 0.0006 mm2 plane (the
     right A4Tv2 duct, vt350#357) meshes closed once the plane is gone."""
     tiny = sorted((f for f in shape.Faces if f.Area < area), key=lambda f: f.Area)
-    for k in range(len(tiny), 0, -1):          # all of them, else fewer: the smallest k (one may fill a real recess)
+    ks, k = [], len(tiny)                      # all of them, else fewer, halving: the smallest k (one may fill a real
+    while k:                                   # recess). Halving keeps a part with 100+ slivers to ~8 defeaturings
+        ks.append(k); k //= 2
+    for k in ks:
         try: r = shape.defeaturing(tiny[:k])
         except Exception: continue
         if len(r.Solids) == 1 and r.isValid() and abs(r.Volume - shape.Volume) <= max_dv:
