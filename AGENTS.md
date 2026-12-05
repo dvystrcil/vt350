@@ -34,6 +34,15 @@ it doesn't repeat them, so they can't drift apart.
   - If the pass changed parts the public pages show (`cad/viewer/pages/`), offer to refresh them (skill `public-pages`).
 - Show a design change to the owner (renders under `~/Documents/VT350/renders/`) before treating it as final.
 
+## Printed parts
+
+- **A new printed part is built as an editable history** (owner 2026-12-04): a parameter sheet, fully constrained
+  sketches driven by it and PartDesign pads/pockets, with `platform/freecad/paramdoc.py`; print preparation
+  (teardrops, print chamfers, the cast rounds) is baked onto the result outside the tree. The saved `.FCStd` is then
+  something the owner can edit by hand, and the part's script re-checks an edited file. An existing part built as
+  plain solids (`cad/studies/*_fc.py`, `parts/printed/`) is converted when it is next changed. The printer model's
+  passes (`cad/passes/`) are not parts and stay as they are.
+
 ## Working rules
 
 - Branch, then open a **draft** PR. Mark it ready (`gh pr ready`) only when it's finished and every check is green.
