@@ -2,7 +2,8 @@
 v2, GPLv3 per its TeamFDM page; github.com/GalvanicGlaze/Voron_Mods, "Trident Bowden tube PTFE guide") applied to the
 VT350's five heads. Plain python3 + numpy + scipy; read-only, opens no model.
 
-    python3 cad/studies/bowden_swing_arm.py          # ~10 min on 10 workers (ARMS_WORKERS)
+    python3 cad/studies/bowden_swing_arm.py                       # ~10 min on 10 workers (ARMS_WORKERS)
+    SWING_WIRE_D=0.8128 python3 cad/studies/bowden_swing_arm.py   # with 0.032 in music wire tied along the bundle
 
 The published part: an arm that swings FLAT under the roof on a vertical M5 pivot (two F695 bearings optional) in a
 small bracket on the top rear extrusion; the tube slides through a bore at its tip, the CAN cable is zip-tied along it.
@@ -24,13 +25,23 @@ rear top 4040's front face (Y 480):
     under the parked ones. All 120 orders of the levels are scored for clashes at EI 2000; the best is then run at
     every EI.
 
-Per tool, arm length (ARMS: published short ~62 pivot-to-tip, long ~112, and longer) and EI, the head is walked over
+Configurations (CONFIGS): "swing L", the arm above at pivot-to-tip length L; and "fixed F", the simplest holder, no
+moving part: a rigid bracket from the pivot point F mm straight forward along the ceiling at its level, the bundle tied
+along it and leaving its end over a horn (F 0: a horn at the rear bar itself).
+
+The wire (SWING_WIRE_D, mm; owner 2026-12-06, from the Discord user's "0.81 piano wire", 0.032 in): a music wire
+(ASTM A228, E_WIRE) tied along the bundle from the tip down to the O2S lock, so the head span's EI is the bundle's plus
+the wire's (pi d^4 / 64 E). Upstream's slot for 1 mm wire runs along the ARM, which the model already takes as rigid;
+only a wire along the bundle changes the shapes. Reported with it: the wire's surface stress at the tightest bends
+(E (d/2) / R), against its strength (~2,300-2,500 MPa for this size) and its fatigue.
+
+Per tool, configuration (ARMS: published short ~62 pivot-to-tip, long ~112, and longer) and EI, the head is walked over
 the lite-80 printable area (bowden_arms_reach.path, the locks +10 with the gantry) and parked in its dock (its arm
 pointing at the dock). Reported: every position solved; the bends away from the lock and at the lock (LOCK_ZONE) with
 the head span pinned at the tip (the horn there takes the turn, reported in degrees; it needs R >= 51 over it); the
 lowest point against the lock; the dancer travel (B); the swing (degrees from straight forward); and, with the other four
 parked, the closest the active arm and span come to the parked arms and spans, and to the other pivots' brackets.
-EI not measured yet (#3). Writes cad/data/logs/bowden_swing_arm.log and cad/data/bowden_swing_arm.json."""
+EI not measured yet (#3). Writes cad/data/logs/bowden_swing_arm[_wire<d>].log and cad/data/bowden_swing_arm[_wire<d>].json."""
 import itertools, json, math, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -40,12 +51,20 @@ lrod = ba.lrod
 seg_dist = ba.seg_dist
 
 CAD = os.path.dirname(HERE)
-LOG = os.path.join(CAD, "data", "logs", "bowden_swing_arm.log")
-OUT = os.path.join(CAD, "data", "bowden_swing_arm.json")
+WIRE_D = float(os.environ.get("SWING_WIRE_D", "0") or 0)    # mm; 0 = no wire
+E_WIRE = 200000.0               # MPa, music wire (A228 is ~207 GPa; the lower value keeps the stiffening on the safe side)
+EI_W = E_WIRE * math.pi * WIRE_D ** 4 / 64                   # N mm^2
+SUFFIX = (f"_wire{WIRE_D:.4g}" if WIRE_D else "") + os.environ.get("SWING_TAG", "")   # SWING_TAG: e.g. _fixed670
+LOG = os.path.join(CAD, "data", "logs", f"bowden_swing_arm{SUFFIX}.log")
+OUT = os.path.join(CAD, "data", f"bowden_swing_arm{SUFFIX}.json")
 
 PIVOT_Y = 468.0                 # the pivot axis: bracket (mount_bearing, 18 x 29 x 20) on the rear top 4040's front face
-LEVELS = [670.0, 660.0, 650.0, 640.0, 630.0]   # arm centre heights: top arm's top 674, 5 under the felt (Z 679)
-ARMS = [62.0, 112.0, 160.0, 220.0]             # pivot to tip; 62 / 112 = the published short / long arm
+LEVELS = [float(v) for v in os.environ.get("SWING_LEVELS", "670,660,650,640,630").split(",")]
+# arm centre heights: top arm's top 674, 5 under the felt (Z 679). One level = every tool there (fixed brackets never
+# cross, so they need no stagger, and a lower tip tightens the lock bend: T0 at EI 6285 R 55.1 at Z 650, 45.8 at 630)
+ORDER = [float(v) for v in os.environ["SWING_ORDER"].split(",")] if os.environ.get("SWING_ORDER") else None
+if ORDER: LEVELS = sorted(set(ORDER), reverse=True)  # SWING_ORDER: T0..T4's heights, given (not searched)
+CONFIGS = os.environ.get("SWING_CONFIGS", "swing 62,swing 112,swing 160,swing 220,fixed 0,fixed 112,fixed 228").split(",")
 ARM_T = 8.0                     # arm thickness (published 8); the bundle tied along it stays within it (5.1 tall)
 ARM_W = 10.0                    # arm + bundle width seen from above, for the clash checks
 HUB_R = 15.0                    # a pivot's bracket, seen from above (mount 18 x 29): what another arm must clear
@@ -53,18 +72,72 @@ T_PULL = 0.42                   # N at the tip: lite-81's dancer, W 0.4 (pull at
 LOCK_DZ = ba.GANTRY_RAISE["lite-80"]
 STEP = 34.0
 SLOTS = range(1, 6)
+SPINE = float(os.environ.get("SWING_SPINE_L", "0") or 0)    # mm: the wire only over the last SPINE mm above the lock
+if SPINE: SUFFIX += f"_spine{SPINE:.0f}"; LOG = LOG.replace(".log", f"_spine{SPINE:.0f}.log"); OUT = OUT.replace(".json", f"_spine{SPINE:.0f}.json")
+EIS = list(ba.EIS) if SPINE else [e + EI_W for e in ba.EIS]  # the bundle's three guesses (#3), plus a full-length wire
+EI_MAIN = EIS[1]
+
+
+class SpineSpan(ba.Span):
+    """ba.Span with the wire's EI added at the joints within the last `k` segments above end b (the lock), the clamp's
+    ghost joint there included: a short spine. Pinned at a (g0 None), clamped at b. k is fixed per solve (from the
+    warm start's length), so the spine's real length is k * ds; reported."""
+
+    def __init__(s, EI, n, k, g1, EIw):
+        super().__init__(EI, n, g1=g1)
+        s.k = k
+        s.EIj = np.full(n - 1, float(EI)); s.EIj[max(0, n - 1 - (k - 1)):] += EIw   # joint j sits between seg j, j+1
+        s.EIg = EI + (EIw if k > 0 else 0.0)
+
+    def energy(s, v, a, b, L, T):
+        free = L is None
+        X, L = s.unpack(v, a, b, L)
+        n, w = s.n, s.w
+        ds = L / n
+        D = np.diff(X, axis=0)
+        dots = np.sum(D[1:] * D[:-1], axis=1)
+        c1 = float(s.g1 @ D[-1])
+        E = s.EIj.sum() / ds - float(s.EIj @ dots) / ds**3 + s.EIg / ds - s.EIg * c1 / ds**2
+        zs = X[1:-1, 2].sum() + 0.5 * (X[0, 2] + X[-1, 2])
+        E += w * ds * zs + T * L
+        gD = np.zeros_like(D)
+        gD[1:] += -(s.EIj / ds**3)[:, None] * D[:-1]; gD[:-1] += -(s.EIj / ds**3)[:, None] * D[1:]
+        gD[-1] += -s.EIg / ds**2 * s.g1
+        gX = np.zeros_like(X)
+        gX[1:] += gD; gX[:-1] -= gD
+        gX[1:-1, 2] += w * ds
+        g = gX[1:-1].ravel()
+        if free:
+            dEds = (-(s.EIj.sum() + s.EIg) / ds**2 + 3 * float(s.EIj @ dots) / ds**4 + 2 * s.EIg * c1 / ds**3
+                    + w * zs)
+            g = np.append(g, dEds / n + T)
+        return E, g
+
+
+def head_span(EI, P, b, prev):
+    """The head span's rod: uniform (a full-length wire is in EI already), or with the spine over its last SPINE mm."""
+    if not SPINE: return ba.Span(EI, ba.N_HEAD, g1=ba.DOWN)
+    L0 = prev[-1] if prev is not None else 1.15 * np.linalg.norm(b - P) + 20
+    k = max(1, int(round(SPINE / (L0 / ba.N_HEAD))))
+    return SpineSpan(EI, ba.N_HEAD, min(k, ba.N_HEAD), ba.DOWN, EI_W)
+
+
+def parse(cfg):
+    kind, L = cfg.split(); return kind, float(L)
 
 
 def pivot(slot):
     return np.array([lrod.EXIT_X[slot], PIVOT_Y])
 
 
-def arm_dir(slot, head):
+def arm_dir(slot, head, cfg="swing 1"):
+    """Seen from above: a swing arm points at its head; a fixed bracket points straight forward (-Y)."""
+    if parse(cfg)[0] == "fixed": return np.array([0.0, -1.0])
     v = head[:2] - pivot(slot); return v / np.linalg.norm(v)
 
 
-def tip(slot, head, La, z):
-    return np.array([*(pivot(slot) + La * arm_dir(slot, head)), z])
+def tip(slot, head, cfg, z):
+    return np.array([*(pivot(slot) + parse(cfg)[1] * arm_dir(slot, head, cfg)), z])
 
 
 def inside(P):
@@ -73,14 +146,29 @@ def inside(P):
     return (lrod.X_WALL[0] + m <= P[0] <= lrod.X_WALL[1] - m) and (lrod.Y_WALL[0] + m <= P[1] <= lrod.Y_WALL[1] - m)
 
 
-def swing_deg(slot, head):
+def swing_deg(slot, head, cfg="swing 1"):
     """The arm's angle from straight forward (-Y), + towards +X."""
-    u = arm_dir(slot, head); return math.degrees(math.atan2(u[0], -u[1]))
+    u = arm_dir(slot, head, cfg); return math.degrees(math.atan2(u[0], -u[1]))
+
+
+def spine_top(R, X):
+    """The tightest bend over the 3 joints round the spine's top end (where the EI steps down): a kink there would
+    show here first."""
+    D = np.diff(X, axis=0); ds = np.linalg.norm(D, axis=1).mean(); t = D / np.linalg.norm(D, axis=1)[:, None]
+    ang = np.arccos(np.clip(np.sum(t[1:] * t[:-1], axis=1), -1, 1))
+    j = R.n - 1 - (R.k - 1)                              # the first stiff joint
+    sel = ang[max(0, j - 2):min(len(ang), j + 1)]
+    return float(ds / max(sel.max(), 1e-9))
+
+
+def stress(R):
+    """The wire's surface bending stress (MPa) at bend radius R (mm)."""
+    return E_WIRE * WIRE_D / 2 / R if WIRE_D else 0.0
 
 
 def sane(R, a, b, prev, ta=None, tb=None):
     """solve_span warm-started along the walk. A warm start, or the Bezier leaving along the arm, can land in a long
-    looping shape (seen at arm 220, T1/T3 at the rear corners: a 1 m span dipping 300 below the lock). One far longer
+    looping shape (seen at arm 220, T1/T3 at the rear corners, where the tip is past the side frame). One far longer
     than its chord is solved again from the Bezier along the arm and from the straight chord; the least energy wins."""
     s = ba.solve_span(R, a, b, None, T_PULL, prev, ta=ta, tb=tb)
     if s is not None and s[0][-1] <= 1.6 * np.linalg.norm(b - a) + 150.0: return s
@@ -91,24 +179,26 @@ def sane(R, a, b, prev, ta=None, tb=None):
 
 
 def head_walk(args):
-    """One tool, one arm length, one level, one EI: the head span from the tip (pinned) to the lock (clamped down) at
-    the dancer's pull, over the walk, then parked. Variant A also solves the roof span (exit -> tip) at the same pull."""
-    slot, La, z, EI, roof = args
+    """One tool, one configuration, one level, one EI: the head span from the tip (pinned) to the lock (clamped down)
+    at the dancer's pull, over the walk (the first position is the dock: parked). Variant A also solves the roof span
+    (exit -> tip, the bundle alone: the wire runs only from the tip down) at the same pull."""
+    slot, cfg, z, EI, roof = args
     pts = ba.path(slot, STEP, dz=LOCK_DZ)
-    R = ba.Span(EI, ba.N_HEAD, g1=ba.DOWN)
-    RR = ba.Span(EI, ba.N_ROOF, g0=-lrod.EXIT_DIR)
+    RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=-lrod.EXIT_DIR)
     a = lrod.exit_point(slot)
     out, prev, prev_r = [], None, None
     for b in pts:
-        P = tip(slot, b, La, z); u = np.array([*arm_dir(slot, b), 0.0])
+        P = tip(slot, b, cfg, z); u = np.array([*arm_dir(slot, b, cfg), 0.0])
         if not inside(P):                        # the arm meets the frame before it points at the head
             out.append(dict(ok=False, wall=True)); prev = prev_r = None; continue
+        R = head_span(EI, P, b, prev)
         s = sane(R, P, b, prev, ta=u)
         if s is None: out.append(dict(ok=False)); prev = None; continue
         prev = s[0]
         X, L = R.unpack(s[0], P, b, None); m = ba.shape(R, X, ba.LOCK_ZONE)
         r = dict(ok=True, L=float(L), body=m["minR_body"], lock=m["minR_zone"], low=m["lowest"] - b[2],
-                 turn=ba.turn_deg(u, m["t0"]), swing=swing_deg(slot, b), X=X.round(2).tolist(), tip=P.tolist())
+                 turn=ba.turn_deg(u, m["t0"]), swing=swing_deg(slot, b, cfg), X=X.round(2).tolist(), tip=P.tolist(),
+                 spine=(R.k * L / ba.N_HEAD) if SPINE else None, spine_top_R=spine_top(R, X) if SPINE else None)
         if roof:
             sr = sane(RR, a, P, prev_r, tb=-u)
             if sr is None: r["L_roof"] = None; prev_r = None
@@ -116,7 +206,7 @@ def head_walk(args):
                 prev_r = sr[0]; Xr, Lr = RR.unpack(sr[0], a, P, None)
                 r["L_roof"] = float(Lr); r["roof_R"] = ba.shape(RR, Xr)["minR"]
         out.append(r)
-    return (slot, La, z, EI), out
+    return (slot, cfg, z, EI), out
 
 
 _W = {}
@@ -125,37 +215,41 @@ _W = {}
 def pair_gaps(args):
     """Tool s active at level zs (its walk, after the dock), tool o parked at level zo (its docked pose): per position,
     the gaps surface to surface (mm): arm/arm (vertical where they cross seen from above, else horizontal), active
-    arm/parked span, active span/parked arm, span/span, and the active arm/the parked tool's pivot bracket (from above).
-    The walks come from _W, filled before the pool forks."""
-    s, zs, o, zo, La = args
-    w, p = _W[(s, La, zs)], _W[(o, La, zo)][0]
+    arm/parked span, active span/parked arm, span/span, and the active arm/the parked tool's pivot bracket (from above;
+    swing arms only: a fixed bracket doesn't move). A 0-long bracket has no arm terms. The walks come from _W, filled
+    before the pool forks."""
+    s, zs, o, zo, cfg = args
+    w, p = _W[(s, cfg, zs)], _W[(o, cfg, zo)][0]
     if not p["ok"]: return args, None
+    kind, La = parse(cfg)
     parm = np.vstack([[*pivot(o), zo], p["tip"]]); pspan = np.array(p["X"])
     hub = np.array([[*pivot(o), 0.0], [*pivot(o), 1.0]])
     rows = []
     for r in w[1:]:
         if not r["ok"]: rows.append([math.inf] * 5); continue
-        arm = np.vstack([[*pivot(s), zs], r["tip"]]); span = np.array(r["X"])
+        span = np.array(r["X"])
+        ss = seg_dist(span[1:], pspan[1:]) - ba.BUNDLE_W
+        if La == 0: rows.append([math.inf, math.inf, math.inf, ss, math.inf]); continue
+        arm = np.vstack([[*pivot(s), zs], r["tip"]])
         flat = np.c_[arm[:, :2], [0, 0]]
         d2 = seg_dist(flat, np.c_[parm[:, :2], [0, 0]])
         aa = (abs(zs - zo) - ARM_T) if d2 < ARM_W else d2 - ARM_W
+        hb = seg_dist(flat, hub) - HUB_R - ARM_W / 2 if kind == "swing" else math.inf
         rows.append([aa, seg_dist(arm, pspan) - ARM_T / 2 - ba.BUNDLE_W / 2,
-                     seg_dist(span[1:], parm) - ARM_T / 2 - ba.BUNDLE_W / 2,
-                     seg_dist(span[1:], pspan[1:]) - ba.BUNDLE_W,
-                     seg_dist(flat, hub) - HUB_R - ARM_W / 2])
+                     seg_dist(span[1:], parm) - ARM_T / 2 - ba.BUNDLE_W / 2, ss, hb])
     return args, np.array(rows)
 
 
 KEYS = ["arm_arm", "arm_span", "span_arm", "span_span", "hub"]
 
 
-def clashes(G, order, La):
+def clashes(G, order, cfg):
     """order[slot] = level. Per tool active with the other four parked: the smallest of each gap and the share of
     positions where the arm or span touches a parked arm or span (any of the first four gaps < 0). The brackets are
     reported apart: an arm crossing one is a layout fix (pivot further forward, a stop), not an order question."""
     res = {}
     for s in SLOTS:
-        A = [G[(s, order[s], o, order[o], La)] for o in SLOTS if o != s]
+        A = [G[(s, order[s], o, order[o], cfg)] for o in SLOTS if o != s]
         if any(a is None for a in A): return None
         A = np.stack(A)                                   # (4 parked, positions, 5 gaps)
         m = A.min(axis=0)                                 # per position, per gap
@@ -164,107 +258,136 @@ def clashes(G, order, La):
     return res
 
 
+def fin(v):
+    return None if v is None or not math.isfinite(v) else round(v, 1)
+
+
 def main():
     import multiprocessing as mp, pickle
     Pool = mp.get_context("fork").Pool          # the pair-gap workers read _W, filled before they fork (3.14: forkserver)
-    cache = os.environ.get("SWING_CACHE")       # a pickle of the EI 2000 walks: set it to re-score without re-solving
+    cache = os.environ.get("SWING_CACHE")       # a pickle of the main-EI walks: set it to re-score without re-solving
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     f = open(LOG, "w"); t0 = time.time()
     def log(*a):
         s = f"[{time.time() - t0:7.1f}s] " + " ".join(str(x) for x in a); print(s, flush=True); f.write(s + "\n"); f.flush()
-    log("vt350#312 swing arms (GalvanicGlaze's PTFE arm) on five heads (read-only; bowden_swing_arm.py)")
-    log(f"pivots over the roof exits at Y {PIVOT_Y}; levels {LEVELS}; arms {ARMS}; pull at the tip {T_PULL} N; "
-        f"locks +{LOCK_DZ} (lite-80); walk step {STEP}")
+    log("vt350#312 swing arms (GalvanicGlaze's PTFE arm) and fixed brackets on five heads (read-only; bowden_swing_arm.py)")
+    log(f"pivots over the roof exits at Y {PIVOT_Y}; levels {LEVELS}; configurations {CONFIGS}; pull at the tip "
+        f"{T_PULL} N; locks +{LOCK_DZ} (lite-80); walk step {STEP}")
+    if SPINE: log(f"the wire is a SPINE over the last ~{SPINE:.0f} mm above the lock only; EI below = the bundle's")
+    log(f"wire along the bundle: " + (f"{WIRE_D} mm music wire, EI {EI_W:.0f} N mm^2 (E {E_WIRE:.0f} MPa); head-span EI "
+        + " / ".join(f"{e:.0f}" for e in EIS) + f" = bundle {' / '.join(f'{e:.0f}' for e in ba.EIS)} + wire"
+        if WIRE_D else "none"))
     workers = int(os.environ.get("ARMS_WORKERS", "10"))
     with Pool(workers) as pool:
-        jobs = [(s, La, z, 2000.0, z == 650.0) for s in SLOTS for La in ARMS for z in LEVELS]
+        z_roof = 650.0 if 650.0 in LEVELS else LEVELS[0]
+        need = [(s, ORDER[s - 1]) for s in SLOTS] if ORDER else [(s, z) for s in SLOTS for z in LEVELS]
+        z_roof = z_roof if not ORDER else None
+        jobs = [(s, c, z, EI_MAIN, ORDER is None and z == z_roof) for c in CONFIGS for s, z in need]
         if cache and os.path.exists(cache): walks = pickle.load(open(cache, "rb"))
         else: walks = {(k[0], k[1], k[2]): v for k, v in pool.imap_unordered(head_walk, jobs)}
         if cache: pickle.dump(walks, open(cache, "wb"))
-        log(f"EI 2000: {sum(r['ok'] for v in walks.values() for r in v)} of {sum(len(v) for v in walks.values())} "
-            f"positions solved")
+        log(f"EI {EI_MAIN:.0f}: {sum(r['ok'] for v in walks.values() for r in v)} of "
+            f"{sum(len(v) for v in walks.values())} positions solved")
 
         # --- A: as published, static lines -> slack -----------------------------------------------------------------
-        log("A, as published (exit -> slides through the tip -> head; static lines, so the exit-to-lock length is "
-            "fixed): the slack left at each position, EI 2000, arms at Z 650")
+        if not ORDER: log(f"A, as published (exit -> slides through the tip -> head; static lines, so the exit-to-lock length is "
+            f"fixed): the slack left at each position, EI {EI_MAIN:.0f}, at Z {z_roof:.0f}")
         rowsA = []
-        for La in ARMS:
+        for c in (CONFIGS if not ORDER else []):
             for s in SLOTS:
-                w = walks[(s, La, 650.0)]
+                w = walks[(s, c, z_roof)]
                 tot = [r["L"] + r["L_roof"] for r in w if r["ok"] and r.get("L_roof")]
                 nw = sum(1 for r in w if r.get("wall"))
-                if nw: log(f"   arm {La:.0f} T{s - 1}: the arm meets the frame at {nw} of {len(w)} positions")
-                if len(tot) + nw < len(w): log(f"   arm {La:.0f} T{s - 1}: {len(w) - len(tot) - nw} unsolved")
+                if nw: log(f"   {c} T{s - 1}: the arm meets the frame at {nw} of {len(w)} positions")
+                if len(tot) + nw < len(w): log(f"   {c} T{s - 1}: {len(w) - len(tot) - nw} unsolved")
                 slack = max(tot) - min(tot)
-                rowsA.append(dict(arm=La, tool=s - 1, L_max=round(max(tot)), slack=round(slack)))
-                log(f"   arm {La:3.0f} T{s - 1}: exit-to-lock {min(tot):.0f}..{max(tot):.0f}, slack to hold up to "
+                rowsA.append(dict(config=c, tool=s - 1, L_max=round(max(tot)), slack=round(slack)))
+                log(f"   {c:9s} T{s - 1}: exit-to-lock {min(tot):.0f}..{max(tot):.0f}, slack to hold up to "
                     f"{slack:.0f} mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)")
 
         # --- B: the clash scores over every order of the levels --------------------------------------------------
         _W.update(walks)
     with Pool(workers) as pool:
-        pj = [(s, zs, o, zo, La) for La in ARMS for s in SLOTS for o in SLOTS if o != s
-              for zs in LEVELS for zo in LEVELS if zo != zs]
+        if ORDER: pj = [(s, ORDER[s - 1], o, ORDER[o - 1], c) for c in CONFIGS for s in SLOTS for o in SLOTS if o != s]
+        else: pj = [(s, zs, o, zo, c) for c in CONFIGS for s in SLOTS for o in SLOTS if o != s
+                    for zs in LEVELS for zo in LEVELS if zo != zs or len(LEVELS) == 1]
         G = dict(pool.imap_unordered(pair_gaps, pj, chunksize=8))
         log(f"pair gaps: {len(G)} (active, parked) level pairs")
         best = {}
-        for La in ARMS:
+        for c in CONFIGS:
             scored = []
-            for perm in itertools.permutations(LEVELS):
+            perms = ([tuple(ORDER)] if ORDER else itertools.permutations(LEVELS) if len(LEVELS) > 1
+                     else [tuple(LEVELS) * len(SLOTS)])
+            for perm in perms:
                 order = dict(zip(SLOTS, perm))
-                c = clashes(G, order, La)
-                if c is None: continue
-                touch = sum(v["touch_pct"] for v in c.values())
-                gap = min(min(v["arm_arm"], v["arm_span"], v["span_arm"], v["span_span"]) for v in c.values())
-                scored.append((touch, -gap, perm, c))
+                cl = clashes(G, order, c)
+                if cl is None: continue
+                touch = sum(v["touch_pct"] for v in cl.values())
+                gap = min(min(v["arm_arm"], v["arm_span"], v["span_arm"], v["span_span"]) for v in cl.values())
+                scored.append((touch, -gap, perm, cl))
             scored.sort(key=lambda x: (x[0], x[1]))
-            best[La] = scored[0]
-            log(f"B, arm {La:.0f}: best of {len(scored)} level orders: T0..T4 at Z {list(scored[0][2])}, positions "
+            best[c] = scored[0]
+            log(f"B, {c}: best of {len(scored)} level orders: T0..T4 at Z {list(scored[0][2])}, positions "
                 f"touching (sum over tools) {scored[0][0]:.1f} %, worst gap {-scored[0][1]:.1f}; worst order "
                 f"{scored[-1][0]:.1f} %")
 
         # --- B: the best order at every EI --------------------------------------------------------------------------
-        jobs = [(s, La, dict(zip(SLOTS, best[La][2]))[s], EI, False) for La in ARMS for s in SLOTS
-                for EI in ba.EIS if EI != 2000.0]
+        jobs = [(s, c, dict(zip(SLOTS, best[c][2]))[s], EI, False) for c in CONFIGS for s in SLOTS
+                for EI in EIS if EI != EI_MAIN]
         more = {k: v for k, v in pool.imap_unordered(head_walk, jobs)}
     rowsB = []
-    for La in ARMS:
-        order = dict(zip(SLOTS, best[La][2])); c = best[La][3]
+    for c in CONFIGS:
+        order = dict(zip(SLOTS, best[c][2])); cl = best[c][3]
         for s in SLOTS:
-            for EI in ba.EIS:
-                w = walks[(s, La, order[s])] if EI == 2000.0 else more[(s, La, order[s], EI)]
+            for EI in EIS:
+                w = walks[(s, c, order[s])] if EI == EI_MAIN else more[(s, c, order[s], EI)]
                 ok = [r for r in w if r["ok"]]
                 L = [r["L"] for r in ok]
-                row = dict(arm=La, tool=s - 1, EI=EI, z=order[s], solved=len(ok) == len(w), wall=sum(1 for r in w if r.get("wall")),
-                           unsolved=len(w) - len(ok) - sum(1 for r in w if r.get("wall")),
+                nw = sum(1 for r in w if r.get("wall"))
+                row = dict(config=c, tool=s - 1, EI=round(EI), z=order[s], solved=len(ok) == len(w), wall=nw,
+                           unsolved=len(w) - len(ok) - nw,
                            travel=round((max(L) - min(L)) / 2, 1), body_R=round(min(r["body"] for r in ok), 1),
                            lock_R=round(min(r["lock"] for r in ok), 1), turn=round(max(r["turn"] for r in ok)),
                            low=round(min(r["low"] for r in ok), 1),
                            swing=[round(min(r["swing"] for r in ok)), round(max(r["swing"] for r in ok))])
-                if EI == 2000.0: row.update({k: round(v, 1) for k, v in c[s].items()})
+                row["stress_lock"] = round(stress(row["lock_R"]))
+                if SPINE:
+                    row["spine_len"] = [round(min(r["spine"] for r in ok)), round(max(r["spine"] for r in ok))]
+                    row["spine_top_R"] = round(min(r["spine_top_R"] for r in ok), 1)
+                    row["stress_span"] = round(stress(row["spine_top_R"]))
+                else: row["stress_span"] = round(stress(row["body_R"]))
+                if EI == EI_MAIN: row.update({k: fin(v) for k, v in cl[s].items()})
                 rowsB.append(row)
-    log("B, swing arms on lite-81's dancers, best level order per arm length:")
+    log(f"B, on lite-81's dancers, best level order per configuration:")
+    g = lambda v: "-" if v is None else f"{v:.1f}"
     for r in rowsB:
-        s = (f"   arm {r['arm']:3.0f} T{r['tool']} EI {r['EI']:5.0f} Z {r['z']:.0f}: travel {r['travel']:.0f}; bends: "
+        s = (f"   {r['config']:9s} T{r['tool']} EI {r['EI']:5.0f} Z {r['z']:.0f}: travel {r['travel']:.0f}; bends: "
              f"span {r['body_R']:.0f}, lock {r['lock_R']:.1f}; tip turn up to {r['turn']} deg; lowest {r['low']:+.1f}; "
              f"swing {r['swing'][0]}..{r['swing'][1]} deg; {r['unsolved']} unsolved"
-             + (f"; THE ARM MEETS THE FRAME at {r['wall']} positions" if r["wall"] else ""))
-        if r["EI"] == 2000.0:
-            s += (f"; vs parked: arm/arm {r['arm_arm']:.1f}, arm/span {r['arm_span']:.1f}, span/arm {r['span_arm']:.1f}, "
-                  f"span/span {r['span_span']:.1f}, brackets {r['hub']:.1f}; touching {r['touch_pct']:.0f} %")
+             + (f"; THE ARM MEETS THE FRAME at {r['wall']} positions" if r["wall"] else "")
+             + (f"; wire stress {r['stress_lock']} MPa at the lock, {r['stress_span']} in the span" if WIRE_D else "")
+             + (f"; spine {r['spine_len'][0]}..{r['spine_len'][1]} mm, R {r['spine_top_R']} at its top" if SPINE else ""))
+        if r["EI"] == round(EI_MAIN):
+            s += (f"; vs parked: arm/arm {g(r['arm_arm'])}, arm/span {g(r['arm_span'])}, span/arm {g(r['span_arm'])}, "
+                  f"span/span {g(r['span_span'])}, brackets {g(r['hub'])}; touching {r['touch_pct']:.0f} %")
         log(s)
-    log("summary per arm length (all tools):")
-    for La in ARMS:
-        rr = [r for r in rowsB if r["arm"] == La]; r2 = [r for r in rr if r["EI"] == 2000.0]
-        log(f"   arm {La:3.0f}: travel up to {max(r['travel'] for r in rr):.0f} (lite-81: 161); span R >= "
+    log("summary per configuration (all tools):")
+    for c in CONFIGS:
+        rr = [r for r in rowsB if r["config"] == c]; r2 = [r for r in rr if r["EI"] == round(EI_MAIN)]
+        hubs = [r["hub"] for r in r2 if r["hub"] is not None]
+        log(f"   {c:9s}: travel up to {max(r['travel'] for r in rr):.0f} (lite-81: 161); span R >= "
             f"{min(r['body_R'] for r in rr):.0f}; lock R " + " / ".join(
-                f"{min(r['lock_R'] for r in rr if r['EI'] == e):.1f}" for e in ba.EIS)
-            + f" at EI 700/2000/7000 (lite-81: 38.1 at 2000); tip turn up to {max(r['turn'] for r in rr)}; "
-            f"touching {max(r['touch_pct'] for r in r2):.0f} % (worst tool); brackets {min(r['hub'] for r in r2):.1f}; "
-            f"slack as published up to {max(a['slack'] for a in rowsA if a['arm'] == La)}; the arm meets the frame at "
-            f"{sum(r['wall'] for r in r2)} positions")
-    json.dump(dict(pivot_y=PIVOT_Y, levels=LEVELS, arms=ARMS, T=T_PULL, A=rowsA, B=rowsB,
-                   orders={str(La): list(best[La][2]) for La in ARMS}), open(OUT, "w"), indent=1)
+                f"{min(r['lock_R'] for r in rr if r['EI'] == round(e)):.1f}" for e in EIS)
+            + f" at EI {' / '.join(f'{e:.0f}' for e in EIS)} (lite-81: 38.1 at 2000, no wire); tip turn up to "
+            f"{max(r['turn'] for r in rr)}; touching {max(r['touch_pct'] for r in r2):.0f} % (worst tool); brackets "
+            + (f"{min(hubs):.1f}" if hubs else "-") + f"; slack as published up to "
+            f"{max([a['slack'] for a in rowsA if a['config'] == c] or ['-'])}; the arm meets the frame at "
+            f"{sum(r['wall'] for r in r2)} positions"
+            + (f"; wire stress up to {max(r['stress_lock'] for r in rr)} MPa (lock), {max(r['stress_span'] for r in rr)}"
+               f" (span)" if WIRE_D else ""))
+    json.dump(dict(pivot_y=PIVOT_Y, levels=LEVELS, configs=CONFIGS, T=T_PULL, wire_d=WIRE_D, wire_EI=round(EI_W),
+                   EIs=[round(e) for e in EIS], A=rowsA, B=rowsB,
+                   orders={c: list(best[c][2]) for c in CONFIGS}), open(OUT, "w"), indent=1)
     log(f"wrote {OUT}")
 
 
