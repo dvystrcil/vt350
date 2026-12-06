@@ -10,7 +10,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Test the viewer's part selection and licence rules (vt350#220)
         run: python3 platform/viewer/test_rules.py 2>&1 | tee test.log
       - name: Confirm every test ran

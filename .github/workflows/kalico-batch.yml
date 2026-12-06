@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Test printer.cfg's limits against the CAD logs (limits.py; no Kalico)
         run: python3 cad/klipper/test_limits.py 2>&1 | tee test-limits.log
       - name: Confirm every limits test ran
