@@ -1,56 +1,56 @@
-[  128.8s] A4Tv2 Duct-4010-left MadMax dock.stl: old part = component 0 of A4Tv2_4010_Ducts.stl (volume 10243.7 vs 10242.7); rotation 114.40 deg; max vertex distance 0.0064 mm (median 0.0001)
-[  130.4s]    mesh closed True, manifold True, self-intersecting False (facets 11956, volume 10251.65), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
-[  130.6s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-left MadMax dock.stl: 11956 facets, 48.95 x 63.32 x 23.66 mm, volume 10245.3 (old 10242.7); solid valid True
-[  256.1s] A4Tv2 Duct-4010-right MadMax dock.stl: old part = component 1 of A4Tv2_4010_Ducts.stl (volume 10271.1 vs 10270.1); rotation 114.40 deg; max vertex distance 0.0050 mm (median 0.0003)
-[  262.5s]    mesh closed True, manifold True, self-intersecting False (facets 7364, volume 10277.26), deflection 0.1 mm / 0.3 rad (finer: 7 not clean), after removing 1 sliver face(s) under 0.002 mm2
-[  262.7s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-right MadMax dock.stl: 7364 facets, 48.95 x 63.32 x 23.66 mm, volume 10272.6 (old 10270.1); solid valid True
-[  304.8s] Dock Arm -9.06mm.stl: old part = component 0 of Dock Arm +5mm.stl (volume 12880.2 vs 12880.3); rotation 0.00 deg; max vertex distance 0.0001 mm (median 0.0000)
-[  305.4s]    mesh closed True, manifold True, self-intersecting False (facets 4802, volume 11521.41), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
-[  305.5s]    wrote cad/derived/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl: 4802 facets, 36.50 x 48.67 x 30.00 mm, volume 11521.8 (old 12880.3); solid valid True
-[  343.5s] MadMaxCarriage Beacon RevH pocket.stl: old part = component 0 of MadMaxCarriage.stl (volume 18413.7 vs 18425.7); rotation 90.00 deg; max vertex distance 0.0155 mm (median 0.0034)
-[  347.0s]    mesh closed True, manifold True, self-intersecting False (facets 16614, volume 18159.55), deflection 0.1 mm / 0.3 rad (finer: 3 not clean)
-[  347.4s]    wrote cad/derived/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket.stl: 16614 facets, 54.42 x 63.52 x 12.60 mm, volume 18150.9 (old 18425.7); solid valid True
-[  348.1s]    mesh closed True, manifold True, self-intersecting False (facets 21154, volume 14120.79), deflection 0.01 mm / 0.1 rad
-[  348.1s] Dock Asembly standoff pads left.stl: our own part, flat on its largest planar face (lite-72)
-[  348.3s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly standoff pads left.stl: 21154 facets, 98.00 x 38.15 x 13.69 mm, volume 14123.6; solid valid True
-[  352.2s]    mesh closed True, manifold True, self-intersecting False (facets 13122, volume 57489.44), deflection 0.01 mm / 0.1 rad
-[  352.2s] Dock pair hanger slots 3+4.stl: our own part, model (0, 1, 0) up (lite-87)
-[  352.2s]    wrote cad/derived/vt350-dock-cast/Dock pair hanger slots 3+4.stl: 13122 facets, 44.00 x 128.00 x 50.27 mm, volume 57489.1; solid valid True
-[  352.9s]    mesh closed True, manifold True, self-intersecting False (facets 23528, volume 14645.74), deflection 0.01 mm / 0.1 rad
-[  352.9s] Dock Asembly pair slot 3 (R).stl: our own part, flat on its largest planar face (lite-87)
-[  353.1s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly pair slot 3 (R).stl: 23528 facets, 98.00 x 38.15 x 13.69 mm, volume 14648.5; solid valid True
-[  358.6s]    mesh closed True, manifold True, self-intersecting False (facets 11196, volume 45594.82), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
-[  358.6s] Dock Asembly one piece slot 1 (L).stl: our own part, model (1, 0, 0) up (lite-88)
-[  358.8s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly one piece slot 1 (L).stl: 11196 facets, 123.00 x 50.27 x 20.50 mm, volume 45597.5; solid valid True
-[  360.7s]    mesh closed True, manifold True, self-intersecting False (facets 11196, volume 45594.83), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
-[  360.7s] Dock Asembly one piece slot 2 (L).stl: our own part, model (1, 0, 0) up (lite-88)
-[  361.0s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly one piece slot 2 (L).stl: 11196 facets, 123.00 x 50.27 x 20.50 mm, volume 45597.5; solid valid True
-[  362.9s]    mesh closed True, manifold True, self-intersecting False (facets 11296, volume 46190.45), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
-[  363.0s] Dock Asembly one piece slot 5 (R).stl: our own part, model (-1, 0, 0) up (lite-88)
-[  363.2s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly one piece slot 5 (R).stl: 11296 facets, 123.00 x 50.27 x 20.50 mm, volume 46197.5; solid valid True
-[  363.8s]    mesh closed True, manifold True, self-intersecting False (facets 4714, volume 12560.04), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
-[  363.8s] Dock bar end bracket (left).stl: our own part, model (1, 0, 0) up (lite-88)
-[  363.8s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (left).stl: 4714 facets, 66.00 x 34.47 x 22.00 mm, volume 12559.3; solid valid True
-[  364.3s]    mesh closed True, manifold True, self-intersecting False (facets 3982, volume 8600.11), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
-[  364.3s] Dock bar end bracket (right).stl: our own part, model (-1, 0, 0) up (lite-88)
-[  364.3s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (right).stl: 3982 facets, 46.00 x 34.47 x 22.00 mm, volume 8600.5; solid valid True
-[  367.9s]    mesh closed True, manifold True, self-intersecting False (facets 3484, volume 139135.36), deflection 0.01 mm / 0.1 rad
-[  367.9s] Dancer stack X -324.2 section 1 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
-[  368.0s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 1 of 3.stl: 3484 facets, 80.00 x 46.20 x 157.00 mm, volume 139132.8; solid valid True
-[  368.0s]    mesh closed True, manifold True, self-intersecting False (facets 1340, volume 158818.64), deflection 0.01 mm / 0.1 rad
-[  368.0s] Dancer stack X -324.2 section 2 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
-[  368.0s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 2 of 3.stl: 1340 facets, 80.00 x 46.20 x 195.00 mm, volume 158816.1; solid valid True
-[  368.3s]    mesh closed True, manifold True, self-intersecting False (facets 7218, volume 91280.15), deflection 0.02 mm / 0.1 rad (finer: 1 not clean)
-[  368.3s] Dancer stack X -324.2 section 3 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
-[  368.4s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 3 of 3.stl: 7218 facets, 86.00 x 70.60 x 80.00 mm, volume 91283.2; solid valid True
-[  368.5s]    mesh closed True, manifold True, self-intersecting False (facets 3624, volume 187035.25), deflection 0.01 mm / 0.1 rad
-[  368.5s] Dancer stack X -167 section 1 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
-[  368.5s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 1 of 3.stl: 3624 facets, 80.00 x 59.20 x 157.00 mm, volume 187032.4; solid valid True
-[  368.6s]    mesh closed True, manifold True, self-intersecting False (facets 1444, volume 212077.23), deflection 0.01 mm / 0.1 rad
-[  368.6s] Dancer stack X -167 section 2 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
-[  368.6s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 2 of 3.stl: 1444 facets, 80.00 x 59.20 x 195.00 mm, volume 212075.0; solid valid True
-[  369.1s]    mesh closed True, manifold True, self-intersecting False (facets 2378, volume 108857.04), deflection 0.1 mm / 0.3 rad (finer: 3 not clean)
-[  369.1s] Dancer stack X -167 section 3 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
-[  369.1s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 3 of 3.stl: 2378 facets, 86.00 x 70.60 x 80.00 mm, volume 108849.3; solid valid True
-[  369.1s] meshes: 18 of 18 clean (closed, manifold, no self-intersection); not clean: []
-[  369.1s] done: 18 of 18 written
+[  126.0s] A4Tv2 Duct-4010-left MadMax dock.stl: old part = component 0 of A4Tv2_4010_Ducts.stl (volume 10243.7 vs 10242.7); rotation 114.40 deg; max vertex distance 0.0064 mm (median 0.0001)
+[  127.7s]    mesh closed True, manifold True, self-intersecting False (facets 11956, volume 10251.65), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
+[  127.9s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-left MadMax dock.stl: 11956 facets, 48.95 x 63.32 x 23.66 mm, volume 10245.3 (old 10242.7); solid valid True
+[  251.4s] A4Tv2 Duct-4010-right MadMax dock.stl: old part = component 1 of A4Tv2_4010_Ducts.stl (volume 10271.1 vs 10270.1); rotation 114.40 deg; max vertex distance 0.0050 mm (median 0.0003)
+[  256.9s]    mesh closed True, manifold True, self-intersecting False (facets 7364, volume 10277.26), deflection 0.1 mm / 0.3 rad (finer: 7 not clean), after removing 1 sliver face(s) under 0.002 mm2
+[  257.2s]    wrote cad/derived/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-right MadMax dock.stl: 7364 facets, 48.95 x 63.32 x 23.66 mm, volume 10272.6 (old 10270.1); solid valid True
+[  298.1s] Dock Arm -9.06mm.stl: old part = component 0 of Dock Arm +5mm.stl (volume 12880.2 vs 12880.3); rotation 0.00 deg; max vertex distance 0.0001 mm (median 0.0000)
+[  298.7s]    mesh closed True, manifold True, self-intersecting False (facets 4802, volume 11521.41), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
+[  298.8s]    wrote cad/derived/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl: 4802 facets, 36.50 x 48.67 x 30.00 mm, volume 11521.8 (old 12880.3); solid valid True
+[  336.4s] MadMaxCarriage Beacon RevH pocket.stl: old part = component 0 of MadMaxCarriage.stl (volume 18413.7 vs 18425.7); rotation 90.00 deg; max vertex distance 0.0155 mm (median 0.0034)
+[  339.7s]    mesh closed True, manifold True, self-intersecting False (facets 16614, volume 18159.55), deflection 0.1 mm / 0.3 rad (finer: 3 not clean)
+[  340.1s]    wrote cad/derived/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket.stl: 16614 facets, 54.42 x 63.52 x 12.60 mm, volume 18150.9 (old 18425.7); solid valid True
+[  340.8s]    mesh closed True, manifold True, self-intersecting False (facets 21154, volume 14120.79), deflection 0.01 mm / 0.1 rad
+[  340.9s] Dock Asembly standoff pads left.stl: our own part, flat on its largest planar face (lite-72)
+[  341.0s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly standoff pads left.stl: 21154 facets, 98.00 x 38.15 x 13.69 mm, volume 14123.6; solid valid True
+[  344.9s]    mesh closed True, manifold True, self-intersecting False (facets 13122, volume 57489.44), deflection 0.01 mm / 0.1 rad
+[  344.9s] Dock pair hanger slots 3+4.stl: our own part, model (0, 1, 0) up (lite-87)
+[  344.9s]    wrote cad/derived/vt350-dock-cast/Dock pair hanger slots 3+4.stl: 13122 facets, 44.00 x 128.00 x 50.27 mm, volume 57489.1; solid valid True
+[  345.5s]    mesh closed True, manifold True, self-intersecting False (facets 23528, volume 14645.74), deflection 0.01 mm / 0.1 rad
+[  345.5s] Dock Asembly pair slot 3 (R).stl: our own part, flat on its largest planar face (lite-87)
+[  345.7s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly pair slot 3 (R).stl: 23528 facets, 98.00 x 38.15 x 13.69 mm, volume 14648.5; solid valid True
+[  350.9s]    mesh closed True, manifold True, self-intersecting False (facets 11196, volume 45594.82), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
+[  350.9s] Dock Asembly one piece slot 1 (L).stl: our own part, model (1, 0, 0) up (lite-88)
+[  351.1s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly one piece slot 1 (L).stl: 11196 facets, 123.00 x 50.27 x 20.50 mm, volume 45597.5; solid valid True
+[  353.0s]    mesh closed True, manifold True, self-intersecting False (facets 11196, volume 45594.83), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
+[  353.0s] Dock Asembly one piece slot 2 (L).stl: our own part, model (1, 0, 0) up (lite-88)
+[  353.3s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly one piece slot 2 (L).stl: 11196 facets, 123.00 x 50.27 x 20.50 mm, volume 45597.5; solid valid True
+[  355.2s]    mesh closed True, manifold True, self-intersecting False (facets 11296, volume 46190.45), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
+[  355.3s] Dock Asembly one piece slot 5 (R).stl: our own part, model (-1, 0, 0) up (lite-88)
+[  355.5s]    wrote cad/derived/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly one piece slot 5 (R).stl: 11296 facets, 123.00 x 50.27 x 20.50 mm, volume 46197.5; solid valid True
+[  356.1s]    mesh closed True, manifold True, self-intersecting False (facets 4714, volume 12560.04), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
+[  356.1s] Dock bar end bracket (left).stl: our own part, model (1, 0, 0) up (lite-88)
+[  356.2s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (left).stl: 4714 facets, 66.00 x 34.47 x 22.00 mm, volume 12559.3; solid valid True
+[  356.6s]    mesh closed True, manifold True, self-intersecting False (facets 3982, volume 8600.11), deflection 0.05 mm / 0.2 rad (finer: 2 not clean)
+[  356.6s] Dock bar end bracket (right).stl: our own part, model (-1, 0, 0) up (lite-88)
+[  356.7s]    wrote cad/derived/vt350-dock-cast/Dock bar end bracket (right).stl: 3982 facets, 46.00 x 34.47 x 22.00 mm, volume 8600.5; solid valid True
+[  360.2s]    mesh closed True, manifold True, self-intersecting False (facets 3484, volume 139135.36), deflection 0.01 mm / 0.1 rad
+[  360.2s] Dancer stack X -324.2 section 1 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[  360.2s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 1 of 3.stl: 3484 facets, 80.00 x 46.20 x 157.00 mm, volume 139132.8; solid valid True
+[  360.2s]    mesh closed True, manifold True, self-intersecting False (facets 1340, volume 158818.64), deflection 0.01 mm / 0.1 rad
+[  360.2s] Dancer stack X -324.2 section 2 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[  360.3s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 2 of 3.stl: 1340 facets, 80.00 x 46.20 x 195.00 mm, volume 158816.1; solid valid True
+[  360.6s]    mesh closed True, manifold True, self-intersecting False (facets 7218, volume 91280.15), deflection 0.02 mm / 0.1 rad (finer: 1 not clean)
+[  360.6s] Dancer stack X -324.2 section 3 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[  360.6s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -324.2 section 3 of 3.stl: 7218 facets, 86.00 x 70.60 x 80.00 mm, volume 91283.2; solid valid True
+[  360.7s]    mesh closed True, manifold True, self-intersecting False (facets 3624, volume 187035.25), deflection 0.01 mm / 0.1 rad
+[  360.7s] Dancer stack X -167 section 1 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[  360.7s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 1 of 3.stl: 3624 facets, 80.00 x 59.20 x 157.00 mm, volume 187032.4; solid valid True
+[  360.8s]    mesh closed True, manifold True, self-intersecting False (facets 1444, volume 212077.23), deflection 0.01 mm / 0.1 rad
+[  360.8s] Dancer stack X -167 section 2 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[  360.8s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 2 of 3.stl: 1444 facets, 80.00 x 59.20 x 195.00 mm, volume 212075.0; solid valid True
+[  361.3s]    mesh closed True, manifold True, self-intersecting False (facets 2378, volume 108857.04), deflection 0.1 mm / 0.3 rad (finer: 3 not clean)
+[  361.3s] Dancer stack X -167 section 3 of 3.stl: our own part, model (0, 0, 1) up (lite-89)
+[  361.3s]    wrote cad/derived/vt350-dancer-stacks/Dancer stack X -167 section 3 of 3.stl: 2378 facets, 86.00 x 70.60 x 80.00 mm, volume 108849.3; solid valid True
+[  361.3s] meshes: 18 of 18 clean (closed, manifold, no self-intersection); not clean: []
+[  361.3s] done: 18 of 18 written

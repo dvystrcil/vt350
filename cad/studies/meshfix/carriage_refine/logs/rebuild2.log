@@ -1,0 +1,11 @@
+[   9.1s] Beacon candidates: [('Beacon RevH Normal (Beacon CAD, MIT)', 'X -264.000..-226.000 Y 244.160..271.661 Z 393.384..406.095')]
+[   9.5s] move Vector (0.0, -4.775000099999431, 10.0)
+[  10.3s] m24 - R: 2 solids [14553.0, 39.49]
+[  12.1s] swapped: solids 2 vol 16830.98 (lite-25 log: 16885.0 incl. supports 14.49)
+[  12.6s] lite-62 trim below z 393.485: removed 105.24 (log 105.24)
+[  12.6s] Beacon top 406.095, board footprint X -250.150..-239.850 Y 265.995..271.545
+[  13.0s] lite-73 ceiling box: removed 0.000 (lite-73 ~25)
+[  14.4s] REBUILT: valid True solids 2 vol 16725.74 (lite-89 main 16740.20) faces 1805 triangles 840 X -273.925..-216.083 Y 251.225..263.825 Z 393.485..455.650
+[ 583.0s] outside the pockets: 18 of 4000 sample points disagree with lite-89 [(-261.14, 259.06, 428.89), (-260.76, 259.56, 449.33), (-228.79, 257.89, 397.57), (-262.03, 258.98, 397.43), (-218.22, 256.08, 427.22), (-261.0, 255.96, 449.13), (-260.89, 256.0, 450.26), (-228.3, 259.76, 397.4)]
+[ 587.7s] MESH rebuilt: 0.1/0.3: mesh closed True, manifold True, self-intersecting True (1 crossings) (facets 18500, volume 16750.0)
+[ 588.2s] DONE

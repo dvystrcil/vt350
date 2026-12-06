@@ -1,0 +1,19 @@
+[   8.8s] lite-24 carriage solids [18136.42, 14.48] X -272.200..-217.800 Y 256.000..268.600 Z 382.150..445.650
+[   9.0s] lite-89 carriage solids [16740.2, 14.48] X -272.200..-217.800 Y 251.225..263.825 Z 393.485..455.650
+[   9.7s] donor in STL frame 18289.3 X -0.000..54.400 Y 0.000..63.500 Z 0.000..12.600 valid True
+[   9.9s] donor n R 2238.3 solids 2
+[  10.3s]   solid 18136.42 - R: pieces [14632.01]
+[  10.5s]   removeSplitter failed after the swap, kept unrefined: FuseEdges : Fusion failed
+[  10.6s]   + donor: pieces [16870.33]
+[  10.6s]   solid 14.48 untouched (outside R)
+[  10.9s] move Vector (0.0, -4.775000000000006, 10.0)
+[  54.1s] move check: 200 lite-24 vertices on lite-89's carriage: median 0.00000 max 0.00000
+[  54.4s] lite-62 trim below z 393.485: removed 105.24 (lite-62 log 105.24)
+[  55.8s] Beacon board X -264.000..-226.000 Y 244.161..271.661 Z 395.984..397.595 gap board top -> lite-89 carriage 0.0
+[  56.1s] lite-73 ceiling: removed 25.077
+[  56.2s]   removeSplitter failed: FuseEdges : Fusion failed
+[  56.8s] REBUILT: valid True solids [16740.01, 14.48] vol 16754.49 (lite-89 16754.68) faces 666 X -272.200..-217.800 Y 251.225..263.825 Z 393.485..455.650
+[ 463.0s] outside R: 0 of 3000 points disagree with lite-89 []
+[ 463.0s] inside R: 0 of 846 points disagree with lite-89 (the donor's own differences)
+[ 466.2s] MESH main solid 0.1/0.3: mesh closed True, manifold True, self-intersecting False (facets 16888, volume 16766.33)
+[ 466.4s] DONE
