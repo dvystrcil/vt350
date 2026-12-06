@@ -44,6 +44,20 @@ class TheToolsPage(unittest.TestCase):
         self.assertIn("FAIL Kalico commit", out)
         self.assertEqual(out.count("\nFAIL ") + out.startswith("FAIL "), 1, out)
 
+    def test_an_action_on_the_page_in_no_workflow_fails(self):
+        # vt350#409: Renovate pinned every checkout by SHA, and the page's `actions/checkout@v7` stayed, still green
+        rc, out = self._copy_with("cad/tools.md", "`dvystrcil/tmp-cleanup-action@v1`",
+                                  "`dvystrcil/tmp-cleanup-action@v1`, `actions/checkout@v6`")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL action on the page, in no workflow: actions/checkout@v6", out)
+        self.assertEqual(out.count("\nFAIL ") + out.startswith("FAIL "), 1, out)
+
+    def test_an_action_pinned_by_sha_carries_its_version(self):
+        # the page shows the `# v6` comment next to the SHA; a bump that changes only the comment must reach it
+        rc, out = self._copy_with(".github/workflows/test-tmp.yml", "9 # v6", "9 # v7")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("FAIL action: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 (v7)", out)
+
     def test_a_changed_virtual_printer_pin_fails(self):
         for rel, old, new, what in [
                 ("platform/virtualprinter/Dockerfile", "curl=8.14.1-2+deb13u7", "curl=8.14.1-2+deb13u8",
@@ -83,6 +97,13 @@ class TheSync(unittest.TestCase):
                          .replace("20261120T000000Z", "20261201T000000Z"))
         self.assertIn("deb12u30", new)
         self.assertEqual(len(notes), 3, notes)
+
+    def test_an_action_bump_carries_its_version_label(self):
+        page = "| cache | `actions/cache@" + "a" * 40 + " (v6)` |\n"
+        new, notes = self.sync.sync(page, {("action", "actions/cache"): {"actions/cache@" + "a" * 40 + " (v6)"}},
+                                    {("action", "actions/cache"): {"actions/cache@" + "b" * 40 + " (v7)"}})
+        self.assertEqual(new, "| cache | `actions/cache@" + "b" * 40 + " (v7)` |\n")
+        self.assertEqual(len(notes), 1, notes)
 
     def test_a_new_pin_is_reported_for_a_hand_edit(self):
         new, notes = self.sync.sync("page", {}, {("apt", "swig"): {"swig=4.3.0-1"}})
