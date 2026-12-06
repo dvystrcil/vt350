@@ -10,7 +10,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Test the after-a-model-change chain (sync, step runner, summary)
         run: python3 cad/scripts/test_refresh.py 2>&1 | tee test.log
       - name: Confirm every test ran
