@@ -36,7 +36,14 @@ while read -r pkg; do need "virtual printer apt package" "$pkg"; done < <(
 while read -r pin; do need "virtual printer pip package" "$pin"; done < <(
     cat "$VP"/*-requirements.txt | grep -oE '^[A-Za-z0-9][A-Za-z0-9._-]*==[^ \\;]+' | sort -u)
 need "FreeCAD AppImage" "$(grep -o 'FreeCAD_[^ /`]*\.AppImage' "$ROOT/platform/README.md" | head -1)"
-while read -r act; do need "action" "$act"; done < <(grep -ho 'uses: [^ ]*' "$ROOT"/.github/workflows/*.yml | sed 's/uses: //' | sort -u)
+# actions: `owner/repo@ref`, and an action pinned by SHA carries its `# vN` comment as `owner/repo@sha (vN)`
+actions="$(grep -ho 'uses: [^ ]*\( # v[0-9.]*\)\?' "$ROOT"/.github/workflows/*.yml \
+    | sed -E 's/^uses: //; s/ # (v[0-9.]+)$/ (\1)/' | sort -u)"
+while read -r act; do need "action" "$act"; done <<< "$actions"
+# and every action the page lists is one a workflow uses (vt350#409: `actions/checkout@v7` outlived its last use)
+while read -r act; do
+    if ! grep -qxF -- "$act" <<< "$actions"; then echo "FAIL action on the page, in no workflow: $act"; fail=$((fail + 1)); fi
+done < <(grep -oE '`[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[^`]+`' "$PAGE" | tr -d '`' | sort -u)
 if [[ "${1:-}" == "--local" ]]; then
     local_ver() {   # local_ver <what> <command...>: the first version-looking word the command prints
         local what="$1"; shift
