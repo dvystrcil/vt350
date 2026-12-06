@@ -1,0 +1,33 @@
+[   0.1s] mesh facets=30632 vol=18309.549 solid=True nonmanifold=False selfint=False
+[  46.9s] raw solid (lite-25): valid=False solids=1 faces=30632 still-triangles=30632 vol=18309.646 kinds={'Plane': 30632}
+[ 115.3s] refined whole: valid=False solids=1 faces=18775 still-triangles=15949 vol=18309.646 kinds={'Plane': 18775}
+[ 119.7s] donor raw: valid=True solids=2 faces=2916 still-triangles=2509 vol=2238.461 kinds={'Plane': 2916}
+[ 122.3s] donor from refined: valid=True solids=2 faces=1251 still-triangles=756 vol=2238.461 kinds={'Plane': 1251}
+[ 123.5s] donor refined after cut: valid=True solids=2 faces=1251 still-triangles=756 vol=2238.461 kinds={'Plane': 1251}
+[ 123.7s] donor: 756 triangle faces remain; area 69.10 of 3658.26
+[ 123.8s]    face area=  312.65 edges=  9 normal=(-0.0, 0.0, -1.0)
+[ 123.8s]    face area=  312.65 edges=  9 normal=(-0.0, 0.0, -1.0)
+[ 123.8s]    face area=  286.80 edges= 12 normal=(-1.0, -0.0, 0.0)
+[ 123.8s]    face area=  286.80 edges= 12 normal=(1.0, 0.0, -0.0)
+[ 123.8s]    face area=  216.19 edges= 14 normal=(0.0, 0.0, 1.0)
+[ 123.8s]    face area=  216.19 edges= 14 normal=(0.0, 0.0, 1.0)
+[ 123.8s]    face area=  183.40 edges= 12 normal=(1.0, 0.0, 0.0)
+[ 123.8s]    face area=  183.40 edges= 12 normal=(-1.0, -0.0, -0.0)
+[ 123.8s]    face area=  142.38 edges=142 normal=(-0.0, 1.0, 0.0)
+[ 123.9s]    face area=  142.38 edges=142 normal=(-0.0, 1.0, 0.0)
+[ 123.9s]    face area=  138.89 edges= 74 normal=(0.0, -1.0, -0.0)
+[ 123.9s]    face area=  138.89 edges= 74 normal=(0.0, -1.0, -0.0)
+[ 123.9s]    face area=   47.55 edges= 86 normal=(0.0, 1.0, 0.0)
+[ 123.9s]    face area=   47.55 edges= 86 normal=(0.0, 1.0, 0.0)
+[ 123.9s]    face area=   42.84 edges=  5 normal=(0.0, 1.0, 0.0)
+[ 123.9s]    face area=   42.84 edges=  5 normal=(0.0, 1.0, 0.0)
+[ 123.9s]    face area=   42.14 edges= 94 normal=(0.0, -1.0, -0.0)
+[ 123.9s]    face area=   42.14 edges= 94 normal=(0.0, -1.0, -0.0)
+[ 123.9s]    face area=   40.08 edges=  6 normal=(0.0, -1.0, -0.0)
+[ 123.9s]    face area=   30.36 edges=  6 normal=(0.0, -1.0, -0.0)
+[ 123.9s]    face area=   30.24 edges=  4 normal=(0.0, -1.0, -0.0)
+[ 123.9s]    face area=   25.50 edges=  7 normal=(-1.0, -0.0, -0.0)
+[ 123.9s]    face area=   25.26 edges=  6 normal=(0.0, 1.0, 0.0)
+[ 123.9s]    face area=   25.26 edges=  6 normal=(0.0, 1.0, 0.0)
+[ 123.9s]    face area=   24.78 edges=  9 normal=(1.0, 0.0, 0.0)
+[ 128.8s] DONE

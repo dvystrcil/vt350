@@ -1,0 +1,28 @@
+[  12.5s] fuzzy 0.0: box X -28.20..-14.70 Y -15.00..14.50 Z -13.60..1.00: STL-only 59.64 in 9 solids; kept [(2.6, 'X -17.23..-15.50 Y -11.00..-8.00 Z -1.90..-0.90'), (21.08, 'X -27.20..-22.60 Y 3.78..13.89 Z -12.60..0.00'), (35.91, 'X -27.20..-22.60 Y -15.00..-3.78 Z -2.40..0.00')]
+[  15.2s] fuzzy 0.0: box X 14.70..28.20 Y -15.00..14.50 Z -13.60..1.00: STL-only 72.22 in 8 solids; kept [(71.82, 'X 22.60..27.20 Y -15.00..13.89 Z -12.60..0.00')]
+[  15.2s] fuzzy 0.0: kept total 131.41
+[  17.6s] fuzzy 0.005: box X -28.20..-14.70 Y -15.00..14.50 Z -13.60..1.00: STL-only 62.19 in 5 solids; kept [(2.6, 'X -17.23..-15.50 Y -11.00..-8.00 Z -1.90..-0.90'), (2.6, 'X -17.23..-15.50 Y 8.00..11.00 Z -1.90..-0.90'), (35.91, 'X -27.20..-22.60 Y -13.60..-3.78 Z -2.40..0.00'), (4.35, 'X -27.20..-22.60 Y 3.78..7.58 Z -0.90..0.00'), (16.74, 'X -27.20..-22.60 Y 9.80..13.60 Z -2.40..0.00')]
+[  20.1s] fuzzy 0.005: box X 14.70..28.20 Y -15.00..14.50 Z -13.60..1.00: STL-only 71.82 in 2 solids; kept [(35.91, 'X 22.60..27.20 Y -13.60..-3.78 Z -2.40..0.00'), (35.91, 'X 22.60..27.20 Y 3.78..13.60 Z -2.40..0.00')]
+[  20.1s] fuzzy 0.005: kept total 134.01
+[  20.9s] donor: valid True solids 1 vol 18289.30 (STL 18291.86, STEP 18155.29) faces 546
+[  21.3s]   z -0.1: 18 STL section points in the boxes, 0 > 0.08 off the donor []
+[  21.6s]   z -0.3: 20 STL section points in the boxes, 0 > 0.08 off the donor []
+[  22.0s]   z -0.5: 26 STL section points in the boxes, 0 > 0.08 off the donor []
+[  22.3s]   z -0.7: 25 STL section points in the boxes, 0 > 0.08 off the donor []
+[  22.7s]   z -0.85: 25 STL section points in the boxes, 0 > 0.08 off the donor []
+[  23.1s]   z -1.0: 135 STL section points in the boxes, 0 > 0.08 off the donor []
+[  23.5s]   z -1.25: 121 STL section points in the boxes, 0 > 0.08 off the donor []
+[  23.9s]   z -1.5: 121 STL section points in the boxes, 0 > 0.08 off the donor []
+[  24.4s]   z -2.0: 203 STL section points in the boxes, 0 > 0.08 off the donor []
+[  24.8s]   z -2.3: 203 STL section points in the boxes, 0 > 0.08 off the donor []
+[  25.4s]   z -2.6: 225 STL section points in the boxes, 0 > 0.08 off the donor []
+[  26.0s]   z -3.0: 209 STL section points in the boxes, 0 > 0.08 off the donor []
+[  26.6s]   z -4.0: 230 STL section points in the boxes, 0 > 0.08 off the donor []
+[  29.6s]   z -6.0: 169 STL section points in the boxes, 0 > 0.08 off the donor []
+[  32.7s]   z -8.0: 196 STL section points in the boxes, 0 > 0.08 off the donor []
+[  33.0s]   z -10.0: 25 STL section points in the boxes, 0 > 0.08 off the donor []
+[  33.2s]   z -12.0: 30 STL section points in the boxes, 12 > 0.08 off the donor [(27.2, -13.5, 26.7), (27.2, -13.5, 26.7), (27.2, -13.5, 26.7), (-23.1, -13.5, 26.7), (27.2, -13.5, 26.7), (-23.1, -13.5, 26.7)]
+[  33.5s]   z -12.5: 18 STL section points in the boxes, 0 > 0.08 off the donor []
+[  33.5s] SECTIONS: 12 STL points off the donor in the boxes
+[  36.5s] MESH 0.1/0.3: mesh closed True, manifold True, self-intersecting False (facets 15106, volume 18298.49)
+[  36.7s] DONE

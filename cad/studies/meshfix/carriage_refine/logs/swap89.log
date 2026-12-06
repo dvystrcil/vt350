@@ -1,0 +1,19 @@
+[   4.3s] opened lite-89
+[   4.3s] candidates 1
+[   6.7s] lite-89 carriage C: valid=True solids=2 faces=3580 triangles=2623 vol=16754.68 kinds={'Plane': 3431, 'Cylinder': 91, 'Cone': 58}
+[   8.7s] C outside the swap boxes: valid=True solids=3 faces=1025 triangles=416 vol=14379.34 kinds={'Plane': 873, 'Cylinder': 93, 'Cone': 59}
+[   9.9s] refined donor in model frame: valid=True solids=2 faces=1251 triangles=756 vol=2238.46 kinds={'Plane': 1251}
+[  10.5s]   pair 0x0: null=False vol=15468.58
+[  11.2s]   pair 0x1: null=False vol=15471.54
+[  11.5s] donor check ok
+[  12.5s] generalFuse: (5, 16617.80845089529)
+[  12.6s] outside solids: [14350.8, 14.0, 14.5]
+[  13.3s]   after fusing one pocket: null=False solids=1 vol=15468.58
+[  14.1s]   after fusing one pocket: null=False solids=1 vol=16589.30
+[  15.5s] swapped (fuse): valid=True solids=3 faces=2249 triangles=1140 vol=16617.81 kinds={'Plane': 2097, 'Cylinder': 93, 'Cone': 59}
+[  17.6s] swapped + refine: valid=True solids=3 faces=1831 triangles=839 vol=16617.80 kinds={'Plane': 1681, 'Cone': 59, 'Cylinder': 91}
+[  65.5s] MESH swapped: deflection 0.1/0.3: mesh closed False, manifold False, self-intersecting True (211 crossings) (facets 20545, volume 16633.67); tried 4
+[  72.5s] MESH swapped+refine: deflection 0.1/0.3: mesh closed False, manifold False, self-intersecting True (23 crossings) (facets 19286, volume 16636.0); tried 4
+[ 114.1s] lite-25 way (raw donor): valid=True solids=3 faces=3916 triangles=2814 vol=16617.81 kinds={'Plane': 3764, 'Cylinder': 93, 'Cone': 59}
+[ 234.0s] MESH lite-25 way: deflection 0.1/0.3: mesh closed False, manifold False, self-intersecting True (317 crossings) (facets 22419, volume 16630.0)
+[ 234.0s] DONE
