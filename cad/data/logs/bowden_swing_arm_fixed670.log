@@ -1,0 +1,119 @@
+[    0.0s] vt350#312 swing arms (GalvanicGlaze's PTFE arm) and fixed brackets on five heads (read-only; bowden_swing_arm.py)
+[    0.0s] pivots over the roof exits at Y 468.0; levels [670.0]; configurations ['fixed 0', 'fixed 112', 'fixed 170', 'fixed 228', 'fixed 300']; pull at the tip 0.42 N; locks +10.0 (lite-80); walk step 34.0
+[    0.0s] wire along the bundle: none
+[  191.8s] EI 2000: 3740 of 3740 positions solved
+[  191.8s] A, as published (exit -> slides through the tip -> head; static lines, so the exit-to-lock length is fixed): the slack left at each position, EI 2000, at Z 670
+[  191.8s]    fixed 0   T0: exit-to-lock 272..690, slack to hold up to 418 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 0   T1: exit-to-lock 272..650, slack to hold up to 378 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 0   T2: exit-to-lock 272..650, slack to hold up to 378 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 0   T3: exit-to-lock 273..650, slack to hold up to 377 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 0   T4: exit-to-lock 272..689, slack to hold up to 417 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 112 T0: exit-to-lock 207..561, slack to hold up to 354 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 112 T1: exit-to-lock 207..502, slack to hold up to 295 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 112 T2: exit-to-lock 207..490, slack to hold up to 283 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 112 T3: exit-to-lock 208..508, slack to hold up to 300 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 112 T4: exit-to-lock 207..561, slack to hold up to 354 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 170 T0: exit-to-lock 266..586, slack to hold up to 320 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 170 T1: exit-to-lock 267..522, slack to hold up to 255 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 170 T2: exit-to-lock 266..494, slack to hold up to 228 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 170 T3: exit-to-lock 267..528, slack to hold up to 261 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 170 T4: exit-to-lock 266..586, slack to hold up to 320 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 228 T0: exit-to-lock 324..620, slack to hold up to 296 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 228 T1: exit-to-lock 324..550, slack to hold up to 226 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 228 T2: exit-to-lock 324..497, slack to hold up to 174 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 228 T3: exit-to-lock 325..557, slack to hold up to 233 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 228 T4: exit-to-lock 324..620, slack to hold up to 296 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 300 T0: exit-to-lock 396..729, slack to hold up to 333 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 300 T1: exit-to-lock 397..667, slack to hold up to 270 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 300 T2: exit-to-lock 396..619, slack to hold up to 223 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 300 T3: exit-to-lock 397..673, slack to hold up to 276 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  191.8s]    fixed 300 T4: exit-to-lock 396..729, slack to hold up to 333 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[  193.4s] pair gaps: 100 (active, parked) level pairs
+[  193.4s] B, fixed 0: best of 1 level orders: T0..T4 at Z [670.0, 670.0, 670.0, 670.0, 670.0], positions touching (sum over tools) 144.9 %, worst gap -8.9; worst order 144.9 %
+[  193.4s] B, fixed 112: best of 1 level orders: T0..T4 at Z [670.0, 670.0, 670.0, 670.0, 670.0], positions touching (sum over tools) 58.7 %, worst gap -5.0; worst order 58.7 %
+[  193.4s] B, fixed 170: best of 1 level orders: T0..T4 at Z [670.0, 670.0, 670.0, 670.0, 670.0], positions touching (sum over tools) 32.4 %, worst gap -3.2; worst order 32.4 %
+[  193.4s] B, fixed 228: best of 1 level orders: T0..T4 at Z [670.0, 670.0, 670.0, 670.0, 670.0], positions touching (sum over tools) 13.5 %, worst gap -1.9; worst order 13.5 %
+[  193.4s] B, fixed 300: best of 1 level orders: T0..T4 at Z [670.0, 670.0, 670.0, 670.0, 670.0], positions touching (sum over tools) 4.1 %, worst gap -0.4; worst order 4.1 %
+[  475.4s] B, on lite-81's dancers, best level order per configuration:
+[  475.4s]    fixed 0   T0 EI   700 Z 670: travel 206; bends: span 199, lock 25.2; tip turn up to 81 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T0 EI  2000 Z 670: travel 209; bends: span 122, lock 38.5; tip turn up to 81 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm -, arm/span -, span/arm -, span/span -8.3, brackets -; touching 35 %
+[  475.4s]    fixed 0   T0 EI  7000 Z 670: travel 216; bends: span 111, lock 63.3; tip turn up to 81 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T1 EI   700 Z 670: travel 186; bends: span 197, lock 25.3; tip turn up to 79 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T1 EI  2000 Z 670: travel 189; bends: span 124, lock 38.7; tip turn up to 78 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm -, arm/span -, span/arm -, span/span -8.8, brackets -; touching 28 %
+[  475.4s]    fixed 0   T1 EI  7000 Z 670: travel 196; bends: span 111, lock 63.3; tip turn up to 78 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T2 EI   700 Z 670: travel 186; bends: span 197, lock 25.3; tip turn up to 75 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T2 EI  2000 Z 670: travel 189; bends: span 124, lock 38.7; tip turn up to 74 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm -, arm/span -, span/arm -, span/span -8.9, brackets -; touching 24 %
+[  475.4s]    fixed 0   T2 EI  7000 Z 670: travel 196; bends: span 111, lock 63.3; tip turn up to 73 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T3 EI   700 Z 670: travel 186; bends: span 197, lock 25.3; tip turn up to 79 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T3 EI  2000 Z 670: travel 189; bends: span 123, lock 38.7; tip turn up to 79 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm -, arm/span -, span/arm -, span/span -8.4, brackets -; touching 20 %
+[  475.4s]    fixed 0   T3 EI  7000 Z 670: travel 196; bends: span 111, lock 63.3; tip turn up to 78 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T4 EI   700 Z 670: travel 206; bends: span 201, lock 25.2; tip turn up to 81 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 0   T4 EI  2000 Z 670: travel 209; bends: span 124, lock 38.5; tip turn up to 81 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm -, arm/span -, span/arm -, span/span -8.9, brackets -; touching 37 %
+[  475.4s]    fixed 0   T4 EI  7000 Z 670: travel 216; bends: span 111, lock 63.3; tip turn up to 81 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T0 EI   700 Z 670: travel 174; bends: span 198, lock 25.4; tip turn up to 124 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T0 EI  2000 Z 670: travel 177; bends: span 126, lock 38.9; tip turn up to 128 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 75.2, arm/span 76.6, span/arm 9.6, span/span -4.4, brackets -; touching 14 %
+[  475.4s]    fixed 112 T0 EI  7000 Z 670: travel 184; bends: span 111, lock 63.3; tip turn up to 130 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T1 EI   700 Z 670: travel 144; bends: span 198, lock 25.7; tip turn up to 124 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T1 EI  2000 Z 670: travel 147; bends: span 124, lock 39.4; tip turn up to 127 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 10.0, span/span -4.9, brackets -; touching 13 %
+[  475.4s]    fixed 112 T1 EI  7000 Z 670: travel 154; bends: span 111, lock 63.3; tip turn up to 130 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T2 EI   700 Z 670: travel 138; bends: span 198, lock 25.8; tip turn up to 124 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T2 EI  2000 Z 670: travel 142; bends: span 124, lock 39.5; tip turn up to 128 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 18.3, span/span -5.0, brackets -; touching 7 %
+[  475.4s]    fixed 112 T2 EI  7000 Z 670: travel 148; bends: span 111, lock 63.3; tip turn up to 130 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T3 EI   700 Z 670: travel 147; bends: span 197, lock 25.7; tip turn up to 124 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T3 EI  2000 Z 670: travel 150; bends: span 126, lock 39.3; tip turn up to 127 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 13.3, span/span -4.2, brackets -; touching 7 %
+[  475.4s]    fixed 112 T3 EI  7000 Z 670: travel 157; bends: span 111, lock 63.3; tip turn up to 130 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T4 EI   700 Z 670: travel 174; bends: span 197, lock 25.4; tip turn up to 124 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 112 T4 EI  2000 Z 670: travel 177; bends: span 126, lock 39.0; tip turn up to 128 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 7.8, span/span -4.9, brackets -; touching 17 %
+[  475.4s]    fixed 112 T4 EI  7000 Z 670: travel 184; bends: span 111, lock 63.3; tip turn up to 130 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T0 EI   700 Z 670: travel 157; bends: span 197, lock 25.6; tip turn up to 144 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T0 EI  2000 Z 670: travel 160; bends: span 126, lock 39.2; tip turn up to 150 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 75.2, arm/span 76.6, span/arm 9.6, span/span -2.6, brackets -; touching 8 %
+[  475.4s]    fixed 170 T0 EI  7000 Z 670: travel 167; bends: span 111, lock 63.3; tip turn up to 155 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T1 EI   700 Z 670: travel 124; bends: span 197, lock 26.0; tip turn up to 144 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T1 EI  2000 Z 670: travel 127; bends: span 126, lock 39.7; tip turn up to 150 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 10.0, span/span -3.2, brackets -; touching 7 %
+[  475.4s]    fixed 170 T1 EI  7000 Z 670: travel 134; bends: span 111, lock 63.3; tip turn up to 155 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T2 EI   700 Z 670: travel 111; bends: span 208, lock 26.3; tip turn up to 144 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T2 EI  2000 Z 670: travel 114; bends: span 132, lock 40.1; tip turn up to 150 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 17.9, span/span -2.8, brackets -; touching 4 %
+[  475.4s]    fixed 170 T2 EI  7000 Z 670: travel 120; bends: span 111, lock 63.3; tip turn up to 155 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T3 EI   700 Z 670: travel 127; bends: span 203, lock 25.9; tip turn up to 144 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T3 EI  2000 Z 670: travel 130; bends: span 128, lock 39.7; tip turn up to 150 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 13.3, span/span -2.2, brackets -; touching 4 %
+[  475.4s]    fixed 170 T3 EI  7000 Z 670: travel 137; bends: span 111, lock 63.3; tip turn up to 155 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T4 EI   700 Z 670: travel 157; bends: span 200, lock 25.6; tip turn up to 144 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 170 T4 EI  2000 Z 670: travel 160; bends: span 126, lock 39.2; tip turn up to 150 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 7.8, span/span -3.2, brackets -; touching 10 %
+[  475.4s]    fixed 170 T4 EI  7000 Z 670: travel 167; bends: span 111, lock 63.3; tip turn up to 155 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T0 EI   700 Z 670: travel 145; bends: span 198, lock 25.7; tip turn up to 153 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T0 EI  2000 Z 670: travel 148; bends: span 124, lock 39.4; tip turn up to 160 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 75.2, arm/span 76.6, span/arm 9.6, span/span -1.1, brackets -; touching 4 %
+[  475.4s]    fixed 228 T0 EI  7000 Z 670: travel 155; bends: span 111, lock 63.3; tip turn up to 168 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T1 EI   700 Z 670: travel 110; bends: span 206, lock 26.3; tip turn up to 153 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T1 EI  2000 Z 670: travel 113; bends: span 127, lock 40.1; tip turn up to 160 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 10.0, span/span -1.9, brackets -; touching 3 %
+[  475.4s]    fixed 228 T1 EI  7000 Z 670: travel 119; bends: span 111, lock 63.3; tip turn up to 168 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T2 EI   700 Z 670: travel 84; bends: span 218, lock 27.1; tip turn up to 154 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T2 EI  2000 Z 670: travel 87; bends: span 130, lock 40.9; tip turn up to 160 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 17.9, span/span -0.3, brackets -; touching 1 %
+[  475.4s]    fixed 228 T2 EI  7000 Z 670: travel 92; bends: span 111, lock 63.3; tip turn up to 169 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T3 EI   700 Z 670: travel 113; bends: span 207, lock 26.2; tip turn up to 153 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T3 EI  2000 Z 670: travel 116; bends: span 127, lock 40.0; tip turn up to 160 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 13.3, span/span -0.6, brackets -; touching 1 %
+[  475.4s]    fixed 228 T3 EI  7000 Z 670: travel 122; bends: span 111, lock 63.3; tip turn up to 168 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T4 EI   700 Z 670: travel 145; bends: span 198, lock 25.7; tip turn up to 154 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 228 T4 EI  2000 Z 670: travel 148; bends: span 125, lock 39.4; tip turn up to 160 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 7.8, span/span -1.9, brackets -; touching 5 %
+[  475.4s]    fixed 228 T4 EI  7000 Z 670: travel 155; bends: span 110, lock 63.3; tip turn up to 169 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T0 EI   700 Z 670: travel 163; bends: span 198, lock 25.5; tip turn up to 159 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T0 EI  2000 Z 670: travel 166; bends: span 125, lock 39.1; tip turn up to 165 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 75.2, arm/span 76.6, span/arm 9.6, span/span 0.5, brackets -; touching 0 %
+[  475.4s]    fixed 300 T0 EI  7000 Z 670: travel 174; bends: span 111, lock 63.3; tip turn up to 175 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T1 EI   700 Z 670: travel 132; bends: span 203, lock 25.9; tip turn up to 159 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T1 EI  2000 Z 670: travel 135; bends: span 127, lock 39.6; tip turn up to 165 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 10.0, span/span -0.3, brackets -; touching 1 %
+[  475.4s]    fixed 300 T1 EI  7000 Z 670: travel 142; bends: span 111, lock 63.3; tip turn up to 175 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T2 EI   700 Z 670: travel 109; bends: span 202, lock 26.3; tip turn up to 159 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T2 EI  2000 Z 670: travel 112; bends: span 127, lock 40.1; tip turn up to 165 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 17.9, span/span 3.4, brackets -; touching 0 %
+[  475.4s]    fixed 300 T2 EI  7000 Z 670: travel 118; bends: span 111, lock 63.3; tip turn up to 175 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T3 EI   700 Z 670: travel 135; bends: span 204, lock 25.8; tip turn up to 159 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T3 EI  2000 Z 670: travel 138; bends: span 125, lock 39.5; tip turn up to 165 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 13.3, span/span 1.2, brackets -; touching 0 %
+[  475.4s]    fixed 300 T3 EI  7000 Z 670: travel 144; bends: span 111, lock 63.3; tip turn up to 175 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T4 EI   700 Z 670: travel 163; bends: span 197, lock 25.5; tip turn up to 159 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s]    fixed 300 T4 EI  2000 Z 670: travel 166; bends: span 126, lock 39.1; tip turn up to 165 deg; lowest +0.0; swing 0..0 deg; 0 unsolved; vs parked: arm/arm 66.1, arm/span 67.5, span/arm 7.8, span/span -0.4, brackets -; touching 3 %
+[  475.4s]    fixed 300 T4 EI  7000 Z 670: travel 173; bends: span 111, lock 63.3; tip turn up to 175 deg; lowest +0.0; swing 0..0 deg; 0 unsolved
+[  475.4s] summary per configuration (all tools):
+[  475.4s]    fixed 0  : travel up to 216 (lite-81: 161); span R >= 111; lock R 25.2 / 38.5 / 63.3 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 81; touching 37 % (worst tool); brackets -; slack as published up to 418; the arm meets the frame at 0 positions
+[  475.4s]    fixed 112: travel up to 184 (lite-81: 161); span R >= 111; lock R 25.4 / 38.9 / 63.3 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 130; touching 17 % (worst tool); brackets -; slack as published up to 354; the arm meets the frame at 0 positions
+[  475.4s]    fixed 170: travel up to 167 (lite-81: 161); span R >= 111; lock R 25.6 / 39.2 / 63.3 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 155; touching 10 % (worst tool); brackets -; slack as published up to 320; the arm meets the frame at 0 positions
+[  475.4s]    fixed 228: travel up to 155 (lite-81: 161); span R >= 110; lock R 25.7 / 39.4 / 63.3 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 169; touching 5 % (worst tool); brackets -; slack as published up to 296; the arm meets the frame at 0 positions
+[  475.4s]    fixed 300: travel up to 174 (lite-81: 161); span R >= 111; lock R 25.5 / 39.1 / 63.3 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 175; touching 3 % (worst tool); brackets -; slack as published up to 333; the arm meets the frame at 0 positions
+[  475.4s] wrote /home/dan/Code/vt350-312-swing/cad/data/bowden_swing_arm_fixed670.json
