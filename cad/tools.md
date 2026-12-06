@@ -22,7 +22,7 @@ Not a parts list: physical parts are the BOM (#22).
 | klipper-toolchanger | `94756dfde9b729fd69f9b8780067821c5c99a528` | `platform/kalisim/Dockerfile` (`TOOLCHANGER_SHA`) | GPL-3.0 | https://github.com/viesturz/klipper-toolchanger |
 | FreeCAD | `FreeCAD_26.3-Linux-x86_64.AppImage` (26.3) | `platform/README.md` (`FREECAD_APPIMAGE`) | LGPL-2.0-or-later | https://www.freecad.org |
 | GitHub Actions: checkout | `actions/checkout@v7`; `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7, by SHA: `repin-virtualprinter.yml`, which can write to the repo) | `.github/workflows/*.yml` | MIT | https://github.com/actions/checkout |
-| GitHub Actions: cache | `actions/cache@v4` | `.github/workflows/test-tmp.yml` (the static ffmpeg) | MIT | https://github.com/actions/cache |
+| GitHub Actions: cache | `actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` | `.github/workflows/test-tmp.yml` (the static ffmpeg) | MIT | https://github.com/actions/cache |
 | GitHub Actions: Pages | `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5` | `.github/workflows/*.yml` | MIT | https://github.com/actions/deploy-pages |
 | Secret scan | `dvystrcil/secret-scan-action@v1` | `.github/workflows/*.yml` | the action's own | https://github.com/dvystrcil/secret-scan-action |
 | Temp-dir cleanup check | `dvystrcil/tmp-cleanup-action@v1` | `.github/workflows/*.yml` | the action's own | https://github.com/dvystrcil/tmp-cleanup-action |
