@@ -1089,3 +1089,34 @@ support (the flank sits right on the threshold). **50° flanks** (apex r / cos 5
 circle; `td.point(c, axis, up, r, length, r * (1 / cos(50°) - 1))` fused to the cylinder before the cut) sliced with
 none. The point is ~1.1 mm taller than the hole, so give it cover: the clip block had to grow from 7 to 10 tall.
 Slice-check the part before calling a flat hole done.
+
+## A Fusion configuration's STEP export can drop features; check it against the published STL (2026-12-06, #357)
+- The owner's Fusion export of `MadMax_Core_Configured_v11.f3z`, row `MGN12H-DB-9mm`, is one valid B-rep solid, and
+  every one of its surfaces lies within 0.03 mm of upstream's `Carriage_MGN12H_9mm.stl`. Even so, it **lacks
+  features** the STL has: a 0.85 mm step and a ramp at three of the four belt-pocket corners (the fourth has the step
+  in the wrong place), and a diagonal on one side only. A feature that fails to rebuild in one configuration row is
+  dropped from the export without an error in the file.
+- The tell is **asymmetry**: the part is symmetric, the STL is symmetric, the export isn't. A third anchor settled
+  it: upstream's own 6 mm STEP has the same step and ramp as its STL.
+- Compare by cross-sections, not booleans alone: `mesh.crossSections()` of the STL against `solid.slice()` of the
+  STEP at a dozen heights, per region. A plane exactly on a flat face (here z −12.0) slices with edges missing, so
+  step off it by 0.05.
+- To fill the gaps, `stl_solid.common(box).cut(step_solid)` against the STL's refined solid returned **nothing** for
+  one corner and only part of another: the faces coincide within 0.03. A **fuzzy** cut, `.cut(step_solid, 0.005)`,
+  gave all four corners, symmetric. The STEP plus those pieces passed the section test (every STL point within
+  0.08 mm), and its mesh is clean.
+- Frame a part's own swap boxes on `optimalBoundingBox()`. On the carriage, `BoundBox` was 1.7 mm loose in X, which
+  moved the boxes and cut a 39.49 mm³ piece loose. The same loose box put study #407's lower cord standoff 1.7 mm
+  off the carriage's left face, so the study never saw the two bores that open on that face. Run to the true face,
+  the standoff covers them. Measure a face you build against by probing it (`isInside` along a line), not from a box.
+- A fuzzy cut can also return one large piece made of coincident faces that adds no volume when fused. Fused anyway,
+  it spoiled the donor's faces (40 section points off). Keep only the pieces in the size range you expect, and check
+  that the fused volume equals the base plus those pieces.
+
+## A GUI pass with the default workers outgrew heavy-run's 14 GB cap (2026-12-06, lite-90)
+- lite-90's GUI save ran out of memory at `HEAVY_RUN_MEMORY_MAX=14G` (rc 137, nothing saved): the GUI holds the whole
+  model tessellated, and litelib started 4 workers. The headless dry run of the same pass peaked near 11 GB.
+- With `VT350_WORKERS=2` and a 16 GB cap it saved (peak 14.9 GB). Set both for a GUI pass that opens two models.
+- heavy-run stops what a job leaves running when its scope ends, and that includes the after-save hook that
+  `Pass.finish` starts detached: its log stopped after one line. Run it by hand afterwards:
+  `cad/passes/after-save ~/Documents/VT350/vt350-lite-N.FCStd`.

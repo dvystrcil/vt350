@@ -1,0 +1,50 @@
+[    0.0s] ok   input there: /home/dan/Documents/VT350/downloads/upstream/MadMax_Core_v11_MGN12H-DB-9mm.step
+[    0.0s] ok   input there: /home/dan/Documents/VT350/downloads/upstream/madmax-6bf670d/Carriage_MGN12H_9mm.stl
+[    0.0s] ok   input there: /home/dan/Documents/VT350/vt350-lite-24.FCStd
+[    0.0s] ok   input there: /home/dan/.cache/vt350/beacon_cord/side2_all.npy
+[    1.4s] ok   donor: the STEP's carriage solid (18155.3 mm3, valid True)
+[   89.9s] ok   donor: the STL in the STEP's frame (vertex distance median 0.0000, p90 0.0000)
+[   99.8s] ok   donor: the cut's large pieces [1058.5] are R n B whole (left out; a boolean against the STEP can't say where they lie: coincident faces, LESSONS.md)
+[   99.8s]   donor: STL-only pieces in X -28.20..-14.70 Y -15.00..14.50 Z -13.60..1.00: [(2.6, 'X -17.23..-15.50 Y -11.00..-8.00 Z -1.90..-0.90'), (2.6, 'X -17.23..-15.50 Y 8.00..11.00 Z -1.90..-0.90'), (35.91, 'X -27.20..-22.60 Y -13.60..-3.78 Z -2.40..0.00'), (4.35, 'X -27.20..-22.60 Y 3.78..7.58 Z -0.90..0.00'), (16.74, 'X -27.20..-22.60 Y 9.80..13.60 Z -2.40..0.00')]
+[  102.7s] ok   donor: the cut's large pieces [1046.0] are R n B whole (left out; a boolean against the STEP can't say where they lie: coincident faces, LESSONS.md)
+[  102.7s]   donor: STL-only pieces in X 14.70..28.20 Y -15.00..14.50 Z -13.60..1.00: [(35.91, 'X 22.60..27.20 Y -13.60..-3.78 Z -2.40..0.00'), (35.91, 'X 22.60..27.20 Y 3.78..13.60 Z -2.40..0.00')]
+[  103.4s] ok   donor: the STEP + 7 STL-only pieces (134.01 mm3): one valid solid, 18289.33 mm3 (each piece added whole: 134.01)
+[  113.8s] ok   donor: 2004 STL cross-section points in the swap boxes at 18 heights, all within 0.08 of the donor (0 off: [])
+[  176.9s] opened /home/dan/Documents/VT350/vt350-lite-24.FCStd
+[  253.1s] opened /home/dan/Documents/VT350/vt350-lite-89.FCStd
+[  264.9s] ok   the carriage in lite-24 and lite-89, COMPOUND004 a Part, one Beacon (1, 1, 1, 1)
+[  264.9s] ok   COMPOUND003 links the carriage
+[  266.1s] ok   COMPOUND004 is the carriage moved by T (164.714, -277.725, 0.315)
+[  286.1s]   swap: removeSplitter failed (FuseEdges : Fusion failed), kept as fused
+[  286.3s]   swap: 18136.42 - 3504.40 + 2238.30 -> [16870.33]
+[  320.4s] ok   rebuild: lite-24 -> lite-89 is a move by (0.000, -4.775, 10.000): 150 lite-24 vertices on lite-89's carriage (max 0.00000)
+[  321.4s] ok   rebuild: lite-62's trim under Z 393.485 removes 105.24 mm3 (its log 105.24)
+[  321.7s] ok   rebuild: lite-73's Beacon ceiling, 0.3 over the board (X -264.00..-226.00 Y 244.16..271.66 Z 395.98..397.59), removes 25.077 mm3 (its log 25.08)
+[  321.9s]   rebuilt solid: removeSplitter failed (FuseEdges : Fusion failed), kept as fused
+[  322.6s] ok   rebuild: valid, 2 solids [16740.01, 14.48], 16754.49 mm3 (lite-89 16754.68)
+[  535.3s] ok   rebuild: agrees with lite-89 at 1500 points outside the swap boxes (0 differ []) and 500 inside (0 differ [])
+[  539.0s] ok   rebuild alone (no standoffs): mesh closed True, manifold True, self-intersecting False (facets 16888, volume 16766.33) at (0.1, 0.3)
+[  539.0s] the Beacon cord standoffs: NOT in this pass: the lower one covers the carriage's two slanted pin bores on its left face (Z ~396-408), the owner decides the route first (#357); the code stays here for that pass
+[  607.6s]   boolean failed: Null shape
+[  607.6s]   boolean failed: Null shape
+[  652.1s]   boolean failed: Null shape
+[  652.1s]   boolean failed: Null shape
+[  710.5s] ok   the gantry carriage holds the new shape (16754.49 mm3)
+[  711.4s] ok   COMPOUND004: the new carriage at the same pickup offset (0.00000 off)
+[  711.5s] ok   COMPOUND003 follows the carriage (link)
+[  795.6s]   boolean failed: Null shape
+[  795.6s]   boolean failed: Null shape
+[  819.3s]   boolean failed: Null shape
+[  819.3s]   boolean failed: Null shape
+[  838.1s] ok   no new or worse overlap of the carriage or its dock copies ([])
+[  839.1s] ok   every other solid's box unchanged ([])
+[  850.3s] ok   the committed carriage STL is lite-89's carriage in lite-25's frame (41 points within 0.0011)
+[  853.9s] ok   printable carriage STL: mesh closed True, manifold True, self-intersecting False (facets 16888, volume 16747.64) at 0.1/0.3, + the breakaway support
+[  853.9s] wrote cad/derived/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl (17264 facets, 16762.1 mm3)
+[  853.9s] wrote parts/printed/vt350/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl (17264 facets, 16762.1 mm3)
+[  856.1s] lite-89's carriage in its print pose: regions that start in mid air (upstream's own): [(3.07, (9.9, 9.9, 58.3, 58.3), 1), (3.07, (47.9, 47.9, 58.3, 58.3), 1)]
+[  856.1s] ok   carriage in its print pose (/home/dan/Documents/VT350/prints/carriage-lite90/carriage_print_pose.stl): no new region starts in mid air ([]; all [(3.07, (9.9, 9.9, 58.3, 58.3), 1), (3.07, (47.9, 47.9, 58.3, 58.3), 1)])
+[  856.6s] verify: 0 problems
+[  883.6s] SAVED /home/dan/Documents/VT350/vt350-lite-90.FCStd 47452678
+[  883.6s] after-save: started after-save (pid 2877091), log /home/dan/Code/vt350-l90/cad/data/logs/lite90_carriage_rebuild.after-save.log
+[  883.8s] litepool: peak RSS: workers max 12362 MB, sum 24724 MB; parent 12869 MB

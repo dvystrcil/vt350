@@ -1,0 +1,70 @@
+[   0.0s] == 9mm
+[  33.6s]   raw STL solid valid False
+[  58.9s]   after fix(): valid True vol 18309.6
+[  63.2s]   STL solid: valid True vol 18309.6 faces 30632 dims [12.6, 54.4, 63.5]
+[  64.7s]   MadMax_Core_v11_MGN12H-DB-9mm.step: 39 solids; nearest volumes [18155.3, 1551.7, 1551.7] X -28.93..28.92 Y -47.50..16.00 Z -12.60..0.00
+[  65.1s]   STEP solid: dims [12.6, 57.8, 63.5] valid True vol 18155.3 X -28.93..28.92 Y -47.50..16.00 Z -12.60..0.00
+[  77.4s]     orient [[1, 0, 0], [0, 1, 0], [0, 0, 1]]: median vertex dist 2.433, p90 9.607
+[  89.6s]     orient [[1, 0, 0], [0, -1, 0], [0, 0, -1]]: median vertex dist 0.000, p90 0.004
+[ 101.3s]     orient [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]: median vertex dist 3.634, p90 9.598
+[ 113.1s]     orient [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]: median vertex dist 0.004, p90 2.931
+[ 125.0s]     orient [[1, 0, 0], [0, 0, 1], [0, -1, 0]]: median vertex dist 11.632, p90 20.896
+[ 137.3s]     orient [[1, 0, 0], [0, 0, -1], [0, 1, 0]]: median vertex dist 11.032, p90 20.599
+[ 149.4s]     orient [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]: median vertex dist 11.032, p90 20.744
+[ 161.7s]     orient [[-1, 0, 0], [0, 0, -1], [0, -1, 0]]: median vertex dist 11.684, p90 19.997
+[ 174.1s]     orient [[0, 1, 0], [1, 0, 0], [0, 0, -1]]: median vertex dist 1.223, p90 6.759
+[ 186.7s]     orient [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]: median vertex dist 0.609, p90 7.740
+[ 199.2s]     orient [[0, -1, 0], [1, 0, 0], [0, 0, 1]]: median vertex dist 1.476, p90 6.762
+[ 211.4s]     orient [[0, -1, 0], [-1, 0, 0], [0, 0, -1]]: median vertex dist 0.212, p90 7.740
+[ 224.0s]     orient [[0, 1, 0], [0, 0, 1], [1, 0, 0]]: median vertex dist 13.198, p90 17.439
+[ 236.7s]     orient [[0, 1, 0], [0, 0, -1], [-1, 0, 0]]: median vertex dist 13.091, p90 17.643
+[ 249.1s]     orient [[0, -1, 0], [0, 0, 1], [-1, 0, 0]]: median vertex dist 13.693, p90 17.977
+[ 261.6s]     orient [[0, -1, 0], [0, 0, -1], [1, 0, 0]]: median vertex dist 13.320, p90 17.341
+[ 274.1s]     orient [[0, 0, 1], [1, 0, 0], [0, 1, 0]]: median vertex dist 11.548, p90 22.277
+[ 286.6s]     orient [[0, 0, 1], [-1, 0, 0], [0, -1, 0]]: median vertex dist 14.208, p90 22.385
+[ 299.1s]     orient [[0, 0, -1], [1, 0, 0], [0, -1, 0]]: median vertex dist 13.586, p90 22.497
+[ 311.5s]     orient [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]: median vertex dist 13.176, p90 21.524
+[ 324.2s]     orient [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]: median vertex dist 13.764, p90 19.025
+[ 336.9s]     orient [[0, 0, 1], [0, -1, 0], [1, 0, 0]]: median vertex dist 14.758, p90 19.845
+[ 349.8s]     orient [[0, 0, -1], [0, 1, 0], [1, 0, 0]]: median vertex dist 13.448, p90 18.620
+[ 362.1s]     orient [[0, 0, -1], [0, -1, 0], [-1, 0, 0]]: median vertex dist 14.585, p90 21.222
+[ 362.1s]   chose [[1, 0, 0], [0, -1, 0], [0, 0, -1]] (median 0.000)
+[ 512.5s]   STL - STEP: total 16.7 mm3 in 625 solids; 2 over 0.5 mm3:
+[ 512.5s]         35.87  X 22.60..27.20 Y -13.60..-3.78 Z -2.40..0.00  dims [2.4, 4.6, 9.8]
+[ 512.5s]         17.79  X -1.86..1.85 Y 11.63..14.75 Z -4.20..0.00  dims [3.1, 3.7, 4.2]
+[ 515.4s]   STEP - STL: total 0.9 mm3 in 232 solids; 0 over 0.5 mm3:
+[ 521.9s] == 6mm
+[ 554.4s]   raw STL solid valid False
+[ 579.7s]   after fix(): valid True vol 19575.9
+[ 584.0s]   STL solid: valid True vol 19575.9 faces 31180 dims [12.6, 54.4, 63.5]
+[ 586.5s]   MadMax_Core_MGN12H_DB_AH_v11.step: 66 solids; nearest volumes [19555.4, 13474.8, 1199.5] X -28.93..28.92 Y -47.50..16.00 Z -12.60..0.00
+[ 586.9s]   STEP solid: dims [12.6, 57.8, 63.5] valid True vol 19555.4 X -28.93..28.92 Y -47.50..16.00 Z -12.60..0.00
+[ 598.0s]     orient [[1, 0, 0], [0, 1, 0], [0, 0, 1]]: median vertex dist 1.687, p90 10.680
+[ 610.1s]     orient [[1, 0, 0], [0, -1, 0], [0, 0, -1]]: median vertex dist 0.000, p90 0.004
+[ 622.0s]     orient [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]: median vertex dist 0.848, p90 10.674
+[ 634.0s]     orient [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]: median vertex dist 0.050, p90 1.352
+[ 646.1s]     orient [[1, 0, 0], [0, 0, 1], [0, -1, 0]]: median vertex dist 14.530, p90 22.609
+[ 658.4s]     orient [[1, 0, 0], [0, 0, -1], [0, 1, 0]]: median vertex dist 13.730, p90 22.026
+[ 670.9s]     orient [[-1, 0, 0], [0, 0, 1], [0, 1, 0]]: median vertex dist 14.142, p90 22.060
+[ 683.3s]     orient [[-1, 0, 0], [0, 0, -1], [0, -1, 0]]: median vertex dist 14.330, p90 21.612
+[ 696.2s]     orient [[0, 1, 0], [1, 0, 0], [0, 0, -1]]: median vertex dist 0.002, p90 5.945
+[ 708.8s]     orient [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]: median vertex dist 0.776, p90 6.190
+[ 721.3s]     orient [[0, -1, 0], [1, 0, 0], [0, 0, 1]]: median vertex dist 1.108, p90 6.655
+[ 734.0s]     orient [[0, -1, 0], [-1, 0, 0], [0, 0, -1]]: median vertex dist 0.532, p90 4.948
+[ 746.3s]     orient [[0, 1, 0], [0, 0, 1], [1, 0, 0]]: median vertex dist 13.017, p90 18.641
+[ 758.7s]     orient [[0, 1, 0], [0, 0, -1], [-1, 0, 0]]: median vertex dist 12.665, p90 18.129
+[ 771.2s]     orient [[0, -1, 0], [0, 0, 1], [-1, 0, 0]]: median vertex dist 12.910, p90 18.703
+[ 783.6s]     orient [[0, -1, 0], [0, 0, -1], [1, 0, 0]]: median vertex dist 13.018, p90 18.338
+[ 796.0s]     orient [[0, 0, 1], [1, 0, 0], [0, 1, 0]]: median vertex dist 13.946, p90 23.171
+[ 808.3s]     orient [[0, 0, 1], [-1, 0, 0], [0, -1, 0]]: median vertex dist 17.025, p90 22.039
+[ 820.4s]     orient [[0, 0, -1], [1, 0, 0], [0, -1, 0]]: median vertex dist 16.442, p90 23.687
+[ 832.8s]     orient [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]: median vertex dist 16.486, p90 23.254
+[ 845.0s]     orient [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]: median vertex dist 13.259, p90 18.619
+[ 857.4s]     orient [[0, 0, 1], [0, -1, 0], [1, 0, 0]]: median vertex dist 15.162, p90 20.081
+[ 869.8s]     orient [[0, 0, -1], [0, 1, 0], [1, 0, 0]]: median vertex dist 13.769, p90 18.353
+[ 882.3s]     orient [[0, 0, -1], [0, -1, 0], [-1, 0, 0]]: median vertex dist 14.493, p90 19.898
+[ 882.3s]   chose [[1, 0, 0], [0, -1, 0], [0, 0, -1]] (median 0.000)
+[1022.7s]   STL - STEP: total 11.0 mm3 in 629 solids; 1 over 0.5 mm3:
+[1022.7s]         17.79  X -1.86..1.85 Y 11.63..14.75 Z -4.20..0.00  dims [3.1, 3.7, 4.2]
+[1023.1s]   STEP - STL: total 0.7 mm3 in 221 solids; 0 over 0.5 mm3:
+[1029.6s] DONE
