@@ -31,13 +31,14 @@ low = low.cut(teardrop_y((CORD[0], LZ), BORE / 2, FRONT - 1, 263))
 low = low.cut(box(-290.0, CORD[0], FRONT - 1, 263, LZ - SLOT / 2, LZ + SLOT / 2))            # pinch opening to -X
 # upper standoff: riser on the carriage top (kept back to Y 254 for the docked heads' moves) + the arm
 up = box(-272.5, -267.5, 254.0, 262.0, 455.0, 462.5).fuse(box(-290.0, -267.5, FRONT, 262.0, 462.0, 469.0))
-up = up.cut(Part.makeCylinder(1.7, 13, V(CORD[0], FRONT - 1, 465.5), V(0, 1, 0)))           # M3 clearance
+up = up.cut(Part.makeCylinder(1.7, 13, V(CORD[0], FRONT - 1, 464.5), V(0, 1, 0)))           # M3 clearance (insert axis: clip_trial_fc.py)
 up = up.removeSplitter()
 # clip block (separate): bore vertical, opening to the front (-Y); M3 heat-set insert hole from its back face
-blk = box(-290.0, -276.5, 234.5, FRONT, 462.0, 469.0)
+blk = box(-290.0, -276.5, 234.5, FRONT, 460.0, 470.0)         # 10 tall (clip_trial_fc.py: the insert hole's cover)
+blk = blk.makeFillet(3.0, [e for e in blk.Edges if all(abs(v.X + 290) < 1e-6 and abs(v.Y - 234.5) < 1e-6 for v in e.Vertexes)])  # R3, as clip_trial_fc
 blk = blk.cut(Part.makeCylinder(BORE / 2, 9, V(CORD[0], CORD[1], 461.0), V(0, 0, 1)))
 blk = blk.cut(box(CORD[0] - SLOT / 2, CORD[0] + SLOT / 2, 233.5, CORD[1], 461.0, 470.0))
-ins = Part.makeCylinder(2.0, 6.0, V(CORD[0], FRONT - 6.0, 465.5), V(0, 1, 0))
+ins = Part.makeCylinder(2.25, 5.5, V(CORD[0], FRONT - 5.5, 464.5), V(0, 1, 0))   # M3x5x4 (Voron) insert: Ø4.5 x 5.5
 blk = blk.cut(ins).removeSplitter()
 # the cord: the route's centre line (side_de.py), jacket Ø5.1
 P = [V(*p) for p in json.load(open(S + "/side_route.json"))["path"]][::6]
@@ -60,7 +61,7 @@ for s, l in zip(loc.childShapes(), J["labels"]):
 bea = Part.Shape(); bea.read(S + "/beacon.brep"); add(bea, "Beacon RevH")
 add(blk, "Clip block (separate part, M3 x 16 + insert)")
 add(cord, "Beacon cord, jacket Ø5.1 (plug to clips and up)")
-add(Part.makeCylinder(1.5, 16, V(CORD[0], 262.0 + 2.9, 465.5), V(0, -1, 0)).fuse(Part.makeCylinder(2.75, 3, V(CORD[0], 262.0, 465.5), V(0, 1, 0))), "M3 x 16 SHCS")
+add(Part.makeCylinder(1.5, 16, V(CORD[0], 262.0 + 2.9, 464.5), V(0, -1, 0)).fuse(Part.makeCylinder(2.75, 3, V(CORD[0], 262.0, 464.5), V(0, 1, 0))), "M3 x 16 SHCS")
 T = V(3.42, 277.72, -0.315)
 heads = []
 hd = Part.Shape(); hd.read(S + "/head3.brep"); H = json.load(open(S + "/head3.json"))

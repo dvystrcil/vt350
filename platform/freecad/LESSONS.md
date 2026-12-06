@@ -1079,3 +1079,13 @@ A part whose profile tilts (a frame's backing leaning back, a stand at the angle
   Which solid crashes it was not traced.
 - Also: heavy-run printed `rc=0` for a script that died with an `Exception while processing file`. FreeCAD reports
   that and exits 0, so grep the run's output for `Exception`, not only the rc.
+
+## A flat insert hole wants a steep point, not the profile's shallow one (2026-12-05, #54 clip test print)
+
+`teardrop.teardrop()` with the print profile's `apex 0.2` gives a flat bore just enough of a point for the seam. For a
+Ø4 heat-set insert hole lying flat, that wasn't enough: Orca's support check (slice-check forces supports on at 45°)
+filled all four holes with support, which nobody can dig out of a blind 4 mm hole. A point with 45° flanks still got
+support (the flank sits right on the threshold). **50° flanks** (apex r / cos 50° above the centre, ~1.1 mm over a Ø4
+circle; `td.point(c, axis, up, r, length, r * (1 / cos(50°) - 1))` fused to the cylinder before the cut) sliced with
+none. The point is ~1.1 mm taller than the hole, so give it cover: the clip block had to grow from 7 to 10 tall.
+Slice-check the part before calling a flat hole done.

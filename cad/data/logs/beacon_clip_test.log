@@ -1,0 +1,19 @@
+ok   block 3.6: every bridged bore has its point (['flat/teardrop', 'upright/none'])
+ok   block 3.6: print-chamfered (6 bed, 6 top, left 4) failed []
+ok   block 3.6: lead-in on the mouth's 2 corners
+ok   block 3.6: one valid solid, 1830 mm3
+ok   block 3.6: opening measures 3.59 (at the face: + the lead-in)
+     block 3.6: bore 4.65 (cord 4.43: 0.22 slack), opening 3.6 = 0.81 of the OD
+ok   block 3.6: insert hole walls: 2.00 over the point's tip, 2.25 under the hole (>= 1.6)
+ok   block 3.6: no edge prints held only at its ends: []
+ok   block_3.6.stl: nothing starts in mid-air: []
+ok   lower 3.6: every bridged bore has its point (['upright/none'])
+ok   lower 3.6: print-chamfered (5 bed, 5 top, left 4) failed []
+ok   lower 3.6: lead-in on the mouth's 2 corners
+ok   lower 3.6: one valid solid, 1688 mm3
+ok   lower 3.6: opening measures 3.59 (at the face: + the lead-in)
+     lower 3.6: bore 4.65 (cord 4.43: 0.22 slack), opening 3.6 = 0.81 of the OD
+ok   lower 3.6: no edge prints held only at its ends: []
+ok   lower_3.6.stl: nothing starts in mid-air: []
+ok   plate 19 x 34 fits the 220 bed
+OK

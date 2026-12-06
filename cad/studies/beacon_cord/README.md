@@ -113,9 +113,9 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
      - **Upper standoff**, one piece with the carriage: a riser on the top-left (X −272.5..−267.5, from Y 254) and
        an arm out to X −290 at Z 462–469. That is under the head's O2S restraint (Z 470.1). Gap **0.72 mm**, at the
        arm's front-right corner, again equal to the carriage's own edge.
-     - **Clip block**, a separate part (13.5 × 16.7 × 7): it holds the cord vertical at (−283, 239.5) with a 4.3
+     - **Clip block**, a separate part (13.5 × 16.7 × 10, Z 460–470 after the test print; first drawn 7 tall): it holds the cord vertical at (−283, 239.5) with a 4.3
        opening to the front. It fixes to the arm's front face with an M3 × 16 from behind the arm into an M3 heat-set
-       insert. The screw runs straight behind the cord, so it misses the bore. Gap **1.0 mm**.
+       insert. The screw runs straight behind the cord, so it misses the bore. Gap **0.75 mm** (1.0 at 7 tall).
    - **The cord's route** (`side_de.py`: a B-spline, widest bends with ≥ 1.2 mm gap). Out of the plug, it swings back
      under the rail block (Y ≈ 281, Z ≈ 411). It passes behind the lower standoff, through the lower clip, forward and
      up into the column, then on to the clip block. Length plug → upper clip ≈ 143 mm. Gap ≥ **1.5 mm**.
@@ -137,6 +137,21 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
      - The clip block can't be one piece with the carriage. It reaches 17 mm in front of the front face, which is
        below the bed in this pose. So it is a separate part, printed standing with the cord bore vertical (no
        support). Its insert hole is horizontal and gets a teardrop roof (#364).
+   - **Test print (2026-12-05).** The owner measured the cord's jacket at **Ø4.43**, not 5.1, and keeps the jacket
+     on. `side/clip_trial_fc.py` makes four sizes of each clip (bore Ø4.65; pinch opening 3.4 / 3.6 / 3.8 / 4.0,
+     marked by 1–4 grooves on the top): the clip block itself, and a piece of the lower standoff printed as it will
+     be in the carriage. Out: `~/Documents/VT350/prints/beacon-clip-test/` (`plate.stl`, ~18 min, 12 g, no support in
+     Orca with the Neptune presets). The pinch mouths stay sharp, with a 0.5 lead-in on their corners; the bores'
+     bed and top edges get no chamfer. The block grew to **10 tall (Z 460–470)**: its insert hole lies flat and needs
+     a 50° point so Orca puts no support in it, and the point needs plastic over it. Its front-left edge is rounded
+     R3. Gap to the movers: 0.75 mm. Pictures: `img/clip_test_plate.png`, `img/clip_test_slice.png`.
+   - **Result (owner, 2026-12-05).** Opening **3.6** (two grooves) grips firmly in both clips. The insert hole was too
+     small: the owner's inserts are CNC Kitchen **M3×5×4** (Voron: OD 5.0, 4 long), and CNC Kitchen asks for a Ø4.4
+     hole at least 5 deep, straight, no chamfer. The first plate had Ø4.0 × 6 (a 4.6 OD insert's hole). Now Ø4.5 ×
+     5.5 (printed holes come out ~0.1 small), its axis 1 mm lower at **Z 464.5**, so the point's tip keeps 2.0 mm
+     under the top face and 2.25 mm under the hole (CNC Kitchen's minimum wall: 1.6). The M3×16 from behind the arm
+     ends 0.28 short of the hole's floor. Re-test: `CLIP_TEST_OUT=~/Documents/VT350/prints/beacon-clip-test-2`
+     (default `CLIP_TEST_OPEN=3.6`): one block and one lower piece, ~8 min, 3.1 g, no support.
    - Pictures: `img/side_standoffs_sheet.png` (sections A–D, print pose) and `img/side_standoffs_{front,below,head,top}.png`.
      In fc-viewer: subject `beacon-standoffs` r1.
    - **Open:**
@@ -176,6 +191,8 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
     $S2 cad/studies/beacon_cord/side/verify_side_clip.py                                   # the arm with the clip moved
     heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/standoffs_fc.py        # bodies, meshes, fc-viewer file
     $S2 cad/studies/beacon_cord/side/side_check.py; $S2 cad/studies/beacon_cord/side/side_draw.py
+    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/clip_trial_fc.py        # the test print (no model file)
+    python3 platform/parts/slice-check.py ~/Documents/VT350/prints/beacon-clip-test/plate.stl --out ~/Documents/VT350/prints/beacon-clip-test/slice --max-bridge 5
     FC_VIEWER_URL=https://fc-viewer.sirddail.net python3 platform/fcviewer/fcvpush.py beacon-standoffs ~/Documents/VT350/fcv/beacon-standoffs-study.FCStd -m "..."
 
 The estimates the results depend on: the cord's EI (300–1000 N mm², not measured) and weight (35 g/m); the carried

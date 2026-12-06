@@ -92,7 +92,7 @@ ax = fig.add_subplot(gs[0, 2]); b = trimesh.load(f"{ST}/clip_block_print.stl")
 for p in section(b, [0, 0, 3.5], [0, 0, 1], [0, 1]): ax.add_patch(MPoly(p, closed=True, fc=COL["block"][0], ec=COL["block"][1]))
 ax.text(0, -4, "clip block, printed standing on its bottom face:\ncord bore vertical (no support);\ninsert hole horizontal: teardrop roof (#364)", fontsize=8)
 ax.set_xlim(-2, 16); ax.set_ylim(-8, 19); ax.set_aspect("equal"); ax.grid(lw=0.3, alpha=0.4)
-ax.set_title("D  clip block, plan in its print pose\n(13.5 x 16.7 x 7, pinch opening 4.3 to the front)", fontsize=10)
+ax.set_title("D  clip block, plan in its print pose\n(13.5 x 16.7 x 10, pinch opening to the front)", fontsize=10)
 ax = fig.add_subplot(gs[1, 2]); ax.axis("off")
 ax.text(0, 1, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data", "logs", "beacon_cord_standoffs.log")).read()
         + "\n(gap to anything that moves past;\n the carriage's own front-left edge: 0.72)\n\ngrey = swept by docked heads at every\npickup / detach / Y move, the carried head\nand the gantry end at the far-left stop",
