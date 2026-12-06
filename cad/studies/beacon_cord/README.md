@@ -145,6 +145,13 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
      bed and top edges get no chamfer. The block grew to **10 tall (Z 460–470)**: its insert hole lies flat and needs
      a 50° point so Orca puts no support in it, and the point needs plastic over it. Its front-left edge is rounded
      R3. Gap to the movers: 0.75 mm. Pictures: `img/clip_test_plate.png`, `img/clip_test_slice.png`.
+   - **Result (owner, 2026-12-05).** Opening **3.6** (two grooves) grips firmly in both clips. The insert hole was too
+     small: the owner's inserts are CNC Kitchen **M3×5×4** (Voron: OD 5.0, 4 long), and CNC Kitchen asks for a Ø4.4
+     hole at least 5 deep, straight, no chamfer. The first plate had Ø4.0 × 6 (a 4.6 OD insert's hole). Now Ø4.5 ×
+     5.5 (printed holes come out ~0.1 small), its axis 1 mm lower at **Z 464.5**, so the point's tip keeps 2.0 mm
+     under the top face and 2.25 mm under the hole (CNC Kitchen's minimum wall: 1.6). The M3×16 from behind the arm
+     ends 0.28 short of the hole's floor. Re-test: `CLIP_TEST_OUT=~/Documents/VT350/prints/beacon-clip-test-2`
+     (default `CLIP_TEST_OPEN=3.6`): one block and one lower piece, ~8 min, 3.1 g, no support.
    - Pictures: `img/side_standoffs_sheet.png` (sections A–D, print pose) and `img/side_standoffs_{front,below,head,top}.png`.
      In fc-viewer: subject `beacon-standoffs` r1.
    - **Open:**

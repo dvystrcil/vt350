@@ -1,6 +1,6 @@
 # vt350#54: test print for the side-standoff pinch clips (#407). The owner measured the cord's jacket at Ø4.43
 # (2026-12-05). Two kinds of clip, four pinch openings each, so the grip is picked by hand before the carriage remix:
-#   block_<w>.stl   the bolt-on clip block itself (13.5 x 16.7 x 10, model Z 460..470; the insert on the arm's mid-height 465.5), printed standing with the cord bore vertical,
+#   block_<w>.stl   the bolt-on clip block itself (13.5 x 16.7 x 10, model Z 460..470; the insert axis at model Z 464.5), printed standing with the cord bore vertical,
 #                   with its M3 heat-set insert hole (horizontal: teardrop point). It is the real part: a good one
 #                   can go on the printer.
 #   lower_<w>.stl   a piece of the lower standoff (the clip that will be one piece with the carriage), printed as it
@@ -21,8 +21,14 @@ def log(*a): _log.write(" ".join(str(x) for x in a) + "\n"); _log.flush()
 
 CORD = 4.43                      # owner's calliper, 2026-12-05
 BORE = 4.65                      # +0.22: the cord sits in it without squeezing; the opening does the pinching
-OPEN = (3.4, 3.6, 3.8, 4.0)      # pinch openings (0.77..0.90 of the OD)
-INS_D, INS_L, INS_Z = 4.0, 6.0, 5.5   # M3 heat-set insert hole (short M3 x 4..5.7 insert), from the block's back face
+OPEN = tuple(float(x) for x in os.environ.get("CLIP_TEST_OPEN", "3.6").split(","))   # first plate: 3.4,3.6,3.8,4.0; owner
+#                                  picked 3.6 (firm on both, 2026-12-05), so the re-test prints only that
+# M3 heat-set insert hole from the block's back face, for the owner's CNC Kitchen M3x5x4 (Voron: OD 5.0, 4 long).
+# CNC Kitchen: hole 4.4, at least insert + 1 deep, straight, no chamfer; printed holes come out ~0.1 small, so 4.5.
+# The first plate had 4.0 x 6.0 (for a 4.6 OD insert): too small for these. Axis 1 mm lower than before (4.5, was 5.5)
+# so the steep point's tip keeps INS_COVER under the top face.
+INS_D, INS_L, INS_Z = 4.5, 5.5, 4.5
+INS_COVER = 1.6                  # CNC Kitchen's minimum wall around an M3 insert
 INS_FLANK = 50.0                 # its point's flanks, from horizontal: steeper than Orca's 45-degree support threshold
 
 
@@ -72,7 +78,8 @@ def main():
         return b.removeSplitter()
 
     parts = []
-    for k, w in enumerate(OPEN, 1):
+    for w in OPEN:
+        k = round((w - 3.4) / 0.2) + 1                      # grooves as on the first plate: 3.4 = 1 ... 4.0 = 4
         for kind, fn, mx in (("block", block, (9.3, 11.0)), ("lower", lower, (12.0, 1.0))):
             s = fn(w)
             s, rep = td.teardrop(s, UP, **TD)
@@ -103,6 +110,10 @@ def main():
             hl = max(hole) + 0.01 - (min(hole) if kind == "lower" else 0)
             log(f"     {kind} {w}: bore {BORE} (cord {CORD}: {BORE - CORD:.2f} slack), opening {w} = {w / CORD:.2f} of the OD")
             apex_z = INS_Z + INS_D / 2 / math.cos(math.radians(INS_FLANK))           # the insert hole's teardrop ridge: a roof's peak, normal
+            if kind == "block":
+                bz = s.BoundBox.ZMax
+                check(bz - apex_z >= INS_COVER and INS_Z - INS_D / 2 >= INS_COVER,
+                      f"block {w}: insert hole walls: {bz - apex_z:.2f} over the point's tip, {INS_Z - INS_D / 2:.2f} under the hole (>= {INS_COVER})")
             hang = [h for h in floating.hanging_edges(s, 0.0) if not (kind == "block" and abs(h[2] - apex_z) < 0.05)]
             check(not hang, f"{kind} {w}: no edge prints held only at its ends: {hang}")
             fn_ = os.path.join(OUT, f"{kind}_{w:.1f}.stl"); s.exportStl(fn_)
