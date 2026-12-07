@@ -1,0 +1,706 @@
+{
+ "config": "ramp 112 20 10 25",
+ "bundle_d": 9.2,
+ "arm_z": 670.0,
+ "feeds": {
+  "roof": {
+   "positions": 748,
+   "study": {
+    "walk": 743,
+    "touching": 19,
+    "touching_pct": 2.6,
+    "feed_R_min": 29.9,
+    "feed_R_under_30": 6,
+    "lock_R_min": 55.1,
+    "travel_max": 178,
+    "exit_from_bore": [
+     9,
+     21
+    ],
+    "exit_below_horizontal": [
+     35,
+     45
+    ],
+    "exit_heading": [
+     -29,
+     29
+    ]
+   },
+   "candidates": {
+    "concept": {
+     "feed": 748,
+     "head": 28,
+     "closest_feed": -4.6,
+     "closest_head": -2.57
+    },
+    "under_ring": {
+     "feed": 748,
+     "head": 46,
+     "closest_feed": -4.45,
+     "closest_head": -4.6
+    },
+    "low_boom": {
+     "feed": 391,
+     "head": 51,
+     "closest_feed": -0.89,
+     "closest_head": -4.6
+    },
+    "low_boom_short_post": {
+     "feed": 4,
+     "head": 51,
+     "closest_feed": -0.01,
+     "closest_head": -4.6
+    }
+   },
+   "band_extent": [
+    {
+     "r": -12,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": -8,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": -4,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 0,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 4,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 8,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 12,
+     "lowest": 677.0,
+     "highest": 684.0
+    },
+    {
+     "r": 16,
+     "lowest": 674.0,
+     "highest": 684.0
+    },
+    {
+     "r": 20,
+     "lowest": 671.0,
+     "highest": 684.0
+    },
+    {
+     "r": 24,
+     "lowest": 669.0,
+     "highest": 683.0
+    },
+    {
+     "r": 28,
+     "lowest": 667.0,
+     "highest": 680.0
+    },
+    {
+     "r": 32,
+     "lowest": 665.0,
+     "highest": 678.0
+    },
+    {
+     "r": 36,
+     "lowest": 663.0,
+     "highest": 677.0
+    },
+    {
+     "r": 40,
+     "lowest": 662.0,
+     "highest": 675.0
+    },
+    {
+     "r": 44,
+     "lowest": 661.0,
+     "highest": 674.0
+    },
+    {
+     "r": 48,
+     "lowest": 661.0,
+     "highest": 673.0
+    },
+    {
+     "r": 52,
+     "lowest": 660.0,
+     "highest": 673.0
+    },
+    {
+     "r": 56,
+     "lowest": 660.0,
+     "highest": 672.0
+    },
+    {
+     "r": 60,
+     "lowest": 660.0,
+     "highest": 672.0
+    },
+    {
+     "r": 64,
+     "lowest": 659.0,
+     "highest": 672.0
+    },
+    {
+     "r": 68,
+     "lowest": 659.0,
+     "highest": 672.0
+    },
+    {
+     "r": 72,
+     "lowest": 622.0,
+     "highest": 673.0
+    },
+    {
+     "r": 76,
+     "lowest": 622.0,
+     "highest": 673.0
+    },
+    {
+     "r": 80,
+     "lowest": 622.0,
+     "highest": 673.0
+    },
+    {
+     "r": 84,
+     "lowest": 622.0,
+     "highest": 674.0
+    },
+    {
+     "r": 88,
+     "lowest": 622.0,
+     "highest": 674.0
+    },
+    {
+     "r": 92,
+     "lowest": 622.0,
+     "highest": 674.0
+    },
+    {
+     "r": 96,
+     "lowest": 622.0,
+     "highest": 674.0
+    },
+    {
+     "r": 100,
+     "lowest": 622.0,
+     "highest": 675.0
+    },
+    {
+     "r": 104,
+     "lowest": 622.0,
+     "highest": 675.0
+    },
+    {
+     "r": 108,
+     "lowest": 622.0,
+     "highest": 675.0
+    },
+    {
+     "r": 112,
+     "lowest": 622.0,
+     "highest": 676.0
+    },
+    {
+     "r": 116,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 120,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 124,
+     "lowest": 622.0,
+     "highest": 678.0
+    }
+   ],
+   "pictures": [
+    "side-roof-all.png",
+    "side-roof-feed.png",
+    "side-roof-head.png",
+    "plan-roof.png"
+   ]
+  },
+  "roofmouth": {
+   "positions": 748,
+   "study": {
+    "walk": 743,
+    "touching": 19,
+    "touching_pct": 2.6,
+    "feed_R_min": 672.4,
+    "feed_R_under_30": 0,
+    "lock_R_min": 55.1,
+    "travel_max": 178,
+    "exit_from_bore": [
+     35,
+     78
+    ],
+    "exit_below_horizontal": [
+     8,
+     20
+    ],
+    "exit_heading": [
+     -91,
+     91
+    ]
+   },
+   "candidates": {
+    "concept": {
+     "feed": 748,
+     "head": 28,
+     "closest_feed": -4.6,
+     "closest_head": -2.57
+    },
+    "under_ring": {
+     "feed": 0,
+     "head": 46,
+     "closest_feed": 0.91,
+     "closest_head": -4.6
+    },
+    "low_boom": {
+     "feed": 0,
+     "head": 51,
+     "closest_feed": 1.09,
+     "closest_head": -4.6
+    },
+    "low_boom_short_post": {
+     "feed": 0,
+     "head": 51,
+     "closest_feed": 1.09,
+     "closest_head": -4.6
+    }
+   },
+   "band_extent": [
+    {
+     "r": -12,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": -8,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": -4,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 0,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 4,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 8,
+     "lowest": null,
+     "highest": null
+    },
+    {
+     "r": 12,
+     "lowest": 677.0,
+     "highest": 684.0
+    },
+    {
+     "r": 16,
+     "lowest": 674.0,
+     "highest": 684.0
+    },
+    {
+     "r": 20,
+     "lowest": 673.0,
+     "highest": 684.0
+    },
+    {
+     "r": 24,
+     "lowest": 672.0,
+     "highest": 684.0
+    },
+    {
+     "r": 28,
+     "lowest": 672.0,
+     "highest": 684.0
+    },
+    {
+     "r": 32,
+     "lowest": 671.0,
+     "highest": 684.0
+    },
+    {
+     "r": 36,
+     "lowest": 671.0,
+     "highest": 684.0
+    },
+    {
+     "r": 40,
+     "lowest": 670.0,
+     "highest": 684.0
+    },
+    {
+     "r": 44,
+     "lowest": 670.0,
+     "highest": 683.0
+    },
+    {
+     "r": 48,
+     "lowest": 669.0,
+     "highest": 682.0
+    },
+    {
+     "r": 52,
+     "lowest": 669.0,
+     "highest": 682.0
+    },
+    {
+     "r": 56,
+     "lowest": 668.0,
+     "highest": 681.0
+    },
+    {
+     "r": 60,
+     "lowest": 668.0,
+     "highest": 681.0
+    },
+    {
+     "r": 64,
+     "lowest": 668.0,
+     "highest": 680.0
+    },
+    {
+     "r": 68,
+     "lowest": 667.0,
+     "highest": 680.0
+    },
+    {
+     "r": 72,
+     "lowest": 622.0,
+     "highest": 679.0
+    },
+    {
+     "r": 76,
+     "lowest": 622.0,
+     "highest": 679.0
+    },
+    {
+     "r": 80,
+     "lowest": 622.0,
+     "highest": 678.0
+    },
+    {
+     "r": 84,
+     "lowest": 622.0,
+     "highest": 678.0
+    },
+    {
+     "r": 88,
+     "lowest": 622.0,
+     "highest": 678.0
+    },
+    {
+     "r": 92,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 96,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 100,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 104,
+     "lowest": 622.0,
+     "highest": 676.0
+    },
+    {
+     "r": 108,
+     "lowest": 622.0,
+     "highest": 676.0
+    },
+    {
+     "r": 112,
+     "lowest": 622.0,
+     "highest": 676.0
+    },
+    {
+     "r": 116,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 120,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 124,
+     "lowest": 622.0,
+     "highest": 678.0
+    }
+   ],
+   "pictures": [
+    "side-roofmouth-all.png",
+    "side-roofmouth-feed.png",
+    "side-roofmouth-head.png",
+    "plan-roofmouth.png"
+   ]
+  },
+  "rearlow": {
+   "positions": 748,
+   "study": {
+    "walk": 743,
+    "touching": 167,
+    "touching_pct": 22.5,
+    "feed_R_min": 30.5,
+    "feed_R_under_30": 0,
+    "lock_R_min": 55.1,
+    "travel_max": 177,
+    "exit_from_bore": [
+     62,
+     67
+    ],
+    "exit_below_horizontal": [
+     -19,
+     -16
+    ],
+    "exit_heading": [
+     -21,
+     21
+    ]
+   },
+   "candidates": {
+    "concept": {
+     "feed": 748,
+     "head": 28,
+     "closest_feed": -4.6,
+     "closest_head": -2.57
+    },
+    "under_ring": {
+     "feed": 748,
+     "head": 46,
+     "closest_feed": -4.6,
+     "closest_head": -4.6
+    },
+    "low_boom": {
+     "feed": 748,
+     "head": 51,
+     "closest_feed": -4.6,
+     "closest_head": -4.6
+    },
+    "low_boom_short_post": {
+     "feed": 748,
+     "head": 51,
+     "closest_feed": -4.6,
+     "closest_head": -4.6
+    }
+   },
+   "band_extent": [
+    {
+     "r": -12,
+     "lowest": 640.0,
+     "highest": 650.0
+    },
+    {
+     "r": -8,
+     "lowest": 639.0,
+     "highest": 652.0
+    },
+    {
+     "r": -4,
+     "lowest": 638.0,
+     "highest": 653.0
+    },
+    {
+     "r": 0,
+     "lowest": 640.0,
+     "highest": 654.0
+    },
+    {
+     "r": 4,
+     "lowest": 641.0,
+     "highest": 656.0
+    },
+    {
+     "r": 8,
+     "lowest": 643.0,
+     "highest": 657.0
+    },
+    {
+     "r": 12,
+     "lowest": 646.0,
+     "highest": 659.0
+    },
+    {
+     "r": 16,
+     "lowest": 647.0,
+     "highest": 660.0
+    },
+    {
+     "r": 20,
+     "lowest": 648.0,
+     "highest": 661.0
+    },
+    {
+     "r": 24,
+     "lowest": 649.0,
+     "highest": 662.0
+    },
+    {
+     "r": 28,
+     "lowest": 650.0,
+     "highest": 663.0
+    },
+    {
+     "r": 32,
+     "lowest": 651.0,
+     "highest": 664.0
+    },
+    {
+     "r": 36,
+     "lowest": 652.0,
+     "highest": 665.0
+    },
+    {
+     "r": 40,
+     "lowest": 652.0,
+     "highest": 666.0
+    },
+    {
+     "r": 44,
+     "lowest": 653.0,
+     "highest": 666.0
+    },
+    {
+     "r": 48,
+     "lowest": 654.0,
+     "highest": 667.0
+    },
+    {
+     "r": 52,
+     "lowest": 655.0,
+     "highest": 668.0
+    },
+    {
+     "r": 56,
+     "lowest": 655.0,
+     "highest": 669.0
+    },
+    {
+     "r": 60,
+     "lowest": 656.0,
+     "highest": 669.0
+    },
+    {
+     "r": 64,
+     "lowest": 657.0,
+     "highest": 670.0
+    },
+    {
+     "r": 68,
+     "lowest": 657.0,
+     "highest": 670.0
+    },
+    {
+     "r": 72,
+     "lowest": 622.0,
+     "highest": 671.0
+    },
+    {
+     "r": 76,
+     "lowest": 622.0,
+     "highest": 672.0
+    },
+    {
+     "r": 80,
+     "lowest": 622.0,
+     "highest": 672.0
+    },
+    {
+     "r": 84,
+     "lowest": 622.0,
+     "highest": 673.0
+    },
+    {
+     "r": 88,
+     "lowest": 622.0,
+     "highest": 673.0
+    },
+    {
+     "r": 92,
+     "lowest": 622.0,
+     "highest": 674.0
+    },
+    {
+     "r": 96,
+     "lowest": 622.0,
+     "highest": 674.0
+    },
+    {
+     "r": 100,
+     "lowest": 622.0,
+     "highest": 675.0
+    },
+    {
+     "r": 104,
+     "lowest": 622.0,
+     "highest": 675.0
+    },
+    {
+     "r": 108,
+     "lowest": 622.0,
+     "highest": 675.0
+    },
+    {
+     "r": 112,
+     "lowest": 622.0,
+     "highest": 676.0
+    },
+    {
+     "r": 116,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 120,
+     "lowest": 622.0,
+     "highest": 677.0
+    },
+    {
+     "r": 124,
+     "lowest": 622.0,
+     "highest": 678.0
+    }
+   ],
+   "pictures": [
+    "side-rearlow-all.png",
+    "side-rearlow-feed.png",
+    "side-rearlow-head.png",
+    "plan-rearlow.png"
+   ]
+  }
+ }
+}

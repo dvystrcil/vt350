@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VT350 Ramp Arm: Where the Bundle Goes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a drawing sheet. One large orbit view of the printer's roof space, two orthographic views beside it, a
+   readout strip like a title block. Colour carries state: the active bundle, parked bundles, bends under the limit (R 30). */
+:root {
+  --bg: #eef1ef;
+  --sheet: #f8faf8;
+  --ink: #1c2629;
+  --muted: #5d6b6e;
+  --line: #c9d2d0;
+  --frame: #8a989a;
+  --bundle: #0d6f7c;
+  --parked: #9fb1b4;
+  --arm: #b26b12;
+  --bad: #c7361c;
+  --ok: #2f7d3a;
+  --bed: #d8e2df;
+  --head: #33464b;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111719; --sheet: #172023; --ink: #e2eae9; --muted: #93a4a6; --line: #2c3a3d; --frame: #6d8083;
+    --bundle: #4cc3cf; --parked: #4f6367; --arm: #e2a046; --bad: #ff6b4f; --ok: #6cc77a; --bed: #1f2b2e; --head: #a9bcbf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111719; --sheet: #172023; --ink: #e2eae9; --muted: #93a4a6; --line: #2c3a3d; --frame: #6d8083;
+  --bundle: #4cc3cf; --parked: #4f6367; --arm: #e2a046; --bad: #ff6b4f; --ok: #6cc77a; --bed: #1f2b2e; --head: #a9bcbf;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+header { display: grid; gap: 4px; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 72ch; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+
+section { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+p, li { max-width: 80ch; }
+table { border-collapse: collapse; font-size: 0.85rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+td.num { font-family: var(--mono); text-align: right; }
+figure { margin: 0 0 16px; } figure img { max-width: 100%; background: #fff; border: 1px solid var(--line); }
+figcaption { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<span class="eyebrow">vt350#312 · ramp swing arm · study</span>
+<h1>Ramp Arm: Where the Bundle Goes</h1>
+<p class="lede">The first concept of the ramp arm put a solid bar on the study's arm line. The study treats the arm as a
+line, so it never asked where the bundle runs relative to a real bar. This page lays every solved position of the
+bundle into the arm's own frame and shows the room it needs.</p>
+</header>
+<section>
+<h2>What it shows</h2>
+<ul>
+<li><b>The concept's bar is in the bundle's way.</b> Between the roof exit and the tip, the bundle runs from Z 679
+down to about Z 665 and back up to the ring at Z 670, right through the bar (Z 666–674). With the roof-exit feed, every
+one of the 748 positions touches it.</li>
+<li><b>The concept's bar also blocks its own tip ring.</b> The bar ends in the ring's rear face, across the bore, so
+the bundle could not enter the ring. That needs no study; it is in the concept's geometry.</li>
+<li><b>Sideways is no escape.</b> When the arm swings, the bundle comes in from the side: it fills a wedge 24 mm
+either side of the arm, from Z 662 up to the felt, along the whole arm (the plan views).</li>
+<li><b>Room is left below Z 656</b>, out to about 90 mm from the pivot, and only 2 mm under the felt. Near the tip,
+the head span hangs back under the arm in some positions (the head inside the arm's reach).</li>
+</ul>
+</section>
+<section>
+<h2>The three feeds, by the swing-arm study's own scores</h2>
+<table><thead><tr><th>feed</th><th>walk positions touching another bundle</th><th>tightest feed bend</th>
+<th>lock bend</th><th>dancer travel</th><th>leaving the roof exit</th></tr></thead><tbody>
+<tr><td>roof</td><td class=num>19 (2.6 %)</td><td class=num>R 29.9 (6 under R 30)</td><td class=num>R 55.1</td><td class=num>178 mm</td><td>35–45° below horizontal, heading -29° to 29°; 9–21° off the clamp's 45° bore</td></tr><tr><td>roofmouth</td><td class=num>19 (2.6 %)</td><td class=num>R 672.4 (0 under R 30)</td><td class=num>R 55.1</td><td class=num>178 mm</td><td>8–20° below horizontal, heading -91° to 91°; 35–78° off the clamp's 45° bore</td></tr><tr><td>rearlow</td><td class=num>167 (22.5 %)</td><td class=num>R 30.5 (0 under R 30)</td><td class=num>R 55.1</td><td class=num>177 mm</td><td>-19–-16° below horizontal, heading -21° to 21°; 62–67° off the clamp's 45° bore</td></tr>
+</tbody></table>
+<p>A free mouth scores as well as the 45° clamp on everything the study keeps, and loses the R 30 squeeze at the exit.
+Its catch is the mouth itself: the bundle leaves in any heading the arm points, up to
+78° off today's 45° bore. A bell that turns it that far at R 30 reaches
+24 mm out from the bore and
+29 mm along it.</p>
+</section>
+<section>
+<h2>Candidate arm bodies</h2>
+<p>Positions whose bundle touches each body (feed span: roof exit to tip / head span: tip to head). The tip ring itself
+is left out: the bundle goes through it. Positions per feed: 748 / 748 / 748.</p>
+<table><thead><tr><th>candidate</th><th>body</th><th>roof feed</th><th>roof head</th><th>roofmouth feed</th><th>roofmouth head</th><th>rearlow feed</th><th>rearlow head</th></tr></thead>
+<tbody><tr><td>concept</td><td>the first concept: a 10 x 8 bar on the arm line, Z 666-674 (#425)</td><td class=num>748</td><td class=num>28</td><td class=num>748</td><td class=num>28</td><td class=num>748</td><td class=num>28</td></tr><tr><td>under_ring</td><td>a 10 x 6 bar whose top is the tip ring's bore bottom (bore 10.5 on the arm line): Z 658.75-664.75</td><td class=num>748</td><td class=num>46</td><td class=num>0</td><td class=num>46</td><td class=num>748</td><td class=num>46</td></tr><tr><td>low_boom</td><td>a low boom: the root as now, a neck straight down in front of the ramp ring, a 10 x 8 bar at Z 648-656 to r 96, a post up to the ring</td><td class=num>391</td><td class=num>51</td><td class=num>0</td><td class=num>51</td><td class=num>748</td><td class=num>51</td></tr><tr><td>low_boom_short_post</td><td>the low boom with the bar to r 104 and a 6 mm post right under the ring</td><td class=num>4</td><td class=num>51</td><td class=num>0</td><td class=num>51</td><td class=num>748</td><td class=num>51</td></tr></tbody></table>
+<p>Touching is not the same as failing: a bundle lying on a bar is held, not cut. But the study's bend radii (R 30 at the
+roof exit) were solved with nothing in the way; a bar that lifts the bundle changes them, and the study would have to
+model it to say by how much.</p>
+</section>
+<section>
+<h2>Ways forward</h2>
+<ol>
+<li><b>A free mouth at the roof exit, and the bar under the tip ring</b> (<code>under_ring</code>): the feed never touches
+it (0 of 748, closest
+0.91 mm). The head span touches its last 12 mm from below in
+46 positions, where the head is right under the tip and the bundle
+drapes over the ring's front lip. Costs: a new mouth on each roof-exit clamp (the bell above), and the arm steps down
+7 mm from its root to the bar, so it prints as two pieces (a pivot block and a boom) screwed together. An active
+neighbour's dropped ring passes 2.1 mm under a docked bar.</li>
+<li><b>Keep the 45° clamp; a low boom</b> (<code>low_boom_short_post</code>, the bar at Z 648–656): the feed only
+grazes it (4 positions, closest
+-0.01 mm). But an active neighbour's ring, dropped 20 mm,
+sweeps through Z 643–657 where it crosses a docked arm, right through a docked low boom.</li>
+<li><b>Let the bundle lie on the arm.</b> A bar under the bundle holds it rather than cutting it. The study would have to
+model the bar as a support to say what that does to the bends.</li>
+</ol>
+<p>Not modelled anywhere yet: one tool's bundle against another tool's arm body (the study's clash scores use the arm
+lines). That check belongs in the swing-arm study once the arm has a shape.</p>
+</section>
+<section>
+<h2>The pictures</h2>
+<p>Side views count a band 5 mm either side of the arm's centre line (the concept bar's width), in the arm's frame
+with the swing and tilt undone: Z is as docked. Orange: the concept arm; grey: the fixed ramp ring and top plate.</p>
+<figure><img src="ramp-arm-envelope/side-roof-all.png" alt="side-roof-all.png"><figcaption>side-roof-all.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-roof-feed.png" alt="side-roof-feed.png"><figcaption>side-roof-feed.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-roof-head.png" alt="side-roof-head.png"><figcaption>side-roof-head.png</figcaption></figure><figure><img src="ramp-arm-envelope/plan-roof.png" alt="plan-roof.png"><figcaption>plan-roof.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-roofmouth-all.png" alt="side-roofmouth-all.png"><figcaption>side-roofmouth-all.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-roofmouth-feed.png" alt="side-roofmouth-feed.png"><figcaption>side-roofmouth-feed.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-roofmouth-head.png" alt="side-roofmouth-head.png"><figcaption>side-roofmouth-head.png</figcaption></figure><figure><img src="ramp-arm-envelope/plan-roofmouth.png" alt="plan-roofmouth.png"><figcaption>plan-roofmouth.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-rearlow-all.png" alt="side-rearlow-all.png"><figcaption>side-rearlow-all.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-rearlow-feed.png" alt="side-rearlow-feed.png"><figcaption>side-rearlow-feed.png</figcaption></figure><figure><img src="ramp-arm-envelope/side-rearlow-head.png" alt="side-rearlow-head.png"><figcaption>side-rearlow-head.png</figcaption></figure><figure><img src="ramp-arm-envelope/plan-rearlow.png" alt="plan-rearlow.png"><figcaption>plan-rearlow.png</figcaption></figure>
+</section>
+<section>
+<h2>How it was made</h2>
+<p><code>python3 cad/studies/ramp_arm_envelope.py</code> reads the swing-arm study's saved shapes
+(<code>cad/studies/bowden_swing_arm.py</code>, config <code>ramp 112 20 10 25</code>, EI 2000, the 0.032 in music-wire spine,
+each feed), turns each into the arm's frame, and lays a 9.2 mm bundle into a 1 mm grid. Scores in
+<code>cad/data/ramp_arm_envelope.json</code>.</p>
+</section>
+</div></body></html>

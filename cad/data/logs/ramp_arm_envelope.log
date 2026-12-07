@@ -1,0 +1,20 @@
+[   1.3s] roof: study scores {'walk': 743, 'touching': 19, 'touching_pct': 2.6, 'feed_R_min': 29.9, 'feed_R_under_30': 6, 'lock_R_min': 55.1, 'travel_max': 178, 'exit_from_bore': [9, 21], 'exit_below_horizontal': [35, 45], 'exit_heading': [-29, 29]}
+[   8.2s] roof: 748 positions, occupancy done
+[   8.3s]   concept              feed  748 head   28 of 748; closest {'feed': -4.6, 'head': -2.57}
+[   8.4s]   under_ring           feed  748 head   46 of 748; closest {'feed': -4.45, 'head': -4.6}
+[   8.5s]   low_boom             feed  391 head   51 of 748; closest {'feed': -0.89, 'head': -4.6}
+[   8.6s]   low_boom_short_post  feed    4 head   51 of 748; closest {'feed': -0.01, 'head': -4.6}
+[  11.2s] roofmouth: study scores {'walk': 743, 'touching': 19, 'touching_pct': 2.6, 'feed_R_min': 672.4, 'feed_R_under_30': 0, 'lock_R_min': 55.1, 'travel_max': 178, 'exit_from_bore': [35, 78], 'exit_below_horizontal': [8, 20], 'exit_heading': [-91, 91]}
+[  18.2s] roofmouth: 748 positions, occupancy done
+[  18.3s]   concept              feed  748 head   28 of 748; closest {'feed': -4.6, 'head': -2.57}
+[  18.3s]   under_ring           feed    0 head   46 of 748; closest {'feed': 0.91, 'head': -4.6}
+[  18.5s]   low_boom             feed    0 head   51 of 748; closest {'feed': 1.09, 'head': -4.6}
+[  18.6s]   low_boom_short_post  feed    0 head   51 of 748; closest {'feed': 1.09, 'head': -4.6}
+[  21.1s] rearlow: study scores {'walk': 743, 'touching': 167, 'touching_pct': 22.5, 'feed_R_min': 30.5, 'feed_R_under_30': 0, 'lock_R_min': 55.1, 'travel_max': 177, 'exit_from_bore': [62, 67], 'exit_below_horizontal': [-19, -16], 'exit_heading': [-21, 21]}
+[  28.8s] rearlow: 748 positions, occupancy done
+[  28.9s]   concept              feed  748 head   28 of 748; closest {'feed': -4.6, 'head': -2.57}
+[  29.0s]   under_ring           feed  748 head   46 of 748; closest {'feed': -4.6, 'head': -4.6}
+[  29.1s]   low_boom             feed  748 head   51 of 748; closest {'feed': -4.6, 'head': -4.6}
+[  29.2s]   low_boom_short_post  feed  748 head   51 of 748; closest {'feed': -4.6, 'head': -4.6}
+[  30.2s] wrote /home/dan/Code/vt350-312-print/notes/reference/ramp-arm-envelope.html
+[  30.2s] OK
