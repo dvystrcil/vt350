@@ -1,0 +1,59 @@
+[    0.0s] ok   input there: /home/dan/.cache/vt350/beacon_cord/side2_all.npy
+[  104.1s] opened /home/dan/Documents/VT350/vt350-lite-90.FCStd
+[  120.2s] ok   the carriage, COMPOUND004 a Part, COMPOUND003 a link (1, 1, 1)
+[  120.2s] ok   COMPOUND003 links the carriage
+[  120.9s] ok   COMPOUND004 is the carriage moved by T (164.714, -277.725, 0.315)
+[  121.1s] ok   the carriage's left face X -272.200 and top Z 455.650 (lite-90's)
+[  121.2s] ok   Maxwell pin bore, steel (lower): open along its line at [(-269.66, 399.58), (-270.1, 399.33), (-270.53, 399.08), (-270.96, 398.83)]
+[  121.3s] ok   Maxwell pin bore, acetal (upper): open along its line at [(-273.06, 405.47), (-273.5, 405.22), (-273.93, 404.97), (-274.36, 404.72)]
+[  140.8s]   lower holder: R1.0 on its 2 long outer edges
+[  140.9s] lower holder 35 deg: 491.5 mm3, X -289.00..-271.70 Y 251.22..256.23 Z 401.38..413.04; bore exit axis Z 408.96, 6.1 long
+[  141.7s] ok   the lower holder runs 0.5 into the carriage (14.56 mm3 of it inside material)
+[  141.9s] ok   the riser stands on full material: the slab Z 453.2..453.7 under it is carriage (18.78 of 18.80 mm3)
+[  160.7s] ok   Maxwell pin, steel (lower): its press-in line (Ø5, 30 mm out) free of the holders (0.0000 mm3)
+[  160.7s] ok   Maxwell pin, acetal (upper): its press-in line (Ø5, 30 mm out) free of the holders (0.0000 mm3)
+[  162.0s] ok   carriage + holders: one valid solid (1), +2301.0 mm3
+[  163.4s] inside corners blended R1.5: 2 of 2 (upper), 0 of 0 (lower holder's join along the bore)
+[  163.4s] ok   the upper standoff's inside corners blended (2)
+[  187.4s] ok   the holders' bores: [('upright', 'none', 1.7), ('tilted', 'none', 2.33)]; none that bridges is left without a point ([])
+[  291.3s] print chamfers: top edges FreeCAD could not chamfer (cosmetic, logged): [('top', (-267.5, 262.0, 463.1))]
+[  291.5s] ok   print chamfers on the holders: 5 bed, 5 top; skipped 2, bed edges failed []
+[  308.0s] ok   lower clip across its tilted bore: opening 3.59 (test print 3.6), bore 4.65 (Ø4.65)
+[  544.8s] the riser's underside bridge (known, print Z 254.0): [(-267.5, -459.6, 254.0, 4.9), (-272.2, -457.1, 254.0, 6.9)]
+[  544.8s] ok   no new edge prints in mid air with the carriage on its front face ([]; upstream's own 192)
+[  549.1s] ok   the printable carriage (main body): mesh closed True, manifold True, self-intersecting False (facets 17990, volume 19076.67) at 0.1/0.3
+[  549.4s] ok   clip block: one valid solid 1831.9 mm3, chamfered (6 bed, 6 top), mouth lead-in 2
+[  549.5s] ok   the clip block sits on the arm's front face (overlap 0.0000 mm3, touching)
+[  549.7s] new material in the holder zones: 2260.9 mm3 in 2 solids
+[  603.3s] ok   the holders at least 0.5 from every other part
+[  603.3s]   the holders: closest 3.01; under 0.5: []
+[  605.9s] ok   the clip block at least 0.5 from every other part
+[  605.9s]   the clip block: closest 8.24; under 0.5: []
+[  607.2s] ok   holders: 0.72 mm from the swept volume of everything that moves past (2291 points; closest at [-274.6, 251.2, 407.8])
+[  607.7s] ok   clip block: 0.81 mm from the swept volume of everything that moves past (902 points; closest at [-277.5, 235.3, 470.0])
+[  658.9s]   boolean failed: Null shape
+[  658.9s]   boolean failed: Null shape
+[  682.9s]   boolean failed: Null shape
+[  682.9s]   boolean failed: Null shape
+[  719.3s] ok   the gantry carriage holds the new shape (19046.95 mm3)
+[  719.9s] ok   COMPOUND004: the new carriage at the same pickup offset (0.00000 off)
+[  720.1s] ok   COMPOUND003 follows the carriage (link)
+[  720.1s] ok   the clip block where it was built
+[  797.5s] ok   the clip block overlaps nothing
+[  849.6s]   boolean failed: Null shape
+[  849.6s]   boolean failed: Null shape
+[  891.0s]   boolean failed: Null shape
+[  891.0s]   boolean failed: Null shape
+[  919.9s] ok   no new or worse overlap of the carriage or its dock copies ([])
+[  921.0s] ok   every other solid's box unchanged ([])
+[  922.2s] ok   the committed carriage STL is lite-90's carriage in lite-25's frame (41 points within 0.0090)
+[  926.0s] ok   printable carriage STL: mesh closed True, manifold True, self-intersecting False (facets 17990, volume 19043.58) at 0.1/0.3, + the breakaway support
+[  926.0s] wrote cad/derived/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl (18366 facets, 19058.0 mm3)
+[  926.0s] wrote parts/printed/vt350/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl (18366 facets, 19058.0 mm3)
+[  926.0s] ok   clip block STL (/home/dan/Documents/VT350/prints/carriage-lite91/beacon_cord_clip_block.stl): nothing starts in mid air ([])
+[  927.2s] lite-90's carriage in its print pose: regions that start in mid air (upstream's own): [(3.07, (8.2, 8.2, 58.3, 58.3), 1), (3.07, (46.2, 46.2, 58.3, 58.3), 1)]
+[  927.2s]   starts under 0.1 mm above the bed (taken as on the bed): [(0.03, (-16.1, -12.3, 44.5, 44.5), 2)]
+[  927.2s] ok   carriage in its print pose (/home/dan/Documents/VT350/prints/carriage-lite91/carriage_print_pose.stl): no new region starts in mid air ([]; all [(0.03, (-16.1, -12.3, 44.5, 44.5), 2), (3.07, (8.2, 8.2, 58.3, 58.3), 1), (3.07, (46.2, 46.2, 58.3, 58.3), 1)])
+[  927.6s] verify: 0 problems
+[  954.5s] SAVED /home/dan/Documents/VT350/vt350-lite-91.FCStd 47503419
+[  954.5s] after-save: started after-save (pid 3665866), log /home/dan/Code/vt350-l90/cad/data/logs/lite91_cord_holders.after-save.log

@@ -1,0 +1,17 @@
+{
+ "T": [
+  164.7142,
+  -277.725,
+  0.315
+ ],
+ "carriage_mm3": 19046.95,
+ "lite90_mm3": 16754.49,
+ "holders_mm3": 2292.46,
+ "clip_block_mm3": 1831.94,
+ "lower_holder": {
+  "angle_deg": 35.0,
+  "top_z": 414.0,
+  "depth": 5.0,
+  "exit_axis_z": 408.964
+ }
+}

@@ -1120,3 +1120,17 @@ Slice-check the part before calling a flat hole done.
 - heavy-run stops what a job leaves running when its scope ends, and that includes the after-save hook that
   `Pass.finish` starts detached: its log stopped after one line. Run it by hand afterwards:
   `cad/passes/after-save ~/Documents/VT350/vt350-lite-N.FCStd`.
+
+## Adding material to an upstream part: footings and checks (2026-12-06, lite-91)
+- A new part that "stands on" an upstream face may land on a rounded edge. The carriage's top-left edge is an R ~2
+  round, so a riser embedded 0.5 mm below the top met air on one side. Start the addition under the round, then
+  check that a thin slab just under it is full material (`common` volume ≈ slab volume).
+- `car_new.cut(car_old)` to get "the new material" leaves slivers on old faces after refine, chamfer and teardrop.
+  Take `car_new.common(<the zones you built in>)` instead.
+- A link to the part you change is the part, not a neighbour: leave it out of the overlap list, or it shows as a
+  full-volume "new overlap".
+- Compare two print-pose meshes for mid-air starts in ONE fixed frame (the old part's tight box), never each re-zeroed
+  on its own box: the new material moves the box, and every old start then looks new.
+- A start 0.03 mm above the bed, where a fillet meets a bed chamfer, is a tessellation artefact inside the first
+  layer. Log starts under 0.1 mm as on the bed.
+- With `VT350_WORKERS=2` and `HEAVY_RUN_MEMORY_MAX=16G` the GUI save peaked at 9.9 GB (lite-91, one model open).
