@@ -1,4 +1,4 @@
-[    2.0s] opened /work/vt350-lite-90-20261206t171425-178d-sweep/in/vt350-lite-90.FCStd
-[   23.0s] written /work/vt350-lite-90-20261206t171425-178d-sweep/in/vt350-lite-90.parts.json  1857 parts, headless boxes in 20.88 s, 763415 bytes
-[   23.3s] part_index: done (1 models)
-[   23.3s] litepool: peak RSS: workers max 1741 MB, sum 6964 MB; parent 1750 MB
+[    2.0s] opened /work/vt350-lite-91-20261207t014826-5105-sweep/in/vt350-lite-91.FCStd
+[   22.7s] written /work/vt350-lite-91-20261207t014826-5105-sweep/in/vt350-lite-91.parts.json  1858 parts, headless boxes in 20.55 s, 763818 bytes
+[   23.0s] part_index: done (1 models)
+[   23.0s] litepool: peak RSS: workers max 1745 MB, sum 6980 MB; parent 1755 MB

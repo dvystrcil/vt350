@@ -407,7 +407,7 @@
     "CC0-1.0",
     "GPL-3.0"
    ],
-   "orca_plates": 2,
+   "orca_plates": 3,
    "plates": [
     {
      "filaments": [
@@ -459,12 +459,6 @@
        "path": "a4tv2/[t]_LED_diffuser.stl",
        "qty": 2,
        "sha256": "e7dfcb37d65752520259b39a1312694ce6a705809ea01204765f21ee488f455e"
-      },
-      {
-       "filament": 1,
-       "path": "vt350/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl",
-       "qty": 1,
-       "sha256": "846d42381308b3968f3790133e8e6ea470397b828719c0ce19b80211130190ad"
       }
      ]
     },
@@ -475,6 +469,12 @@
      "label": "PET-GF",
      "material": "pet-gf",
      "parts": [
+      {
+       "filament": 1,
+       "path": "vt350/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl",
+       "qty": 1,
+       "sha256": "00d085b70dcbbd3cbfb98d1699b0b9f2096340c1da5cdd1753d4600c199df836"
+      },
       {
        "filament": 1,
        "path": "vt350/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl",
@@ -502,7 +502,22 @@
       {
        "filament": 1,
        "path": "orbiter-toolboards/O2S-Wirestrain_Lock.stl",
-       "qty": 2,
+       "qty": 1,
+       "sha256": "0f36f3c586a9dd2554af61a35e807d68c8cd79c786732ace324a57ef907acaad"
+      }
+     ]
+    },
+    {
+     "filaments": [
+      1
+     ],
+     "label": "PET-GF",
+     "material": "pet-gf",
+     "parts": [
+      {
+       "filament": 1,
+       "path": "orbiter-toolboards/O2S-Wirestrain_Lock.stl",
+       "qty": 1,
        "sha256": "0f36f3c586a9dd2554af61a35e807d68c8cd79c786732ace324a57ef907acaad"
       },
       {

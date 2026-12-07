@@ -1,5 +1,5 @@
 {
- "model": "/work/vt350-lite-90-20261206t171425-178d-sweep/in/vt350-lite-90.FCStd",
+ "model": "/work/vt350-lite-91-20261207t014826-5105-sweep/in/vt350-lite-91.FCStd",
  "plate_top": 285.76060992516267,
  "magnet_top": 287.16060992516265,
  "sheet_top": 288.16060992516265,
@@ -9,14 +9,14 @@
   "why": "Nozzle offset probe bracket (low, lite-78) (printed ABS, vt350, GPL-3.0-or-later) lands on backbone-350 v2"
  },
  "upper": {
-  "dz": 102.42829622492178,
-  "plate_top": 388.18890615008445,
+  "dz": 102.42829622462307,
+  "plate_top": 388.18890614978574,
   "head": "Left",
   "why": "PEI spring-steel sheet (1.0 mm) touches TL-dragon-ace-MZE nozzle (brass V6)"
  },
  "print_height": {
-  "Left": 344.43220237492113,
-  "Right": 344.4322025775633
+  "Left": 344.4322023746224,
+  "Right": 344.4322025775618
  },
  "top": {
   "dz": 113.59999989998363,
@@ -24,9 +24,9 @@
   "why": "the top end of MGN9H (3) reaches the top end of SOLID034"
  },
  "klipper": {
-  "position_max": 344.43220237492113,
-  "position_max_configured": 339.43220237492113,
-  "z_negative": -11.171703675061849,
+  "position_max": 344.4322023746224,
+  "position_max_configured": 339.4322023746224,
+  "z_negative": -11.171703675360561,
   "travel": 355.603906049983
  },
  "parked": {
@@ -434,27 +434,27 @@
   ],
   "up Left": [
    [
-    102.42829622492178,
+    102.42829622462307,
     "PEI spring-steel sheet (1.0 mm)",
     "TL-dragon-ace-MZE nozzle (brass V6)"
    ],
    [
-    103.42829622492178,
+    103.42829622462307,
     "Magnetic sheet (1.4 mm)",
     "TL-dragon-ace-MZE nozzle (brass V6)"
    ],
    [
-    104.76055299734384,
+    104.76055299704512,
     "PEI spring-steel sheet (1.0 mm)",
     "[a]_Duct-4010-right"
    ],
    [
-    104.76055299734804,
+    104.76055299704933,
     "PEI spring-steel sheet (1.0 mm)",
     "[a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.0)"
    ],
    [
-    104.82829622492176,
+    104.82829622462305,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "TL-dragon-ace-MZE nozzle (brass V6)"
    ],
@@ -469,17 +469,17 @@
     "COMPOUND"
    ],
    [
-    105.42829622492178,
+    105.42829622462307,
     "PEI spring-steel sheet (1.0 mm)",
     "TL-dragon-ace-MZE sock"
    ],
    [
-    105.76055299734384,
+    105.76055299704512,
     "Magnetic sheet (1.4 mm)",
     "[a]_Duct-4010-right"
    ],
    [
-    105.76055299734804,
+    105.76055299704933,
     "Magnetic sheet (1.4 mm)",
     "[a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.0)"
    ],
@@ -494,17 +494,17 @@
     "COMPOUND"
    ],
    [
-    106.42829622492178,
+    106.42829622462307,
     "Magnetic sheet (1.4 mm)",
     "TL-dragon-ace-MZE sock"
    ],
    [
-    107.16055299734381,
+    107.1605529970451,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "[a]_Duct-4010-right"
    ],
    [
-    107.16055299734802,
+    107.16055299704931,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "[a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.0)"
    ],
@@ -519,49 +519,49 @@
     "COMPOUND"
    ],
    [
-    107.82829622492176,
+    107.82829622462305,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "TL-dragon-ace-MZE sock"
    ],
    [
-    107.92829612492176,
+    107.92829612462305,
     "PEI spring-steel sheet (1.0 mm)",
     "TL-dragon-ace-MZE"
    ],
    [
-    108.92829612492176,
+    108.92829612462305,
     "Magnetic sheet (1.4 mm)",
     "TL-dragon-ace-MZE"
    ],
    [
-    110.32829612492174,
+    110.32829612462302,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "TL-dragon-ace-MZE"
    ]
   ],
   "up Right": [
    [
-    102.42829642756396,
+    102.42829642756243,
     "PEI spring-steel sheet (1.0 mm)",
     "TL-dragon-ace-MZE nozzle (brass V6)001"
    ],
    [
-    103.42829642756396,
+    103.42829642756243,
     "Magnetic sheet (1.4 mm)",
     "TL-dragon-ace-MZE nozzle (brass V6)001"
    ],
    [
-    104.76055319998613,
+    104.7605531999846,
     "PEI spring-steel sheet (1.0 mm)",
     "[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0)"
    ],
    [
-    104.76055319999023,
+    104.76055319998869,
     "PEI spring-steel sheet (1.0 mm)",
     "[a]_Duct-4010-left001"
    ],
    [
-    104.82829642756394,
+    104.8282964275624,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "TL-dragon-ace-MZE nozzle (brass V6)001"
    ],
@@ -576,17 +576,17 @@
     "COMPOUND"
    ],
    [
-    105.42829642756396,
+    105.42829642756243,
     "PEI spring-steel sheet (1.0 mm)",
     "TL-dragon-ace-MZE sock001"
    ],
    [
-    105.76055319998613,
+    105.7605531999846,
     "Magnetic sheet (1.4 mm)",
     "[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0)"
    ],
    [
-    105.76055319999023,
+    105.76055319998869,
     "Magnetic sheet (1.4 mm)",
     "[a]_Duct-4010-left001"
    ],
@@ -601,17 +601,17 @@
     "COMPOUND"
    ],
    [
-    106.42829642756396,
+    106.42829642756243,
     "Magnetic sheet (1.4 mm)",
     "TL-dragon-ace-MZE sock001"
    ],
    [
-    107.16055319998611,
+    107.16055319998458,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "[a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4.0)"
    ],
    [
-    107.1605531999902,
+    107.16055319998867,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "[a]_Duct-4010-left001"
    ],
@@ -626,22 +626,22 @@
     "COMPOUND"
    ],
    [
-    107.82829642756394,
+    107.8282964275624,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "TL-dragon-ace-MZE sock001"
    ],
    [
-    107.92829632756394,
+    107.9282963275624,
     "PEI spring-steel sheet (1.0 mm)",
     "TL-dragon-ace-MZE001"
    ],
    [
-    108.92829632756394,
+    108.9282963275624,
     "Magnetic sheet (1.4 mm)",
     "TL-dragon-ace-MZE001"
    ],
    [
-    110.32829632756392,
+    110.32829632756238,
     "LDO 350 build plate (real: 355 sq x 10, 3.4 + 6.5x4.9 cbore)",
     "TL-dragon-ace-MZE001"
    ]
