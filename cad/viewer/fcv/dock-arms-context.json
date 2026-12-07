@@ -1,0 +1,10 @@
+{
+  "about": "fc-viewer context for the dock-held swing arm study (vt350#312, cad/studies/bowden_dock_arm_fcv.py): the frame, gantry, heads, docks, roof felt and camera of the model, with lite-81's cam arms and hinge and the old bundle routes left out (the study replaces them; the dancers stay). Copied out with no FreeCAD (platform/fcviewer/fcv_subset.py); push it with the study's file as one bundle",
+  "subset": [
+    {"source": "model",
+     "include": ["4040-350 VT Frame v12", "Monolith gantry", "Left Toolhead", "Right Toolhead", "Toolhead slot ",
+                 "Left Dock", "Right Dock", "Dock slot ", "Bowden arms + dancers", "Insulation: carbon felt",
+                 "Camera housing", "Nocturne"],
+     "exclude": ["Bowden arm T", "Bowden arm hinge", "Bowden Left", "Bowden Right", "Bowden slot"]}
+  ]
+}
