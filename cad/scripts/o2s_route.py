@@ -14,6 +14,7 @@ V = FreeCAD.Vector
 R_TUBE, R_CABLE, GAP = 4.12 / 2, 5.1 / 2, 0.5         # PTFE OD 4.12 (measured, #3); cable OD 5.1 (measured by the user,
                                                        # 2026-11-14; upstream's stub models it as 5.0)
 MIN_R = 10 * 2 * R_CABLE                               # assumption: 10 x OD for a flexing cable (no datasheet)
+# (lite-40's routes keep it. LDO rates the cable R 28, drag-chain rated; the #312 studies use R 30: bowden_arms_reach.MIN_R.)
                                                        # The user (2026-11-14): "fairly flexible", rubber jacket, not
                                                        # PVC. So 10 x OD is a cautious rule for it, kept on purpose.
 HANDLES = [10.0 * i for i in range(1, 21)]             # 10..200 mm
