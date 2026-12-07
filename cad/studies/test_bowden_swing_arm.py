@@ -51,6 +51,21 @@ class TestFixedAndWire(unittest.TestCase):
         np.testing.assert_allclose(sw.tip(s, head, "fixed 112", 640.0), [p[0], p[1] - 112.0, 640.0])
         np.testing.assert_allclose(sw.tip(s, head, "fixed 0", 640.0), [p[0], p[1], 640.0])
 
+    def test_cam_loop_raised_when_parked(self):
+        s = 2; head = np.array([-300.0, 200.0, 560.0])
+        up, down = sw.tip(s, head, "cam 240", 999.0, parked=True), sw.tip(s, head, "cam 240", 999.0)
+        np.testing.assert_allclose(up[1:], sw.CAM["loop_up"]); np.testing.assert_allclose(down[1:], sw.CAM["loop_down"])
+        u = sw.arm_u3(s, head, "cam 240", 0.0)
+        self.assertAlmostEqual(np.linalg.norm(u), 1.0); self.assertLess(u[1], 0.0)     # forward from the hinge
+
+    def test_dock_arm_drops_when_released(self):
+        s = 3; p = sw.pivot(s); head = np.array([p[0] + 100.0, 200.0, 560.0])
+        up = sw.tip(s, head, "dock 112 30", 670.0, parked=True); down = sw.tip(s, head, "dock 112 30", 670.0)
+        self.assertEqual(up[2], 670.0); self.assertEqual(down[2], 640.0)
+        np.testing.assert_allclose(down[:2], sw.tip(s, head, "swing 112", 670.0)[:2])     # swivels as the swing arm
+        u = sw.arm_u3(s, head, "dock 112 30", 670.0)
+        self.assertAlmostEqual(u[2], -30.0 / math.hypot(112.0, 30.0), places=6)
+
     def test_wire_EI_and_stress(self):
         d = 0.032 * 25.4                                                  # the Discord user's 0.81: 0.032 in
         self.assertAlmostEqual(sw.E_WIRE * math.pi * d ** 4 / 64, 4285.0, delta=1.0)
