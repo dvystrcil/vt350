@@ -194,6 +194,9 @@ A numbers study on lite-89. It changes no model. The owner's direction (2026-12-
     heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/clip_trial_fc.py        # the test print (no model file)
     python3 platform/parts/slice-check.py ~/Documents/VT350/prints/beacon-clip-test/plate.stl --out ~/Documents/VT350/prints/beacon-clip-test/slice --max-bridge 5
     FC_VIEWER_URL=https://fc-viewer.sirddail.net python3 platform/fcviewer/fcvpush.py beacon-standoffs ~/Documents/VT350/fcv/beacon-standoffs-study.FCStd -m "..."
+    # the route decision (#357, 2026-12-06): lite-90's carriage, the standoffs run to the TRUE left face, the two bores
+    heavy-run.sh $APP freecadcmd $PWD/cad/studies/beacon_cord/side/route_fcv_fc.py      # -> beacon-standoffs r3
+    FC_VIEWER_URL=https://fc-viewer.sirddail.net python3 platform/fcviewer/fcvpush.py beacon-standoffs ~/Documents/VT350/fcv/beacon-standoffs-route.FCStd -m "..."
 
 The estimates the results depend on: the cord's EI (300–1000 N mm², not measured) and weight (35 g/m); the carried
 head's place from the slot 3 head's magnets (+3.42, +277.72, −0.315), which puts the carried nozzle where
