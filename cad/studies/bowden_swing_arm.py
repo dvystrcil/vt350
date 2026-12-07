@@ -123,7 +123,23 @@ def head_span(EI, P, b, prev):
 
 
 def parse(cfg):
-    kind, L = cfg.split(); return kind, float(L)
+    """"swing L", "fixed F", "cam L", or "dock L D": a swing arm L long that also hinges at its pivot, held up at its
+    level by the dock lever while its head is docked (vt350#338's plunger + cable), dropping D onto a stop when the head
+    leaves (owner 2026-12-06)."""
+    w = cfg.split(); return w[0], float(w[1])
+
+
+def dip(cfg):
+    w = cfg.split(); return float(w[2]) if w[0] == "dock" else 0.0
+
+
+CAM = json.load(open(ba.DESIGN))["design"]    # lite-81's cam arms: hinge (Y, Z), loop raised / lowered (Y, Z)
+
+
+def anchor(slot, cfg, z):
+    """The arm's root, 3D: the pivot at its level, or (cam) the hinge under the rear top 4040."""
+    if parse(cfg)[0] == "cam": return np.array([lrod.EXIT_X[slot], *CAM["hinge"]])
+    return np.array([*pivot(slot), z])
 
 
 def pivot(slot):
@@ -132,12 +148,24 @@ def pivot(slot):
 
 def arm_dir(slot, head, cfg="swing 1"):
     """Seen from above: a swing arm points at its head; a fixed bracket points straight forward (-Y)."""
-    if parse(cfg)[0] == "fixed": return np.array([0.0, -1.0])
+    if parse(cfg)[0] == "fixed": return np.array([0.0, -1.0])      # swing, dock: point at the head
     v = head[:2] - pivot(slot); return v / np.linalg.norm(v)
 
 
-def tip(slot, head, cfg, z):
-    return np.array([*(pivot(slot) + parse(cfg)[1] * arm_dir(slot, head, cfg)), z])
+def tip(slot, head, cfg, z, parked=False):
+    """The point the head span leaves from. cam: the arm's loop, raised for a parked head, lowered for the active one
+    (the cam in lite-81; "cam 240" = its arm), whatever z."""
+    if parse(cfg)[0] == "cam": return np.array([lrod.EXIT_X[slot], *CAM["loop_up" if parked else "loop_down"]])
+    xy = pivot(slot) + parse(cfg)[1] * arm_dir(slot, head, cfg)
+    if parse(cfg)[0] == "dock" and not parked: z = z - dip(cfg)     # released: the arm hangs on its stop
+    return np.array([*xy, z])
+
+
+def arm_u3(slot, head, cfg, z, parked=False):
+    """The bundle's direction arriving at the tip, along the arm (3D; the cam arm tilts in Y-Z)."""
+    if parse(cfg)[0] in ("cam", "dock"):
+        d = tip(slot, head, cfg, z, parked) - anchor(slot, cfg, z); return d / np.linalg.norm(d)
+    return np.array([*arm_dir(slot, head, cfg), 0.0])
 
 
 def inside(P):
@@ -187,8 +215,8 @@ def head_walk(args):
     RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=-lrod.EXIT_DIR)
     a = lrod.exit_point(slot)
     out, prev, prev_r = [], None, None
-    for b in pts:
-        P = tip(slot, b, cfg, z); u = np.array([*arm_dir(slot, b, cfg), 0.0])
+    for i, b in enumerate(pts):
+        P = tip(slot, b, cfg, z, parked=i == 0); u = arm_u3(slot, b, cfg, z, parked=i == 0)
         if not inside(P):                        # the arm meets the frame before it points at the head
             out.append(dict(ok=False, wall=True)); prev = prev_r = None; continue
         R = head_span(EI, P, b, prev)
@@ -197,7 +225,7 @@ def head_walk(args):
         prev = s[0]
         X, L = R.unpack(s[0], P, b, None); m = ba.shape(R, X, ba.LOCK_ZONE)
         r = dict(ok=True, L=float(L), body=m["minR_body"], lock=m["minR_zone"], low=m["lowest"] - b[2],
-                 turn=ba.turn_deg(u, m["t0"]), swing=swing_deg(slot, b, cfg), X=X.round(2).tolist(), tip=P.tolist(),
+                 turn=ba.turn_deg(u, m["t0"]), swing=swing_deg(slot, b, cfg), pull_up=T_PULL * float(m["t0"][2]), X=X.round(2).tolist(), tip=P.tolist(),
                  spine=(R.k * L / ba.N_HEAD) if SPINE else None, spine_top_R=spine_top(R, X) if SPINE else None)
         if roof:
             sr = sane(RR, a, P, prev_r, tb=-u)
@@ -222,7 +250,7 @@ def pair_gaps(args):
     w, p = _W[(s, cfg, zs)], _W[(o, cfg, zo)][0]
     if not p["ok"]: return args, None
     kind, La = parse(cfg)
-    parm = np.vstack([[*pivot(o), zo], p["tip"]]); pspan = np.array(p["X"])
+    parm = np.vstack([anchor(o, cfg, zo), p["tip"]]); pspan = np.array(p["X"])
     hub = np.array([[*pivot(o), 0.0], [*pivot(o), 1.0]])
     rows = []
     for r in w[1:]:
@@ -230,11 +258,12 @@ def pair_gaps(args):
         span = np.array(r["X"])
         ss = seg_dist(span[1:], pspan[1:]) - ba.BUNDLE_W
         if La == 0: rows.append([math.inf, math.inf, math.inf, ss, math.inf]); continue
-        arm = np.vstack([[*pivot(s), zs], r["tip"]])
+        arm = np.vstack([anchor(s, cfg, zs), r["tip"]])
         flat = np.c_[arm[:, :2], [0, 0]]
         d2 = seg_dist(flat, np.c_[parm[:, :2], [0, 0]])
-        aa = (abs(zs - zo) - ARM_T) if d2 < ARM_W else d2 - ARM_W
-        hb = seg_dist(flat, hub) - HUB_R - ARM_W / 2 if kind == "swing" else math.inf
+        if kind in ("cam", "dock"): aa = seg_dist(arm, parm) - ARM_T   # tilted arms: their 3D gap
+        else: aa = (abs(zs - zo) - ARM_T) if d2 < ARM_W else d2 - ARM_W
+        hb = seg_dist(flat, hub) - HUB_R - ARM_W / 2 if kind in ("swing", "dock") else math.inf
         rows.append([aa, seg_dist(arm, pspan) - ARM_T / 2 - ba.BUNDLE_W / 2,
                      seg_dist(span[1:], parm) - ARM_T / 2 - ba.BUNDLE_W / 2, ss, hb])
     return args, np.array(rows)
@@ -349,6 +378,7 @@ def main():
                            travel=round((max(L) - min(L)) / 2, 1), body_R=round(min(r["body"] for r in ok), 1),
                            lock_R=round(min(r["lock"] for r in ok), 1), turn=round(max(r["turn"] for r in ok)),
                            low=round(min(r["low"] for r in ok), 1),
+                           pull_up=round(max(r["pull_up"] for r in ok[1:] or ok), 3),
                            swing=[round(min(r["swing"] for r in ok)), round(max(r["swing"] for r in ok))])
                 row["stress_lock"] = round(stress(row["lock_R"]))
                 if SPINE:
@@ -366,7 +396,9 @@ def main():
              f"swing {r['swing'][0]}..{r['swing'][1]} deg; {r['unsolved']} unsolved"
              + (f"; THE ARM MEETS THE FRAME at {r['wall']} positions" if r["wall"] else "")
              + (f"; wire stress {r['stress_lock']} MPa at the lock, {r['stress_span']} in the span" if WIRE_D else "")
-             + (f"; spine {r['spine_len'][0]}..{r['spine_len'][1]} mm, R {r['spine_top_R']} at its top" if SPINE else ""))
+             + (f"; spine {r['spine_len'][0]}..{r['spine_len'][1]} mm, R {r['spine_top_R']} at its top" if SPINE else "")
+             + (f"; the bundle lifts the released arm's tip by up to {r['pull_up']:.3f} N (tension along its first "
+                f"segment; the down-spring must beat it)" if r["config"].startswith("dock") else ""))
         if r["EI"] == round(EI_MAIN):
             s += (f"; vs parked: arm/arm {g(r['arm_arm'])}, arm/span {g(r['arm_span'])}, span/arm {g(r['span_arm'])}, "
                   f"span/span {g(r['span_span'])}, brackets {g(r['hub'])}; touching {r['touch_pct']:.0f} %")
@@ -385,6 +417,33 @@ def main():
             f"{sum(r['wall'] for r in r2)} positions"
             + (f"; wire stress up to {max(r['stress_lock'] for r in rr)} MPa (lock), {max(r['stress_span'] for r in rr)}"
                f" (span)" if WIRE_D else ""))
+    if os.environ.get("SWING_SHAPES"):                  # the solved shapes at the main EI, for the layouts page
+        shp = {}
+        for c in CONFIGS:
+            order = dict(zip(SLOTS, best[c][2])); tools = {}
+            for s_ in SLOTS:
+                w = walks[(s_, c, order[s_])]
+                A = np.stack([G[(s_, order[s_], o, order[o], c)][:, :4].min(axis=1) for o in SLOTS if o != s_])
+                others = [o for o in SLOTS if o != s_]
+                walk = []
+                for i, r in enumerate(w[1:]):
+                    if not r["ok"]: walk.append(None); continue
+                    gap = float(A[:, i].min()); who = others[int(A[:, i].argmin())] - 1
+                    walk.append(dict(X=np.round(np.array(r["X"]), 1).ravel().tolist(), tip=np.round(r["tip"], 1).tolist(),
+                                     lock=round(r["lock"], 1), L=round(r["L"], 1), gap=round(gap, 1),
+                                     who=who if gap < 0 else None,
+                                     spine=None if r.get("spine") is None else round(r["spine"], 1)))
+                p0 = w[0]
+                tools[s_ - 1] = dict(z=order[s_], anchor=np.round(anchor(s_, c, order[s_]), 1).tolist(),
+                                     parked=dict(X=np.round(np.array(p0["X"]), 1).ravel().tolist(),
+                                                 tip=np.round(p0["tip"], 1).tolist(),
+                                                 spine=None if p0.get("spine") is None else round(p0["spine"], 1)),
+                                     walk=walk)
+            shp[c] = tools
+        SH = OUT.replace(".json", "_shapes.json")
+        json.dump(dict(EI=round(EI_MAIN), wire_d=WIRE_D, spine=SPINE, T=T_PULL, shapes=shp), open(SH, "w"),
+                  separators=(",", ":"))
+        log(f"wrote {SH}")
     json.dump(dict(pivot_y=PIVOT_Y, levels=LEVELS, configs=CONFIGS, T=T_PULL, wire_d=WIRE_D, wire_EI=round(EI_W),
                    EIs=[round(e) for e in EIS], A=rowsA, B=rowsB,
                    orders={c: list(best[c][2]) for c in CONFIGS}), open(OUT, "w"), indent=1)

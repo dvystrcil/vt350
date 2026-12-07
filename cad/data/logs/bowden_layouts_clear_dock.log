@@ -1,0 +1,48 @@
+[    0.0s] model /home/dan/Documents/VT350/vt350-lite-90.FCStd (read-only); head spans from bowden_swing_arm.py's saved walks (EI 2000, 0.032 in spine 160); bundle R 4.6; spans checked above Z 575.0, every ~5.0 mm
+[    5.0s] opened /home/dan/Documents/VT350/vt350-lite-90.FCStd
+[   69.8s] fixed solids 1323 (of which lite-81's arms + hinge 8)
+[  125.7s] ok   dock 112 20 arm T0 (Z 670, every pose): clear (nearest 4.00, needs >= 1.0)
+[  125.7s]          4.00  Roof felt liner, inner
+[  125.7s]          4.50  Roof felt (pad 1)
+[  125.7s]          4.67  Roof felt strip liner, inner
+[  125.7s]          5.14  Roof felt strip (pad 3)
+[  184.7s] ok   dock 112 20 arm T1 (Z 670, every pose): clear (nearest 4.00, needs >= 1.0)
+[  184.7s]          4.00  Roof felt liner, inner
+[  184.7s]          4.50  Roof felt (pad 1)
+[  184.7s]          4.66  Roof felt strip liner, inner
+[  184.7s]          5.13  Roof felt strip (pad 3)
+[  243.8s] ok   dock 112 20 arm T2 (Z 670, every pose): clear (nearest 4.00, needs >= 1.0)
+[  243.8s]          4.00  Roof felt liner, inner
+[  243.8s]          4.50  Roof felt (pad 1)
+[  243.8s]          4.68  Roof felt strip liner, inner
+[  243.8s]          5.15  Roof felt strip (pad 3)
+[  317.0s] ok   dock 112 20 arm T3 (Z 670, every pose): clear (nearest 4.00, needs >= 1.0)
+[  317.0s]          4.00  Roof felt liner, inner
+[  317.0s]          4.50  Roof felt (pad 1)
+[  317.0s]          4.67  Roof felt strip liner, inner
+[  317.0s]          5.13  Roof felt strip (pad 3)
+[  397.9s] ok   dock 112 20 arm T4 (Z 670, every pose): clear (nearest 4.00, needs >= 1.0)
+[  397.9s]          4.00  Roof felt liner, inner
+[  397.9s]          4.50  Roof felt (pad 1)
+[  397.9s]          4.68  Roof felt strip liner, inner
+[  397.9s]          5.14  Roof felt strip (pad 3)
+[  464.3s] ok   dock 112 20 T0 head spans: clear (5454 points over 148 shapes; nearest 4.40, needs >= 1.0)
+[  464.3s]          4.40  Roof felt liner, inner
+[  464.3s]          4.90  Roof felt (pad 1)
+[  531.4s] ok   dock 112 20 T1 head spans: clear (5050 points over 150 shapes; nearest 4.40, needs >= 1.0)
+[  531.4s]          4.40  Roof felt liner, inner
+[  531.4s]          4.90  Roof felt (pad 1)
+[  600.3s] ok   dock 112 20 T2 head spans: clear (4995 points over 152 shapes; nearest 4.40, needs >= 1.0)
+[  600.3s]          4.40  Roof felt liner, inner
+[  600.3s]          4.90  Roof felt (pad 1)
+[  671.1s] ok   dock 112 20 T3 head spans: clear (4967 points over 150 shapes; nearest 4.40, needs >= 1.0)
+[  671.1s]          4.40  Roof felt liner, inner
+[  671.1s]          4.90  Roof felt (pad 1)
+[  745.6s] ok   dock 112 20 T4 head spans: clear (5266 points over 148 shapes; nearest 4.40, needs >= 1.0)
+[  745.6s]          4.40  Roof felt liner, inner
+[  745.6s]          4.90  Roof felt (pad 1)
+[  745.6s] dock 112 20: clear
+[  745.6s] bowden layouts: clear
+[  745.6s] verify: 0 problems
+[  745.6s] DRY RUN (headless): all checks passed, not saved
+[  745.6s] bowden_layouts_clear: done (read-only, nothing saved)

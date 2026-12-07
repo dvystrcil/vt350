@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VT350 Bowden Layouts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a drawing sheet. One large orbit view of the printer's roof space, two orthographic views beside it, a
+   readout strip like a title block. Colour carries state: the active bundle, parked bundles, bends under R 51. */
+:root {
+  --bg: #eef1ef;
+  --sheet: #f8faf8;
+  --ink: #1c2629;
+  --muted: #5d6b6e;
+  --line: #c9d2d0;
+  --frame: #8a989a;
+  --bundle: #0d6f7c;
+  --parked: #9fb1b4;
+  --arm: #b26b12;
+  --bad: #c7361c;
+  --ok: #2f7d3a;
+  --bed: #d8e2df;
+  --head: #33464b;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111719; --sheet: #172023; --ink: #e2eae9; --muted: #93a4a6; --line: #2c3a3d; --frame: #6d8083;
+    --bundle: #4cc3cf; --parked: #4f6367; --arm: #e2a046; --bad: #ff6b4f; --ok: #6cc77a; --bed: #1f2b2e; --head: #a9bcbf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111719; --sheet: #172023; --ink: #e2eae9; --muted: #93a4a6; --line: #2c3a3d; --frame: #6d8083;
+  --bundle: #4cc3cf; --parked: #4f6367; --arm: #e2a046; --bad: #ff6b4f; --ok: #6cc77a; --bed: #1f2b2e; --head: #a9bcbf;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+header { display: grid; gap: 4px; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 72ch; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.group { display: grid; gap: 4px; }
+.group > span { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--sheet); }
+.seg button {
+  font: inherit; font-size: 0.85rem; border: 0; background: transparent; color: var(--ink); padding: 6px 11px; cursor: pointer;
+  border-right: 1px solid var(--line);
+}
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.seg button:focus-visible, .play:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--bundle); outline-offset: 2px; }
+.play {
+  font: inherit; font-weight: 500; border: 1px solid var(--ink); background: var(--ink); color: var(--sheet);
+  border-radius: 6px; padding: 6px 14px; cursor: pointer; min-width: 84px;
+}
+.scrub { display: flex; gap: 10px; align-items: center; flex: 1 1 260px; min-width: 0; }
+.scrub input { flex: 1; min-width: 0; accent-color: var(--bundle); }
+.scrub output { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.views { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
+.panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; position: relative; min-width: 0; }
+.panel .tag {
+  position: absolute; top: 8px; left: 10px; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted); pointer-events: none;
+}
+.panel canvas { display: block; width: 100%; height: 100%; }
+.p3d { aspect-ratio: 4 / 3; cursor: grab; touch-action: none; }
+.p3d:active { cursor: grabbing; }
+.side { display: grid; gap: 12px; grid-template-rows: 1fr 1fr; }
+.side .panel { min-height: 200px; }
+.hint { position: absolute; bottom: 8px; right: 10px; font-size: 0.72rem; color: var(--muted); pointer-events: none; }
+
+.block { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); }
+.cell { padding: 10px 12px; border-right: 1px solid var(--line); display: grid; gap: 2px; min-width: 0; }
+.cell:last-child { border-right: 0; }
+.cell .k { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cell .v { font-family: var(--mono); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.cell .s { font-size: 0.75rem; color: var(--muted); }
+.v.bad { color: var(--bad); } .v.ok { color: var(--ok); }
+.meter { height: 6px; background: var(--bed); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.meter i { display: block; height: 100%; background: var(--arm); width: 0; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.notes p { margin: 0; color: var(--muted); font-size: 0.86rem; max-width: 60ch; }
+.notes b { color: var(--ink); font-weight: 600; }
+.more, .sources { display: grid; gap: 10px; }
+.more h2, .sources h2 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+.more p, .sources p { margin: 0; color: var(--muted); font-size: 0.9rem; max-width: 72ch; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); }
+#spacing { border-collapse: collapse; width: 100%; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+#spacing th, #spacing td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+#spacing th { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+#spacing td { font-family: var(--mono); }
+#spacing tr.cur td { background: var(--bed); }
+#spacing td.bad { color: var(--bad); }
+.sources ul { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: 0.85rem; display: grid; gap: 4px; max-width: 90ch; }
+.sources a { color: var(--bundle); }
+.sources code { font-family: var(--mono); font-size: 0.8rem; }
+.loading { padding: 40px; text-align: center; color: var(--muted); font-family: var(--mono); }
+
+@media (max-width: 860px) {
+  .views { grid-template-columns: minmax(0, 1fr); }
+  .side { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .side .panel { aspect-ratio: 4 / 3; min-height: 0; }
+  .block { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cell:nth-child(3) { border-right: 0; }
+  .cell:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+  .notes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .side { grid-template-columns: minmax(0, 1fr); }
+  .block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell { border-right: 0; border-bottom: 1px solid var(--line); }
+  .cell:nth-child(odd) { border-right: 1px solid var(--line); }
+}
+
+:root { --wire: #6a4fc9; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wire: #a993ff; } }
+:root[data-theme="dark"] { --wire: #a993ff; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+@media (max-width: 1100px) { .ro { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ro .cell:nth-child(2) { border-right: 0; } .ro .cell:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+.col { display: grid; gap: 8px; min-width: 0; }
+.col h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+.col .sub { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.p3 { aspect-ratio: 5 / 4; cursor: grab; touch-action: none; }
+.p3:active { cursor: grabbing; }
+.ro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); }
+.ro .cell:nth-child(4) { border-right: 0; }
+#cmp { border-collapse: collapse; width: 100%; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+#cmp th, #cmp td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+#cmp th { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+#cmp td { font-family: var(--mono); }
+#cmp td.bad { color: var(--bad); } #cmp td.ok { color: var(--ok); }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } .ro { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ro .cell:nth-child(2) { border-right: 0; } .ro .cell:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">vt350 #312 · study, not a model pass</div>
+    <h1>A swing arm the dock holds up clears both the lock bend and the parked bundles</h1>
+    <p class="lede">The same head walk over the bed, solved for two ways of holding the bundles up. All four keep lite-81's dancers for the slack, and all add 160 mm of 0.032&nbsp;in (0.81&nbsp;mm) music wire tied along the bundle just above the O2S lock. First: GalvanicGlaze's swing arm on a second hinge, held up by the dock lever while its head is docked and dropping 20&nbsp;mm when the head leaves. Then the plain swing arms, lite-81's cam arms, and fixed brackets. Bundle EI 2000, pull 0.42&nbsp;N.</p>
+  </header>
+
+  <div class="controls">
+    <div class="group"><span>Active tool</span><div class="seg" id="slot"></div></div>
+    <button class="play" id="play" type="button">Pause</button>
+    <div class="scrub"><input id="pos" type="range" min="0" max="1" step="1" value="0" aria-label="Position along the walk"><output id="posout">0 / 0</output></div>
+  </div>
+
+  <div class="pair">
+    <div class="col" data-case="dock">
+      <h2>Swing arms on a hinge, held up by the dock + spine</h2>
+      <p class="sub">The 112 mm arm swivels to point at its head and hinges at its pivot. Docked, the head's plunger holds it up at Z 670 (#338's lever); undocked, it drops 20 mm onto a stop. No motor, no height stagger.</p>
+      <div class="panel p3"><div class="tag">3D · drag to turn</div><canvas></canvas><div class="hint">front is −Y</div></div>
+      <div class="ro">
+        <div class="cell"><span class="k">At the lock</span><span class="v" data-r="lock">–</span><span class="s">tightest, last 60 mm</span></div>
+        <div class="cell"><span class="k">Parked bundles</span><span class="v" data-r="touch">–</span><span class="s" data-r="gap">gap</span></div>
+        <div class="cell"><span class="k">Spine</span><span class="v" data-r="spine">–</span><span class="s">wire above the lock</span></div>
+        <div class="cell"><span class="k">Head span</span><span class="v" data-r="len">–</span><span class="s">tip to lock</span></div>
+      </div>
+    </div>
+    <div class="col" data-case="swing">
+      <h2>Swing arms + spine</h2>
+      <p class="sub">GalvanicGlaze's long arm (112 mm), swivelling flat on a vertical pivot to point at its head. Five heights, Z 630–670, so the arms can cross.</p>
+      <div class="panel p3"><div class="tag">3D · drag to turn</div><canvas></canvas><div class="hint">front is −Y</div></div>
+      <div class="ro">
+        <div class="cell"><span class="k">At the lock</span><span class="v" data-r="lock">–</span><span class="s">tightest, last 60 mm</span></div>
+        <div class="cell"><span class="k">Parked bundles</span><span class="v" data-r="touch">–</span><span class="s" data-r="gap">gap</span></div>
+        <div class="cell"><span class="k">Spine</span><span class="v" data-r="spine">–</span><span class="s">wire above the lock</span></div>
+        <div class="cell"><span class="k">Head span</span><span class="v" data-r="len">–</span><span class="s">tip to lock</span></div>
+      </div>
+    </div>
+    <div class="col" data-case="cam">
+      <h2>Cam arms (tilt) + spine</h2>
+      <p class="sub">The arms hinge under the rear top bar and tilt, they don't swivel: the active loop drops to Z 640, the parked loops stay at Z 662. Needs the cam, its stepper and the hinge.</p>
+      <div class="panel p3"><div class="tag">3D · drag to turn</div><canvas></canvas><div class="hint">front is −Y</div></div>
+      <div class="ro">
+        <div class="cell"><span class="k">At the lock</span><span class="v" data-r="lock">–</span><span class="s">tightest, last 60 mm</span></div>
+        <div class="cell"><span class="k">Parked bundles</span><span class="v" data-r="touch">–</span><span class="s" data-r="gap">gap</span></div>
+        <div class="cell"><span class="k">Spine</span><span class="v" data-r="spine">–</span><span class="s">wire above the lock</span></div>
+        <div class="cell"><span class="k">Head span</span><span class="v" data-r="len">–</span><span class="s">tip to lock</span></div>
+      </div>
+    </div>
+    <div class="col" data-case="fixed">
+      <h2>Fixed brackets + spine</h2>
+      <p class="sub">Five rigid brackets, 228 mm forward of the rear top bar, all at Z 670. No motor, no hinge, nothing moves.</p>
+      <div class="panel p3"><div class="tag">3D · drag to turn</div><canvas></canvas><div class="hint">front is −Y</div></div>
+      <div class="ro">
+        <div class="cell"><span class="k">At the lock</span><span class="v" data-r="lock">–</span><span class="s">tightest, last 60 mm</span></div>
+        <div class="cell"><span class="k">Parked bundles</span><span class="v" data-r="touch">–</span><span class="s" data-r="gap">gap</span></div>
+        <div class="cell"><span class="k">Spine</span><span class="v" data-r="spine">–</span><span class="s">wire above the lock</span></div>
+        <div class="cell"><span class="k">Head span</span><span class="v" data-r="len">–</span><span class="s">tip to lock</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--bundle)"></i>active bundle</span>
+    <span><i class="sw" style="background:var(--wire);height:5px"></i>wire spine</span>
+    <span><i class="sw" style="background:var(--bad)"></i>bend tighter than R 51, or the parked bundle it touches</span>
+    <span><i class="sw" style="background:var(--parked)"></i>parked bundles</span>
+    <span><i class="sw" style="background:var(--arm)"></i>arms / brackets</span>
+    <span><i class="sw" style="background:var(--frame)"></i>ceiling felt, bed reach, roof exits</span>
+  </div>
+
+  <section class="more">
+    <h2>Every run, all five tools</h2>
+    <div class="tablewrap">
+      <table id="cmp">
+        <thead><tr><th>Layout</th><th>Moving parts</th><th>Lock R at bundle EI 700 / 2000 / 7000</th><th>Active touches a parked bundle (worst tool)</th><th>Wire stress, peak</th></tr></thead>
+        <tbody>
+          <tr><td><b>Swing arms 112 on a hinge, dock-held at Z 670, 20 mm dip + 160 mm spine</b></td><td>5 pivots + hinges, 5 dock plungers</td><td class="ok">52.7 / 55.1 / 59.3</td><td class="ok">1 %</td><td>1,542 MPa</td></tr>
+          <tr><td>The same, 30 mm dip</td><td>5 pivots + hinges, 5 dock plungers</td><td class="bad">49.1 / 50.8 / 53.8</td><td class="ok">0 %</td><td>1,655 MPa</td></tr>
+          <tr><td>Swing arms 112, heights 630–670, no wire</td><td>5 pivots</td><td class="bad">24.0 / 37.0 / 46.3</td><td class="bad">34 %</td><td>–</td></tr>
+          <tr><td>Swing arms 112, heights 630–670 + 160 mm spine</td><td>5 pivots</td><td class="bad">44.7 / 45.8 / 47.9</td><td>16 %</td><td>1,818 MPa</td></tr>
+          <tr><td>Cam arms, no wire (lite-81)</td><td>cam, stepper, hinge</td><td class="bad">24.4 / 37.5 / 51.4</td><td class="ok">0 %</td><td>–</td></tr>
+          <tr><td>Cam arms + 160 mm spine</td><td>cam, stepper, hinge</td><td class="bad">49.1 / 50.8 / 53.8</td><td>14 %</td><td>1,655 MPa</td></tr>
+          <tr><td>Fixed 228 at Z 670, no wire</td><td>none</td><td class="bad">25.7 / 39.4 / 63.3</td><td class="ok">5 %</td><td>–</td></tr>
+          <tr><td>Fixed 228 at Z 670 + 160 mm spine</td><td>none</td><td class="ok">57.2 / 61.7 / 69.0</td><td class="bad">46 %</td><td>1,421 MPa</td></tr>
+          <tr><td>Fixed 228, heights 670 / 645 alternating + 140 mm spine</td><td>none</td><td>51.0 / 53.0 / 56.6</td><td class="bad">32–38 %</td><td>1,594 MPa</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>The dock-held arm.</b> Every parked arm sits at Z 670 and only the active one drops, so the arms need no height stagger, and the active bundle leaves 20 mm under the parked ones: 1 % touching, against 46 % for fixed brackets at one height. A 20 mm dip keeps the lock bend over R 51 at every stiffness; 30 mm separates a little more but goes under. The bundle lifts the released arm's tip by at most 0.025 N (about 2.5 g), so the arm's own weight or a light spring keeps it on its stop. Seen from above, an active arm passes over neighbours' pivot brackets (by up to 7.9 mm), but there it runs at least 5.1 mm below the parked arms' underside: a bracket that stays above the parked arms clears it. Not modelled yet: the hinge, the stop, the lever and its cable (#338 studied them for the cam arms: 3.1 N at the plunger, the cable lanes clear by 5.9 mm).</p>
+    <p>The plain swing arms also cross their neighbours' pivot brackets (by up to 7.9 mm), so their pivots would need moving forward. The lock bend needs the bundle to leave its holder high: the spine gives R 57+ from Z 670 but only R 49–51 from the cam's lowered loop at Z 640. Keeping the active bundle off the parked ones needs it to leave <i>lower</i> than they do, which is what the cam does. The fixed brackets win on the bend and on simplicity, and lose on rubbing: every touch is at the ceiling, Z 660–670, in the first 50–90 mm in front of the bracket ends, where the active bundle runs sideways across the parked ones as they leave their brackets. The wire stays elastic (A228 music wire is ~2,300–2,500 MPa) but ~1,400–1,650 MPa is high for millions of bends: a bend test would settle it.</p>
+  </section>
+
+  <footer class="sources">
+    <h2>Sources</h2>
+    <ul>
+      <li>The study: <code>cad/studies/bowden_swing_arm.py</code> (<a href="https://github.com/dvystrcil/vt350/pull/415">vt350#415</a>, <a href="https://github.com/dvystrcil/vt350/pull/417">#417</a>), with the rod model of <code>cad/studies/bowden_arms_reach.py</code> and <code>lanyard/lrod.py</code>. Write-ups on <a href="https://github.com/dvystrcil/vt350/issues/312">vt350#312</a>.</li>
+      <li>The shapes on this page: <code>cad/studies/bowden_layouts_shapes.py</code>, from the study's saved shapes (<code>cad/data/bowden_swing_arm_wire0.8128_*_spine160_shapes.json</code>).</li>
+      <li>The wire: the Discord user's "0.81 piano wire" read as 0.032 in music wire (ASTM A228), E taken as 200 GPa. Bundle EI is not measured yet: <a href="https://github.com/dvystrcil/vt350/issues/3">vt350#3</a>.</li>
+    </ul>
+  </footer>
+  <div class="loading" id="loading">Loading the solved shapes…</div>
+</div>
+
+<script src="bowden-layouts/shapes.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const D = window.LAYOUTS;
+  const st = { slot: 0, t: 0, playing: !reduce, yaw: -0.62, pitch: 0.42 };
+  let C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of ["sheet","ink","muted","line","frame","bundle","parked","arm","bad","ok","bed","head","wire"]) C[k] = cs.getPropertyValue("--" + k).trim();
+  }
+  readColors();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); draw(); });
+  new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (!D) { $("loading").textContent = "shapes.js did not load"; return; }
+  $("loading").remove();
+
+  // the walk: the positions both layouts solved (the same lock path)
+  const walkLen = () => Math.min(...["dock", "swing", "cam", "fixed"].map(k => D.cases[k].tools[st.slot].walk.length));
+  const el = $("slot");
+  for (let k = 0; k < 5; k++) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "T" + k; b.dataset.val = k;
+    b.addEventListener("click", () => { st.slot = k; st.t = 0; sync(); draw(); }); el.appendChild(b);
+  }
+  function sync() {
+    for (const b of el.children) b.setAttribute("aria-pressed", String(+b.dataset.val === st.slot));
+    $("pos").max = String(walkLen() - 1);
+  }
+
+  const pts = a => { const o = []; for (let i = 0; i < a.length; i += 3) o.push([a[i], a[i+1], a[i+2]]); return o; };
+  function radii(P) {
+    const R = new Array(P.length).fill(Infinity);
+    for (let i = 1; i < P.length - 1; i++) {
+      const a = P[i].map((v, j) => v - P[i-1][j]), b = P[i+1].map((v, j) => v - P[i][j]);
+      const la = Math.hypot(...a), lb = Math.hypot(...b);
+      const c = Math.max(-1, Math.min(1, (a[0]*b[0] + a[1]*b[1] + a[2]*b[2]) / (la * lb)));
+      R[i] = ((la + lb) / 2) / Math.max(Math.acos(c), 1e-9);
+    }
+    return R;
+  }
+  function proj(W, H) {
+    const cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+    const CEN = [-245, 210, 600], sc = Math.min(W, H) / 600;
+    return ([x, y, z]) => {
+      x -= CEN[0]; y -= CEN[1]; z -= CEN[2];
+      const xr = x * cy - y * sy, yr = x * sy + y * cy;
+      return [W / 2 + xr * sc, H / 2 - (z * cp - yr * sp) * sc + H * 0.06];
+    };
+  }
+  function fit(cv) {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    return [g, W, H];
+  }
+  function poly(g, P, color, w, dash) {
+    g.strokeStyle = color; g.lineWidth = w; g.setLineDash(dash || []); g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); g.setLineDash([]);
+  }
+  function spineFrom(P, L) {          // index of the node where the spine starts (L mm from the lock end)
+    let acc = 0;
+    for (let i = P.length - 1; i > 0; i--) { acc += Math.hypot(...P[i].map((v, j) => v - P[i-1][j])); if (acc >= L) return i - 1; }
+    return 0;
+  }
+  function bundle(g, P3, Pp, w, spine) {
+    const R = radii(P3);
+    poly(g, Pp, C.bundle, w);
+    if (spine) { const s0 = spineFrom(P3, spine); poly(g, Pp.slice(s0), C.wire, w + 2.2); }
+    for (let i = 0; i < Pp.length - 1; i++) if (Math.min(R[i], R[i+1]) < D.min_r) poly(g, [Pp[i], Pp[i+1]], C.bad, w + 1.5);
+  }
+
+  function render(col) {
+    const key = col.dataset.case, cs = D.cases[key], T = cs.tools;
+    const cv = col.querySelector("canvas"); const [g, W, H] = fit(cv); const P = proj(W, H);
+    const n = walkLen(), i0 = Math.min(Math.floor(st.t), n - 1);
+    const a = T[st.slot].walk[i0];
+    // statics: ceiling felt outline, bed reach at the lock-top height, roof exits
+    const ceil = D.ceil, hz = D.head_z, [[x0, y0], [x1, y1]] = D.lock_reach;
+    poly(g, [[-440,-70,ceil],[-50,-70,ceil],[-50,500,ceil],[-440,500,ceil],[-440,-70,ceil]].map(P), C.frame, 1, [4, 4]);
+    const bed = [[x0,y0,hz],[x1,y0,hz],[x1,y1,hz],[x0,y1,hz]].map(P);
+    g.fillStyle = C.bed; g.beginPath(); bed.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill();
+    poly(g, bed.concat([bed[0]]), C.frame, 1);
+    poly(g, [[-440, 500, ceil - 20], [-50, 500, ceil - 20]].map(P), C.frame, 3);
+    for (let k = 1; k <= 5; k++) { const e = P(D.exits[k]); g.fillStyle = C.frame; g.fillRect(e[0] - 2, e[1] - 2, 4, 4); }
+    // parked: bundles, then arms / brackets
+    for (let k = 0; k < 5; k++) {
+      if (k === st.slot) continue;
+      const p = T[k].parked, hit = a && a.who === k;
+      poly(g, pts(p.X).map(P), hit ? C.bad : C.parked, hit ? 3 : 2);
+      poly(g, [T[k].anchor, p.tip].map(P), C.parked, 3.2);
+    }
+    if (!a) return null;
+    // active arm, bundle, head
+    poly(g, [T[st.slot].anchor, a.tip].map(P), C.arm, 3.6);
+    const P3 = pts(a.X), Pp = P3.map(P);
+    bundle(g, P3, Pp, 2.6, a.spine);
+    const end = Pp[Pp.length - 1]; g.fillStyle = C.head; g.fillRect(end[0] - 6, end[1] - 2, 12, 9);
+    return a;
+  }
+  function readout(col, a) {
+    const r = k => col.querySelector(`[data-r="${k}"]`);
+    if (!a) { for (const k of ["lock","touch","spine","len"]) r(k).textContent = "–"; return; }
+    r("lock").textContent = "R " + a.lock.toFixed(1); r("lock").className = "v " + (a.lock < D.min_r ? "bad" : "ok");
+    const t = a.who !== null && a.who !== undefined;
+    r("touch").textContent = t ? "touches T" + a.who : "clear"; r("touch").className = "v " + (t ? "bad" : "ok");
+    r("gap").textContent = t ? "overlap " + (-a.gap).toFixed(1) + " mm" : "gap " + a.gap.toFixed(1) + " mm";
+    r("spine").textContent = a.spine ? a.spine.toFixed(0) + " mm" : "–";
+    r("len").textContent = a.L.toFixed(0) + " mm";
+  }
+  function draw() {
+    const n = walkLen();
+    for (const col of document.querySelectorAll(".col")) readout(col, render(col));
+    $("pos").value = String(Math.min(Math.floor(st.t), n - 1));
+    $("posout").textContent = `${Math.min(Math.floor(st.t), n - 1) + 1} / ${n}`;
+  }
+
+  $("pos").addEventListener("input", e => { st.t = +e.target.value; st.playing = false; $("play").textContent = "Play"; draw(); });
+  $("play").addEventListener("click", () => { st.playing = !st.playing; $("play").textContent = st.playing ? "Pause" : "Play"; });
+  $("play").textContent = st.playing ? "Pause" : "Play";
+  for (const cv of document.querySelectorAll(".p3")) {
+    let drag = null;
+    cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, st.yaw, st.pitch]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", e => {
+      if (!drag) return;
+      st.yaw = drag[2] + (e.clientX - drag[0]) * 0.008;
+      st.pitch = Math.max(-0.2, Math.min(1.4, drag[3] + (e.clientY - drag[1]) * 0.008)); draw();
+    });
+    cv.addEventListener("pointerup", () => { drag = null; });
+  }
+  addEventListener("resize", draw);
+  let last = performance.now();
+  function tick(now) {
+    if (st.playing) { st.t += (now - last) / 1000 * 4; if (st.t >= walkLen()) st.t = 0; draw(); }
+    last = now; requestAnimationFrame(tick);
+  }
+  sync(); draw(); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

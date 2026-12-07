@@ -1,0 +1,200 @@
+{
+ "model": "/home/dan/Documents/VT350/vt350-lite-90.FCStd",
+ "result": {
+  "dock 112 20": {
+   "ok": true,
+   "rows": [
+    {
+     "what": "arm T0",
+     "worst": 4.0,
+     "close": [
+      [
+       4.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       4.67,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.14,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "arm T1",
+     "worst": 4.0,
+     "close": [
+      [
+       4.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       4.66,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.13,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "arm T2",
+     "worst": 4.0,
+     "close": [
+      [
+       4.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       4.68,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.15,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "arm T3",
+     "worst": 4.0,
+     "close": [
+      [
+       4.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       4.67,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.13,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "arm T4",
+     "worst": 4.0,
+     "close": [
+      [
+       4.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       4.68,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.14,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T0 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T1 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T2 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T3 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T4 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    }
+   ]
+  }
+ }
+}

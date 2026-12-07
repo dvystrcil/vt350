@@ -1,0 +1,81 @@
+[    0.0s] model /home/dan/Documents/VT350/vt350-lite-90.FCStd (read-only); head spans from bowden_swing_arm.py's saved walks (EI 2000, 0.032 in spine 160); bundle R 4.6; spans checked above Z 575.0, every ~5.0 mm
+[    5.4s] opened /home/dan/Documents/VT350/vt350-lite-90.FCStd
+[   73.2s] fixed solids 1315 (of which lite-81's arms + hinge 0)
+[   74.6s] ok   swing 112 arm T0 (Z 650, every pose): clear (nearest inf, needs >= 1.0)
+[  903.7s] ok   swing 112 arm T1 (Z 670, every pose): clear (nearest 4.00, needs >= 1.0)
+[  903.7s]          4.00  Roof felt liner, inner
+[  903.7s]          4.00  Roof felt strip liner, inner
+[  903.7s]          4.50  Roof felt (pad 1)
+[  903.7s]          4.50  Roof felt strip (pad 3)
+[  905.0s] ok   swing 112 arm T2 (Z 630, every pose): clear (nearest inf, needs >= 1.0)
+[  906.2s] ok   swing 112 arm T3 (Z 660, every pose): clear (nearest inf, needs >= 1.0)
+[  930.1s] FAIL swing 112 arm T4 (Z 640, every pose): NOT clear (nearest -1.22, needs >= 1.0)
+[  930.1s]         -1.22  Camera housing front (Printables 305428, public domain)
+[  930.1s]          1.32  Nocturne USB camera board (Luke's Laboratory, 96 deg FOV)
+[  930.1s]          2.91  Camera housing back (Printables 305428, public domain)
+[  998.1s] ok   swing 112 T0 head spans: clear (5454 points over 148 shapes; nearest inf, needs >= 1.0)
+[ 1199.4s] ok   swing 112 T1 head spans: clear (5128 points over 150 shapes; nearest 4.40, needs >= 1.0)
+[ 1199.4s]          4.40  Roof felt liner, inner
+[ 1199.4s]          4.77  Roof felt strip liner, inner
+[ 1199.4s]          4.90  Roof felt (pad 1)
+[ 1199.4s]          5.25  Roof felt strip (pad 3)
+[ 1290.5s] ok   swing 112 T2 head spans: clear (4898 points over 152 shapes; nearest inf, needs >= 1.0)
+[ 1396.6s] ok   swing 112 T3 head spans: clear (5027 points over 150 shapes; nearest inf, needs >= 1.0)
+[ 1488.7s] ok   swing 112 T4 head spans: clear (5217 points over 148 shapes; nearest inf, needs >= 1.0)
+[ 1488.7s] swing 112: NOT clear
+[ 1598.4s] ok   cam 240 T0 head spans: clear (5783 points over 148 shapes; nearest inf, needs >= 1.0)
+[ 1691.8s] ok   cam 240 T1 head spans: clear (4754 points over 150 shapes; nearest inf, needs >= 1.0)
+[ 1786.3s] ok   cam 240 T2 head spans: clear (4266 points over 152 shapes; nearest inf, needs >= 1.0)
+[ 1879.3s] ok   cam 240 T3 head spans: clear (4646 points over 150 shapes; nearest inf, needs >= 1.0)
+[ 1976.1s] ok   cam 240 T4 head spans: clear (5415 points over 148 shapes; nearest inf, needs >= 1.0)
+[ 1976.1s] cam 240: clear
+[ 1977.5s] ok   fixed 228 bracket T0: clear (X -409.7, Y 240..468 + foot to 480, Z 666..674; nearest 0.00)
+[ 1977.5s]          0.00  4040 (1)004 one piece X -520..140 (lite-53)
+[ 1977.5s]          5.00  Roof felt liner, inner
+[ 1977.5s]          5.00  Roof felt strip liner, inner
+[ 1977.5s]          5.50  Roof felt (pad 1)
+[ 1977.5s]          5.50  Roof felt strip (pad 3)
+[ 1978.7s] ok   fixed 228 bracket T1: clear (X -324.5, Y 240..468 + foot to 480, Z 666..674; nearest 0.00)
+[ 1978.7s]          0.00  4040 (1)004 one piece X -520..140 (lite-53)
+[ 1978.7s]          5.00  Roof felt liner, inner
+[ 1978.7s]          5.00  Roof felt strip liner, inner
+[ 1978.7s]          5.50  Roof felt (pad 1)
+[ 1978.7s]          5.50  Roof felt strip (pad 3)
+[ 1980.0s] ok   fixed 228 bracket T2: clear (X -248.4, Y 240..468 + foot to 480, Z 666..674; nearest 0.00)
+[ 1980.0s]          0.00  4040 (1)004 one piece X -520..140 (lite-53)
+[ 1980.0s]          5.00  Roof felt liner, inner
+[ 1980.0s]          5.00  Roof felt strip liner, inner
+[ 1980.0s]          5.50  Roof felt (pad 1)
+[ 1980.0s]          5.50  Roof felt strip (pad 3)
+[ 1981.2s] ok   fixed 228 bracket T3: clear (X -156.4, Y 240..468 + foot to 480, Z 666..674; nearest 0.00)
+[ 1981.2s]          0.00  4040 (1)004 one piece X -520..140 (lite-53)
+[ 1981.2s]          5.00  Roof felt liner, inner
+[ 1981.2s]          5.00  Roof felt strip liner, inner
+[ 1981.2s]          5.50  Roof felt (pad 1)
+[ 1981.2s]          5.50  Roof felt strip (pad 3)
+[ 1982.9s] ok   fixed 228 bracket T4: clear (X -80.3, Y 240..468 + foot to 480, Z 666..674; nearest 0.00)
+[ 1982.9s]          0.00  4040 (1)004 one piece X -520..140 (lite-53)
+[ 1982.9s]          5.00  Roof felt liner, inner
+[ 1982.9s]          5.00  Roof felt strip liner, inner
+[ 1982.9s]          5.50  Roof felt (pad 1)
+[ 1982.9s]          5.50  Roof felt strip (pad 3)
+[ 2208.7s] ok   fixed 228 T0 head spans: clear (5854 points over 148 shapes; nearest 4.40, needs >= 1.0)
+[ 2208.7s]          4.40  Roof felt liner, inner
+[ 2208.7s]          4.90  Roof felt (pad 1)
+[ 2374.4s] ok   fixed 228 T1 head spans: clear (4884 points over 150 shapes; nearest 4.40, needs >= 1.0)
+[ 2374.4s]          4.40  Roof felt liner, inner
+[ 2374.4s]          4.90  Roof felt (pad 1)
+[ 2527.6s] ok   fixed 228 T2 head spans: clear (4284 points over 152 shapes; nearest 4.40, needs >= 1.0)
+[ 2527.6s]          4.40  Roof felt liner, inner
+[ 2527.6s]          4.90  Roof felt (pad 1)
+[ 2706.7s] ok   fixed 228 T3 head spans: clear (4780 points over 150 shapes; nearest 4.40, needs >= 1.0)
+[ 2706.7s]          4.40  Roof felt liner, inner
+[ 2706.7s]          4.90  Roof felt (pad 1)
+[ 2927.3s] ok   fixed 228 T4 head spans: clear (5504 points over 148 shapes; nearest 4.40, needs >= 1.0)
+[ 2927.3s]          4.40  Roof felt liner, inner
+[ 2927.3s]          4.90  Roof felt (pad 1)
+[ 2927.3s] fixed 228: clear
+[ 2927.3s] bowden layouts: NOT clear
+[ 2927.3s] verify: 1 problems
+[ 2927.3s]   swing 112 arm T4 (Z 640, every pose): NOT clear (nearest -1.22, needs >= 1.0)
+[ 2927.3s] NOT SAVED

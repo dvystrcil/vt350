@@ -1,0 +1,31 @@
+[    0.0s] vt350#312 swing arms (GalvanicGlaze's PTFE arm) and fixed brackets on five heads (read-only; bowden_swing_arm.py)
+[    0.0s] pivots over the roof exits at Y 468.0; levels [640.0]; configurations ['cam 240']; pull at the tip 0.42 N; locks +10.0 (lite-80); walk step 34.0
+[    0.0s] wire along the bundle: 0.8128 mm music wire, EI 4285 N mm^2 (E 200000 MPa); head-span EI 4985 / 6285 / 11285 = bundle 700 / 2000 / 7000 + wire
+[   36.5s] EI 6285: 748 of 748 positions solved
+[   36.5s] A, as published (exit -> slides through the tip -> head; static lines, so the exit-to-lock length is fixed): the slack left at each position, EI 6285, at Z 640
+[   36.5s]    cam 240   T0: exit-to-lock 286..622, slack to hold up to 335 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.5s]    cam 240   T1: exit-to-lock 287..549, slack to hold up to 263 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.5s]    cam 240   T2: exit-to-lock 286..504, slack to hold up to 218 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.5s]    cam 240   T3: exit-to-lock 287..556, slack to hold up to 269 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.5s]    cam 240   T4: exit-to-lock 286..621, slack to hold up to 335 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   37.4s] pair gaps: 20 (active, parked) level pairs
+[   37.4s] B, cam 240: best of 1 level orders: T0..T4 at Z [640.0, 640.0, 640.0, 640.0, 640.0], positions touching (sum over tools) 4.1 %, worst gap -0.2; worst order 4.1 %
+[   93.7s] B, on lite-81's dancers, best level order per configuration:
+[   93.7s]    cam 240   T0 EI  4985 Z 640: travel 166; bends: span 98, lock 49.1; tip turn up to 176 deg; lowest +0.0; swing -6..81 deg; 0 unsolved; wire stress 1655 MPa at the lock, 827 in the span
+[   93.7s]    cam 240   T0 EI  6285 Z 640: travel 168; bends: span 95, lock 50.8; tip turn up to 177 deg; lowest +0.0; swing -6..81 deg; 0 unsolved; wire stress 1600 MPa at the lock, 853 in the span; vs parked: arm/arm 77.2, arm/span 79.3, span/arm -0.1, span/span 1.3, brackets -; touching 1 %
+[   93.7s]    cam 240   T0 EI 11285 Z 640: travel 173; bends: span 91, lock 53.8; tip turn up to 178 deg; lowest +0.0; swing -6..81 deg; 0 unsolved; wire stress 1511 MPa at the lock, 892 in the span
+[   93.7s]    cam 240   T1 EI  4985 Z 640: travel 130; bends: span 98, lock 49.1; tip turn up to 175 deg; lowest +0.0; swing -59..78 deg; 0 unsolved; wire stress 1655 MPa at the lock, 829 in the span
+[   93.7s]    cam 240   T1 EI  6285 Z 640: travel 131; bends: span 96, lock 50.8; tip turn up to 176 deg; lowest +0.0; swing -59..78 deg; 0 unsolved; wire stress 1600 MPa at the lock, 850 in the span; vs parked: arm/arm 68.1, arm/span 70.6, span/arm 3.9, span/span 4.3, brackets -; touching 0 %
+[   93.7s]    cam 240   T1 EI 11285 Z 640: travel 135; bends: span 91, lock 53.8; tip turn up to 176 deg; lowest +0.0; swing -59..78 deg; 0 unsolved; wire stress 1511 MPa at the lock, 891 in the span
+[   93.7s]    cam 240   T2 EI  4985 Z 640: travel 110; bends: span 98, lock 49.1; tip turn up to 177 deg; lowest +0.0; swing -72..73 deg; 0 unsolved; wire stress 1655 MPa at the lock, 830 in the span
+[   93.7s]    cam 240   T2 EI  6285 Z 640: travel 111; bends: span 96, lock 50.8; tip turn up to 178 deg; lowest +0.0; swing -72..73 deg; 0 unsolved; wire stress 1600 MPa at the lock, 850 in the span; vs parked: arm/arm 68.1, arm/span 70.6, span/arm 5.1, span/span 6.0, brackets -; touching 0 %
+[   93.7s]    cam 240   T2 EI 11285 Z 640: travel 113; bends: span 91, lock 53.8; tip turn up to 179 deg; lowest +0.0; swing -72..73 deg; 0 unsolved; wire stress 1511 MPa at the lock, 890 in the span
+[   93.7s]    cam 240   T3 EI  4985 Z 640: travel 133; bends: span 98, lock 49.1; tip turn up to 175 deg; lowest +0.0; swing -78..57 deg; 0 unsolved; wire stress 1655 MPa at the lock, 829 in the span
+[   93.7s]    cam 240   T3 EI  6285 Z 640: travel 135; bends: span 96, lock 50.8; tip turn up to 175 deg; lowest +0.0; swing -78..57 deg; 0 unsolved; wire stress 1600 MPa at the lock, 850 in the span; vs parked: arm/arm 68.1, arm/span 70.6, span/arm 2.7, span/span 3.3, brackets -; touching 0 %
+[   93.7s]    cam 240   T3 EI 11285 Z 640: travel 139; bends: span 91, lock 53.8; tip turn up to 175 deg; lowest +0.0; swing -78..57 deg; 0 unsolved; wire stress 1511 MPa at the lock, 895 in the span
+[   93.7s]    cam 240   T4 EI  4985 Z 640: travel 166; bends: span 98, lock 49.1; tip turn up to 176 deg; lowest +0.0; swing -81..7 deg; 0 unsolved; wire stress 1655 MPa at the lock, 829 in the span
+[   93.7s]    cam 240   T4 EI  6285 Z 640: travel 168; bends: span 95, lock 50.8; tip turn up to 178 deg; lowest +0.0; swing -81..7 deg; 0 unsolved; wire stress 1600 MPa at the lock, 853 in the span; vs parked: arm/arm 68.1, arm/span 70.6, span/arm -0.2, span/span 1.2, brackets -; touching 3 %
+[   93.7s]    cam 240   T4 EI 11285 Z 640: travel 172; bends: span 91, lock 53.8; tip turn up to 178 deg; lowest +0.0; swing -81..7 deg; 0 unsolved; wire stress 1511 MPa at the lock, 890 in the span
+[   93.7s] summary per configuration (all tools):
+[   93.7s]    cam 240  : travel up to 173 (lite-81: 161); span R >= 91; lock R 49.1 / 50.8 / 53.8 at EI 4985 / 6285 / 11285 (lite-81: 38.1 at 2000, no wire); tip turn up to 179; touching 3 % (worst tool); brackets -; slack as published up to 335; the arm meets the frame at 0 positions; wire stress up to 1655 MPa (lock), 895 (span)
+[   93.7s] wrote /home/dan/Code/vt350-312-swing/cad/data/bowden_swing_arm_wire0.8128_cam.json

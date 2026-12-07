@@ -1,0 +1,367 @@
+{
+ "model": "/home/dan/Documents/VT350/vt350-lite-90.FCStd",
+ "result": {
+  "swing 112": {
+   "ok": false,
+   "rows": [
+    {
+     "what": "arm T0",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "arm T1",
+     "worst": 4.0,
+     "close": [
+      [
+       4.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.0,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       4.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       4.5,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "arm T2",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "arm T3",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "arm T4",
+     "worst": -1.22,
+     "close": [
+      [
+       -1.22,
+       "Camera housing front (Printables 305428, public domain)"
+      ],
+      [
+       1.32,
+       "Nocturne USB camera board (Luke's Laboratory, 96 deg FOV)"
+      ],
+      [
+       2.91,
+       "Camera housing back (Printables 305428, public domain)"
+      ]
+     ],
+     "ok": false
+    },
+    {
+     "what": "T0 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "T1 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.77,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ],
+      [
+       5.25,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T2 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "T3 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "T4 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    }
+   ]
+  },
+  "cam 240": {
+   "ok": true,
+   "rows": [
+    {
+     "what": "T0 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "T1 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "T2 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "T3 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    },
+    {
+     "what": "T4 head spans",
+     "worst": Infinity,
+     "close": [],
+     "ok": true
+    }
+   ]
+  },
+  "fixed 228": {
+   "ok": true,
+   "rows": [
+    {
+     "what": "bracket T0",
+     "worst": 0.0,
+     "close": [
+      [
+       0.0,
+       "4040 (1)004 one piece X -520..140 (lite-53)"
+      ],
+      [
+       5.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       5.0,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       5.5,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "bracket T1",
+     "worst": 0.0,
+     "close": [
+      [
+       0.0,
+       "4040 (1)004 one piece X -520..140 (lite-53)"
+      ],
+      [
+       5.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       5.0,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       5.5,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "bracket T2",
+     "worst": 0.0,
+     "close": [
+      [
+       0.0,
+       "4040 (1)004 one piece X -520..140 (lite-53)"
+      ],
+      [
+       5.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       5.0,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       5.5,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "bracket T3",
+     "worst": 0.0,
+     "close": [
+      [
+       0.0,
+       "4040 (1)004 one piece X -520..140 (lite-53)"
+      ],
+      [
+       5.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       5.0,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       5.5,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "bracket T4",
+     "worst": 0.0,
+     "close": [
+      [
+       0.0,
+       "4040 (1)004 one piece X -520..140 (lite-53)"
+      ],
+      [
+       5.0,
+       "Roof felt liner, inner"
+      ],
+      [
+       5.0,
+       "Roof felt strip liner, inner"
+      ],
+      [
+       5.5,
+       "Roof felt (pad 1)"
+      ],
+      [
+       5.5,
+       "Roof felt strip (pad 3)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T0 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T1 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T2 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T3 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    },
+    {
+     "what": "T4 head spans",
+     "worst": 4.4,
+     "close": [
+      [
+       4.4,
+       "Roof felt liner, inner"
+      ],
+      [
+       4.9,
+       "Roof felt (pad 1)"
+      ]
+     ],
+     "ok": true
+    }
+   ]
+  }
+ }
+}

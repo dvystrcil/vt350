@@ -1,0 +1,31 @@
+[    0.0s] vt350#312 swing arms (GalvanicGlaze's PTFE arm) and fixed brackets on five heads (read-only; bowden_swing_arm.py)
+[    0.0s] pivots over the roof exits at Y 468.0; levels [640.0]; configurations ['cam 240']; pull at the tip 0.42 N; locks +10.0 (lite-80); walk step 34.0
+[    0.0s] wire along the bundle: none
+[   36.2s] EI 2000: 748 of 748 positions solved
+[   36.2s] A, as published (exit -> slides through the tip -> head; static lines, so the exit-to-lock length is fixed): the slack left at each position, EI 2000, at Z 640
+[   36.2s]    cam 240   T0: exit-to-lock 286..608, slack to hold up to 322 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.2s]    cam 240   T1: exit-to-lock 287..537, slack to hold up to 250 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.2s]    cam 240   T2: exit-to-lock 286..494, slack to hold up to 208 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.2s]    cam 240   T3: exit-to-lock 287..544, slack to hold up to 257 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   36.2s]    cam 240   T4: exit-to-lock 286..607, slack to hold up to 321 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   37.3s] pair gaps: 20 (active, parked) level pairs
+[   37.3s] B, cam 240: best of 1 level orders: T0..T4 at Z [640.0, 640.0, 640.0, 640.0, 640.0], positions touching (sum over tools) 0.0 %, worst gap 8.3; worst order 0.0 %
+[   82.7s] B, on lite-81's dancers, best level order per configuration:
+[   82.7s]    cam 240   T0 EI   700 Z 640: travel 157; bends: span 184, lock 24.4; tip turn up to 162 deg; lowest +0.0; swing -6..81 deg; 0 unsolved
+[   82.7s]    cam 240   T0 EI  2000 Z 640: travel 161; bends: span 115, lock 37.5; tip turn up to 170 deg; lowest +0.0; swing -6..81 deg; 0 unsolved; vs parked: arm/arm 77.2, arm/span 79.2, span/arm 19.1, span/span 8.3, brackets -; touching 0 %
+[   82.7s]    cam 240   T0 EI  7000 Z 640: travel 168; bends: span 94, lock 51.5; tip turn up to 178 deg; lowest +0.0; swing -6..81 deg; 0 unsolved
+[   82.7s]    cam 240   T1 EI   700 Z 640: travel 122; bends: span 184, lock 24.6; tip turn up to 162 deg; lowest +0.0; swing -59..78 deg; 0 unsolved
+[   82.7s]    cam 240   T1 EI  2000 Z 640: travel 125; bends: span 116, lock 37.7; tip turn up to 169 deg; lowest +0.0; swing -59..78 deg; 0 unsolved; vs parked: arm/arm 68.1, arm/span 70.4, span/arm 18.6, span/span 8.3, brackets -; touching 0 %
+[   82.7s]    cam 240   T1 EI  7000 Z 640: travel 132; bends: span 95, lock 51.4; tip turn up to 176 deg; lowest +0.0; swing -59..78 deg; 0 unsolved
+[   82.7s]    cam 240   T2 EI   700 Z 640: travel 103; bends: span 186, lock 25.0; tip turn up to 162 deg; lowest +0.0; swing -72..73 deg; 0 unsolved
+[   82.7s]    cam 240   T2 EI  2000 Z 640: travel 106; bends: span 116, lock 37.9; tip turn up to 170 deg; lowest +0.0; swing -72..73 deg; 0 unsolved; vs parked: arm/arm 68.1, arm/span 70.4, span/arm 19.4, span/span 8.3, brackets -; touching 0 %
+[   82.7s]    cam 240   T2 EI  7000 Z 640: travel 111; bends: span 94, lock 51.4; tip turn up to 178 deg; lowest +0.0; swing -72..73 deg; 0 unsolved
+[   82.7s]    cam 240   T3 EI   700 Z 640: travel 125; bends: span 185, lock 24.6; tip turn up to 162 deg; lowest +0.0; swing -78..57 deg; 0 unsolved
+[   82.7s]    cam 240   T3 EI  2000 Z 640: travel 128; bends: span 116, lock 37.7; tip turn up to 169 deg; lowest +0.0; swing -78..57 deg; 0 unsolved; vs parked: arm/arm 68.1, arm/span 70.4, span/arm 19.5, span/span 8.5, brackets -; touching 0 %
+[   82.7s]    cam 240   T3 EI  7000 Z 640: travel 135; bends: span 95, lock 51.4; tip turn up to 175 deg; lowest +0.0; swing -78..57 deg; 0 unsolved
+[   82.7s]    cam 240   T4 EI   700 Z 640: travel 157; bends: span 184, lock 24.4; tip turn up to 162 deg; lowest +0.0; swing -81..7 deg; 0 unsolved
+[   82.7s]    cam 240   T4 EI  2000 Z 640: travel 161; bends: span 115, lock 37.5; tip turn up to 170 deg; lowest +0.0; swing -81..7 deg; 0 unsolved; vs parked: arm/arm 68.1, arm/span 70.4, span/arm 18.7, span/span 8.4, brackets -; touching 0 %
+[   82.7s]    cam 240   T4 EI  7000 Z 640: travel 168; bends: span 94, lock 51.4; tip turn up to 178 deg; lowest +0.0; swing -81..7 deg; 0 unsolved
+[   82.7s] summary per configuration (all tools):
+[   82.7s]    cam 240  : travel up to 168 (lite-81: 161); span R >= 94; lock R 24.4 / 37.5 / 51.4 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 178; touching 0 % (worst tool); brackets -; slack as published up to 322; the arm meets the frame at 0 positions
+[   82.7s] wrote /home/dan/Code/vt350-312-swing/cad/data/bowden_swing_arm_cam.json
