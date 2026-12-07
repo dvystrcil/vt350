@@ -66,6 +66,14 @@ class TestFixedAndWire(unittest.TestCase):
         u = sw.arm_u3(s, head, "dock 112 30", 670.0)
         self.assertAlmostEqual(u[2], -30.0 / math.hypot(112.0, 30.0), places=6)
 
+    def test_ramp_lifts_by_swivel(self):
+        s = 3; p = sw.pivot(s)
+        ahead = np.array([p[0], 100.0, 560.0])                              # straight forward: up, docked or not
+        self.assertEqual(sw.tip(s, ahead, "ramp 112 20 10 30", 670.0)[2], 670.0)
+        side = np.array([p[0] + 300.0, p[1] - 10.0, 560.0])                 # ~88 deg: down on the stop
+        self.assertEqual(sw.tip(s, side, "ramp 112 20 10 30", 670.0)[2], 650.0)
+        self.assertAlmostEqual(sw.ramp_drop("ramp 112 20 10 30", 20.0), 0.5)
+
     def test_wire_EI_and_stress(self):
         d = 0.032 * 25.4                                                  # the Discord user's 0.81: 0.032 in
         self.assertAlmostEqual(sw.E_WIRE * math.pi * d ** 4 / 64, 4285.0, delta=1.0)
