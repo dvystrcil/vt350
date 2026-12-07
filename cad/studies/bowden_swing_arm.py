@@ -125,12 +125,20 @@ def head_span(EI, P, b, prev):
 def parse(cfg):
     """"swing L", "fixed F", "cam L", or "dock L D": a swing arm L long that also hinges at its pivot, held up at its
     level by the dock lever while its head is docked (vt350#338's plunger + cable), dropping D onto a stop when the head
-    leaves (owner 2026-12-06)."""
+    leaves (owner 2026-12-06). "ramp L D A0 A1": the same arm with no lever (owner's option B, 2026-12-06): it rides a
+    ramp round its pivot, up at its level while it points within A0 deg of straight forward (its dock), down D on the
+    stop beyond A1 deg, sloping between; so the arm's own swivel lifts it, docked or not."""
     w = cfg.split(); return w[0], float(w[1])
 
 
 def dip(cfg):
-    w = cfg.split(); return float(w[2]) if w[0] == "dock" else 0.0
+    w = cfg.split(); return float(w[2]) if w[0] in ("dock", "ramp") else 0.0
+
+
+def ramp_drop(cfg, deg):
+    """ramp: how far (0..1 of D) the arm is down at swivel deg off straight forward."""
+    w = cfg.split(); a0, a1 = float(w[3]), float(w[4]); a = abs(deg)
+    return 0.0 if a <= a0 else 1.0 if a >= a1 else (a - a0) / (a1 - a0)
 
 
 CAM = json.load(open(ba.DESIGN))["design"]    # lite-81's cam arms: hinge (Y, Z), loop raised / lowered (Y, Z)
@@ -158,12 +166,14 @@ def tip(slot, head, cfg, z, parked=False):
     if parse(cfg)[0] == "cam": return np.array([lrod.EXIT_X[slot], *CAM["loop_up" if parked else "loop_down"]])
     xy = pivot(slot) + parse(cfg)[1] * arm_dir(slot, head, cfg)
     if parse(cfg)[0] == "dock" and not parked: z = z - dip(cfg)     # released: the arm hangs on its stop
+    if parse(cfg)[0] == "ramp":                                     # on its ramp, docked or not
+        z = z - dip(cfg) * ramp_drop(cfg, swing_deg(slot, head, cfg))
     return np.array([*xy, z])
 
 
 def arm_u3(slot, head, cfg, z, parked=False):
     """The bundle's direction arriving at the tip, along the arm (3D; the cam arm tilts in Y-Z)."""
-    if parse(cfg)[0] in ("cam", "dock"):
+    if parse(cfg)[0] in ("cam", "dock", "ramp"):
         d = tip(slot, head, cfg, z, parked) - anchor(slot, cfg, z); return d / np.linalg.norm(d)
     return np.array([*arm_dir(slot, head, cfg), 0.0])
 
@@ -261,9 +271,9 @@ def pair_gaps(args):
         arm = np.vstack([anchor(s, cfg, zs), r["tip"]])
         flat = np.c_[arm[:, :2], [0, 0]]
         d2 = seg_dist(flat, np.c_[parm[:, :2], [0, 0]])
-        if kind in ("cam", "dock"): aa = seg_dist(arm, parm) - ARM_T   # tilted arms: their 3D gap
+        if kind in ("cam", "dock", "ramp"): aa = seg_dist(arm, parm) - ARM_T   # tilted arms: their 3D gap
         else: aa = (abs(zs - zo) - ARM_T) if d2 < ARM_W else d2 - ARM_W
-        hb = seg_dist(flat, hub) - HUB_R - ARM_W / 2 if kind in ("swing", "dock") else math.inf
+        hb = seg_dist(flat, hub) - HUB_R - ARM_W / 2 if kind in ("swing", "dock", "ramp") else math.inf
         rows.append([aa, seg_dist(arm, pspan) - ARM_T / 2 - ba.BUNDLE_W / 2,
                      seg_dist(span[1:], parm) - ARM_T / 2 - ba.BUNDLE_W / 2, ss, hb])
     return args, np.array(rows)
