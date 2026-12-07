@@ -115,7 +115,29 @@ CANDIDATES = {
     "low_boom_short_post": ("the low boom with the bar to r 104 and a 6 mm post right under the ring",
                             [(-9, 16, -8.2, 8.2, -4, 4), (14, 22, -5, 5, -22, -4), (22, 104, -5, 5, -22, -14),
                              (104, TIP_R - 6, -3, 3, -22, -6.65)]),
+    # the owner's loop (2026-12-07), as on the first arms (bowden_arms.py): the bar beside the bundle, a web to a ring
+    "side_bar": ("the loop arm: an 8 x 8 bar 13-21 mm to one side (+X when straight), Z 660-668, from the root to a "
+                 "web at the loop; the loop a ring of bore 11, 2 mm wall, round the bundle (the ring itself left out)",
+                 [(-9, 16, -8.2, 8.2, -4, 4), (16, TIP_R - 5, 13, 21, -10, -2), (TIP_R - 5, TIP_R + 5, 7.5, 21, -10, -2)]),
+    "side_bar_other": ("the loop arm's bar on the other side (-X)",
+                       [(-9, 16, -8.2, 8.2, -4, 4), (16, TIP_R - 5, -21, -13, -10, -2), (TIP_R - 5, TIP_R + 5, -21, -7.5, -10, -2)]),
 }
+SIDE = (13, 21, -10, -2)          # the loop arm's bar: lat 13..21, z -10..-2 (Z 660-668)
+LOOP_R, LOOP_IN = 7.5, 5.5        # the loop ring: bore 11, 2 mm wall; its top Z 677.5, 1.5 under the felt (the first
+                                  # arms' R 14 / bore 20 ring would reach Z 684, 5 mm into the felt: they hung lower)
+HORN_R = 30.0                     # the bundle's bend limit (R 30, #424): the horn's centre-line radius
+
+
+def tip_turns(P):
+    """per position: the bundle's turn at the tip ring (deg, between the last 6 mm in and the first 6 mm out), the
+    out direction's elevation (deg) and its largest sideways part (the arm points at the head, so ~0)"""
+    out = []
+    for slot, parked, s, t, spans in P:
+        f = np.stack(spans[0], 1); h = np.stack(spans[1], 1)
+        a = f[-1] - f[-13]; b = h[12] - h[0]; a /= np.linalg.norm(a); b /= np.linalg.norm(b)
+        out.append((math.degrees(math.acos(float(np.clip(a @ b, -1, 1)))), math.degrees(math.asin(b[2])),
+                    abs(float(b[1])), math.degrees(math.atan2(a[1], a[0]))))
+    return np.array(out)
 
 
 def feed_stats(shapes):
@@ -192,6 +214,82 @@ def plots(occ, n, feed):
     return files
 
 
+def loop_plots(occ, n, feed, turns):
+    """the loop arm over the bundle: side view of the bar's band, side view of the centre band with the loop and horn,
+    a plan at the bar's height, and the turn at the tip"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Rectangle, Circle, Wedge, Arc
+    cm = LinearSegmentedColormap.from_list("b", [(1, 1, 1, 0), (0.05, 0.44, 0.49, 1)])
+    ink, arm, bad, horn = "#1c2629", "#b26b12", "#c7361c", "#6b4fa0"
+    l0, l1, z0, z1 = SIDE
+    fig, axs = plt.subplots(3, 1, figsize=(12, 12.5), dpi=110, gridspec_kw=dict(height_ratios=[1, 1.9, 1.15]))
+    # 1. side view of the bar's band (both sides: the worse of +lat and -lat)
+    bp = slice(int(l0 - L0), int(l1 - L0)); bm = slice(int(-l1 - L0), int(-l0 - L0))
+    side = np.maximum(occ["all"][:, bp, :].max(axis=1), occ["all"][:, bm, :].max(axis=1)) / n * 100
+    ax = axs[0]
+    im = ax.imshow(side.T, origin="lower", extent=(R0, R1, Z0 + ARM_Z, Z1 + ARM_Z), cmap=cm, vmin=0, vmax=60,
+                   aspect="equal", interpolation="nearest")
+    ax.add_patch(Rectangle((16, z0 + ARM_Z), TIP_R + 5 - 16, z1 - z0, fill=False, ec=arm, lw=1.8, label="side bar + web"))
+    ax.add_patch(Rectangle((-8.9, 666), 24.9, 8, fill=False, ec=arm, lw=1.2, ls="--", label="root (trunnions, on the arm line)"))
+    ax.axhline(679, color=ink, lw=1, ls=":")
+    ax.set_title(f"1. Side view of the bar's band only ({l0}-{l1} mm to either side of the arm line): no bundle crosses "
+                 f"the bar", fontsize=10)
+    ax.set_ylabel("Z docked (mm)"); ax.legend(loc="lower left", fontsize=8, frameon=False); ax.grid(color="#c9d2d0", lw=0.4)
+    # 2. side view of the centre band with the loop and the horn
+    band = slice(int(-BAR_HW - L0), int(BAR_HW - L0))
+    ext = (R0, R1 + 40, Z0 + ARM_Z - 40, Z1 + ARM_Z)
+    side = occ["all"][:, band, :].max(axis=1) / n * 100
+    ax = axs[1]
+    ax.imshow(side.T, origin="lower", extent=(R0, R1, Z0 + ARM_Z, Z1 + ARM_Z), cmap=cm, vmin=0, vmax=60,
+              aspect="equal", interpolation="nearest")
+    ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3])
+    ax.add_patch(Rectangle((TIP_R - 5, ARM_Z - LOOP_R), 10, 2 * LOOP_R, fill=False, ec=arm, lw=1.8, label=f"loop: bore {2 * LOOP_IN:g}, wall {LOOP_R - LOOP_IN:g} (section)"))
+    ax.add_patch(Rectangle((TIP_R - 5, ARM_Z - 14), 10, 28, fill=False, ec=bad, lw=1, ls=":",
+                           label="the first arms' loop (R 14): into the felt"))
+    ax.add_patch(Rectangle((TIP_R - 5, ARM_Z - LOOP_IN), 10, 2 * LOOP_IN, fc="white", ec=arm, lw=0.8))
+    tmax = float(turns[:, 0].max())
+    c = (TIP_R, ARM_Z - HORN_R)
+    ax.add_patch(Wedge(c, HORN_R - RB, 90 - tmax - 5, 90, fc=horn, alpha=0.25, ec=horn, lw=1.2,
+                       label=f"horn: the bundle wraps it at R {HORN_R:g} (its centre line), up to {tmax:.0f} deg"))
+    for t in (60, 90, tmax):
+        th = math.radians(90 - t)
+        p = (c[0] + HORN_R * math.cos(th), c[1] + HORN_R * math.sin(th))
+        tx, tz = math.cos(math.radians(-t)), math.sin(math.radians(-t))
+        ax.add_patch(Arc(c, 2 * HORN_R, 2 * HORN_R, theta1=90 - t, theta2=90, color=horn, lw=1.4))
+        ax.plot([p[0], p[0] + 25 * tx], [p[1], p[1] + 25 * tz], color=horn, lw=1, ls="--")
+        ax.text(p[0] + 25 * tx + 1, p[1] + 25 * tz, f"{t:.0f} deg", fontsize=8, color=horn)
+    ax.plot([16, TIP_R], [ARM_Z, ARM_Z], color=ink, lw=0.8, ls="-.")
+    ax.axhline(679, color=ink, lw=1, ls=":"); ax.text(R1 + 38, 680, "roof felt Z 679", ha="right", fontsize=8)
+    ax.add_patch(Circle((19, 679), 1.2, color=bad)); ax.text(21, 680.5, "roof exit (free mouth)", fontsize=8, color=bad)
+    ax.set_title(f"2. Side view on the arm line (+-{BAR_HW:g} mm): the bundle comes in along the arm and leaves the loop "
+                 f"downward; the horn under the loop keeps that turn at R {HORN_R:g}", fontsize=10)
+    ax.set_ylabel("Z docked (mm)"); ax.legend(loc="lower left", fontsize=8, frameon=False); ax.grid(color="#c9d2d0", lw=0.4)
+    # 3. plan at the bar's height
+    k0, k1 = int(z0 - Z0), int(z1 - Z0)
+    pl = occ["all"][:, :, k0:k1].max(axis=2) / n * 100
+    ax = axs[2]
+    ax.imshow(pl.T, origin="lower", extent=(R0, R1, L0, L1), cmap=cm, vmin=0, vmax=60, aspect="equal",
+              interpolation="nearest")
+    ax.add_patch(Rectangle((16, l0), TIP_R + 5 - 16, l1 - l0, fill=False, ec=arm, lw=1.8))
+    ax.add_patch(Rectangle((TIP_R - 5, -LOOP_R), 10, 2 * LOOP_R, fill=False, ec=arm, lw=1.4))
+    ax.add_patch(Rectangle((TIP_R - 5, LOOP_R), 10, l1 - LOOP_R, fill=False, ec=arm, lw=1.4))
+    ax.add_patch(Rectangle((-8.9, -8.2), 24.9, 16.4, fill=False, ec=arm, lw=1.2, ls="--"))
+    ax.set_title(f"3. Plan, Z {ARM_Z + z0:.0f}-{ARM_Z + z1:.0f} (the bar's height): the bar beside the bundle, the web, "
+                 f"the loop", fontsize=10)
+    ax.set_xlabel("r, along the arm from the pivot axis (mm)"); ax.set_ylabel("lateral (mm)"); ax.grid(color="#c9d2d0", lw=0.4)
+    fn1 = f"loop-{feed}.png"; fig.tight_layout(); fig.savefig(os.path.join(PICS, fn1)); plt.close(fig)
+    fig, ax = plt.subplots(figsize=(8, 3.2), dpi=110)
+    ax.hist(turns[:, 0], bins=np.arange(0, 135, 5), color="#0d707d")
+    for t in (60, 90): ax.axvline(t, color=ink, lw=0.8, ls=":")
+    ax.set_xlabel("the bundle's turn at the loop (deg)"); ax.set_ylabel("positions")
+    ax.set_title(f"Turn at the loop, {feed} feed ({len(turns)} positions)", fontsize=10)
+    fn2 = f"turn-{feed}.png"; fig.tight_layout(); fig.savefig(os.path.join(PICS, fn2)); plt.close(fig)
+    return [fn1, fn2]
+
+
 def page(res):
     css = open(os.path.join(REPO, "notes", "reference", "bowden-layouts.html")).read()
     css = css[css.index("<style>") + 7: css.index("</style>")]
@@ -243,6 +341,35 @@ either side of the arm, from Z 662 up to the felt, along the whole arm (the plan
 <li><b>Room is left below Z 656</b>, out to about 90 mm from the pivot, and only 2 mm under the felt. Near the tip,
 the head span hangs back under the arm in some positions (the head inside the arm's reach).</li>
 </ul>
+</section>
+<section id="loop">
+<h2>The loop arm (owner, 2026-12-07)</h2>
+<p>The owner asked for a loop at the tip, as on the first arms (<code>cad/studies/bowden_arms.py</code>): the bar runs
+beside the bundle, and a short web joins it to a ring round the bundle. The ramp stays, so the arm still drops when it
+swings.</p>
+<ul>
+<li><b>With a free mouth at the roof exit, nothing touches the bar.</b> An 8 x 8 bar 13–21 mm to one side, at
+Z 660–668: {r['roofmouth']['candidates']['side_bar']['feed']} of {r['roofmouth']['positions']} positions touch it before
+the tip, {r['roofmouth']['candidates']['side_bar']['head']} after it (closest
+{r['roofmouth']['candidates']['side_bar']['closest_feed']} mm). Either side works the same
+({r['roofmouth']['candidates']['side_bar_other']['feed']} on the other side).</li>
+<li><b>With today's 45° clamp, it does not work:</b> {r['roof']['candidates']['side_bar']['feed']} positions touch the
+bar. The clamp sends the bundle down from above, and when the arm swings it crosses the bar's side.</li>
+<li><b>The loop has to fit under the felt.</b> Docked, the tip is at Z 670, 9 mm under the felt. The first arms' ring
+(R 14, bore 20) would reach Z 684. A bore of 11 with a 2 mm wall reaches Z 677.5.</li>
+<li><b>The bundle turns hard at the loop.</b> The swing-arm study lets the bundle bend sharply at the tip ring. Measured
+here: it comes in along the arm (within {r['roofmouth']['tip_turn']['in_heading'][1]}° either side) and always leaves
+in the arm's own up-down plane, because the arm points at the head. The turn is {r['roofmouth']['tip_turn']['median']}°
+in the middle position, over 60° in {r['roofmouth']['tip_turn']['over_60']} positions, over 90° in
+{r['roofmouth']['tip_turn']['over_90']}, and at most {r['roofmouth']['tip_turn']['max']}°: when the head is behind and
+below the tip. A plain ring kinks the bundle there. To keep that turn at R 30, the loop needs a horn underneath: a
+curved lip the bundle wraps down over. At the largest turn the bundle reaches about 37 mm in front of the tip and
+54 mm below it.</li>
+<li><b>Not checked yet:</b> the horn against the gantry and the neighbouring arms; the bundle's shape with a horn
+instead of a point at the tip (the study would have to re-solve); a shorter arm, which should make the large turns
+rarer.</li>
+</ul>
+{''.join(f'<figure><img src="ramp-arm-envelope/{fn}" alt="{fn}"><figcaption>{fn}</figcaption></figure>' for fn in r['roofmouth']['loop_pictures'])}
 </section>
 <section>
 <h2>The three feeds, by the swing-arm study's own scores</h2>
@@ -335,7 +462,14 @@ def main():
             free.append(dict(r=r, lowest=(float(Z0 + zs.min() + ARM_Z) if len(zs) else None),
                              highest=(float(Z0 + zs.max() + 1 + ARM_Z) if len(zs) else None)))
         files = plots(occ, n, feed)
-        res["feeds"][feed] = dict(positions=n, study=st, candidates=cand, band_extent=free, pictures=files)
+        tt = tip_turns(P)
+        turn = dict(max=round(float(tt[:, 0].max()), 1), median=round(float(np.median(tt[:, 0])), 1),
+                    over_30=int((tt[:, 0] > 30).sum()), over_60=int((tt[:, 0] > 60).sum()), over_90=int((tt[:, 0] > 90).sum()),
+                    out_sideways_max=round(float(tt[:, 2].max()), 3), in_heading=[round(float(tt[:, 3].min())), round(float(tt[:, 3].max()))])
+        say(f"{feed}: tip turn {turn}")
+        loop = loop_plots(occ, n, feed, tt) if feed in ("roofmouth", "roof") else []
+        res["feeds"][feed] = dict(positions=n, study=st, candidates=cand, band_extent=free, pictures=files, tip_turn=turn,
+                                  loop_pictures=loop)
     json.dump(res, open(os.path.join(DATA, "ramp_arm_envelope.json"), "w"), indent=1)
     page(res)
     say("wrote", PAGE)

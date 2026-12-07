@@ -83,6 +83,35 @@ either side of the arm, from Z 662 up to the felt, along the whole arm (the plan
 the head span hangs back under the arm in some positions (the head inside the arm's reach).</li>
 </ul>
 </section>
+<section id="loop">
+<h2>The loop arm (owner, 2026-12-07)</h2>
+<p>The owner asked for a loop at the tip, as on the first arms (<code>cad/studies/bowden_arms.py</code>): the bar runs
+beside the bundle, and a short web joins it to a ring round the bundle. The ramp stays, so the arm still drops when it
+swings.</p>
+<ul>
+<li><b>With a free mouth at the roof exit, nothing touches the bar.</b> An 8 x 8 bar 13–21 mm to one side, at
+Z 660–668: 0 of 748 positions touch it before
+the tip, 0 after it (closest
+1.09 mm). Either side works the same
+(0 on the other side).</li>
+<li><b>With today's 45° clamp, it does not work:</b> 225 positions touch the
+bar. The clamp sends the bundle down from above, and when the arm swings it crosses the bar's side.</li>
+<li><b>The loop has to fit under the felt.</b> Docked, the tip is at Z 670, 9 mm under the felt. The first arms' ring
+(R 14, bore 20) would reach Z 684. A bore of 11 with a 2 mm wall reaches Z 677.5.</li>
+<li><b>The bundle turns hard at the loop.</b> The swing-arm study lets the bundle bend sharply at the tip ring. Measured
+here: it comes in along the arm (within 10° either side) and always leaves
+in the arm's own up-down plane, because the arm points at the head. The turn is 16.5°
+in the middle position, over 60° in 100 positions, over 90° in
+56, and at most 127.2°: when the head is behind and
+below the tip. A plain ring kinks the bundle there. To keep that turn at R 30, the loop needs a horn underneath: a
+curved lip the bundle wraps down over. At the largest turn the bundle reaches about 37 mm in front of the tip and
+54 mm below it.</li>
+<li><b>Not checked yet:</b> the horn against the gantry and the neighbouring arms; the bundle's shape with a horn
+instead of a point at the tip (the study would have to re-solve); a shorter arm, which should make the large turns
+rarer.</li>
+</ul>
+<figure><img src="ramp-arm-envelope/loop-roofmouth.png" alt="loop-roofmouth.png"><figcaption>loop-roofmouth.png</figcaption></figure><figure><img src="ramp-arm-envelope/turn-roofmouth.png" alt="turn-roofmouth.png"><figcaption>turn-roofmouth.png</figcaption></figure>
+</section>
 <section>
 <h2>The three feeds, by the swing-arm study's own scores</h2>
 <table><thead><tr><th>feed</th><th>walk positions touching another bundle</th><th>tightest feed bend</th>
@@ -100,7 +129,7 @@ Its catch is the mouth itself: the bundle leaves in any heading the arm points, 
 <p>Positions whose bundle touches each body (feed span: roof exit to tip / head span: tip to head). The tip ring itself
 is left out: the bundle goes through it. Positions per feed: 748 / 748 / 748.</p>
 <table><thead><tr><th>candidate</th><th>body</th><th>roof feed</th><th>roof head</th><th>roofmouth feed</th><th>roofmouth head</th><th>rearlow feed</th><th>rearlow head</th></tr></thead>
-<tbody><tr><td>concept</td><td>the first concept: a 10 x 8 bar on the arm line, Z 666-674 (#425)</td><td class=num>748</td><td class=num>28</td><td class=num>748</td><td class=num>28</td><td class=num>748</td><td class=num>28</td></tr><tr><td>under_ring</td><td>a 10 x 6 bar whose top is the tip ring's bore bottom (bore 10.5 on the arm line): Z 658.75-664.75</td><td class=num>748</td><td class=num>46</td><td class=num>0</td><td class=num>46</td><td class=num>748</td><td class=num>46</td></tr><tr><td>low_boom</td><td>a low boom: the root as now, a neck straight down in front of the ramp ring, a 10 x 8 bar at Z 648-656 to r 96, a post up to the ring</td><td class=num>391</td><td class=num>51</td><td class=num>0</td><td class=num>51</td><td class=num>748</td><td class=num>51</td></tr><tr><td>low_boom_short_post</td><td>the low boom with the bar to r 104 and a 6 mm post right under the ring</td><td class=num>4</td><td class=num>51</td><td class=num>0</td><td class=num>51</td><td class=num>748</td><td class=num>51</td></tr></tbody></table>
+<tbody><tr><td>concept</td><td>the first concept: a 10 x 8 bar on the arm line, Z 666-674 (#425)</td><td class=num>748</td><td class=num>28</td><td class=num>748</td><td class=num>28</td><td class=num>748</td><td class=num>28</td></tr><tr><td>under_ring</td><td>a 10 x 6 bar whose top is the tip ring's bore bottom (bore 10.5 on the arm line): Z 658.75-664.75</td><td class=num>748</td><td class=num>46</td><td class=num>0</td><td class=num>46</td><td class=num>748</td><td class=num>46</td></tr><tr><td>low_boom</td><td>a low boom: the root as now, a neck straight down in front of the ramp ring, a 10 x 8 bar at Z 648-656 to r 96, a post up to the ring</td><td class=num>391</td><td class=num>51</td><td class=num>0</td><td class=num>51</td><td class=num>748</td><td class=num>51</td></tr><tr><td>low_boom_short_post</td><td>the low boom with the bar to r 104 and a 6 mm post right under the ring</td><td class=num>4</td><td class=num>51</td><td class=num>0</td><td class=num>51</td><td class=num>748</td><td class=num>51</td></tr><tr><td>side_bar</td><td>the loop arm: an 8 x 8 bar 13-21 mm to one side (+X when straight), Z 660-668, from the root to a web at the loop; the loop a ring of bore 11, 2 mm wall, round the bundle (the ring itself left out)</td><td class=num>225</td><td class=num>0</td><td class=num>0</td><td class=num>0</td><td class=num>79</td><td class=num>0</td></tr><tr><td>side_bar_other</td><td>the loop arm's bar on the other side (-X)</td><td class=num>263</td><td class=num>0</td><td class=num>0</td><td class=num>0</td><td class=num>98</td><td class=num>0</td></tr></tbody></table>
 <p>Touching is not the same as failing: a bundle lying on a bar is held, not cut. But the study's bend radii (R 30 at the
 roof exit) were solved with nothing in the way; a bar that lifts the bundle changes them, and the study would have to
 model it to say by how much.</p>

@@ -50,6 +50,18 @@
      "head": 51,
      "closest_feed": -0.01,
      "closest_head": -4.6
+    },
+    "side_bar": {
+     "feed": 225,
+     "head": 0,
+     "closest_feed": -4.6,
+     "closest_head": 2.78
+    },
+    "side_bar_other": {
+     "feed": 263,
+     "head": 0,
+     "closest_feed": -4.6,
+     "closest_head": 2.8
     }
    },
    "band_extent": [
@@ -234,6 +246,22 @@
     "side-roof-feed.png",
     "side-roof-head.png",
     "plan-roof.png"
+   ],
+   "tip_turn": {
+    "max": 139.3,
+    "median": 22.8,
+    "over_30": 260,
+    "over_60": 132,
+    "over_90": 79,
+    "out_sideways_max": 0.019,
+    "in_heading": [
+     -30,
+     30
+    ]
+   },
+   "loop_pictures": [
+    "loop-roof.png",
+    "turn-roof.png"
    ]
   },
   "roofmouth": {
@@ -283,6 +311,18 @@
      "head": 51,
      "closest_feed": 1.09,
      "closest_head": -4.6
+    },
+    "side_bar": {
+     "feed": 0,
+     "head": 0,
+     "closest_feed": 1.09,
+     "closest_head": 2.78
+    },
+    "side_bar_other": {
+     "feed": 0,
+     "head": 0,
+     "closest_feed": 1.09,
+     "closest_head": 2.8
     }
    },
    "band_extent": [
@@ -467,6 +507,22 @@
     "side-roofmouth-feed.png",
     "side-roofmouth-head.png",
     "plan-roofmouth.png"
+   ],
+   "tip_turn": {
+    "max": 127.2,
+    "median": 16.5,
+    "over_30": 172,
+    "over_60": 100,
+    "over_90": 56,
+    "out_sideways_max": 0.019,
+    "in_heading": [
+     -10,
+     10
+    ]
+   },
+   "loop_pictures": [
+    "loop-roofmouth.png",
+    "turn-roofmouth.png"
    ]
   },
   "rearlow": {
@@ -516,6 +572,18 @@
      "head": 51,
      "closest_feed": -4.6,
      "closest_head": -4.6
+    },
+    "side_bar": {
+     "feed": 79,
+     "head": 0,
+     "closest_feed": -4.6,
+     "closest_head": 2.78
+    },
+    "side_bar_other": {
+     "feed": 98,
+     "head": 0,
+     "closest_feed": -4.6,
+     "closest_head": 2.8
     }
    },
    "band_extent": [
@@ -700,7 +768,20 @@
     "side-rearlow-feed.png",
     "side-rearlow-head.png",
     "plan-rearlow.png"
-   ]
+   ],
+   "tip_turn": {
+    "max": 138.9,
+    "median": 14.5,
+    "over_30": 221,
+    "over_60": 125,
+    "over_90": 75,
+    "out_sideways_max": 0.019,
+    "in_heading": [
+     -19,
+     19
+    ]
+   },
+   "loop_pictures": []
   }
  }
 }
