@@ -1,0 +1,18 @@
+[   0.2s] params: {'BLK_X': 13.5, 'BLK_Y': 16.725, 'BLK_Z': 10.0, 'CORNER_R': 3.0, 'CORD_CX': 7.0, 'CORD_CY': 5.0, 'BORE_D': 4.65, 'OPEN_W': 3.6, 'INS_D': 4.5, 'INS_L': 5.5, 'INS_Z': 4.5}
+[   0.2s] ok   history: every sketch fully constrained, no conflicts (4)
+[   0.2s] ok   history: every feature recomputes (8 objects)
+[   0.2s] ok   history: one valid solid, 1875.62 mm3
+[   0.3s] ok   history: volume 1875.6 under the block less its round, bore and insert hole (1923.3), by the opening
+[   0.3s] ok   history: the insert hole is cut into the block from its back face (not outward)
+[   0.6s] ok   baked: one valid solid 1840.02 mm3; chamfers 6 bed, 6 top; mouth lead-in 2
+[   0.7s] ok   as built, the history is lite-91's clip block before print preparation (volumes 1875.617 / 1875.617, symmetric difference 0.0000 mm3)
+[   0.9s]   baked vs lite-91's baked block: 1840.023 / 1831.939 mm3; top chamfers reduced here (a 1.0 that OCC refused on this topology, cut a layer or two less): [('top', (0.9, 0.9, 10.0), 0.8), ('top', (11.1, 0.0, 10.0), 0.8), ('top', (4.1, 0.0, 10.0), 0.4)]
+[   6.9s] ok   bore 4.65 (Ø4.65), opening 3.59 (3.6)
+[   6.9s] ok   every bore that bridges in print has its point ([])
+[   6.9s] ok   STL /home/dan/Documents/VT350/parts/beacon-cord-clip-block/beacon_cord_clip_block.stl: mesh closed True, manifold True, self-intersecting False (facets 1138, volume 1840.07) at 0.01/0.1
+[   6.9s] ok   nothing starts in mid air ([])
+[   7.0s] ok   no edge prints in mid air ([])
+[   7.0s] ok   /home/dan/Documents/VT350/parts/beacon-cord-clip-block/beacon_cord_clip_block.FCStd: saved with License GPL-3.0-or-later
+[   8.6s] slice-check: beacon_cord_clip_block.stl: support no (0.00 cm3), 7m 8s, 1.27 cm3, 1.63 g, cost 0.02; warnings none; keep-out clear |   bridge at Z 8.2 (STL coordinates), X 4.7..7.9, Y 1.3..6.5: longest line 3.1 mm | report: /home/dan/Documents/VT350/parts/beacon-cord-clip-block/slice/report.md | slice-check: OK
+[   8.6s] ok   slice check rc 0
+[   8.6s] OK

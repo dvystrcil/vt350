@@ -1134,3 +1134,13 @@ Slice-check the part before calling a flat hole done.
 - A start 0.03 mm above the bed, where a fillet meets a bed chamfer, is a tessellation artefact inside the first
   layer. Log starts under 0.1 mm as on the bed.
 - With `VT350_WORKERS=2` and `HEAVY_RUN_MEMORY_MAX=16G` the GUI save peaked at 9.9 GB (lite-91, one model open).
+
+## paramdoc parts: pocket direction and a slice from inside FreeCAD (2026-12-06, clip block)
+- `pd.pocket(body, sk, depth=...)` cuts against the sketch's normal. A sketch framed on a back face with
+  `frame(origin, X, Z)` has normal X × Z = −Y, so the pocket cut outward into air (the hole was missing, the volume
+  87 mm³ too large). Check a pocket's direction with `isInside` at a point it should have removed, and use `reversed=True`.
+- The same features made as a PartDesign history and as plain solids give the same shape (symmetric difference 0)
+  but not the same edges, so `printchamfer` can refuse a 1.0 top chamfer on one and take it on the other. Compare
+  the two before print preparation, and log the difference after it.
+- `subprocess.run(["python3", ...])` from freecadcmd inherits the AppImage's `PYTHONHOME`, so the child Python fails
+  at start. Strip `PYTHON*`, `APPDIR`, `APPIMAGE` and `LD_*` from the environment, and call `/usr/bin/python3`.

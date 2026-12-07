@@ -385,7 +385,7 @@
    "unit": "kinematics"
   },
   "toolhead": {
-   "copies": 28,
+   "copies": 29,
    "filaments": [
     {
      "label": "PET-GF",
@@ -405,7 +405,8 @@
    "licenses": [
     "CC BY-NC-SA 4.0",
     "CC0-1.0",
-    "GPL-3.0"
+    "GPL-3.0",
+    "GPL-3.0-or-later"
    ],
    "orca_plates": 3,
    "plates": [
@@ -477,6 +478,12 @@
       },
       {
        "filament": 1,
+       "path": "vt350/vt350-beacon-cord/Beacon cord clip block.stl",
+       "qty": 1,
+       "sha256": "3d5409924a6d5d1ffed681bfa46e63d0f5a75fbdea7ee7a1cc3f32ca4de02c9a"
+      },
+      {
+       "filament": 1,
        "path": "vt350/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl",
        "qty": 4,
        "sha256": "61eb3e3ee40cc3fe1261297f3740312558cc008b67b42d9311a7b3c38ec3329d"
@@ -496,14 +503,8 @@
       {
        "filament": 1,
        "path": "orbiter-toolboards/O2S-WirerestrainBody.stl",
-       "qty": 2,
-       "sha256": "9046ec62eb5873e2be98c981d57810c385cc04694b2ae6a913991211a3401fde"
-      },
-      {
-       "filament": 1,
-       "path": "orbiter-toolboards/O2S-Wirestrain_Lock.stl",
        "qty": 1,
-       "sha256": "0f36f3c586a9dd2554af61a35e807d68c8cd79c786732ace324a57ef907acaad"
+       "sha256": "9046ec62eb5873e2be98c981d57810c385cc04694b2ae6a913991211a3401fde"
       }
      ]
     },
@@ -516,8 +517,14 @@
      "parts": [
       {
        "filament": 1,
-       "path": "orbiter-toolboards/O2S-Wirestrain_Lock.stl",
+       "path": "orbiter-toolboards/O2S-WirerestrainBody.stl",
        "qty": 1,
+       "sha256": "9046ec62eb5873e2be98c981d57810c385cc04694b2ae6a913991211a3401fde"
+      },
+      {
+       "filament": 1,
+       "path": "orbiter-toolboards/O2S-Wirestrain_Lock.stl",
+       "qty": 2,
        "sha256": "0f36f3c586a9dd2554af61a35e807d68c8cd79c786732ace324a57ef907acaad"
       },
       {

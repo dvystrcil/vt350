@@ -1,0 +1,5 @@
+[    3.8s]    mesh closed True, manifold True, self-intersecting False (facets 1196, volume 1831.98), deflection 0.01 mm / 0.1 rad
+[    3.8s] Beacon cord clip block.stl: our own part, model (0, 0, 1) up (lite-91)
+[    3.8s]    wrote cad/derived/vt350-beacon-cord/Beacon cord clip block.stl: 1196 facets, 13.50 x 16.73 x 10.00 mm, volume 1831.9; solid valid True
+[    3.8s] meshes: 1 of 1 clean (closed, manifold, no self-intersection); not clean: []
+[    3.8s] done: 1 of 1 written

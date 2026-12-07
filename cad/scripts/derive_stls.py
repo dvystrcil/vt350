@@ -19,6 +19,7 @@ CARRIAGE = f"{REPO}/cad/derived/madmax-andrewmcgr-carriage-beacon"
 KEYPLATES = f"{REPO}/cad/derived/madmax-andrewmcgr-dock-keyslot-pads"
 DOCKCAST = f"{REPO}/cad/derived/vt350-dock-cast"
 STACKS = f"{REPO}/cad/derived/vt350-dancer-stacks"
+BEACON = f"{REPO}/cad/derived/vt350-beacon-cord"
 _DANCERS = "Bowden arms + dancers (lite-81, #312)"
 _SEC = {1: "with its foot (rests on the backbone) (printed standing, Z -2..155",
         2: "the middle: the axle grooves (printed standing, Z 155..350",
@@ -65,6 +66,11 @@ FLAT = [
     (89, f"{STACKS}/Dancer stack X {x} section {k} of 3.stl",
      (f"Dancer stack X {x}, section {k}/3, {_SEC[k]}; {_POST[x]}) [lite-81, #312]", _DANCERS), (0, 0, 1))
     for x in ("-324.2", "-167") for k in (1, 2, 3)
+] + [
+    # lite-91 (vt350#357): the Beacon cord's upper clip block, a separate part on the carriage's arm, printed on its
+    # bottom face (model +Z up). Its editable history: cad/parts/beacon_cord_clip_block_fc.py.
+    (91, f"{BEACON}/Beacon cord clip block.stl",
+     ("Beacon cord clip block (separate part, M3 x 16 + M3x5x4 insert)", "Carriage (1)"), (0, 0, 1)),
 ]
 ONLY = os.environ.get("VT350_ONLY")          # write only the jobs whose output name contains this
 # (old model, new model, output, upstream STL, old label + group, new label + group, which solid: "low" = lowest Z)
