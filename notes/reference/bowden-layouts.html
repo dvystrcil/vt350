@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a drawing sheet. One large orbit view of the printer's roof space, two orthographic views beside it, a
-   readout strip like a title block. Colour carries state: the active bundle, parked bundles, bends under R 51. */
+   readout strip like a title block. Colour carries state: the active bundle, parked bundles, bends under the limit (R 30). */
 :root {
   --bg: #eef1ef;
   --sheet: #f8faf8;
@@ -155,6 +155,7 @@ h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; te
   <header>
     <div class="eyebrow">vt350 #312 · study, not a model pass</div>
     <h1>A swing arm the dock holds up clears both the lock bend and the parked bundles</h1>
+    <p class="sub"><b>Bend limit now R 30</b> (2026-12-06): the O2S cable is LDO's Nitehawk umbilical, rated R 28 and drag-chain rated, and the PTFE tube takes R 30. The table below was written against the old limit, R 51 (a 10 × diameter rule of thumb): every lock bend in it now clears the limit, so the layouts differ by how often the bundles touch and how many parts move.</p>
     <p class="lede">The same head walk over the bed, solved for two ways of holding the bundles up. All four keep lite-81's dancers for the slack, and all add 160 mm of 0.032&nbsp;in (0.81&nbsp;mm) music wire tied along the bundle just above the O2S lock. First: GalvanicGlaze's swing arm on a second hinge, held up by the dock lever while its head is docked and dropping 20&nbsp;mm when the head leaves. Then the plain swing arms, lite-81's cam arms, and fixed brackets. Bundle EI 2000, pull 0.42&nbsp;N.</p>
   </header>
 
@@ -214,7 +215,7 @@ h1 { font-size: 1.5rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; te
   <div class="legend">
     <span><i class="sw" style="background:var(--bundle)"></i>active bundle</span>
     <span><i class="sw" style="background:var(--wire);height:5px"></i>wire spine</span>
-    <span><i class="sw" style="background:var(--bad)"></i>bend tighter than R 51, or the parked bundle it touches</span>
+    <span><i class="sw" style="background:var(--bad)"></i>bend tighter than R 30, or the parked bundle it touches</span>
     <span><i class="sw" style="background:var(--parked)"></i>parked bundles</span>
     <span><i class="sw" style="background:var(--arm)"></i>arms / brackets</span>
     <span><i class="sw" style="background:var(--frame)"></i>ceiling felt, bed reach, roof exits</span>

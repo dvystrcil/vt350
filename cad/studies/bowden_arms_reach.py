@@ -54,7 +54,10 @@ LOG = os.path.join(CAD, "data", "logs", "bowden_arms_reach.log")
 DESIGN = os.path.join(CAD, "data", "bowden_arms_design.json")
 
 # --- the printer (lite-78/79) ---------------------------------------------------------------------------------------
-MIN_R = 51.0                                   # lite-40: 10 x the O2S cable's OD (5.1 mm, measured)
+MIN_R = 30.0                                   # the bundle's working limit (owner 2026-12-06, vt350#312): the O2S
+                                               # cable is LDO's Nitehawk umbilical, rated R 28 and drag-chain rated
+                                               # (docs.ldomotors.com, Nitehawk-SB); the PTFE tube takes R 30 (owner's
+                                               # test). Was 51, lite-40's 10 x OD rule of thumb (no datasheet then).
 NOZZLE_DOCK = {1: -409.70, 2: -324.54, 3: -248.42, 4: -156.42, 5: -80.30}   # docked nozzle X (lite-79 probe)
 NOZZLE_DOCK_Y = -49.46 - 3.0                   # lite-80: the front (docks, heads) 3 mm forward (#243)
 LOCK_FROM_NOZZLE = (0.28, 43.38)               # lock channel - nozzle tip, XY, both head types (lite-79)
