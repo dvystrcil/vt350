@@ -1,0 +1,17 @@
+ok   bracket: one valid solid, 8839 mm3
+ok   yoke: one valid solid, 992 mm3
+ok   arm: one valid solid, 9295 mm3
+ok   swing  +0.0: tilt  0.0 deg, tip Z 670.0 ( 0.0 down); overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.00
+ok   swing +10.0: tilt  0.0 deg, tip Z 670.0 ( 0.0 down); overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.00
+ok   swing +17.5: tilt  0.7 deg, tip Z 668.5 ( 1.5 down); overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.00
+ok   swing +25.0: tilt  5.8 deg, tip Z 658.6 (11.4 down); overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.15
+ok   swing +45.0: tilt 10.1 deg, tip Z 650.3 (19.7 down); overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.00
+ok   swing +90.0: tilt 10.1 deg, tip Z 650.3 (19.7 down); overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.00
+ok   swing -60.0: tilt 10.1 deg, tip Z 650.3 (19.7 down); overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.00
+ok   swing -90.0: tilt 10.1 deg, tip Z 650.3 (19.7 down); overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00 mm3; arm to bracket 0.00
+ok   the ring's drop gives the study's 20 at the tip
+ok   in front of the axis, nothing fixed below Z 662 outside r 4 (0.000 mm3)
+ok   everything under the roof felt (top Z 678.80 <= 679.0)
+ok   the bracket stops at the 4040's front face (Y 480.00)
+saved /home/dan/Documents/VT350/parts/ramp-arm-concept/ramp_arm_concept.FCStd
+ramp_arm_concept: OK
