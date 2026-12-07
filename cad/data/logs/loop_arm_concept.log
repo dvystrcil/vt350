@@ -1,0 +1,22 @@
+ok   bracket: one valid solid, 8839 mm3
+ok   yoke: one valid solid, 992 mm3
+ok   arm: one valid solid, 23143 mm3
+ok   bell: one valid solid, 53925 mm3, 68 mm across, Z 679.0-713.0
+ok   the bundle clears the arm's frame (root, connector, side bar, web) in every position: 0 of 148 touch, closest 1.03 mm
+info the bundle rides the loop or horn in 106 of 148 positions (on purpose)
+info pose parked: swing +0.1 deg, tip down -0.0 deg, turn at the tip 1 deg
+info pose straight: swing +0.1 deg, tip down -0.0 deg, turn at the tip 0 deg
+info pose swung: swing -80.9 deg, tip down 10.1 deg, turn at the tip 18 deg
+info pose turn: swing +7.0 deg, tip down -0.0 deg, turn at the tip 127 deg
+info this tool swings -80.9 to +7.0 deg; checked to 3 deg past each end
+ok   swing -83.9: tilt 10.1; overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00, bell 0.00 mm3
+ok   swing -60.0: tilt 10.1; overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00, bell 0.00 mm3
+ok   swing -45.0: tilt 10.1; overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00, bell 0.00 mm3
+ok   swing  +0.0: tilt  0.0; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00, bell 0.00 mm3
+ok   swing +10.0: tilt  0.0; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00, bell 0.00 mm3
+ok   swing +17.5: tilt  0.7; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00, bell 0.00 mm3
+ok   swing +25.0: tilt  5.8; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00, bell 0.00 mm3
+ok   bracket, yoke and arm under the roof felt (top Z 678.80 <= 679.0)
+info the arm docked: Z 618.5-677.5, Y 320.6-473.0 (the horn reaches 147 from the axis and 51 under the arm line)
+saved /home/dan/Documents/VT350/parts/loop-arm-concept/slot5/loop_arm_concept.FCStd
+loop_arm_concept: OK
