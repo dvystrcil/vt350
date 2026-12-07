@@ -216,14 +216,26 @@ def sane(R, a, b, prev, ta=None, tb=None):
     return min(c, key=lambda x: x[2].fun) if c else None
 
 
+FEED = [float(v) for v in os.environ["SWING_FEED"].split(",")] if os.environ.get("SWING_FEED") else None
+# SWING_FEED="Y,Z,dY,dZ" (owner 2026-12-06, after the pivot horn proved to hang where the other arms pass): the bundle is
+# NOT tied along the arm. The dancer's return channel ends at a fixed point (the pivot's X, Y, Z) pointing (0, dY, dZ);
+# the bundle runs free from there to a ring at the arm's tip and slides through it (as the published part's bore). The
+# feed span is solved at every position and scored for clashes with the head span; the dancer takes up both.
+
+
 def head_walk(args):
     """One tool, one configuration, one level, one EI: the head span from the tip (pinned) to the lock (clamped down)
     at the dancer's pull, over the walk (the first position is the dock: parked). Variant A also solves the roof span
     (exit -> tip, the bundle alone: the wire runs only from the tip down) at the same pull."""
     slot, cfg, z, EI, roof = args
     pts = ba.path(slot, STEP, dz=LOCK_DZ)
-    RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=-lrod.EXIT_DIR)
-    a = lrod.exit_point(slot)
+    if FEED:
+        g = np.array([0.0, FEED[2], FEED[3]]); g = g / np.linalg.norm(g) if g.any() else None   # 0,0: a free mouth
+        RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=g); a = np.array([lrod.EXIT_X[slot], FEED[0], FEED[1]])
+        roof = True
+    else:
+        RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=-lrod.EXIT_DIR)
+        a = lrod.exit_point(slot)
     out, prev, prev_r = [], None, None
     for i, b in enumerate(pts):
         P = tip(slot, b, cfg, z, parked=i == 0); u = arm_u3(slot, b, cfg, z, parked=i == 0)
@@ -243,6 +255,8 @@ def head_walk(args):
             else:
                 prev_r = sr[0]; Xr, Lr = RR.unpack(sr[0], a, P, None)
                 r["L_roof"] = float(Lr); r["roof_R"] = ba.shape(RR, Xr)["minR"]
+                if FEED: r["X"] = Xr[:-1].round(2).tolist() + r["X"]; r["n_feed"] = len(Xr) - 1
+            if FEED and sr is None: r["ok"] = False          # no feed span, no position
         out.append(r)
     return (slot, cfg, z, EI), out
 
@@ -441,11 +455,15 @@ def main():
                     gap = float(A[:, i].min()); who = others[int(A[:, i].argmin())] - 1
                     walk.append(dict(X=np.round(np.array(r["X"]), 1).ravel().tolist(), tip=np.round(r["tip"], 1).tolist(),
                                      lock=round(r["lock"], 1), L=round(r["L"], 1), gap=round(gap, 1),
+                                     L_feed=None if r.get("L_roof") is None else round(r["L_roof"], 1),
+                                     feed_R=None if r.get("roof_R") is None else round(r["roof_R"], 1),
                                      who=who if gap < 0 else None,
                                      spine=None if r.get("spine") is None else round(r["spine"], 1)))
                 p0 = w[0]
                 tools[s_ - 1] = dict(z=order[s_], anchor=np.round(anchor(s_, c, order[s_]), 1).tolist(),
                                      parked=dict(X=np.round(np.array(p0["X"]), 1).ravel().tolist(),
+                                                 L=round(p0["L"], 1), L_feed=None if p0.get("L_roof") is None
+                                                 else round(p0["L_roof"], 1),
                                                  tip=np.round(p0["tip"], 1).tolist(),
                                                  spine=None if p0.get("spine") is None else round(p0["spine"], 1)),
                                      walk=walk)

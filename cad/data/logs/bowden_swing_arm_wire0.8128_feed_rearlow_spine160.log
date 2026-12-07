@@ -1,0 +1,33 @@
+[    0.0s] vt350#312 swing arms (GalvanicGlaze's PTFE arm) and fixed brackets on five heads (read-only; bowden_swing_arm.py)
+[    0.0s] pivots over the roof exits at Y 468.0; levels [670.0]; configurations ['ramp 112 20 10 25']; pull at the tip 0.42 N; locks +10.0 (lite-80); walk step 34.0
+[    0.0s] the wire is a SPINE over the last ~160 mm above the lock only; EI below = the bundle's
+[    0.0s] wire along the bundle: 0.8128 mm music wire, EI 4285 N mm^2 (E 200000 MPa); head-span EI 700 / 2000 / 7000 = bundle 700 / 2000 / 7000 + wire
+[   27.2s] EI 2000: 748 of 748 positions solved
+[   27.2s] A, as published (exit -> slides through the tip -> head; static lines, so the exit-to-lock length is fixed): the slack left at each position, EI 2000, at Z 670
+[   27.2s]    ramp 112 20 10 25 T0: exit-to-lock 213..568, slack to hold up to 355 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   27.2s]    ramp 112 20 10 25 T1: exit-to-lock 213..533, slack to hold up to 320 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   27.2s]    ramp 112 20 10 25 T2: exit-to-lock 213..533, slack to hold up to 320 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   27.2s]    ramp 112 20 10 25 T3: exit-to-lock 213..533, slack to hold up to 320 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   27.2s]    ramp 112 20 10 25 T4: exit-to-lock 213..568, slack to hold up to 354 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   28.0s] pair gaps: 20 (active, parked) level pairs
+[   28.0s] B, ramp 112 20 10 25: best of 1 level orders: T0..T4 at Z [670.0, 670.0, 670.0, 670.0, 670.0], positions touching (sum over tools) 113.3 %, worst gap -8.6; worst order 113.3 %
+[   78.7s] B, on lite-81's dancers, best level order per configuration:
+[   78.7s]    ramp 112 20 10 25 T0 EI   700 Z 670: travel 176; bends: span 81, lock 52.7; tip turn up to 129 deg; lowest +0.0; swing -6..81 deg; 0 unsolved; wire stress 1542 MPa at the lock, 1006 in the span; spine 90..191 mm, R 80.8 at its top
+[   78.7s]    ramp 112 20 10 25 T0 EI  2000 Z 670: travel 177; bends: span 102, lock 55.1; tip turn up to 130 deg; lowest +0.0; swing -6..81 deg; 0 unsolved; wire stress 1475 MPa at the lock, 673 in the span; spine 90..192 mm, R 120.7 at its top; vs parked: arm/arm 7.2, arm/span -8.6, span/arm 7.9, span/span -7.8, brackets -6.5; touching 28 %
+[   78.7s]    ramp 112 20 10 25 T0 EI  7000 Z 670: travel 182; bends: span 97, lock 59.3; tip turn up to 130 deg; lowest +0.0; swing -6..81 deg; 0 unsolved; wire stress 1371 MPa at the lock, 552 in the span; spine 90..194 mm, R 147.3 at its top
+[   78.7s]    ramp 112 20 10 25 T1 EI   700 Z 670: travel 158; bends: span 83, lock 52.7; tip turn up to 129 deg; lowest +0.0; swing -59..78 deg; 0 unsolved; wire stress 1542 MPa at the lock, 980 in the span; spine 90..190 mm, R 82.9 at its top
+[   78.7s]    ramp 112 20 10 25 T1 EI  2000 Z 670: travel 159; bends: span 103, lock 55.1; tip turn up to 129 deg; lowest +0.0; swing -59..78 deg; 0 unsolved; wire stress 1475 MPa at the lock, 658 in the span; spine 90..184 mm, R 123.5 at its top; vs parked: arm/arm 5.7, arm/span -8.6, span/arm 8.1, span/span -7.4, brackets -4.0; touching 24 %
+[   78.7s]    ramp 112 20 10 25 T1 EI  7000 Z 670: travel 164; bends: span 98, lock 59.3; tip turn up to 129 deg; lowest +0.0; swing -59..78 deg; 0 unsolved; wire stress 1371 MPa at the lock, 529 in the span; spine 90..186 mm, R 153.6 at its top
+[   78.7s]    ramp 112 20 10 25 T2 EI   700 Z 670: travel 158; bends: span 85, lock 52.7; tip turn up to 129 deg; lowest +0.0; swing -72..73 deg; 0 unsolved; wire stress 1542 MPa at the lock, 961 in the span; spine 90..178 mm, R 84.6 at its top
+[   78.7s]    ramp 112 20 10 25 T2 EI  2000 Z 670: travel 159; bends: span 103, lock 55.1; tip turn up to 130 deg; lowest +0.0; swing -72..73 deg; 0 unsolved; wire stress 1475 MPa at the lock, 658 in the span; spine 90..179 mm, R 123.5 at its top; vs parked: arm/arm 6.0, arm/span -7.8, span/arm 8.5, span/span -5.5, brackets 3.4; touching 17 %
+[   78.7s]    ramp 112 20 10 25 T2 EI  7000 Z 670: travel 164; bends: span 99, lock 59.3; tip turn up to 130 deg; lowest +0.0; swing -72..73 deg; 0 unsolved; wire stress 1371 MPa at the lock, 540 in the span; spine 90..180 mm, R 150.4 at its top
+[   78.7s]    ramp 112 20 10 25 T3 EI   700 Z 670: travel 158; bends: span 85, lock 52.8; tip turn up to 128 deg; lowest +0.0; swing -78..57 deg; 0 unsolved; wire stress 1539 MPa at the lock, 960 in the span; spine 90..191 mm, R 84.7 at its top
+[   78.7s]    ramp 112 20 10 25 T3 EI  2000 Z 670: travel 159; bends: span 103, lock 55.1; tip turn up to 128 deg; lowest +0.0; swing -78..57 deg; 0 unsolved; wire stress 1475 MPa at the lock, 660 in the span; spine 90..192 mm, R 123.2 at its top; vs parked: arm/arm 7.9, arm/span -8.3, span/arm 9.5, span/span -6.3, brackets -1.3; touching 15 %
+[   78.7s]    ramp 112 20 10 25 T3 EI  7000 Z 670: travel 163; bends: span 99, lock 59.3; tip turn up to 129 deg; lowest +0.0; swing -78..57 deg; 0 unsolved; wire stress 1371 MPa at the lock, 537 in the span; spine 90..194 mm, R 151.5 at its top
+[   78.7s]    ramp 112 20 10 25 T4 EI   700 Z 670: travel 176; bends: span 77, lock 52.7; tip turn up to 129 deg; lowest +0.0; swing -81..7 deg; 0 unsolved; wire stress 1542 MPa at the lock, 1061 in the span; spine 90..192 mm, R 76.6 at its top
+[   78.7s]    ramp 112 20 10 25 T4 EI  2000 Z 670: travel 177; bends: span 102, lock 55.1; tip turn up to 130 deg; lowest +0.0; swing -81..7 deg; 0 unsolved; wire stress 1475 MPa at the lock, 709 in the span; spine 90..193 mm, R 114.6 at its top; vs parked: arm/arm 5.5, arm/span -8.6, span/arm 7.6, span/span -8.4, brackets -7.9; touching 29 %
+[   78.7s]    ramp 112 20 10 25 T4 EI  7000 Z 670: travel 182; bends: span 97, lock 59.3; tip turn up to 130 deg; lowest +0.0; swing -81..7 deg; 0 unsolved; wire stress 1371 MPa at the lock, 548 in the span; spine 90..189 mm, R 148.4 at its top
+[   78.7s] summary per configuration (all tools):
+[   78.7s]    ramp 112 20 10 25: travel up to 182 (lite-81: 161); span R >= 77; lock R 52.7 / 55.1 / 59.3 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 130; touching 29 % (worst tool); brackets -7.9; slack as published up to 355; the arm meets the frame at 0 positions; wire stress up to 1542 MPa (lock), 1061 (span)
+[   78.8s] wrote /home/dan/Code/vt350/cad/data/bowden_swing_arm_wire0.8128_feed_rearlow_spine160_shapes.json
+[   78.8s] wrote /home/dan/Code/vt350/cad/data/bowden_swing_arm_wire0.8128_feed_rearlow_spine160.json
