@@ -16,6 +16,8 @@
 #     it swivels with the yoke and tilts on the trunnions; its root rests on the ramp, so its swivel sets its height. At
 #     its end, 112 from the axis, an oval RING the bundle slides through (no tie along the arm: the bundle runs free
 #     from the roof exit, whose clamp is the feed).
+# NOT BUILDABLE AS IS (2026-12-06, cad/studies/ramp_arm_envelope.py): the bar sits in the bundle's feed span in every
+# position, and its end blocks the tip ring's bore. Kept as the record of the first concept.
 # Keep-out (bowden_swing_arm walks, ramp 10/25): another tool's active arm passes 7.1 mm from this axis at Z <= 660.7,
 # never behind it: in front of the axis, nothing of this arm's fixed parts goes below Z 662 outside r 4.
 import math, os, sys, traceback
