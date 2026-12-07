@@ -57,6 +57,7 @@
     "ldo-monolith/Cable_management_clip_L.stl": "kinematics",
     "madmax/SpeedClip_4mm_Gap_9mm.stl": "kinematics",
     "vt350/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl": "toolhead",
+    "vt350/vt350-beacon-cord/Beacon cord clip block.stl": "toolhead",
     "madmax/andrewmcgr/Plate Assembly.stl": "toolhead",
     "madmax/andrewmcgr/Plate Back.stl": "toolhead",
     "a4tv2/hex-main-body_DAV_o2_xol.stl": "toolhead",

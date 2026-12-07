@@ -180,6 +180,18 @@ files brought together with `App::Link`, so you only open what you edit.
 
 Every program the CAD, checks, renders and simulation use, with its pinned version, licence and link: [`tools.md`](tools.md). `cad/check-tools-page.sh` checks the page against the pins (CI runs it); `--local` also checks the laptop's installed versions.
 
+## Printed parts with an editable history (`cad/parts/`)
+
+A printed part of our own is built as a FreeCAD history: a `Params` sheet, fully constrained sketches and PartDesign
+features (`platform/freecad/paramdoc.py`, owner 2026-12-04). Its script saves `~/Documents/VT350/parts/<part>/<part>.FCStd`
+(the history plus a `Baked_*` object with the print preparation), its STL/STEP as printed, an `-inplace` STEP and a slice
+report. Edit the file by hand (a cell, a sketch), then run the script with `<PART>_FROM=<file>`: it rebuilds from the
+edit and re-runs every check. The STL in `parts/printed/` is still derived from the model (`derive_stls.py`).
+
+| Script | Part | Notes |
+| --- | --- | --- |
+| `cad/parts/beacon_cord_clip_block_fc.py` | Beacon cord clip block (#357, #408) | `CLIP_BLOCK_FROM`; as built, equal to lite-91's block before print preparation (0.0000 mm³); its own bake cuts 3 top chamfers a layer or two smaller at the R3 corner, where OCC refuses the full 1.0 on this topology |
+
 ## Running the scripts
 
 Data in / logs out go to `VT350_WORK` (default: `~/Code/vt350/cad/data`).
