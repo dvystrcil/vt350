@@ -34,6 +34,8 @@ def main():
     if os.path.exists(OUT + ".log"): os.remove(OUT + ".log")
     d = json.load(open(SRC))["shapes"][CFG]
     doc = FreeCAD.newDocument("DockArms")
+    doc.License = "GPL-3.0-or-later"                      # our own work (REUSE.toml); fc-viewer shows it
+    doc.LicenseURL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
     def pts(w):
         X = w["X"]; return [V(*X[i:i + 3]) for i in range(0, len(X), 3)]
