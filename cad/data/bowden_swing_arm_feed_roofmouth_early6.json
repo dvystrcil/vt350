@@ -7,8 +7,8 @@
   "ramp 112 20 6 18"
  ],
  "T": 0.42,
- "wire_d": 0.8128,
- "wire_EI": 4285,
+ "wire_d": 0.0,
+ "wire_EI": 0,
  "EIs": [
   700,
   2000,
@@ -18,32 +18,32 @@
   {
    "config": "ramp 112 20 6 18",
    "tool": 0,
-   "L_max": 547,
-   "slack": 356
+   "L_max": 532,
+   "slack": 341
   },
   {
    "config": "ramp 112 20 6 18",
    "tool": 1,
-   "L_max": 502,
-   "slack": 311
+   "L_max": 487,
+   "slack": 297
   },
   {
    "config": "ramp 112 20 6 18",
    "tool": 2,
-   "L_max": 502,
-   "slack": 311
+   "L_max": 487,
+   "slack": 297
   },
   {
    "config": "ramp 112 20 6 18",
    "tool": 3,
-   "L_max": 502,
-   "slack": 311
+   "L_max": 487,
+   "slack": 297
   },
   {
    "config": "ramp 112 20 6 18",
    "tool": 4,
-   "L_max": 547,
-   "slack": 356
+   "L_max": 532,
+   "slack": 341
   }
  ],
  "B": [
@@ -55,23 +55,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 175.8,
-   "body_R": 80.8,
-   "lock_R": 52.7,
-   "turn": 129,
+   "travel": 166.2,
+   "body_R": 191.9,
+   "lock_R": 24.7,
+   "turn": 124,
    "low": 0.0,
-   "pull_up": 0.011,
+   "pull_up": -0.109,
    "swing": [
     -6,
     81
    ],
-   "stress_lock": 1542,
-   "spine_len": [
-    90,
-    191
-   ],
-   "spine_top_R": 80.8,
-   "stress_span": 1006
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -81,27 +76,22 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 177.4,
-   "body_R": 101.8,
-   "lock_R": 55.1,
-   "turn": 129,
+   "travel": 169.7,
+   "body_R": 118.6,
+   "lock_R": 38.0,
+   "turn": 127,
    "low": 0.0,
-   "pull_up": 0.025,
+   "pull_up": -0.066,
    "swing": [
     -6,
     81
    ],
-   "stress_lock": 1475,
-   "spine_len": [
-    90,
-    192
-   ],
-   "spine_top_R": 120.7,
-   "stress_span": 673,
+   "stress_lock": 0,
+   "stress_span": 0,
    "arm_arm": 7.2,
    "arm_span": 13.4,
    "span_arm": 5.5,
-   "span_span": 0.1,
+   "span_span": 3.5,
    "hub": -6.5,
    "touch_pct": 0.0
   },
@@ -113,23 +103,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 182.5,
-   "body_R": 97.0,
-   "lock_R": 59.3,
+   "travel": 177.3,
+   "body_R": 100.7,
+   "lock_R": 56.1,
    "turn": 130,
    "low": 0.0,
-   "pull_up": 0.06,
+   "pull_up": 0.014,
    "swing": [
     -6,
     81
    ],
-   "stress_lock": 1371,
-   "spine_len": [
-    90,
-    194
-   ],
-   "spine_top_R": 147.3,
-   "stress_span": 552
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -139,23 +124,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 158.0,
-   "body_R": 84.5,
-   "lock_R": 52.7,
-   "turn": 127,
+   "travel": 148.7,
+   "body_R": 198.5,
+   "lock_R": 24.9,
+   "turn": 122,
    "low": 0.0,
-   "pull_up": 0.011,
+   "pull_up": -0.109,
    "swing": [
     -59,
     78
    ],
-   "stress_lock": 1542,
-   "spine_len": [
-    90,
-    190
-   ],
-   "spine_top_R": 84.5,
-   "stress_span": 962
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -165,29 +145,24 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 159.2,
-   "body_R": 102.6,
-   "lock_R": 55.1,
-   "turn": 128,
+   "travel": 151.9,
+   "body_R": 119.0,
+   "lock_R": 38.2,
+   "turn": 126,
    "low": 0.0,
-   "pull_up": 0.025,
+   "pull_up": -0.066,
    "swing": [
     -59,
     78
    ],
-   "stress_lock": 1475,
-   "spine_len": [
-    90,
-    184
-   ],
-   "spine_top_R": 115.4,
-   "stress_span": 704,
+   "stress_lock": 0,
+   "stress_span": 0,
    "arm_arm": 5.7,
    "arm_span": 12.1,
    "span_arm": 3.6,
-   "span_span": -0.8,
+   "span_span": 1.9,
    "hub": -4.0,
-   "touch_pct": 1.3
+   "touch_pct": 0.0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -197,23 +172,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 163.5,
-   "body_R": 97.7,
-   "lock_R": 59.3,
+   "travel": 158.6,
+   "body_R": 100.5,
+   "lock_R": 56.0,
    "turn": 128,
    "low": 0.0,
-   "pull_up": 0.06,
+   "pull_up": 0.014,
    "swing": [
     -59,
     78
    ],
-   "stress_lock": 1371,
-   "spine_len": [
-    90,
-    186
-   ],
-   "spine_top_R": 153.6,
-   "stress_span": 529
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -223,23 +193,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 158.1,
-   "body_R": 84.6,
-   "lock_R": 52.7,
-   "turn": 129,
+   "travel": 148.8,
+   "body_R": 196.2,
+   "lock_R": 25.1,
+   "turn": 124,
    "low": 0.0,
-   "pull_up": 0.011,
+   "pull_up": -0.11,
    "swing": [
     -72,
     73
    ],
-   "stress_lock": 1542,
-   "spine_len": [
-    90,
-    178
-   ],
-   "spine_top_R": 84.6,
-   "stress_span": 961
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -249,27 +214,22 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 159.3,
-   "body_R": 103.3,
-   "lock_R": 55.1,
-   "turn": 130,
+   "travel": 152.0,
+   "body_R": 119.5,
+   "lock_R": 38.4,
+   "turn": 128,
    "low": 0.0,
-   "pull_up": 0.025,
+   "pull_up": -0.066,
    "swing": [
     -72,
     73
    ],
-   "stress_lock": 1475,
-   "spine_len": [
-    90,
-    179
-   ],
-   "spine_top_R": 123.5,
-   "stress_span": 658,
+   "stress_lock": 0,
+   "stress_span": 0,
    "arm_arm": 6.0,
    "arm_span": 12.1,
    "span_arm": 4.0,
-   "span_span": 0.0,
+   "span_span": 1.4,
    "hub": 3.4,
    "touch_pct": 0.0
   },
@@ -281,23 +241,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 163.6,
-   "body_R": 98.7,
-   "lock_R": 59.3,
+   "travel": 158.7,
+   "body_R": 101.1,
+   "lock_R": 56.0,
    "turn": 130,
    "low": 0.0,
-   "pull_up": 0.06,
+   "pull_up": 0.014,
    "swing": [
     -72,
     73
    ],
-   "stress_lock": 1371,
-   "spine_len": [
-    90,
-    180
-   ],
-   "spine_top_R": 150.4,
-   "stress_span": 540
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -307,23 +262,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 157.9,
-   "body_R": 82.7,
-   "lock_R": 52.8,
-   "turn": 127,
+   "travel": 148.6,
+   "body_R": 188.1,
+   "lock_R": 24.9,
+   "turn": 122,
    "low": 0.0,
-   "pull_up": 0.011,
+   "pull_up": -0.109,
    "swing": [
     -78,
     57
    ],
-   "stress_lock": 1539,
-   "spine_len": [
-    90,
-    191
-   ],
-   "spine_top_R": 82.7,
-   "stress_span": 983
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -333,29 +283,24 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 159.2,
-   "body_R": 101.9,
-   "lock_R": 55.1,
-   "turn": 127,
+   "travel": 151.8,
+   "body_R": 121.1,
+   "lock_R": 38.2,
+   "turn": 125,
    "low": 0.0,
-   "pull_up": 0.025,
+   "pull_up": -0.066,
    "swing": [
     -78,
     57
    ],
-   "stress_lock": 1475,
-   "spine_len": [
-    90,
-    192
-   ],
-   "spine_top_R": 123.2,
-   "stress_span": 660,
+   "stress_lock": 0,
+   "stress_span": 0,
    "arm_arm": 7.9,
    "arm_span": 12.2,
    "span_arm": 6.3,
-   "span_span": -0.0,
+   "span_span": 3.0,
    "hub": -1.3,
-   "touch_pct": 0.7
+   "touch_pct": 0.0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -365,23 +310,18 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 163.4,
-   "body_R": 98.0,
-   "lock_R": 59.3,
-   "turn": 128,
+   "travel": 158.6,
+   "body_R": 100.3,
+   "lock_R": 56.0,
+   "turn": 127,
    "low": 0.0,
-   "pull_up": 0.06,
+   "pull_up": 0.014,
    "swing": [
     -78,
     57
    ],
-   "stress_lock": 1371,
-   "spine_len": [
-    90,
-    194
-   ],
-   "spine_top_R": 151.5,
-   "stress_span": 537
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
@@ -391,81 +331,66 @@
    "solved": true,
    "wall": 0,
    "unsolved": 0,
-   "travel": 175.6,
-   "body_R": 76.6,
-   "lock_R": 52.7,
-   "turn": 129,
+   "travel": 166.1,
+   "body_R": 192.8,
+   "lock_R": 24.7,
+   "turn": 124,
    "low": 0.0,
-   "pull_up": 0.011,
+   "pull_up": -0.109,
    "swing": [
     -81,
     7
    ],
-   "stress_lock": 1542,
-   "spine_len": [
-    90,
-    192
-   ],
-   "spine_top_R": 76.6,
-   "stress_span": 1061
+   "stress_lock": 0,
+   "stress_span": 0
   },
   {
    "config": "ramp 112 20 6 18",
    "tool": 4,
    "EI": 2000,
+   "z": 670.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 169.6,
+   "body_R": 118.9,
+   "lock_R": 38.0,
+   "turn": 127,
+   "low": 0.0,
+   "pull_up": -0.066,
+   "swing": [
+    -81,
+    7
+   ],
+   "stress_lock": 0,
+   "stress_span": 0,
+   "arm_arm": 5.5,
+   "arm_span": 12.1,
+   "span_arm": 3.4,
+   "span_span": 1.7,
+   "hub": -7.9,
+   "touch_pct": 0.0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 4,
+   "EI": 7000,
    "z": 670.0,
    "solved": true,
    "wall": 0,
    "unsolved": 0,
    "travel": 177.2,
-   "body_R": 102.1,
-   "lock_R": 55.1,
+   "body_R": 100.2,
+   "lock_R": 56.0,
    "turn": 130,
    "low": 0.0,
-   "pull_up": 0.025,
+   "pull_up": 0.014,
    "swing": [
     -81,
     7
    ],
-   "stress_lock": 1475,
-   "spine_len": [
-    90,
-    193
-   ],
-   "spine_top_R": 114.6,
-   "stress_span": 709,
-   "arm_arm": 5.5,
-   "arm_span": 12.1,
-   "span_arm": 3.4,
-   "span_span": -0.0,
-   "hub": -7.9,
-   "touch_pct": 1.4
-  },
-  {
-   "config": "ramp 112 20 6 18",
-   "tool": 4,
-   "EI": 7000,
-   "z": 670.0,
-   "solved": true,
-   "wall": 0,
-   "unsolved": 0,
-   "travel": 182.3,
-   "body_R": 97.4,
-   "lock_R": 59.3,
-   "turn": 130,
-   "low": 0.0,
-   "pull_up": 0.06,
-   "swing": [
-    -81,
-    7
-   ],
-   "stress_lock": 1371,
-   "spine_len": [
-    90,
-    189
-   ],
-   "spine_top_R": 148.4,
-   "stress_span": 548
+   "stress_lock": 0,
+   "stress_span": 0
   }
  ],
  "orders": {

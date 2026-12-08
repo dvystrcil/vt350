@@ -11,10 +11,12 @@
 #   - the LOOP at the tip, 112 from the axis: a ring round the bundle, bore 11, 2 mm wall (its top Z 677.5, under the
 #     felt; the first arms' R 14 ring would reach Z 684), joined to the bar by a web;
 #   - the CHAIN at the loop (owner 2026-12-07, in place of r2's fixed HORN, which hung 51 mm under the arm, where the
-#     neighbours' dropped arms and bundles pass): 8 links, pitch 10, pinned to two ears on the loop's front face, the
-#     bundle through them. Each joint stops at 19 deg (R 30, the bend limit), and bends one way only (down), so the
-#     chain lies straight in line with the arm when docked and curls round the bundle when it turns down (up to
-#     133 deg; the study's largest turn at the tip is 127). The links here are plain boxes: the printed link is next;
+#     neighbours' dropped arms and bundles pass): 10 links, pitch 10, pinned to two ears on the loop's front face, the
+#     bundle through them. Each joint stops at 14.4 deg (R 40), and bends one way only (down), so the chain lies
+#     straight in line with the arm when docked and curls round the bundle when it turns down (up to 130 deg; the
+#     study's largest turn at the tip is 127). R 40, not the bundle's R 30: two 0.4 mm music wires along the chain's
+#     sides, anchored in the arm and pre-bent up, hold it straight on its stops when docked (owner 2026-12-08), and at
+#     R 40 they stay near 55 % of their strength (R 30: 67 %). The links here are plain boxes: the printed link is next;
 #   - the BELL at the roof exit (the free mouth): a trumpet in the roof, turning the bundle from straight down to
 #     near-horizontal at R 30 in any forward heading; it replaces the 45 deg clamp.
 #   - the RAMP is smooth (a ruled loft through 0.5 deg sections, shaped to the roller's envelope; the first concept's
@@ -25,6 +27,8 @@
 #
 #   - the drop comes SOONER, between 6 and 18 deg of swing (r2: 10 to 25): with the drop at 25 the chain of a tool
 #     swinging past 19-24 deg met its docked neighbour's chain; the cost is a steeper ramp (44 deg, r2 37).
+# The bundle has no music wire of its own (owner 2026-12-08: the wire was for a machine without dancers; the dancers
+# stay), so the shapes are the study's without SWING_WIRE_D.
 # Checked: every solved position of this tool (bowden_swing_arm.py "ramp 112 20 6 18", roofmouth feed): the bundle
 # (9.2 mm) against the arm's frame (root, connector, bar, web) must be clear; against the loop and chain it is counted
 # (the bundle rides them on purpose). The parts against each other and the felt, as the first concept.
@@ -37,7 +41,7 @@ import json, math, os, sys, traceback
 REPO = os.environ.get("VT350_REPO", os.getcwd())
 OUT = os.environ.get("LOOP_ARM_OUT", os.path.expanduser("~/Documents/VT350/parts/loop-arm-concept"))
 LOG = os.path.join(REPO, "cad/data/logs/loop_arm_concept.log")
-SHAPES = os.path.join(REPO, "cad/data/bowden_swing_arm_wire0.8128_feed_roofmouth_early6_spine160_shapes.json")
+SHAPES = os.path.join(REPO, "cad/data/bowden_swing_arm_feed_roofmouth_early6_shapes.json")
 CONFIG = "ramp 112 20 6 18"
 _log = open(LOG, "w")
 def log(*a): _log.write(" ".join(str(x) for x in a) + "\n"); _log.flush()
@@ -67,10 +71,10 @@ D = dict(
     CONN_R0=14.5, CONN_R1=50.0,                                 # the connector root -> bar: starts clear of the ramp
                                                                 #   ring, reaches the bar at r 50
     LOOP_IN=5.5, LOOP_OUT=7.5, LOOP_LEN=10.0,                   # the loop: bore 11, wall 2, along the arm
-    CHAIN_R=30.0, PITCH=10.0, NLINK=8, LINK_W=14.0, LINK_H=14.0, EAR=2.0,   # the chain: the bend limit its joints
+    CHAIN_R=40.0, PITCH=10.0, NLINK=10, LINK_W=14.0, LINK_H=14.0, EAR=2.0,   # the chain: the bend limit its joints
                                                                 #   stop at, link pitch, links, outside size, the ears
                                                                 #   width, cheek thickness, cheek height over the floor
-    BELL_THROAT=5.5, BELL_TOP=30.0, BELL_HEAD=95.0,             # the bell: throat radius, height above the felt,
+    BELL_THROAT=5.5, BELL_TOP=30.0, BELL_HEAD=95.0, BELL_R=30.0,   # BELL_R: the bundle turns at R 30 in it             # the bell: throat radius, height above the felt,
 )                                                               #   headings it turns to (deg either side of forward)
 STEPS = 0.5                     # the ramp's sections, deg: a ruled loft through them, so its top is a smooth slope
 
@@ -184,10 +188,10 @@ def main():
 
     # ---- the bell at the roof exit: a trumpet above the felt, open forward ----
     ex = V(0, EXIT_Y, FELT_Z); zc = FELT_Z + D["BELL_TOP"]
-    big = D["BELL_THROAT"] + D["CHAIN_R"] - RB                       # the lip torus' major radius
-    tor = Part.makeTorus(big, D["CHAIN_R"] - RB, V(0, EXIT_Y, zc - (D["CHAIN_R"] - RB) * 0 ), V(0, 0, 1))
-    void = Part.makeCylinder(big, D["CHAIN_R"] - RB, V(0, EXIT_Y, zc - (D["CHAIN_R"] - RB))).cut(tor)
-    void = void.fuse([Part.makeCylinder(big, zc - (D["CHAIN_R"] - RB) - FELT_Z + 0.5, V(0, EXIT_Y, FELT_Z - 0.5)),
+    big = D["BELL_THROAT"] + D["BELL_R"] - RB                       # the lip torus' major radius
+    tor = Part.makeTorus(big, D["BELL_R"] - RB, V(0, EXIT_Y, zc - (D["BELL_R"] - RB) * 0 ), V(0, 0, 1))
+    void = Part.makeCylinder(big, D["BELL_R"] - RB, V(0, EXIT_Y, zc - (D["BELL_R"] - RB))).cut(tor)
+    void = void.fuse([Part.makeCylinder(big, zc - (D["BELL_R"] - RB) - FELT_Z + 0.5, V(0, EXIT_Y, FELT_Z - 0.5)),
                       Part.makeCylinder(D["BELL_THROAT"], 30, V(0, EXIT_Y, zc - 1))])
     hw = math.radians(D["BELL_HEAD"]); far = 200
     fan = [V(0, EXIT_Y, 600)] + [V(far * math.sin(t), EXIT_Y - far * math.cos(t), 600)
