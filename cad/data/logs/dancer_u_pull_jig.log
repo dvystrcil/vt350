@@ -1,0 +1,21 @@
+ok   the history: sketches solve ([]), fully constrained ([]), features ([])
+ok   the jig is one valid solid (1), 188.7 cm3
+ok   the tunnels' peaked roofs (apex Y 18.1) under the blocks' front face (Y 20.5): 2.4 mm of wall
+ok   depth 1: U centre Z 95, its bottom (the bundle's outer edge) at Z 36.8 = tick 1, 32.8 over the foot; the bundle clear of the jig (0.00 mm3; its 5.1 x 9.2 drawn as 5.1 round)
+ok   depth 2: U centre Z 80, its bottom (the bundle's outer edge) at Z 21.8 = tick 2, 17.8 over the foot; the bundle clear of the jig (0.00 mm3; its 5.1 x 9.2 drawn as 5.1 round)
+ok   depth 3: U centre Z 65, its bottom (the bundle's outer edge) at Z 6.8 = tick 3, 2.8 over the foot; the bundle clear of the jig (0.00 mm3; its 5.1 x 9.2 drawn as 5.1 round)
+ok   the bundle hangs 2.15 mm off the plate's face
+ok   the outer rails' inner faces 117.6 apart: the bundle's outer edges (116.4) + 0.6 a side
+ok   print chamfers: 2 bed edges, 6 top edges, failed []
+ok   the chamfered jig is one valid solid
+ok   fits the 220 x 220 bed with 5 mm a side: 160 x 190, 60 tall
+ok   no edge prints in mid air held only at its ends: []
+ok   jig.stl: no region starts in mid air: []
+info the jig ~237 g in PETG; weigh it on the scale anyway (the test uses the scale's number)
+slice-check: jig.stl: support yes (0.07 cm3), 2h 5m 18s, 114.40 cm3, 147.57 g, cost 2.07; warnings none; keep-out clear
+    bridge at Z 18.2 (STL coordinates), X -55.2..55.3, Y -88.4..-6.6: longest line 1.6 mm
+  report: /home/dan/Documents/VT350/prints/dancer-u-pull-jig/slice/report.md
+  slice-check: OK
+  Orca bridge at Z 18.2, X -55.2..55.3, Y -88.4..-6.6: lines up to 1.6 mm
+ok   the jig slices (Orca, Neptune presets) with no bridge line over 5.0 mm: []
+dancer U pull jig: OK
