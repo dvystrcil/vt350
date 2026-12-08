@@ -10,8 +10,11 @@
 #     (ramp_arm_envelope.py "side_bar": no solved position touches it with a free mouth at the roof exit);
 #   - the LOOP at the tip, 112 from the axis: a ring round the bundle, bore 11, 2 mm wall (its top Z 677.5, under the
 #     felt; the first arms' R 14 ring would reach Z 684), joined to the bar by a web;
-#   - the HORN under the loop: a grooved quadrant the bundle wraps when it turns down to the head, its centre line at
-#     R 30 (the bend limit), up to 135 deg (the study's largest turn at the tip is 127 deg);
+#   - the CHAIN at the loop (owner 2026-12-07, in place of r2's fixed HORN, which hung 51 mm under the arm, where the
+#     neighbours' dropped arms and bundles pass): 8 links, pitch 10, pinned to two ears on the loop's front face, the
+#     bundle through them. Each joint stops at 19 deg (R 30, the bend limit), and bends one way only (down), so the
+#     chain lies straight in line with the arm when docked and curls round the bundle when it turns down (up to
+#     133 deg; the study's largest turn at the tip is 127). The links here are plain boxes: the printed link is next;
 #   - the BELL at the roof exit (the free mouth): a trumpet in the roof, turning the bundle from straight down to
 #     near-horizontal at R 30 in any forward heading; it replaces the 45 deg clamp.
 #   - the RAMP is smooth (a ruled loft through 0.5 deg sections, shaped to the roller's envelope; the first concept's
@@ -20,18 +23,22 @@
 #     can roll up and down").
 # The bracket, yoke and root (trunnions) are the first concept's.
 #
-# Checked: every solved position of this tool (bowden_swing_arm.py "ramp 112 20 10 25", roofmouth feed): the bundle
-# (9.2 mm) against the arm's frame (root, connector, bar, web) must be clear; against the loop and horn it is counted
+#   - the drop comes SOONER, between 6 and 18 deg of swing (r2: 10 to 25): with the drop at 25 the chain of a tool
+#     swinging past 19-24 deg met its docked neighbour's chain; the cost is a steeper ramp (44 deg, r2 37).
+# Checked: every solved position of this tool (bowden_swing_arm.py "ramp 112 20 6 18", roofmouth feed): the bundle
+# (9.2 mm) against the arm's frame (root, connector, bar, web) must be clear; against the loop and chain it is counted
 # (the bundle rides them on purpose). The parts against each other and the felt, as the first concept.
-# NOT checked: the bundle's shape with the horn in place (the study pins it at a point at the tip), the neighbours' arms
-# and bundles, the horn against the docked heads and the gantry.
+# The chain in every position: no joint past its stop, and the turn at the tip all taken up inside the chain.
+# NOT checked here: the bundle's shape with the chain in place (the study pins it at a point at the tip; past the chain
+# it is drawn back to the solved path), the neighbours' arms and bundles (a scratch check, in #428), the sag of a docked
+# chain.
 import json, math, os, sys, traceback
 
 REPO = os.environ.get("VT350_REPO", os.getcwd())
 OUT = os.environ.get("LOOP_ARM_OUT", os.path.expanduser("~/Documents/VT350/parts/loop-arm-concept"))
 LOG = os.path.join(REPO, "cad/data/logs/loop_arm_concept.log")
-SHAPES = os.path.join(REPO, "cad/data/bowden_swing_arm_wire0.8128_feed_roofmouth_spine160_shapes.json")
-CONFIG = "ramp 112 20 10 25"
+SHAPES = os.path.join(REPO, "cad/data/bowden_swing_arm_wire0.8128_feed_roofmouth_early6_spine160_shapes.json")
+CONFIG = "ramp 112 20 6 18"
 _log = open(LOG, "w")
 def log(*a): _log.write(" ".join(str(x) for x in a) + "\n"); _log.flush()
 
@@ -50,7 +57,7 @@ D = dict(
                                                                 #   underside is the ramp's top (Z 666) when docked
     YOKE_R=5.0, YOKE_Z0=662.5, YOKE_Z1=675.0, PIN_R=2.5,
     RING_R0=8.0, RING_R1=13.0, RING_ZB=662.2, RING_TOP=666.0,
-    RAMP_A0=10.0, RAMP_A1=25.0, RAMP_SPAN=95.0, TIP_DROP=20.0,
+    RAMP_A0=6.0, RAMP_A1=18.0, RAMP_SPAN=95.0, TIP_DROP=20.0,
     FOOT_X=26.0, FOOT_Y0=474.0, FOOT_Z0=650.0, FOOT_YM=477.5, FOOT_ZM0=662.8,
     PLATE_X=14.0, PLATE_Y0=455.0, PLATE_Z0=675.5, PLATE_Z1=678.8,
     LINK_X0=8.0, LINK_X1=13.0, LINK_Y0=468.5, LINK_Z0=655.0, LINK_Z1=662.5,
@@ -60,7 +67,8 @@ D = dict(
     CONN_R0=14.5, CONN_R1=50.0,                                 # the connector root -> bar: starts clear of the ramp
                                                                 #   ring, reaches the bar at r 50
     LOOP_IN=5.5, LOOP_OUT=7.5, LOOP_LEN=10.0,                   # the loop: bore 11, wall 2, along the arm
-    HORN_R=30.0, HORN_WRAP=135.0, GROOVE=5.0, CHEEK=2.0, LIP=5.0,   # bundle centre-line radius, wrap, groove half
+    CHAIN_R=30.0, PITCH=10.0, NLINK=8, LINK_W=14.0, LINK_H=14.0, EAR=2.0,   # the chain: the bend limit its joints
+                                                                #   stop at, link pitch, links, outside size, the ears
                                                                 #   width, cheek thickness, cheek height over the floor
     BELL_THROAT=5.5, BELL_TOP=30.0, BELL_HEAD=95.0,             # the bell: throat radius, height above the felt,
 )                                                               #   headings it turns to (deg either side of forward)
@@ -163,25 +171,11 @@ def main():
     c = V(0, Y(lr0), D["ARM_Z"])
     loop = Part.makeCylinder(D["LOOP_OUT"], D["LOOP_LEN"], c, V(0, -1, 0)).cut(
         Part.makeCylinder(D["LOOP_IN"], D["LOOP_LEN"] + 2, c + V(0, 1, 0), V(0, -1, 0)))
-    # the horn: a grooved sector about a lateral axis at the loop's front face, HORN_R below the arm line; the bundle's
-    # centre line wraps it at HORN_R, so its floor is HORN_R - RB from the axis, its cheeks LIP higher
-    hc = V(0, Y(lr1), D["ARM_Z"] - D["HORN_R"])
-    floor_r, cheek_r = D["HORN_R"] - RB - 0.3, D["HORN_R"] - RB + D["LIP"]
-    def sector(rad, x0, x1):
-        disc = Part.makeCylinder(rad, x1 - x0, hc + V(x0, 0, 0), V(1, 0, 0))
-        # keep the wedge from straight up (the loop's exit) forward and down through HORN_WRAP
-        w = math.radians(D["HORN_WRAP"]); far = 3 * rad
-        pts = [hc + V(x0 - 1, 0, 0), hc + V(x0 - 1, 0, far)]
-        for k in range(0, 7):
-            t = w * k / 6; pts.append(hc + V(x0 - 1, -far * math.sin(t), far * math.cos(t)))
-        pts.append(hc + V(x0 - 1, 0, 0))
-        wedge = Part.Face(Part.makePolygon(pts)).extrude(V(x1 - x0 + 2, 0, 0))
-        return disc.common(wedge)
-    g, ch = D["GROOVE"], D["CHEEK"]
-    horn = sector(floor_r, -g, g).fuse([sector(cheek_r, -g - ch, -g), sector(cheek_r, g, g + ch)])
-    back = box(-g - ch, g + ch, Y(lr1), Y(lr0), hc.z, D["ARM_Z"] - D["LOOP_IN"] - 0.01)    # loop -> horn
-    back = back.cut(Part.makeCylinder(D["LOOP_IN"] + 0.5, D["LOOP_LEN"] + 2, c + V(0, 1, 0), V(0, -1, 0)))
-    tipset = loop.fuse([horn, back]).removeSplitter()
+    # the ears the chain's first link pins to: either side of the loop, at its front face
+    ew = D["LINK_W"] / 2
+    ears = [box(sx * ew if sx > 0 else -ew - D["EAR"], ew + D["EAR"] if sx > 0 else -ew, Y(lr1 + 6), Y(lr1 - 3),
+                D["ARM_Z"] - 6, D["ARM_Z"] + 6) for sx in (1, -1)]
+    tipset = loop.fuse(ears).removeSplitter()
     if SIDE < 0:
         frame, tipset = (x.mirror(V(0, 0, 0), V(1, 0, 0)) for x in (frame, tipset))
     arm = frame.fuse(tipset).removeSplitter()
@@ -190,10 +184,10 @@ def main():
 
     # ---- the bell at the roof exit: a trumpet above the felt, open forward ----
     ex = V(0, EXIT_Y, FELT_Z); zc = FELT_Z + D["BELL_TOP"]
-    big = D["BELL_THROAT"] + D["HORN_R"] - RB                       # the lip torus' major radius
-    tor = Part.makeTorus(big, D["HORN_R"] - RB, V(0, EXIT_Y, zc - (D["HORN_R"] - RB) * 0 ), V(0, 0, 1))
-    void = Part.makeCylinder(big, D["HORN_R"] - RB, V(0, EXIT_Y, zc - (D["HORN_R"] - RB))).cut(tor)
-    void = void.fuse([Part.makeCylinder(big, zc - (D["HORN_R"] - RB) - FELT_Z + 0.5, V(0, EXIT_Y, FELT_Z - 0.5)),
+    big = D["BELL_THROAT"] + D["CHAIN_R"] - RB                       # the lip torus' major radius
+    tor = Part.makeTorus(big, D["CHAIN_R"] - RB, V(0, EXIT_Y, zc - (D["CHAIN_R"] - RB) * 0 ), V(0, 0, 1))
+    void = Part.makeCylinder(big, D["CHAIN_R"] - RB, V(0, EXIT_Y, zc - (D["CHAIN_R"] - RB))).cut(tor)
+    void = void.fuse([Part.makeCylinder(big, zc - (D["CHAIN_R"] - RB) - FELT_Z + 0.5, V(0, EXIT_Y, FELT_Z - 0.5)),
                       Part.makeCylinder(D["BELL_THROAT"], 30, V(0, EXIT_Y, zc - 1))])
     hw = math.radians(D["BELL_HEAD"]); far = 200
     fan = [V(0, EXIT_Y, 600)] + [V(far * math.sin(t), EXIT_Y - far * math.cos(t), 600)
@@ -241,9 +235,44 @@ def main():
         n = i + 1
     check(frame_hits == 0, f"the bundle clears the arm's frame (root, connector, side bar, web) in every position: "
           f"{frame_hits} of {n} touch, closest {worst:.2f} mm")
-    log(f"info the bundle rides the loop or horn in {tip_contacts} of {n} positions (on purpose)")
+    log(f"info the bundle rides the loop in {tip_contacts} of {n} positions (on purpose)")
     for k, (sw, ti, turn, P) in picks.items():
         log(f"info pose {k}: swing {sw:+.1f} deg, tip down {ti:.1f} deg, turn at the tip {turn:.0f} deg")
+
+    # ---- the chain: in line with the arm at the loop's front face, turning (down, in the arm's vertical plane) at most
+    # STOP a joint toward where the bundle heads 80 mm past the loop; the bundle runs through it, then back to its path
+    STOP = math.degrees(2 * math.asin(D["PITCH"] / (2 * D["CHAIN_R"])))
+    def link_shape(a, b, lat):
+        d = b - a; d.normalize(); l = lat - d * lat.dot(d); l.normalize(); u = d.cross(l)
+        W, H, PT = D["LINK_W"], D["LINK_H"], D["PITCH"]
+        s_ = Part.makeBox(PT + 3, W, H).cut(Part.makeBox(PT + 5, W - 3, H - 3, V(-1, 1.5, 1.5)))
+        for px in (1.5, PT + 1.5):
+            s_ = s_.fuse(Part.makeCylinder(1.5, W + 2, V(px, -1, H / 2), V(0, 1, 0)))
+        m = FreeCAD.Matrix(d.x, l.x, u.x, 0, d.y, l.y, u.y, 0, d.z, l.z, u.z, 0, 0, 0, 0, 1)
+        s_ = s_.transformGeometry(m); s_.translate(a - d * 1.5 - l * (W / 2) - u * (H / 2)); return s_
+    def chain(P, sw, ti):
+        F = pose(Part.Vertex(V(0, Y(lr1), D["ARM_Z"])), sw, ti).Point
+        d0 = pose(Part.Vertex(V(0, Y(lr1 + 1), D["ARM_Z"])), sw, ti).Point - F; d0.normalize()
+        lat = V(math.cos(math.radians(sw)), math.sin(math.radians(sw)), 0)
+        k = min(range(len(P) - 1), key=lambda j: (P[j] - F).Length)
+        acc, j = 0.0, k
+        while j < len(P) - 1 and acc < 80: acc += (P[j + 1] - P[j]).Length; j += 1
+        tgt = P[j] - F; tgt.normalize(); ax = d0.cross(tgt)
+        pts, d, bends, left = [F], V(d0), [], math.degrees(d0.getAngle(tgt))
+        for i in range(D["NLINK"]):
+            if i:
+                st = min(STOP, left) if left > 0.5 and ax.Length > 1e-9 else 0.0
+                if st: d = FreeCAD.Rotation(ax, st).multVec(d); left -= st
+                bends.append(st)
+            pts.append(pts[-1] + d * D["PITCH"])
+        m = min(range(j, len(P)), key=lambda q: (P[q] - pts[-1]).Length); m = min(len(P) - 1, m + 3)
+        return pts, bends, max(left, 0.0), P[:k + 1] + pts + P[m:], lat
+    most, unfit = 0.0, 0
+    for i, sw, ti, turn, P in walk():
+        pts, bends, left, _, _ = chain(P, sw, ti)
+        most = max(most, max(bends)); unfit += left > 0.5
+    check(most <= STOP + 1e-6 and unfit == 0, f"the chain in every position: no joint past its stop ({most:.1f} of "
+          f"{STOP:.1f} deg, R {D['CHAIN_R']:.0f}), the turn at the tip inside the chain in all but {unfit}")
 
     # ---- the parts against each other, the felt ----
     tilt_at = tilt_of
@@ -255,7 +284,7 @@ def main():
         worst_in = max(worst_in, vol); worst_off = max(worst_off, dv)
     # the roller can't follow the ramp's two bends exactly (10 and 25 deg): there it rides up to TOL off the study's
     # ideal, which moves the tip by TOL x ARM_L / BRG_AT
-    TOL = 0.25
+    TOL = 0.3                       # r3: 0.255 at the 6/18 ramp's sharper bends (r2, 10/25: 0.18)
     check(worst_in < 0.5 and worst_off < TOL, f"the roller rides the ramp at every swing to +-{D['RAMP_SPAN'] - 2:.0f}: "
           f"largest gap {worst_off:.3f} mm, largest overlap {worst_in:.3f} mm3 (at the bends; the tip within "
           f"{max(worst_off, 0.2) * D['ARM_L'] / D['BRG_AT']:.1f} mm of the study's)")
@@ -273,8 +302,11 @@ def main():
     zmax = max(s.BoundBox.ZMax for s in (bracket, yoke, pose(arm, 0, 0)))
     check(zmax <= FELT_Z, f"bracket, yoke and arm under the roof felt (top Z {zmax:.2f} <= {FELT_Z})")
     A0 = pose(arm, 0, 0)
+    pts0, _, _, _, lat0 = chain(picks["parked"][3], 0, 0)
+    CH0 = Part.makeCompound([link_shape(a, b, lat0) for a, b in zip(pts0[:-1], pts0[1:])])
     log(f"info the arm docked: Z {A0.BoundBox.ZMin:.1f}-{A0.BoundBox.ZMax:.1f}, Y {A0.BoundBox.YMin:.1f}-{A0.BoundBox.YMax:.1f}"
-        f" (the horn reaches {AXIS_Y - A0.BoundBox.YMin:.0f} from the axis and {D['ARM_Z'] - A0.BoundBox.ZMin:.0f} under the arm line)")
+        f" (the loop reaches {AXIS_Y - A0.BoundBox.YMin:.0f} from the axis; the docked chain to {CH0.BoundBox.YMin:.0f}, "
+        f"Z {CH0.BoundBox.ZMin:.1f}-{CH0.BoundBox.ZMax:.1f}, nothing under Z {min(A0.BoundBox.ZMin, CH0.BoundBox.ZMin):.1f})")
 
     # ---- save: the parts in the printer's frame, the poses with their bundles ----
     doc = FreeCAD.newDocument("LoopArm")
@@ -304,7 +336,10 @@ def main():
         add(g, f"Arm, {names[k]}", pose(arm, sw, ti)); add(g, f"Yoke, {names[k]}", pose(yoke, sw, 0))
         add(g, f"MR63ZZ roller (3 x 6 x 2.5), {names[k]}", pose(roller, sw, ti))
         add(g, f"Dowel pin 3 x 8, {names[k]}", pose(pin, sw, ti))
-        add(g, f"Bundle, {names[k]} (solved shape, 9.2 mm)", tube(P))
+        pts, bends, left, Pn, lat = chain(P, sw, ti)
+        for n_, (a, b) in enumerate(zip(pts[:-1], pts[1:]), 1):
+            add(g, f"Chain link {n_}, {names[k]}", link_shape(a, b, lat))
+        add(g, f"Bundle, {names[k]} (solved shape, 9.2 mm; through the chain)", tube(Pn))
     for n, s in (("bracket", bracket), ("yoke", yoke), ("arm", arm), ("bell", bell)):
         s = s.copy(); s.translate(V(X0, 0, 0)); s.exportStep(os.path.join(OUT, f"loop_arm_{n}.step"))
     doc.recompute(); fn = os.path.join(OUT, "loop_arm_concept.FCStd"); doc.saveAs(fn)
