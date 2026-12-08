@@ -14,7 +14,11 @@
 #     R 30 (the bend limit), up to 135 deg (the study's largest turn at the tip is 127 deg);
 #   - the BELL at the roof exit (the free mouth): a trumpet in the roof, turning the bundle from straight down to
 #     near-horizontal at R 30 in any forward heading; it replaces the 45 deg clamp.
-# The bracket, yoke, ramp ring and root (trunnions, rib on the ramp) are the first concept's, unchanged.
+#   - the RAMP is smooth (a ruled loft through 0.5 deg sections, shaped to the roller's envelope; the first concept's
+#     2 deg flat facets made stairs, owner 2026-12-07), and the arm ROLLS on it: an MR63ZZ (3 x 6 x 2.5) on a 3 x 8 dowel
+#     pin along the arm, in a pocket under the root, in place of the first concept's rib (owner: "a small bearing so it
+#     can roll up and down").
+# The bracket, yoke and root (trunnions) are the first concept's.
 #
 # Checked: every solved position of this tool (bowden_swing_arm.py "ramp 112 20 10 25", roofmouth feed): the bundle
 # (9.2 mm) against the arm's frame (root, connector, bar, web) must be clear; against the loop and horn it is counted
@@ -40,7 +44,10 @@ RB = 4.6                                                                   # the
 D = dict(
     ARM_Z=670.0, ARM_T=8.0, ARM_L=112.0,
     ROOT_W=16.4, ROOT_R0=-5.0, ROOT_R1=16.0, TAIL_R=8.9,
-    CHEEK_GAP=10.4, RIB_W=2.0, RELIEF=2.8,
+    CHEEK_GAP=10.4, RELIEF=2.8,
+    BRG_R=3.0, BRG_W=2.5, BRG_BORE=1.5, BRG_AT=10.5, BRG_Z=669.0,   # the roller: an MR63ZZ (3 x 6 x 2.5) on a 3 mm
+    PIN_L=8.0,                                                  #   dowel pin along the arm, centre r 10.5, Z 669, so its
+                                                                #   underside is the ramp's top (Z 666) when docked
     YOKE_R=5.0, YOKE_Z0=662.5, YOKE_Z1=675.0, PIN_R=2.5,
     RING_R0=8.0, RING_R1=13.0, RING_ZB=662.2, RING_TOP=666.0,
     RAMP_A0=10.0, RAMP_A1=25.0, RAMP_SPAN=95.0, TIP_DROP=20.0,
@@ -57,12 +64,34 @@ D = dict(
                                                                 #   width, cheek thickness, cheek height over the floor
     BELL_THROAT=5.5, BELL_TOP=30.0, BELL_HEAD=95.0,             # the bell: throat radius, height above the felt,
 )                                                               #   headings it turns to (deg either side of forward)
-STEPS = 2.0
+STEPS = 0.5                     # the ramp's sections, deg: a ruled loft through them, so its top is a smooth slope
 
 
-def ring_drop(a):
-    a = abs(a); full = D["RING_R1"] * D["TIP_DROP"] / D["ARM_L"]
-    return 0.0 if a <= D["RAMP_A0"] else full if a >= D["RAMP_A1"] else full * (a - D["RAMP_A0"]) / (D["RAMP_A1"] - D["RAMP_A0"])
+def tilt_of(a):
+    """the arm's tilt (deg, tip down) at swing a: the study's ramp (bowden_swing_arm.ramp_drop: the tip down
+    TIP_DROP x 0..1, linear from RAMP_A0 to RAMP_A1)"""
+    a = abs(a); f = 0.0 if a <= D["RAMP_A0"] else 1.0 if a >= D["RAMP_A1"] else (a - D["RAMP_A0"]) / (D["RAMP_A1"] - D["RAMP_A0"])
+    return math.degrees(math.asin(D["TIP_DROP"] * f / D["ARM_L"]))
+
+
+def ramp_top(r, a):
+    """the ramp's top at radius r, swing a: where the roller's underside is with the arm at tilt_of(a) (the roller's
+    axle along the arm, so its contact line tilts with it)"""
+    t = math.radians(tilt_of(a)); dz = D["BRG_Z"] - D["ARM_Z"]
+    return D["ARM_Z"] + (dz - D["BRG_R"]) / math.cos(t) - r * math.tan(t)      # the roller's lowest line, tilted
+
+
+def ramp_env(r, a, n=24):
+    """the ramp's top as the roller's envelope: the roller rolls round the ring, so at swing a' it covers the arc
+    +-BRG_R either side; the top is the lowest of its circles over every a' near a (a roller can't sit in a sharp
+    valley, so the bottom of each slope is rounded to the roller)"""
+    R = D["BRG_R"]; da = math.degrees(R / r); out = ramp_top(r, a)
+    for k in range(-n, n + 1):
+        a2 = a + da * k / n; d = r * math.radians(a - a2)
+        if abs(d) >= R: continue
+        t = math.radians(tilt_of(a2))
+        out = min(out, ramp_top(r, a2) + R / math.cos(t) - math.sqrt(R * R - d * d))
+    return out
 
 
 def main():
@@ -79,15 +108,14 @@ def main():
     foot = box(-D["FOOT_X"], D["FOOT_X"], D["FOOT_Y0"], FACE_Y, D["FOOT_Z0"], D["PLATE_Z1"]).cut(
         box(-D["FOOT_X"] - 1, D["FOOT_X"] + 1, D["FOOT_Y0"] - 1, D["FOOT_YM"], D["FOOT_ZM0"], D["PLATE_Z0"]))
     plate = box(-D["PLATE_X"], D["PLATE_X"], D["PLATE_Y0"], FACE_Y, D["PLATE_Z0"], D["PLATE_Z1"])
-    secs = []; a = -D["RAMP_SPAN"]
-    while a < D["RAMP_SPAN"] - 1e-9:
-        b = min(a + STEPS, D["RAMP_SPAN"]); top = D["RING_TOP"] - ring_drop((a + b) / 2)
-        pts = []
-        for r, t in ((D["RING_R0"], a), (D["RING_R1"], a), (D["RING_R1"], b), (D["RING_R0"], b)):
-            th = math.radians(t); pts.append(V(r * math.sin(th), AXIS_Y - r * math.cos(th), D["RING_ZB"]))
-        secs.append(Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(V(0, 0, top - D["RING_ZB"])))
-        a = b
-    ring = secs[0].fuse(secs[1:]).removeSplitter()
+    secs = []; n = int(round(2 * D["RAMP_SPAN"] / STEPS))
+    for k in range(n + 1):
+        a = -D["RAMP_SPAN"] + k * STEPS; th = math.radians(a)
+        P = lambda r, z: V(r * math.sin(th), AXIS_Y - r * math.cos(th), z)
+        r0, r1 = D["RING_R0"], D["RING_R1"]
+        secs.append(Part.makePolygon([P(r0, D["RING_ZB"]), P(r1, D["RING_ZB"]), P(r1, ramp_env(r1, a)),
+                                      P(r0, ramp_env(r0, a)), P(r0, D["RING_ZB"])]))
+    ring = Part.makeLoft(secs, True, True)
     links = [box(s * D["LINK_X1"] if s < 0 else s * D["LINK_X0"], s * D["LINK_X0"] if s < 0 else s * D["LINK_X1"],
                  D["LINK_Y0"], D["FOOT_Y0"] + 0.01, D["LINK_Z0"], D["LINK_Z1"]) for s in (-1, 1)]
     bracket = foot.fuse([plate, ring] + links).removeSplitter()
@@ -109,8 +137,13 @@ def main():
     slot = slot.fuse(Part.makeCylinder(D["PIN_R"] + 0.1, 2 * D["ROOT_W"], V(-D["ROOT_W"], AXIS_Y, D["ARM_Z"]), V(1, 0, 0)))
     ann = Part.makeCylinder(D["RING_R1"] + 1.5, D["RELIEF"] + 1, V(0, AXIS_Y, z0 - 1)).cut(
         Part.makeCylinder(D["RING_R0"] - 0.5, D["RELIEF"] + 3, V(0, AXIS_Y, z0 - 2)))
-    relief = ann.common(box(-50, 50, AXIS_Y - 50, AXIS_Y + 50, 600, 700)).cut(
-        box(-D["RIB_W"] / 2, D["RIB_W"] / 2, AXIS_Y - 50, Y(D["RING_R0"]) + 0.5, 600, 700))
+    relief = ann.common(box(-50, 50, AXIS_Y - 50, AXIS_Y + 50, 600, 700))
+    # the roller's pocket (open below) and its pin's hole, blind from the root's front face
+    bc = D["BRG_AT"]
+    pocket = box(-D["BRG_R"] - 0.5, D["BRG_R"] + 0.5, Y(bc + D["BRG_W"] / 2 + 0.4), Y(bc - D["BRG_W"] / 2 - 0.4),
+                 z0 - 1, D["BRG_Z"] + D["BRG_R"] + 0.5)
+    pinhole = Part.makeCylinder(D["BRG_BORE"], D["PIN_L"] + 0.5, V(0, Y(D["ROOT_R1"]) - 0.01, D["BRG_Z"]), V(0, 1, 0))
+    relief = relief.fuse([pocket, pinhole])
     L, tip_r = D["ARM_L"], D["ARM_L"]
     lr0, lr1 = tip_r - D["LOOP_LEN"] / 2, tip_r + D["LOOP_LEN"] / 2
     # the connector: a diagonal strut from the root out to the bar, narrow near the axis so the arm swung to +-81 deg
@@ -122,6 +155,11 @@ def main():
     bar = box(D["BAR_L0"], D["BAR_L1"], Y(lr0), Y(D["CONN_R1"] + 3), D["BAR_Z0"], D["BAR_Z1"])
     web = box(D["LOOP_OUT"] - 0.5, D["BAR_L1"], Y(lr1), Y(lr0) + 0.01, D["BAR_Z0"], D["BAR_Z1"])
     frame = root.fuse([conn, bar, web]).cut([gap, slot, relief]).removeSplitter()
+    roller = Part.makeCylinder(D["BRG_R"], D["BRG_W"], V(0, Y(bc - D["BRG_W"] / 2), D["BRG_Z"]), V(0, -1, 0)).cut(
+        Part.makeCylinder(D["BRG_BORE"], D["BRG_W"] + 2, V(0, Y(bc - D["BRG_W"] / 2) + 1, D["BRG_Z"]), V(0, -1, 0)))
+    pin = Part.makeCylinder(D["BRG_BORE"], D["PIN_L"], V(0, Y(D["ROOT_R1"]), D["BRG_Z"]), V(0, 1, 0))
+    check(D["ROOT_R1"] - D["PIN_L"] > D["YOKE_R"] + 1.5, f"the pin's hole ends at r {D['ROOT_R1'] - D['PIN_L']:.1f}, "
+          f"in front of the yoke's gap (r {D['YOKE_R'] + 1.5:.1f})")
     c = V(0, Y(lr0), D["ARM_Z"])
     loop = Part.makeCylinder(D["LOOP_OUT"], D["LOOP_LEN"], c, V(0, -1, 0)).cut(
         Part.makeCylinder(D["LOOP_IN"], D["LOOP_LEN"] + 2, c + V(0, 1, 0), V(0, -1, 0)))
@@ -208,10 +246,22 @@ def main():
         log(f"info pose {k}: swing {sw:+.1f} deg, tip down {ti:.1f} deg, turn at the tip {turn:.0f} deg")
 
     # ---- the parts against each other, the felt ----
-    def tilt_at(swing):
-        half = math.degrees(math.asin(D["RIB_W"] / 2 / D["RING_R1"])) + STEPS
-        a = max(0.0, abs(swing) - half)
-        return math.degrees(math.atan2(ring_drop(a), D["RING_R1"]))
+    tilt_at = tilt_of
+    # the roller sits on the ramp at every swing: its lowest point on the ramp's top (within 0.05), never in it
+    worst_in, worst_off = 0.0, 0.0
+    for k in range(0, 2 * int(D["RAMP_SPAN"]) - 3):
+        sw = -D["RAMP_SPAN"] + 2 + k; R = pose(roller, sw, tilt_at(sw))
+        dv = R.distToShape(ring)[0]; vol = R.common(ring).Volume
+        worst_in = max(worst_in, vol); worst_off = max(worst_off, dv)
+    # the roller can't follow the ramp's two bends exactly (10 and 25 deg): there it rides up to TOL off the study's
+    # ideal, which moves the tip by TOL x ARM_L / BRG_AT
+    TOL = 0.25
+    check(worst_in < 0.5 and worst_off < TOL, f"the roller rides the ramp at every swing to +-{D['RAMP_SPAN'] - 2:.0f}: "
+          f"largest gap {worst_off:.3f} mm, largest overlap {worst_in:.3f} mm3 (at the bends; the tip within "
+          f"{max(worst_off, 0.2) * D['ARM_L'] / D['BRG_AT']:.1f} mm of the study's)")
+    slope = max(math.degrees(math.atan2(ramp_top(D["BRG_AT"], a) - ramp_top(D["BRG_AT"], a + 0.5),
+                                        D["BRG_AT"] * math.radians(0.5))) for a in [x * 0.5 for x in range(0, 180)])
+    log(f"info the ramp's steepest slope under the roller: {slope:.0f} deg (the climb back to the dock; the test print)")
     lo, hi = min(p[0] for p in swings), max(p[0] for p in swings)
     log(f"info this tool swings {lo:+.1f} to {hi:+.1f} deg; checked to 3 deg past each end")
     for sw in sorted({0, 10, 17.5, 25, round(lo - 3, 1), round(hi + 3, 1)} | {a for a in (45, 60, -45, -60) if lo - 3 <= a <= hi + 3}):
@@ -252,6 +302,8 @@ def main():
         g = doc.addObject("App::DocumentObjectGroup", "Pose"); g.Label = f"Pose: {names[k]} (swing {sw:+.0f}, turn {turn:.0f})"
         top.addObject(g)
         add(g, f"Arm, {names[k]}", pose(arm, sw, ti)); add(g, f"Yoke, {names[k]}", pose(yoke, sw, 0))
+        add(g, f"MR63ZZ roller (3 x 6 x 2.5), {names[k]}", pose(roller, sw, ti))
+        add(g, f"Dowel pin 3 x 8, {names[k]}", pose(pin, sw, ti))
         add(g, f"Bundle, {names[k]} (solved shape, 9.2 mm)", tube(P))
     for n, s in (("bracket", bracket), ("yoke", yoke), ("arm", arm), ("bell", bell)):
         s = s.copy(); s.translate(V(X0, 0, 0)); s.exportStep(os.path.join(OUT, f"loop_arm_{n}.step"))
