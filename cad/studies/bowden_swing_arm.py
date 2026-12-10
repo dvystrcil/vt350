@@ -58,7 +58,7 @@ SUFFIX = (f"_wire{WIRE_D:.4g}" if WIRE_D else "") + os.environ.get("SWING_TAG", 
 LOG = os.path.join(CAD, "data", "logs", f"bowden_swing_arm{SUFFIX}.log")
 OUT = os.path.join(CAD, "data", f"bowden_swing_arm{SUFFIX}.json")
 
-PIVOT_Y = 468.0                 # the pivot axis: bracket (mount_bearing, 18 x 29 x 20) on the rear top 4040's front face
+PIVOT_Y = float(os.environ.get("SWING_PIVOT_Y", "468"))   # SWING_PIVOT_Y (owner 2026-12-08, option C / the U row: 458); the pivot axis: bracket (mount_bearing, 18 x 29 x 20) on the rear top 4040's front face
 LEVELS = [float(v) for v in os.environ.get("SWING_LEVELS", "670,660,650,640,630").split(",")]
 # arm centre heights: top arm's top 674, 5 under the felt (Z 679). One level = every tool there (fixed brackets never
 # cross, so they need no stagger, and a lower tip tightens the lock bend: T0 at EI 6285 R 55.1 at Z 650, 45.8 at 630)
@@ -221,6 +221,9 @@ FEED = [float(v) for v in os.environ["SWING_FEED"].split(",")] if os.environ.get
 # NOT tied along the arm. The dancer's return channel ends at a fixed point (the pivot's X, Y, Z) pointing (0, dY, dZ);
 # the bundle runs free from there to a ring at the arm's tip and slides through it (as the published part's bore). The
 # feed span is solved at every position and scored for clashes with the head span; the dancer takes up both.
+# SWING_FEED_DX="dx1,...,dx5" (the U row, owner 2026-12-08): the feed point's X offset from each pivot, where the
+# tool's plumb sliding leg comes up (default 0).
+FEED_DX = [float(v) for v in os.environ.get("SWING_FEED_DX", "0,0,0,0,0").split(",")]
 
 
 def head_walk(args):
@@ -231,7 +234,7 @@ def head_walk(args):
     pts = ba.path(slot, STEP, dz=LOCK_DZ)
     if FEED:
         g = np.array([0.0, FEED[2], FEED[3]]); g = g / np.linalg.norm(g) if g.any() else None   # 0,0: a free mouth
-        RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=g); a = np.array([lrod.EXIT_X[slot], FEED[0], FEED[1]])
+        RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=g); a = np.array([lrod.EXIT_X[slot] + FEED_DX[slot - 1], FEED[0], FEED[1]])
         roof = True
     else:
         RR = ba.Span(EI - (0 if SPINE else EI_W), ba.N_ROOF, g0=-lrod.EXIT_DIR)
