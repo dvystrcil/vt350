@@ -17,13 +17,18 @@
 #     study's largest turn at the tip is 127). R 40, not the bundle's R 30: two 0.4 mm music wires along the chain's
 #     sides, anchored in the arm and pre-bent up, hold it straight on its stops when docked (owner 2026-12-08), and at
 #     R 40 they stay near 55 % of their strength (R 30: 67 %). The links here are plain boxes: the printed link is next;
-#   - the BELL at the roof exit (the free mouth): a trumpet in the roof, turning the bundle from straight down to
-#     near-horizontal at R 30 in any forward heading; it replaces the 45 deg clamp.
 #   - the RAMP is smooth (a ruled loft through 0.5 deg sections, shaped to the roller's envelope; the first concept's
 #     2 deg flat facets made stairs, owner 2026-12-07), and the arm ROLLS on it: an MR63ZZ (3 x 6 x 2.5) on a 3 x 8 dowel
 #     pin along the arm, in a pocket under the root, in place of the first concept's rib (owner: "a small bearing so it
 #     can roll up and down").
 # The bracket, yoke and root (trunnions) are the first concept's.
+#
+# r5 (owner 2026-12-09, the U row, #312 comment-7575992918): the bundle comes up a plumb leg from its clock U (no guides:
+# the weighted legs hang free, the wheel keeps their shape) and turns forward over the pivot onto a SADDLE, a 3 mm
+# shell of the bracket (an open saddle: the bundle rests on it under its pull, so it costs capstan friction only). The
+# pivot moves 20 forward to Y 448 (the arm's tail out from under the hump) and the arm 20 down to Z 650. The roof
+# BELL is gone (the static legs drop from plain roof clamps). The foot is 10 thick on the 4040's face, Z 630-678.5, with
+# open slots where this tool's leg and the next tool's static leg pass (never touching); its M5s sit 10+ from them.
 #
 #   - the drop comes SOONER, between 6 and 18 deg of swing (r2: 10 to 25): with the drop at 25 the chain of a tool
 #     swinging past 19-24 deg met its docked neighbour's chain; the cost is a steeper ramp (44 deg, r2 37).
@@ -41,41 +46,50 @@ import json, math, os, sys, traceback
 REPO = os.environ.get("VT350_REPO", os.getcwd())
 OUT = os.environ.get("LOOP_ARM_OUT", os.path.expanduser("~/Documents/VT350/parts/loop-arm-concept"))
 LOG = os.path.join(REPO, "cad/data/logs/loop_arm_concept.log")
-SHAPES = os.path.join(REPO, "cad/data/bowden_swing_arm_feed_roofmouth_early6_shapes.json")
+SHAPES = os.path.join(REPO, "cad/data/bowden_swing_arm_feed_urow_p448_shapes.json")
 CONFIG = "ramp 112 20 6 18"
 _log = open(LOG, "w")
 def log(*a): _log.write(" ".join(str(x) for x in a) + "\n"); _log.flush()
 
 SLOT_X = {1: -409.7, 2: -324.54, 3: -248.42, 4: -156.42, 5: -80.3}       # lrod.EXIT_X
 SLOT = int(os.environ.get("LOOP_ARM_SLOT", "3"))
-SIDE = -1 if SLOT in (1, 2) else 1      # the bar on the side away from the tool's big swing (slots 1-2 swing to +81 deg,
+SIDE = int(os.environ.get("LOOP_ARM_SIDE", "0")) or (-1 if SLOT in (1, 2) else 1)  # LOOP_ARM_SIDE=+-1: the other side
                                         # 4-5 to -81; 3 +-73): swung that way, a bar on that side meets the bracket's foot
-AXIS_Y, FACE_Y, FELT_Z, EXIT_Y = 468.0, 480.0, 679.0, 449.0
+AXIS_Y, FACE_Y, FELT_Z = 448.0, 480.0, 679.0       # r5: the pivot 20 forward of r4 (owner 2026-12-09)
+# r5, the U row (owner 2026-12-09): each tool's clock U hangs in the plane LEG_Y; its sliding leg comes up plumb at
+# DX[slot] from the pivot and turns forward over the HUMP (bundle centre R HUMP_R about (HUMP_Y, HUMP_Z), 0 to
+# HUMP_END deg) onto the SADDLE, a 3 mm shell of this bracket under it; the next tool's static leg passes the foot at
+# NEXT_DX[slot] (the clock U row, #312 comment-7543378872). The bundle: PTFE 4 + cable 5.1 side by side, 9.1 across
+# (X) and 5.1 deep (in the hump's plane).
+LEG_Y, HUMP_Y, HUMP_Z, HUMP_R, HUMP_END, SADDLE_T = 474.0, 434.0, 633.0, 40.0, 106.7, 3.0
+BW, BD = 9.1, 5.1
+DX = {1: 2.9, 2: -3.1, 3: 0.0, 4: -5.8, 5: -2.7}
+NEXT_DX = {1: 16.1, 2: 10.1, 3: 20.2, 4: 7.4, 5: None}
+M5_AT = {1: (-20.0, 27.0), 2: (-20.0, 21.0), 3: (-20.0, 31.0), 4: (-20.0, 20.0), 5: (-20.0, 20.0)}   # 10+ from the slots
 RB = 4.6                                                                   # the bundle's radius
 D = dict(
-    ARM_Z=670.0, ARM_T=8.0, ARM_L=112.0,
+    ARM_Z=650.0, ARM_T=8.0, ARM_L=112.0,
     ROOT_W=16.4, ROOT_R0=-5.0, ROOT_R1=16.0, TAIL_R=8.9,
     CHEEK_GAP=10.4, RELIEF=2.8,
-    BRG_R=3.0, BRG_W=2.5, BRG_BORE=1.5, BRG_AT=10.5, BRG_Z=669.0,   # the roller: an MR63ZZ (3 x 6 x 2.5) on a 3 mm
+    BRG_R=3.0, BRG_W=2.5, BRG_BORE=1.5, BRG_AT=10.5, BRG_Z=649.0,   # the roller: an MR63ZZ (3 x 6 x 2.5) on a 3 mm
     PIN_L=8.0,                                                  #   dowel pin along the arm, centre r 10.5, Z 669, so its
                                                                 #   underside is the ramp's top (Z 666) when docked
-    YOKE_R=5.0, YOKE_Z0=662.5, YOKE_Z1=675.0, PIN_R=2.5,
-    RING_R0=8.0, RING_R1=13.0, RING_ZB=662.2, RING_TOP=666.0,
+    YOKE_R=5.0, YOKE_Z0=642.5, YOKE_Z1=655.0, PIN_R=2.5,
+    RING_R0=8.0, RING_R1=13.0, RING_ZB=642.2, RING_TOP=646.0,
     RAMP_A0=6.0, RAMP_A1=18.0, RAMP_SPAN=95.0, TIP_DROP=20.0,
-    FOOT_X=26.0, FOOT_Y0=474.0, FOOT_Z0=650.0, FOOT_YM=477.5, FOOT_ZM0=662.8,
-    PLATE_X=14.0, PLATE_Y0=455.0, PLATE_Z0=675.5, PLATE_Z1=678.8,
-    LINK_X0=8.0, LINK_X1=13.0, LINK_Y0=468.5, LINK_Z0=655.0, LINK_Z1=662.5,
+    FOOT_Y0=470.0, FOOT_Z0=630.0, FOOT_Z1=678.5, M5_CB=9.5, M5_CBD=5.0,
+    PLATE_X=18.0, PLATE_Y0=435.0, PLATE_Z0=655.5, PLATE_Z1=658.8,
+    LINK_X0=8.0, LINK_X1=13.0, LINK_Y0=448.5, LINK_Z0=635.0, LINK_Z1=642.5,
     M5_X=20.0, M5_Z=660.0, M5_D=5.5,
     # the loop arm
-    BAR_L0=13.0, BAR_L1=21.0, BAR_Z0=662.0, BAR_Z1=668.0,     # the side bar: lateral (+X when straight), heights
-    CONN_R0=14.5, CONN_R1=50.0,                                 # the connector root -> bar: starts clear of the ramp
+    BAR_L0=13.0, BAR_L1=21.0, BAR_Z0=639.0, BAR_Z1=645.0,     # the side bar: lateral (+X when straight), heights (r5: 3 under r4's, so the bundle coming down from the saddle passes over it)
+    CONN_R0=14.5, CONN_R1=50.0, CONN_Z0=643.0, CONN_Z1=652.0,                                 # the connector root -> bar: starts clear of the ramp
                                                                 #   ring, reaches the bar at r 50
     LOOP_IN=5.5, LOOP_OUT=7.5, LOOP_LEN=10.0,                   # the loop: bore 11, wall 2, along the arm
-    CHAIN_R=40.0, PITCH=10.0, NLINK=10, LINK_W=14.0, LINK_H=14.0, EAR=2.0,   # the chain: the bend limit its joints
+    CHAIN_R=40.0, PITCH=10.0, NLINK=int(os.environ.get("LOOP_ARM_NLINK", "11")), LINK_W=14.0, LINK_H=14.0, EAR=2.0,   # the chain: the bend limit its joints
                                                                 #   stop at, link pitch, links, outside size, the ears
                                                                 #   width, cheek thickness, cheek height over the floor
-    BELL_THROAT=5.5, BELL_TOP=30.0, BELL_HEAD=95.0, BELL_R=30.0,   # BELL_R: the bundle turns at R 30 in it             # the bell: throat radius, height above the felt,
-)                                                               #   headings it turns to (deg either side of forward)
+)
 STEPS = 0.5                     # the ramp's sections, deg: a ruled loft through them, so its top is a smooth slope
 
 
@@ -117,8 +131,9 @@ def main():
         if not ok: errs.append(msg)
 
     # ---- the bracket and yoke (the first concept's) ----
-    foot = box(-D["FOOT_X"], D["FOOT_X"], D["FOOT_Y0"], FACE_Y, D["FOOT_Z0"], D["PLATE_Z1"]).cut(
-        box(-D["FOOT_X"] - 1, D["FOOT_X"] + 1, D["FOOT_Y0"] - 1, D["FOOT_YM"], D["FOOT_ZM0"], D["PLATE_Z0"]))
+    # r5 foot: on the 4040's face, 10 thick, Z FOOT_Z0..FOOT_Z1 (under the felt), wide enough for its two M5
+    m5 = M5_AT[SLOT]; fx0, fx1 = min(m5) - 8.0, max(m5) + 8.0
+    foot = box(fx0, fx1, D["FOOT_Y0"], FACE_Y, D["FOOT_Z0"], D["FOOT_Z1"])
     plate = box(-D["PLATE_X"], D["PLATE_X"], D["PLATE_Y0"], FACE_Y, D["PLATE_Z0"], D["PLATE_Z1"])
     secs = []; n = int(round(2 * D["RAMP_SPAN"] / STEPS))
     for k in range(n + 1):
@@ -130,11 +145,53 @@ def main():
     ring = Part.makeLoft(secs, True, True)
     links = [box(s * D["LINK_X1"] if s < 0 else s * D["LINK_X0"], s * D["LINK_X0"] if s < 0 else s * D["LINK_X1"],
                  D["LINK_Y0"], D["FOOT_Y0"] + 0.01, D["LINK_Z0"], D["LINK_Z1"]) for s in (-1, 1)]
-    bracket = foot.fuse([plate, ring] + links).removeSplitter()
-    holes = [Part.makeCylinder(D["M5_D"] / 2, 20, V(s * D["M5_X"], D["FOOT_Y0"] - 5, D["M5_Z"]), V(0, 1, 0)) for s in (-1, 1)]
-    holes.append(Part.makeCylinder(1.7, 30, V(0, AXIS_Y, D["YOKE_Z0"] - 1), V(0, 0, 1)))
-    holes.append(Part.makeCone(1.7, 3.3, 1.7, V(0, AXIS_Y, D["PLATE_Z1"] - 1.7), V(0, 0, 1)))
-    bracket = bracket.cut(holes)
+    # the saddle: a SADDLE_T shell under the hump, and solid from its surface down to the plate where it is over it
+    dx = DX[SLOT]
+    def yz_ring(r0, r1, a0, a1, x0, x1, nn=60):
+        po = [V(0, HUMP_Y + r1 * math.cos(math.radians(a0 + (a1 - a0) * i / nn)), HUMP_Z + r1 * math.sin(math.radians(a0 + (a1 - a0) * i / nn))) for i in range(nn + 1)]
+        pi = [V(0, HUMP_Y + r0 * math.cos(math.radians(a1 - (a1 - a0) * i / nn)), HUMP_Z + r0 * math.sin(math.radians(a1 - (a1 - a0) * i / nn))) for i in range(nn + 1)]
+        f = Part.Face(Part.makePolygon(po + pi + [po[0]])); f.translate(V(x0, 0, 0)); return f.extrude(V(x1 - x0, 0, 0))
+    rs = HUMP_R - BD / 2                                           # the saddle's surface: the bundle's inner face
+    lip = 1.5                                                      # low lips either side keep the bundle on it
+    shell = yz_ring(rs - SADDLE_T, rs, 0.0, HUMP_END, dx - BW / 2 - 0.5 - lip, dx + BW / 2 + 0.5 + lip)
+    fill = yz_ring(0.0, rs, 0.0, HUMP_END, dx - BW / 2 - 0.5 - lip, dx + BW / 2 + 0.5 + lip).common(
+        box(-60, 60, 380, FACE_Y, D["PLATE_Z0"], 700))
+    lips = yz_ring(rs, rs + 2.0, 0.0, HUMP_END, dx - BW / 2 - 0.5 - lip, dx - BW / 2 - 0.5).fuse(
+        yz_ring(rs, rs + 2.0, 0.0, HUMP_END, dx + BW / 2 + 0.5, dx + BW / 2 + 0.5 + lip))
+    saddle = shell.fuse([fill, lips])
+    bracket = foot.fuse([plate, ring, saddle] + links).removeSplitter()
+    # keep-outs: the hump's bundle (+0.5) and the legs through the foot (open to the front: the legs hang plumb,
+    # they never bear on it); the next tool's static leg runs the foot's full height
+    bundle_ko = yz_ring(rs, HUMP_R + BD / 2 + 0.5, -5.0, HUMP_END + 3, dx - BW / 2 - 0.5, dx + BW / 2 + 0.5)
+    slots = [box(dx - BW / 2 - 0.5, dx + BW / 2 + 0.5, D["FOOT_Y0"] - 20, LEG_Y + BD / 2 + 0.5, 600, HUMP_Z)]
+    if NEXT_DX[SLOT] is not None:
+        nx = NEXT_DX[SLOT]
+        slots.append(box(nx - BW / 2 - 0.5, nx + BW / 2 + 0.5, D["FOOT_Y0"] - 20, LEG_Y + BD / 2 + 0.5, 600, 700))
+    # M5 to the 4040's lower front slot (Z 660), counterbored from the front; the yoke's M3 from below into a
+    # heat-set insert (M3 x 5.7, bore 4.0) in the saddle's fill, so no screw head is under the bundle
+    holes = []
+    for x in m5:
+        holes.append(Part.makeCylinder(D["M5_D"] / 2, 20, V(x, D["FOOT_Y0"] - 5, D["M5_Z"]), V(0, 1, 0)))
+        holes.append(Part.makeCylinder(D["M5_CB"] / 2, D["M5_CBD"] + 5, V(x, D["FOOT_Y0"] - 5, D["M5_Z"]), V(0, 1, 0)))
+    holes.append(Part.makeCylinder(1.7, D["PLATE_Z0"] - D["YOKE_Z0"] + 2, V(0, AXIS_Y, D["YOKE_Z0"] - 1), V(0, 0, 1)))
+    holes.append(Part.makeCylinder(2.0, 6.5, V(0, AXIS_Y, D["PLATE_Z0"] - 0.5), V(0, 0, 1)))
+    bracket = bracket.cut(slots + [bundle_ko] + holes).removeSplitter()
+    sad_top = rs * math.sin(math.radians(90)) + HUMP_Z
+    check(bracket.BoundBox.ZMax <= FELT_Z, f"bracket under the felt: top Z {bracket.BoundBox.ZMax:.2f} (saddle surface top "
+          f"{sad_top:.2f}, the bundle's top {HUMP_Z + HUMP_R + BD / 2:.2f})")
+    ins = 6.5 - 0.5 + D["PLATE_Z0"]
+    surf_at_axis = HUMP_Z + math.sqrt(rs * rs - (AXIS_Y - HUMP_Y) ** 2)
+    check(surf_at_axis - ins >= 2.0, f"the M3 insert ends {surf_at_axis - ins:.1f} under the saddle's surface over the axis")
+    bundle_shape = yz_ring(HUMP_R - BD / 2, HUMP_R + BD / 2, 0.0, HUMP_END, dx - BW / 2, dx + BW / 2).fuse(
+        box(dx - BW / 2, dx + BW / 2, LEG_Y - BD / 2, LEG_Y + BD / 2, 560, HUMP_Z + 0.01))
+    legs = [bundle_shape]                                          # drawn: the hump and its leg; [1] the next static leg
+    if NEXT_DX[SLOT] is not None:
+        nx = NEXT_DX[SLOT]; legs.append(box(nx - BW / 2, nx + BW / 2, LEG_Y - BD / 2, LEG_Y + BD / 2, 560, FELT_Z))
+    own_leg = box(dx - BW / 2, dx + BW / 2, LEG_Y - BD / 2, LEG_Y + BD / 2, 560, HUMP_Z - 3.0)
+    gl = min(bracket.distToShape(l)[0] for l in [own_leg] + legs[1:])
+    check(gl >= 0.4, f"the legs (this tool's below the hump, the next tool's static) clear the bracket by {gl:.2f}")
+    inside = bracket.common(bundle_shape).Volume
+    check(inside < 0.5, f"the hump rests on the saddle, not in it: overlap {inside:.2f} mm3")
     yoke = Part.makeCylinder(D["YOKE_R"], D["YOKE_Z1"] - D["YOKE_Z0"], V(0, AXIS_Y, D["YOKE_Z0"]))
     pins = [Part.makeCylinder(D["PIN_R"], D["ROOT_W"] / 2 - 0.2 - D["YOKE_R"] + 1, V(s * (D["YOKE_R"] - 1), AXIS_Y, D["ARM_Z"]),
                               V(s, 0, 0)) for s in (-1, 1)]
@@ -162,8 +219,9 @@ def main():
     # (the study's largest swing) clears the bracket's foot
     pl = [(-2.0, D["CONN_R0"]), (D["ROOT_W"] / 2, D["CONN_R0"]), (D["BAR_L1"], D["CONN_R1"]),
           (D["BAR_L1"], D["CONN_R1"] + 6), (D["BAR_L0"], D["CONN_R1"] + 6), (-2.0, D["CONN_R0"] + 6)]
-    conn = Part.Face(Part.makePolygon([V(l, Y(r), D["BAR_Z0"]) for l, r in pl + pl[:1]])).extrude(
-        V(0, 0, D["BAR_Z1"] - D["BAR_Z0"]))
+    # r5: the connector runs higher than the (lowered) bar, over the bracket's links, so it joins the root and the bar
+    conn = Part.Face(Part.makePolygon([V(l, Y(r), D["CONN_Z0"]) for l, r in pl + pl[:1]])).extrude(
+        V(0, 0, D["CONN_Z1"] - D["CONN_Z0"]))
     bar = box(D["BAR_L0"], D["BAR_L1"], Y(lr0), Y(D["CONN_R1"] + 3), D["BAR_Z0"], D["BAR_Z1"])
     web = box(D["LOOP_OUT"] - 0.5, D["BAR_L1"], Y(lr1), Y(lr0) + 0.01, D["BAR_Z0"], D["BAR_Z1"])
     frame = root.fuse([conn, bar, web]).cut([gap, slot, relief]).removeSplitter()
@@ -184,25 +242,8 @@ def main():
         frame, tipset = (x.mirror(V(0, 0, 0), V(1, 0, 0)) for x in (frame, tipset))
     arm = frame.fuse(tipset).removeSplitter()
     for n, s in (("bracket", bracket), ("yoke", yoke), ("arm", arm)):
-        check(s.isValid() and len(s.Solids) == 1, f"{n}: one valid solid, {s.Volume:.0f} mm3")
-
-    # ---- the bell at the roof exit: a trumpet above the felt, open forward ----
-    ex = V(0, EXIT_Y, FELT_Z); zc = FELT_Z + D["BELL_TOP"]
-    big = D["BELL_THROAT"] + D["BELL_R"] - RB                       # the lip torus' major radius
-    tor = Part.makeTorus(big, D["BELL_R"] - RB, V(0, EXIT_Y, zc - (D["BELL_R"] - RB) * 0 ), V(0, 0, 1))
-    void = Part.makeCylinder(big, D["BELL_R"] - RB, V(0, EXIT_Y, zc - (D["BELL_R"] - RB))).cut(tor)
-    void = void.fuse([Part.makeCylinder(big, zc - (D["BELL_R"] - RB) - FELT_Z + 0.5, V(0, EXIT_Y, FELT_Z - 0.5)),
-                      Part.makeCylinder(D["BELL_THROAT"], 30, V(0, EXIT_Y, zc - 1))])
-    hw = math.radians(D["BELL_HEAD"]); far = 200
-    fan = [V(0, EXIT_Y, 600)] + [V(far * math.sin(t), EXIT_Y - far * math.cos(t), 600)
-                                for t in (-hw + 2 * hw * k / 12 for k in range(13))] + [V(0, EXIT_Y, 600)]
-    fan = Part.Face(Part.makePolygon(fan)).extrude(V(0, 0, 200))
-    void = void.common(fan).fuse(Part.makeCylinder(D["BELL_THROAT"], 40, V(0, EXIT_Y, FELT_Z - 1)))
-    body = Part.makeCylinder(big + 3, zc + 4 - FELT_Z, V(0, EXIT_Y, FELT_Z)).common(fan).fuse(
-        Part.makeCylinder(D["BELL_THROAT"] + 4, zc + 4 - FELT_Z, V(0, EXIT_Y, FELT_Z)))
-    bell = body.cut(void).removeSplitter()
-    check(bell.isValid() and len(bell.Solids) == 1, f"bell: one valid solid, {bell.Volume:.0f} mm3, "
-          f"{2 * (big + 3):.0f} mm across, Z {bell.BoundBox.ZMin:.1f}-{bell.BoundBox.ZMax:.1f}")
+        check(s.isValid() and len(s.Solids) == 1, f"{n}: one valid solid, {s.Volume:.0f} mm3"
+              + ("" if len(s.Solids) == 1 else " (solids: " + ", ".join(f"{x.Volume:.1f} at {x.BoundBox.Center}" for x in s.Solids) + ")"))
 
     def pose(shape, swing, tilt):
         s = shape.copy()
@@ -231,6 +272,9 @@ def main():
         F = pose(frame, sw, ti)
         d = F.distToShape(wire)[0] - RB
         worst = min(worst, d); frame_hits += d < 0
+        if d < 0:
+            pt = F.distToShape(wire)[1][0][0]
+            log(f"info   the bundle meets the frame at swing {sw:+.1f}, tilt {ti:.1f}: {d:.2f} at X {pt.x + X0:.1f} Y {pt.y:.1f} Z {pt.z:.1f}")
         tip_contacts += (pose(tipset, sw, ti).distToShape(wire)[0] - RB) < -0.05
         if i == 0: picks["parked"] = (sw, ti, turn, P)
         if i and abs(sw) < 6 and ("straight" not in picks or turn < picks["straight"][2]): picks["straight"] = (sw, ti, turn, P)
@@ -299,8 +343,7 @@ def main():
     log(f"info this tool swings {lo:+.1f} to {hi:+.1f} deg; checked to 3 deg past each end")
     for sw in sorted({0, 10, 17.5, 25, round(lo - 3, 1), round(hi + 3, 1)} | {a for a in (45, 60, -45, -60) if lo - 3 <= a <= hi + 3}):
         t = tilt_at(sw); A = pose(arm, sw, t); Yk = pose(yoke, sw, 0)
-        hits = {"bracket": A.common(bracket).Volume, "yoke": A.common(Yk).Volume, "yoke/bracket": Yk.common(bracket).Volume,
-                "bell": A.common(bell).Volume}
+        hits = {"bracket": A.common(bracket).Volume, "yoke": A.common(Yk).Volume, "yoke/bracket": Yk.common(bracket).Volume}
         check(all(h < 0.5 for h in hits.values()), f"swing {sw:+5.1f}: tilt {t:4.1f}; overlaps "
               + ", ".join(f"{k} {v:.2f}" for k, v in hits.items()) + " mm3")
     zmax = max(s.BoundBox.ZMax for s in (bracket, yoke, pose(arm, 0, 0)))
@@ -323,9 +366,10 @@ def main():
         f = doc.addObject("Part::Feature", "Part"); f.Shape = s; f.Label = label; grp.addObject(f)
         if colour and FreeCAD.GuiUp: f.ViewObject.ShapeColor = colour
         return f
-    fixed = doc.addObject("App::DocumentObjectGroup", "Fixed"); fixed.Label = "Fixed: bracket and bell"; top.addObject(fixed)
+    fixed = doc.addObject("App::DocumentObjectGroup", "Fixed"); fixed.Label = "Fixed: bracket (with the saddle)"; top.addObject(fixed)
     add(fixed, "Bracket (bolts to the rear top 4040)", bracket)
-    add(fixed, "Bell (the roof exit's free mouth, in the roof)", bell)
+    add(fixed, "Bundle: the hump on the saddle and its sliding leg (9.1 x 5.1)", bundle_shape)
+    if len(legs) > 1: add(fixed, "Bundle: the next tool's static leg, passing the foot", legs[1])
     def tube(P):
         segs = []
         for a, b in zip(P[:-1], P[1:]):
@@ -344,7 +388,7 @@ def main():
         for n_, (a, b) in enumerate(zip(pts[:-1], pts[1:]), 1):
             add(g, f"Chain link {n_}, {names[k]}", link_shape(a, b, lat))
         add(g, f"Bundle, {names[k]} (solved shape, 9.2 mm; through the chain)", tube(Pn))
-    for n, s in (("bracket", bracket), ("yoke", yoke), ("arm", arm), ("bell", bell)):
+    for n, s in (("bracket", bracket), ("yoke", yoke), ("arm", arm)):
         s = s.copy(); s.translate(V(X0, 0, 0)); s.exportStep(os.path.join(OUT, f"loop_arm_{n}.step"))
     doc.recompute(); fn = os.path.join(OUT, "loop_arm_concept.FCStd"); doc.saveAs(fn)
     log(f"saved {fn}")
