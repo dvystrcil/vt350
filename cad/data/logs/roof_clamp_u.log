@@ -1,0 +1,153 @@
+ok    Base history: every sketch fully constrained, no conflicts (6 sketches)
+ok    Base history: every feature recomputes (12 objects)
+ok    Cap history: every sketch fully constrained, no conflicts (5 sketches)
+ok    Cap history: every feature recomputes (10 objects)
+history: base 15220 mm3, cap 6035 mm3
+ok    base history: the screw and insert holes are open where they belong (0 filled)
+ok    cap history: the screw and insert holes are open where they belong (0 filled)
+ok    base: the block-flange blend R 2 (3 edges)
+chamfers base 8+15 (reduced 4), cap 4+6; teardrops base [('flat', 'teardrop'), ('flat', 'teardrop')], cap [('roof', 'cone'), ('roof', 'cone')]
+ok    base: one valid solid (1, 15098 mm3)
+ok    base: no print chamfer missed (0 left)
+ok    base: every bridged bore has its point (0 without)
+ok    cap: one valid solid (1, 5949 mm3)
+ok    cap: no print chamfer missed (0 left)
+ok    cap: every bridged bore has its point (0 without)
+saved /home/dan/Documents/VT350/parts/roof-clamp-u/roof_clamp_u_history.FCStd
+ok    base as printed: no edge hangs in the air (0: [])
+ok    cap as printed: no edge hangs in the air (0: [])
+STLs in /home/dan/Documents/VT350/parts/roof-clamp-u (slice: platform/parts/slice-check.py, run after this script)
+ok    slot 1: flange on the roof (Z 693.00)
+ok    slot 1 base: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 1 cap: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 1: base and cap apart (overlap 0.0000 mm3, split 0.3)
+ok    slot 1 M5x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 1 M5x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 1 M3x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 1 M3x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 1 M3 heat-set insert L clear of the base (0.000 mm3)
+ok    slot 1 M3 heat-set insert L clear of the cap (0.000 mm3)
+ok    slot 1 M5x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 1 M5x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 1 M3x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 1 M3x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 1 M3 heat-set insert R clear of the base (0.000 mm3)
+ok    slot 1 M3 heat-set insert R clear of the cap (0.000 mm3)
+ok    slot 1 M3 L: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 1 insert L: wall to the bore 1.94
+ok    slot 1 insert L: wall to the side 2.40
+ok    slot 1 M3 R: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 1 insert R: wall to the bore 1.94
+ok    slot 1 insert R: wall to the side 2.40
+ok    slot 2: flange on the roof (Z 693.00)
+ok    slot 2 base: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 2 cap: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 2: base and cap apart (overlap 0.0000 mm3, split 0.3)
+ok    slot 2 M5x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 2 M5x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 2 M3x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 2 M3x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 2 M3 heat-set insert L clear of the base (0.000 mm3)
+ok    slot 2 M3 heat-set insert L clear of the cap (0.000 mm3)
+ok    slot 2 M5x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 2 M5x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 2 M3x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 2 M3x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 2 M3 heat-set insert R clear of the base (0.000 mm3)
+ok    slot 2 M3 heat-set insert R clear of the cap (0.000 mm3)
+ok    slot 2 M3 L: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 2 insert L: wall to the bore 1.94
+ok    slot 2 insert L: wall to the side 2.40
+ok    slot 2 M3 R: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 2 insert R: wall to the bore 1.94
+ok    slot 2 insert R: wall to the side 2.40
+ok    slot 3: flange on the roof (Z 693.00)
+ok    slot 3 base: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 3 cap: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 3: base and cap apart (overlap 0.0000 mm3, split 0.3)
+ok    slot 3 M5x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 3 M5x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 3 M3x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 3 M3x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 3 M3 heat-set insert L clear of the base (0.000 mm3)
+ok    slot 3 M3 heat-set insert L clear of the cap (0.000 mm3)
+ok    slot 3 M5x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 3 M5x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 3 M3x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 3 M3x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 3 M3 heat-set insert R clear of the base (0.000 mm3)
+ok    slot 3 M3 heat-set insert R clear of the cap (0.000 mm3)
+ok    slot 3 M3 L: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 3 insert L: wall to the bore 1.94
+ok    slot 3 insert L: wall to the side 2.40
+ok    slot 3 M3 R: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 3 insert R: wall to the bore 1.94
+ok    slot 3 insert R: wall to the side 2.40
+ok    slot 4: flange on the roof (Z 693.00)
+ok    slot 4 base: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 4 cap: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 4: base and cap apart (overlap 0.0000 mm3, split 0.3)
+ok    slot 4 M5x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 4 M5x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 4 M3x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 4 M3x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 4 M3 heat-set insert L clear of the base (0.000 mm3)
+ok    slot 4 M3 heat-set insert L clear of the cap (0.000 mm3)
+ok    slot 4 M5x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 4 M5x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 4 M3x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 4 M3x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 4 M3 heat-set insert R clear of the base (0.000 mm3)
+ok    slot 4 M3 heat-set insert R clear of the cap (0.000 mm3)
+ok    slot 4 M3 L: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 4 insert L: wall to the bore 1.94
+ok    slot 4 insert L: wall to the side 2.40
+ok    slot 4 M3 R: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 4 insert R: wall to the bore 1.94
+ok    slot 4 insert R: wall to the side 2.40
+ok    slot 5: flange on the roof (Z 693.00)
+ok    slot 5 base: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 5 cap: bores on the leg's line, 0.050 off the bundle (bore 0.05)
+ok    slot 5: base and cap apart (overlap 0.0000 mm3, split 0.3)
+ok    slot 5 M5x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 5 M5x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 5 M3x12 SHCS L clear of the base (0.000 mm3)
+ok    slot 5 M3x12 SHCS L clear of the cap (0.000 mm3)
+ok    slot 5 M3 heat-set insert L clear of the base (0.000 mm3)
+ok    slot 5 M3 heat-set insert L clear of the cap (0.000 mm3)
+ok    slot 5 M5x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 5 M5x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 5 M3x12 SHCS R clear of the base (0.000 mm3)
+ok    slot 5 M3x12 SHCS R clear of the cap (0.000 mm3)
+ok    slot 5 M3 heat-set insert R clear of the base (0.000 mm3)
+ok    slot 5 M3 heat-set insert R clear of the cap (0.000 mm3)
+ok    slot 5 M3 L: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 5 insert L: wall to the bore 1.94
+ok    slot 5 insert L: wall to the side 2.40
+ok    slot 5 M3 R: 5.85 into the base (insert 5.7, hole 7.0)
+ok    slot 5 insert R: wall to the bore 1.94
+ok    slot 5 insert R: wall to the side 2.40
+ok    neighbouring flanges 35.2 apart
+lite-91 (vt350-lite-91.FCStd): 37 solids kept, 5 cut, 30 old clamps / routes left out
+ok    slot 1: clamp and screws hit nothing of lite-91
+ok    slot 1 M5 L: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 1 M5 R: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 1: bundle 1.00 clear of the cut roof and felt
+ok    slot 2: clamp and screws hit nothing of lite-91
+ok    slot 2 M5 L: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 2 M5 R: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 2: bundle 1.00 clear of the cut roof and felt
+ok    slot 3: clamp and screws hit nothing of lite-91
+ok    slot 3 M5 L: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 3 M5 R: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 3: bundle 1.00 clear of the cut roof and felt
+ok    slot 4: clamp and screws hit nothing of lite-91
+ok    slot 4 M5 L: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 4 M5 R: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 4: bundle 1.00 clear of the cut roof and felt
+ok    slot 5: clamp and screws hit nothing of lite-91
+ok    slot 5 M5 L: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 5 M5 R: 5.0 into the 4040's top slot, clear of its solid (0.000 mm3)
+ok    slot 5: bundle 1.00 clear of the cut roof and felt
+saved /home/dan/Documents/VT350/parts/roof-clamp-u/roof_clamp_u.FCStd
+OK

@@ -1144,3 +1144,14 @@ Slice-check the part before calling a flat hole done.
   the two before print preparation, and log the difference after it.
 - `subprocess.run(["python3", ...])` from freecadcmd inherits the AppImage's `PYTHONHOME`, so the child Python fails
   at start. Strip `PYTHON*`, `APPDIR`, `APPIMAGE` and `LD_*` from the environment, and call `/usr/bin/python3`.
+
+## A 45° point on a flat hole still gets support; teardrop.py skips half bores (2026-12-10, #312 roof clamp)
+
+- A horizontal Ø4 insert hole with a steep point whose flanks are 45° from horizontal still got support in Orca:
+  its threshold is 45°, and the circle's wall reaches 45° where the flank meets it. Flanks at 55° (tip
+  r / cos 55° over the centre) keep every wall within 35° of vertical: no support. The profile's shallow point
+  (apex 0.2) is for big holes' seams; on a 4 mm hole `floating.hanging_edges` flags its ridge as hanging.
+- `teardrop.teardrop` doesn't classify a half bore (a groove open on a face, 180°): printed with the groove on the
+  bed, it bridged 5.5 mm with no point. Print such a part with the grooves opening upward.
+- An R3 round on a vertical edge becomes a bed edge when the part prints on its side: it overhangs the bed and Orca
+  supports it. Leave those corners sharp (the first-layer chamfer does the rest).
