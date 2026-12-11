@@ -1166,3 +1166,26 @@ Slice-check the part before calling a flat hole done.
   mesh's facets point outward, after a mirror too. Test the score on a shape whose answer you know (a T: up +Z
   overhangs the cap's two undersides, up -Z nothing) before trusting it.
 - `Mesh.MeshPoint` isn't iterable: use `V(p.x, p.y, p.z)`. A facet's `Points` are tuples.
+
+## Print prep for parts with designed support; what the Orca check supports (2026-12-11, #312 loop arm)
+
+- The check preset (`parts/slice/orca/orca.json`) slices with `bridge_no_support = 0`, so Orca supports flat ceilings
+  too, not only slopes under 45°. A 2.7 mm flat at the tip of a bore's point made it support the whole Ø16 bore, and
+  so did a 3.3 mm flat pocket roof. A 45° roof is supported (the threshold is inclusive). What it leaves alone: flanks
+  of 50° or more, and flats under about 1 mm. For a capped point, 50° flanks leave a much shorter flat than 55° at the
+  same height (Ø16 bore capped at r 12: 0.7 mm at 50°, 2.7 mm at 55°).
+- A part that carries its own designed-in support (ribs one layer, 0.2, under the overhang, on the bed) must be sliced
+  with Orca's support off (`orca-designed-support.json`), as the owner prints by default. With support on, Orca still
+  supports over the ribs, since it doesn't know about them. With support off it warns of "floating regions" (the
+  overhang's first layer over the gap), and slice-check's longest bridge line runs across the ribs. Both are expected.
+  Measure the rib gap along the print's up (lift the ribs 0.19 and check they don't touch), not with `distToShape`:
+  under a slope the square-on distance is smaller (0.14 at 44°).
+- `printchamfer.chamfer` crashed FreeCAD (OCC SIGSEGV, no traceback) on a bed face with the ribs' 0.2 mm slits through
+  it. Pass `leave=` for the edges near the support (a chamfer there would close the gap anyway).
+- A bore finder that walks `Part.Cylinder` faces misses a bore that continues through a loft (the ring's bore above
+  its cylindrical base). Cut that bore's point in the model, up the whole bore.
+- Fusing a revolved ring end-to-end onto a ruled loft whose end section matches it exactly gave "Bnd_Box is void" one
+  step later, and overlapping by 1° didn't help. One closed loft (`makeLoft(secs, True, True, True)`), with sparse
+  sections where the profile is constant, worked.
+- A probe for the wall above a bore must first check that the bore's top is solid. When it isn't (an open cradle, or
+  a bore already pointed), the wall reads 0 and a capped point cuts below its own tangent points, into the walls.
