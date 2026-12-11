@@ -148,14 +148,17 @@ def main():
     m5 = M5_AT[SLOT]; fx0, fx1 = min(m5) - 8.0, max(m5) + 8.0
     foot = box(fx0, fx1, D["FOOT_Y0"], FACE_Y, D["FOOT_Z0"], D["FOOT_Z1"])
     plate = box(-D["PLATE_X"], D["PLATE_X"], D["PLATE_Y0"], FACE_Y, D["PLATE_Z0"], D["PLATE_Z1"])
+    # print fix (2026-12-11): the loft's flat ends at +-RAMP_SPAN faced the bed in the print pose (Orca supported them).
+    # Past RAMP_A1 the tilt is constant, so is the ramp's top: the loft goes on round behind (every 5 deg) and closes
     secs = []; n = int(round(2 * D["RAMP_SPAN"] / STEPS))
-    for k in range(n + 1):
-        a = -D["RAMP_SPAN"] + k * STEPS; th = math.radians(a)
+    angs = [-D["RAMP_SPAN"] + k * STEPS for k in range(n + 1)] + [D["RAMP_SPAN"] + 5.0 * k for k in range(1, int((360 - 2 * D["RAMP_SPAN"]) / 5.0))]
+    for a in angs:
+        th = math.radians(a)
         P = lambda r, z: V(r * math.sin(th), AXIS_Y - r * math.cos(th), z)
         r0, r1 = D["RING_R0"], D["RING_R1"]
         secs.append(Part.makePolygon([P(r0, D["RING_ZB"]), P(r1, D["RING_ZB"]), P(r1, ramp_env(r1, a)),
                                       P(r0, ramp_env(r0, a)), P(r0, D["RING_ZB"])]))
-    ring = Part.makeLoft(secs, True, True)
+    ring = Part.makeLoft(secs, True, True, True)
     # r6: the ring solid from the web's bottom up (the web runs under the arm's flat bottom); under the yoke its bore is
     # only the yoke screw's head and key (M3 SHCS head 5.5): a 16 mm bore lies flat in the print pose and overhangs
     LOW_BORE = 3.2
@@ -205,7 +208,38 @@ def main():
     holes.append(Part.makeCylinder(1.7, D["PLATE_Z0"] - D["YOKE_Z0"] + 2, V(0, AXIS_Y, D["YOKE_Z0"] - 1), V(0, 0, 1)))
     holes.append(Part.makeCylinder(LOW_BORE, D["RING_ZB"] - D["LINK_Z0"] + 2, V(0, AXIS_Y, D["LINK_Z0"] - 1), V(0, 0, 1)))   # the key's way in
     holes.append(Part.makeCylinder(2.0, 6.5, V(0, AXIS_Y, D["PLATE_Z0"] - 0.5), V(0, 0, 1)))
+    # print fix (2026-12-11): the ring's 16 mm bore lies flat when the bracket prints on its back face (up = -Y): a point
+    # with 50 deg flanks, cut flat 1.0 inside the ring's outside, up the whole bore (its loft part too, which the print
+    # script's bore finder can't see) and stopped 1.0 under the ramp's docked top, so the roller's flat stays whole
+    fa_ = math.radians(50); r8 = D["RING_R0"]; hr = D["RING_R1"] - 1.0
+    xt_, zt_ = r8 * math.sin(fa_), r8 * math.cos(fa_); xf_ = xt_ - (hr - zt_) / math.tan(fa_)
+    ztop = min(ramp_env(r_, 0.0) for r_ in (r8, (r8 + hr) / 2, hr)) - 1.0
+    wedge = Part.Face(Part.makePolygon([V(x_, AXIS_Y - y_, D["BAR_Z0"] - 1.5) for x_, y_ in
+        ((-xt_, zt_ - 0.3), (xt_, zt_ - 0.3), (xt_, zt_), (xf_, hr), (-xf_, hr), (-xt_, zt_), (-xt_, zt_ - 0.3))]))
+    holes.append(wedge.extrude(V(0, 0, ztop - (D["BAR_Z0"] - 1.5))))
+    check(ztop > D["RING_ZB"] and xf_ < 0.8, f"the ring bore's print point: flat {2 * xf_:.1f} at r {hr:.0f}, up to Z {ztop:.1f} (ramp's docked top {ztop + 1:.1f})")
     bracket = bracket.cut(slots + [bundle_ko] + holes).removeSplitter()
+    # print support, designed in (owner 2026-12-11: "add your own support ... a one layer gap between the support part ...
+    # and the actual part"): printed on its back face, the saddle's lower arc (theta 0-48 deg, where the bundle bends off
+    # its plumb leg) faces the bed over the bundle's channel. Three ribs, 1.2 thick, stand on the bed, pass through slits in
+    # the foot (0.2 clear all round) and stop one layer (0.2) under the arc; they slide out of the back face after printing
+    SUP_GAP, RIB_T, RIB_DX, SUP_A1 = 0.2, 1.2, (-3.0, 0.0, 3.0), 48.0
+    arc = [(HUMP_Y + rs * math.cos(math.radians(a_)) + SUP_GAP, HUMP_Z + rs * math.sin(math.radians(a_)))
+           for a_ in [SUP_A1 * i / 48 for i in range(49)]]
+    rib_yz = arc + [(FACE_Y, arc[-1][1]), (FACE_Y, arc[0][1]), arc[0]]
+    sup, slits = [], []
+    for rx in RIB_DX:
+        f = Part.Face(Part.makePolygon([V(dx + rx - RIB_T / 2, y_, z_) for y_, z_ in rib_yz])); sup.append(f.extrude(V(RIB_T, 0, 0)))
+        slits.append(box(dx + rx - RIB_T / 2 - SUP_GAP, dx + rx + RIB_T / 2 + SUP_GAP, 400.0, FACE_Y + 1,
+                         arc[0][1] - SUP_GAP, arc[-1][1] + SUP_GAP).cut(
+            Part.Face(Part.makePolygon([V(dx + rx - 2, y_ - SUP_GAP, z_) for y_, z_ in arc] + [V(dx + rx - 2, 400, arc[-1][1] + 1), V(dx + rx - 2, 400, arc[0][1] - 1), V(dx + rx - 2, arc[0][0] - SUP_GAP, arc[0][1])])).extrude(V(4, 0, 0))))
+    bracket = bracket.cut(slits).removeSplitter()
+    bracket_sup = Part.makeCompound(sup)
+    # the gap that counts is along the print's up (-Y here): lifted 0.19 toward the arc, the ribs still don't touch it
+    lifted = [r_.translated(V(0, -(SUP_GAP - 0.01), 0)) for r_ in sup]
+    gs = min(bracket.distToShape(r_)[0] for r_ in sup); gl = min(bracket.distToShape(r_)[0] for r_ in lifted)
+    check(gl > 1e-4, f"the bracket's print support: {len(sup)} ribs, one layer ({SUP_GAP}) under the arc along the print's up "
+          f"({gs:.2f} square to it)")
     sad_top = rs * math.sin(math.radians(90)) + HUMP_Z
     check(bracket.BoundBox.ZMax <= FELT_Z, f"bracket under the felt: top Z {bracket.BoundBox.ZMax:.2f} (saddle surface top "
           f"{sad_top:.2f}, the bundle's top {HUMP_Z + HUMP_R + BD / 2:.2f})")
@@ -454,7 +488,7 @@ def main():
         for n_, (a, b) in enumerate(zip(pts[:-1], pts[1:]), 1):
             add(g, f"Chain link {n_}, {names[k]}", link_shape(a, b, lat))
         add(g, f"Bundle, {names[k]} (solved shape, 9.2 mm; through the chain)", tube(Pn))
-    for n, s in (("bracket", bracket), ("yoke", yoke), ("yoke_lo", yoke_lo), ("yoke_hi", yoke_hi), ("arm", arm)):
+    for n, s in (("bracket", bracket), ("bracket_support", bracket_sup), ("yoke", yoke), ("yoke_lo", yoke_lo), ("yoke_hi", yoke_hi), ("arm", arm)):
         s = s.copy(); s.translate(V(X0, 0, 0)); s.exportStep(os.path.join(OUT, f"loop_arm_{n}.step"))
     doc.recompute(); fn = os.path.join(OUT, "loop_arm_concept.FCStd"); doc.saveAs(fn)
     log(f"saved {fn}")

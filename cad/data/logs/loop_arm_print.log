@@ -1,35 +1,52 @@
 in /home/dan/Documents/VT350/parts/loop-arm-concept/r6/slot3; out /home/dan/Documents/VT350/parts/loop-arm-concept/r6/slot3/print
-ok    bracket: read, one valid solid (49668 mm3), 67.0 x 52.5 x 57.3 as printed
+ok    bracket: read, one valid solid (48977 mm3), 67.0 x 52.5 x 57.3 as printed
+info bracket: print chamfers ...
+info bracket: steep points ...
+info bracket: steep points [(2.0, 18.8, 'full'), (3.2, 9.8, 'full'), (8.0, 'open above or pointed: left')]
 info bracket: chamfers 4 bottom + 20 top (reduced 11); points [('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop')]
-ok    bracket: print-prepared, one valid solid (49473 mm3)
+ok    bracket: print-prepared, one valid solid (48741 mm3)
 ok    bracket: on the bed (Z min -0.000)
 info  bracket: print chamfer edges left sharp: 1
 ok    bracket: every bridged hole has its point (0 without)
-info  bracket: hanging-edge check skipped (4319 edges); the slice's bridges judge it
-FAIL  bracket: nothing starts in mid-air (1: [(19.0, (-5.5, -5.5, -10.039999961853027, -10.039999961853027), 1)])
+info  bracket: hanging-edge check skipped (4847 edges); the slice's bridges judge it
+info  bracket: at (-6.9, -7.5, 39.9) the ring bore's last 1 mm under the ramp's docked top (inner rim, r 8; the roller rides r 9.25-11.75): accepted
+info  bracket: at (-4.1, -7.5, 39.9) the ring bore's last 1 mm under the ramp's docked top (inner rim, r 8; the roller rides r 9.25-11.75): accepted
+ok    bracket: nothing starts in mid-air (0: []; 2 over the support's ribs)
+ok    bracket: its print support, 3 ribs on the bed, a layer (0.2) clear of the part along Z
 ok    arm: read, one valid solid (12510 mm3), 32.0 x 130.3 x 21.8 as printed
+info arm: print chamfers ...
+info arm: steep points ...
+info arm: steep points [(2.6, 'open above or pointed: left'), (2.6, 'open above or pointed: left'), (1.5, 2.7, 'full'), (1.5, 3.0, 'full'), (5.5, 'open above or pointed: left')]
 info arm: chamfers 16 bottom + 41 top (reduced 32); points [('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop')]
-ok    arm: print-prepared, one valid solid (12331 mm3)
+ok    arm: print-prepared, one valid solid (12328 mm3)
 ok    arm: on the bed (Z min 0.000)
 info  arm: print chamfer edges left sharp: 2
 ok    arm: every bridged hole has its point (0 without)
-FAIL  arm: no edge hangs in the air (1: [(-5.0, 51.3, 3.9, 11.0)])
-FAIL  arm: nothing starts in mid-air (1: [(3.860978841781616, (-5.019496917724609, -5.019496917724609, 51.33333206176758, 51.33333206176758), 1)])
+info  arm: at (-5.0, 51.3, 3.9) the strip joining the cheeks over the ramp ring (they can't reach the bed: the arm tips 10 deg): accepted
+ok    arm: no edge hangs in the air (0: [])
+info  arm: at (-5.0, 51.3, 3.9) the strip joining the cheeks over the ramp ring (they can't reach the bed: the arm tips 10 deg): accepted
+ok    arm: nothing starts in mid-air (0: []; 1 over the support's ribs)
 ok    yoke_lo: read, one valid solid (583 mm3), 16.0 x 10.0 x 7.5 as printed
+info yoke_lo: print chamfers ...
+info yoke_lo: steep points ...
+info yoke_lo: steep points []
 info yoke_lo: chamfers 1 bottom + 1 top (reduced 1); points []
 ok    yoke_lo: print-prepared, one valid solid (573 mm3)
 ok    yoke_lo: on the bed (Z min 0.000)
 info  yoke_lo: print chamfer edges left sharp: 3
 ok    yoke_lo: every bridged hole has its point (0 without)
 ok    yoke_lo: no edge hangs in the air (0: [])
-ok    yoke_lo: nothing starts in mid-air (0: [])
+ok    yoke_lo: nothing starts in mid-air (0: []; 0 over the support's ribs)
 ok    yoke_hi: read, one valid solid (409 mm3), 16.0 x 10.0 x 5.0 as printed
+info yoke_hi: print chamfers ...
+info yoke_hi: steep points ...
+info yoke_hi: steep points []
 info yoke_hi: chamfers 4 bottom + 1 top (reduced 1); points []
 ok    yoke_hi: print-prepared, one valid solid (398 mm3)
 ok    yoke_hi: on the bed (Z min 0.000)
 info  yoke_hi: print chamfer edges left sharp: 2
 ok    yoke_hi: every bridged hole has its point (0 without)
 ok    yoke_hi: no edge hangs in the air (0: [])
-ok    yoke_hi: nothing starts in mid-air (0: [])
+ok    yoke_hi: nothing starts in mid-air (0: []; 0 over the support's ribs)
 STLs in /home/dan/Documents/VT350/parts/loop-arm-concept/r6/slot3/print
-loop_arm_print: FAILED (3)
+loop_arm_print: OK
