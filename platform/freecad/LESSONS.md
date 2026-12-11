@@ -1155,3 +1155,14 @@ Slice-check the part before calling a flat hole done.
   bed, it bridged 5.5 mm with no point. Print such a part with the grooves opening upward.
 - An R3 round on a vertical edge becomes a bed edge when the part prints on its side: it overhangs the bed and Orca
   supports it. Leave those corners sharp (the first-layer chamfer does the rest).
+
+## Face.tessellate() triangles already point outward: don't flip Reversed faces (2026-12-11, #312 loop arm)
+
+- `Face.tessellate()` winds each triangle with the face's outward normal, `Reversed` faces included: checked on a
+  fused T against `Face.normalAt`. Flipping the triangle normal again for `Face.Orientation == "Reversed"` turns
+  every reversed face's normal inward, so an overhang score built that way reads up as down. It told us a bracket
+  had no support-free print face; it had one (404 mm² of small holes, which points and teardrops handle).
+- For an orientation score, mesh the shape (`MeshPart.meshFromShape`) and use each facet's `Normal`: a closed
+  mesh's facets point outward, after a mirror too. Test the score on a shape whose answer you know (a T: up +Z
+  overhangs the cap's two undersides, up -Z nothing) before trusting it.
+- `Mesh.MeshPoint` isn't iterable: use `V(p.x, p.y, p.z)`. A facet's `Points` are tuples.
