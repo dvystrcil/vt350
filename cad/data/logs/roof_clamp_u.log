@@ -1,43 +1,22 @@
-slot 1 X -472.8: base 15260 mm3, cap 5922 mm3
-  chamfers base 8+15 (reduced 4, failed 0), cap 2+6; teardrops base [('flat', 'teardrop'), ('flat', 'teardrop')], cap [('roof', 'cone'), ('roof', 'cone')]
-ok    slot 1 base: one valid solid (1)
-ok    slot 1 base: no print chamfer missed (0 left)
-ok    slot 1 base: every bridged bore has its point (0 without)
-ok    slot 1 cap: one valid solid (1)
-ok    slot 1 cap: no print chamfer missed (0 left)
-ok    slot 1 cap: every bridged bore has its point (0 without)
-slot 2 X -393.6: base 15260 mm3, cap 5922 mm3
-  chamfers base 8+15 (reduced 4, failed 0), cap 2+6; teardrops base [('flat', 'teardrop'), ('flat', 'teardrop')], cap [('roof', 'cone'), ('roof', 'cone')]
-ok    slot 2 base: one valid solid (1)
-ok    slot 2 base: no print chamfer missed (0 left)
-ok    slot 2 base: every bridged bore has its point (0 without)
-ok    slot 2 cap: one valid solid (1)
-ok    slot 2 cap: no print chamfer missed (0 left)
-ok    slot 2 cap: every bridged bore has its point (0 without)
-slot 3 X -314.4: base 15260 mm3, cap 5922 mm3
-  chamfers base 8+15 (reduced 4, failed 0), cap 2+6; teardrops base [('flat', 'teardrop'), ('flat', 'teardrop')], cap [('roof', 'cone'), ('roof', 'cone')]
-ok    slot 3 base: one valid solid (1)
-ok    slot 3 base: no print chamfer missed (0 left)
-ok    slot 3 base: every bridged bore has its point (0 without)
-ok    slot 3 cap: one valid solid (1)
-ok    slot 3 cap: no print chamfer missed (0 left)
-ok    slot 3 cap: every bridged bore has its point (0 without)
-slot 4 X -228.2: base 15260 mm3, cap 5922 mm3
-  chamfers base 8+15 (reduced 4, failed 0), cap 2+6; teardrops base [('flat', 'teardrop'), ('flat', 'teardrop')], cap [('roof', 'cone'), ('roof', 'cone')]
-ok    slot 4 base: one valid solid (1)
-ok    slot 4 base: no print chamfer missed (0 left)
-ok    slot 4 base: every bridged bore has its point (0 without)
-ok    slot 4 cap: one valid solid (1)
-ok    slot 4 cap: no print chamfer missed (0 left)
-ok    slot 4 cap: every bridged bore has its point (0 without)
-slot 5 X -149.0: base 15260 mm3, cap 5922 mm3
-  chamfers base 8+15 (reduced 4, failed 0), cap 2+6; teardrops base [('flat', 'teardrop'), ('flat', 'teardrop')], cap [('roof', 'cone'), ('roof', 'cone')]
-ok    slot 5 base: one valid solid (1)
-ok    slot 5 base: no print chamfer missed (0 left)
-ok    slot 5 base: every bridged bore has its point (0 without)
-ok    slot 5 cap: one valid solid (1)
-ok    slot 5 cap: no print chamfer missed (0 left)
-ok    slot 5 cap: every bridged bore has its point (0 without)
+ok    Base history: every sketch fully constrained, no conflicts (6 sketches)
+ok    Base history: every feature recomputes (12 objects)
+ok    Cap history: every sketch fully constrained, no conflicts (5 sketches)
+ok    Cap history: every feature recomputes (10 objects)
+history: base 15220 mm3, cap 6035 mm3
+ok    base history: the screw and insert holes are open where they belong (0 filled)
+ok    cap history: the screw and insert holes are open where they belong (0 filled)
+ok    base: the block-flange blend R 2 (3 edges)
+chamfers base 8+15 (reduced 4), cap 4+6; teardrops base [('flat', 'teardrop'), ('flat', 'teardrop')], cap [('roof', 'cone'), ('roof', 'cone')]
+ok    base: one valid solid (1, 15098 mm3)
+ok    base: no print chamfer missed (0 left)
+ok    base: every bridged bore has its point (0 without)
+ok    cap: one valid solid (1, 5949 mm3)
+ok    cap: no print chamfer missed (0 left)
+ok    cap: every bridged bore has its point (0 without)
+saved /home/dan/Documents/VT350/parts/roof-clamp-u/roof_clamp_u_history.FCStd
+ok    base as printed: no edge hangs in the air (0: [])
+ok    cap as printed: no edge hangs in the air (0: [])
+STLs in /home/dan/Documents/VT350/parts/roof-clamp-u (slice: platform/parts/slice-check.py, run after this script)
 ok    slot 1: flange on the roof (Z 693.00)
 ok    slot 1 base: bores on the leg's line, 0.050 off the bundle (bore 0.05)
 ok    slot 1 cap: bores on the leg's line, 0.050 off the bundle (bore 0.05)

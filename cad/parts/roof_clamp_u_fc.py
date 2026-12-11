@@ -1,9 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# vt350#312, the U row's roof exits: a plain vertical clamp on the roof per tool, first concept (r1).
+# vt350#312, the U row's roof exits: a plain vertical clamp on the roof per tool (r2: the editable history, sliced).
 #
-# Run:  ~/.claude/scripts/heavy-run.sh $APP freecadcmd $PWD/cad/parts/roof_clamp_u_fc.py      (~2 min; opens lite-91, saves nothing in it)
-# Out ($ROOF_CLAMP_OUT, default ~/Documents/VT350/parts/roof-clamp-u): roof_clamp_u.FCStd (the five clamps with their
-#     screws, the bundles, and the roof round them from lite-91 with the new holes cut), a STEP per part and slot.
+# Run:  ~/.claude/scripts/heavy-run.sh $APP freecadcmd $PWD/cad/parts/roof_clamp_u_fc.py      (~3 min; opens lite-91, saves nothing in it)
+#       ROOF_CLAMP_FROM=<an edited roof_clamp_u_history.FCStd> ...   rebuilds from the owner's edit (its sheet, its sketches)
+# Out ($ROOF_CLAMP_OUT, default ~/Documents/VT350/parts/roof-clamp-u):
+#   roof_clamp_u_history.FCStd  the parts' history: the sheet "Params", the bodies "Base" and "Cap" (sketches, pads,
+#                               pockets), each in its own frame (origin on the bundle's line at the roof's top / the
+#                               cap's bottom), and the print-prepared solids beside them (Baked_Base, Baked_Cap)
+#   roof_clamp_u.FCStd          the five clamps in place with their screws, the bundles, and the roof round them from
+#                               lite-91 with the new holes cut; a STEP per part (in place, slot 3)
+#   roof_clamp_u_{base,cap}.stl as printed (the five tools' parts are the same: print 5 of each), sliced into slice/
 # Log: cad/data/logs/roof_clamp_u.log
 #
 # The U row (owner 2026-12-09, #312 comment-7575992918): each tool's static leg hangs plumb from the roof at
@@ -18,7 +24,8 @@
 #    split face at LEG_Y, the bores' front halves in it, two M3 heat-set inserts (horizontal, along Y). Prints flange
 #    down (up +Z).
 #  - CAP: the back half of the clamp, 2 x M3x12 SHCS through it into the base's inserts, heads in counterbores. Prints
-#    on its back face (up -Y), so the half bores open upward.
+#    on its back face (up -Y), so the half bores open upward. Its back corners are sharp (the bed's 0.5 chamfer):
+#    R3 there overhung the bed and Orca supported it; on its split face the half bores bridged 5.5 mm.
 # Bores: tube 4.12 / cable 5.1 (lite-36's measures) + 0.1, centres touching (no wall between: the halves squeeze
 # both), split 0.3 so the screws squeeze them. Under the clamp the bundle passes a stadium hole (1 mm clear all round)
 # in the roof panel, the felt strip and its liners (and a 5.5 hole in the panel for each M5): nothing moves there.
@@ -26,7 +33,9 @@
 # in the slot (clear of the 4040's solid), 5 mm into it; the M3s through their inserts; the insert walls; nothing of
 # lite-91 hit (but the roof and felt it cuts, the old 45-deg clamps and the old bundle routes, which go); the bundle
 # clear of the cut roof by the hole's clearance; neighbours apart; print chamfers and teardrops none missed.
-# Plain solids (a concept for the owner's look); the editable history comes when the owner accepts the shape.
+# The owner accepted the shape (2026-12-10: "looks good"), so it is built as a history (platform/freecad/paramdoc.py):
+# outlines, bores and holes are sketches on the sheet; the cast rounds of the outline are in the sketches; the blend
+# where the block meets the flange, the print chamfers and the teardrops are baked onto the result, outside the tree.
 import math, os, re, sys, traceback
 
 REPO = os.environ.get("VT350_REPO", os.getcwd())
@@ -40,21 +49,71 @@ def log(*a): _log.write(" ".join(str(x) for x in a) + "\n"); _log.flush()
 EXIT_X = {1: -472.8, 2: -393.6, 3: -314.4, 4: -228.2, 5: -149.0}   # the U row's static legs (#312 comment-7543378872)
 LEG_Y = 474.0
 ROOF_TOP, ROOF_BOT, FELT_BOT = 693.0, 690.0, 679.0                 # lite-91: panel + paint top, panel bottom, felt strip liner bottom
-BAR_Y0, BAR_Y1, BAR_Z1, SLOT_Y = 480.0, 520.0, 690.0, 490.0       # the rear top 4040, its front top slot
-R_T, R_C, BORE, SPLIT = 4.12 / 2, 5.1 / 2, 0.05, 0.15
-TX, CX = -(R_T + R_C) / 2 - (R_C - R_T) / 2, (R_T + R_C) / 2 - (R_C - R_T) / 2   # tube -X, cable +X; outside edges +-4.61
+BAR_Y0, BAR_Y1 = 480.0, 520.0                                     # the rear top 4040 (its front top slot at Y 490)
 HOLE_CLR = 1.0
-D = dict(FL_HW=22.0, FL_Y0=455.0, FL_Y1=500.0, FL_T=4.0, FL_R=4.0,
-         BLK_HW=13.0, BLK_D=11.0, CAP_D=9.0, TOP=30.0, BLK_R=3.0, CAP_LIFT=0.5,
-         M5_DX=15.0, M5_D=5.5, M5_L=12.0, M5_HEAD=8.5, M5_HH=5.0,
-         M3_DX=8.6, M3_Z=15.0, M3_D=3.4, M3_L=12.0, M3_HEAD=5.5, M3_HH=3.0, M3_CB=6.0, M3_CBD=3.0,
-         INS_D=4.0, INS_L=5.7, INS_HOLE=7.0)
+PARAMS = {       # the sheet: each part in its own frame, X across, Y back from the split (the leg's line), Z up
+    "TUBE_D": (4.12, "PTFE outside diameter (lite-36's measure)"), "CABLE_D": (5.1, "O2S cable diameter"),
+    "BORE_CLR": (0.05, "bore radius over the tube's / cable's"), "SPLIT": (0.15, "each half's face off the leg's line"),
+    "FL_HW": (22.0, "flange half width"), "FL_Y0": (-19.0, "flange front edge"), "FL_Y1": (26.0, "flange back edge"),
+    "FL_T": (4.0, "flange thickness"), "FL_R": (4.0, "flange corner round"),
+    "BLK_HW": (13.0, "clamp half width"), "BLK_D": (11.0, "base's half: depth in front of the leg's line"),
+    "CAP_D": (9.0, "cap's depth behind the leg's line"), "CL_H": (30.0, "clamp height over the flange"),
+    "BLK_R": (3.0, "clamp's outside corner round"), "CAP_LIFT": (0.5, "cap's bottom over the flange"),
+    "M5_DX": (15.0, "M5 either side of the leg"), "SLOT_DY": (16.0, "M5 behind the leg's line: the 4040's front top slot"),
+    "M5_D": (5.5, "M5 clearance hole"), "M3_DX": (8.6, "M3 either side of the leg"),
+    "M3_Z": (15.0, "M3 height over the flange's top"), "M3_D": (3.4, "M3 clearance hole"),
+    "M3_CB": (6.0, "M3 head counterbore diameter"), "M3_CBD": (3.0, "M3 counterbore depth"),
+    "INS_D": (4.0, "heat-set insert hole diameter"), "INS_HOLE": (7.0, "insert hole depth from the base's face"),
+}
+D = {k: v for k, (v, _) in PARAMS.items()}
+HW = dict(M5_L=12.0, M5_HEAD=8.5, M5_HH=5.0, M3_L=12.0, M3_HEAD=5.5, M3_HH=3.0, INS_L=5.7)   # bought parts, not on the sheet
 OLD = re.compile(r"^Roof exit clamp |^Bowden |^O2S USB cable |^Sweep stand-in for (Bowden|O2S)")
 CUT = re.compile(r"^Roof panel \(3 mm\)|^Roof felt strip")
 
 
+def history(doc):
+    """the sheet and the two bodies (paramdoc), each in its own frame; -> (Params, Base, Cap)"""
+    import FreeCAD, paramdoc as pd
+    V = FreeCAD.Vector
+    P = pd.params(doc, PARAMS)
+    xy = lambda z=0.0: pd.frame(V(0, 0, z), V(1, 0, 0), V(0, 1, 0))
+    xz = lambda y=0.0: pd.frame(V(0, y, 0), V(1, 0, 0), V(0, 0, 1))      # normal -Y
+    def at(sk, axis, ref):                                                # a sketch's origin bound to the sheet
+        b = sk.Placement.Base; setattr(b, axis, ref.value); sk.Placement.Base = b
+        sk.setExpression(f".Placement.Base.{axis}", ref.expr)
+        return sk
+    t_at, c_at = -P.CABLE_D / 2, P.TUBE_D / 2                            # tube -X, cable +X, touching
+    t_r, c_r = P.TUBE_D / 2 + P.BORE_CLR, P.CABLE_D / 2 + P.BORE_CLR
+    # BASE: frame origin on the leg's line at the roof's top
+    base = doc.addObject("PartDesign::Body", "Base"); base.Label = "Base (roof clamp, U row)"
+    fl = pd.outline(base, "Flange", xy(), [((-P.FL_HW, P.FL_Y0), P.FL_R), ((P.FL_HW, P.FL_Y0), P.FL_R),
+                                           ((P.FL_HW, P.FL_Y1), P.FL_R), ((-P.FL_HW, P.FL_Y1), P.FL_R)])
+    pd.pad(base, fl, P.FL_T, name="Flange_pad")
+    blk = at(pd.outline(base, "Block", xy(D["FL_T"]), [((-P.BLK_HW, -P.BLK_D), P.BLK_R), ((P.BLK_HW, -P.BLK_D), P.BLK_R),
+                                                       ((P.BLK_HW, -P.SPLIT), None), ((-P.BLK_HW, -P.SPLIT), None)]), "z", P.FL_T)
+    pd.pad(base, blk, P.CL_H, name="Block_pad")
+    pd.pocket(base, pd.circles(base, "Tube_bore", xy(), [(t_at, 0.0)], t_r), name="Tube_bore")
+    pd.pocket(base, pd.circles(base, "Cable_bore", xy(), [(c_at, 0.0)], c_r), name="Cable_bore")
+    pd.pocket(base, pd.circles(base, "M5_holes", xy(), [(-P.M5_DX, P.SLOT_DY), (P.M5_DX, P.SLOT_DY)], P.M5_D / 2), name="M5_holes")
+    ins = pd.circles(base, "Insert_holes", xz(), [(-P.M3_DX, P.FL_T + P.M3_Z), (P.M3_DX, P.FL_T + P.M3_Z)], P.INS_D / 2)
+    pd.pocket(base, ins, depth=P.INS_HOLE + P.SPLIT, reversed=True, name="Insert_holes")
+    # CAP: frame origin on the leg's line at the cap's bottom
+    cap = doc.addObject("PartDesign::Body", "Cap"); cap.Label = "Cap (roof clamp, U row)"
+    co = pd.outline(cap, "Cap_outline", xy(), [((-P.BLK_HW, P.SPLIT), None), ((P.BLK_HW, P.SPLIT), None),
+                                              ((P.BLK_HW, P.CAP_D), None), ((-P.BLK_HW, P.CAP_D), None)])   # sharp: the print bed's side
+    pd.pad(cap, co, P.CL_H - P.CAP_LIFT, name="Cap_pad")
+    pd.pocket(cap, pd.circles(cap, "Tube_bore", xy(), [(t_at, 0.0)], t_r), name="Tube_bore_cap")
+    pd.pocket(cap, pd.circles(cap, "Cable_bore", xy(), [(c_at, 0.0)], c_r), name="Cable_bore_cap")
+    m3 = [(-P.M3_DX, P.M3_Z - P.CAP_LIFT), (P.M3_DX, P.M3_Z - P.CAP_LIFT)]
+    pd.pocket(cap, pd.circles(cap, "M3_holes", xz(), m3, P.M3_D / 2), name="M3_holes")
+    cb = at(pd.circles(cap, "M3_counterbores", xz(D["CAP_D"]), m3, P.M3_CB / 2), "y", P.CAP_D)
+    pd.pocket(cap, cb, depth=P.M3_CBD, reversed=True, name="M3_counterbores")
+    doc.recompute()
+    return P, base, cap
+
+
 def main():
-    import FreeCAD, Part, printchamfer, teardrop as td
+    import FreeCAD, Part, printchamfer, teardrop as td, floating
     V = FreeCAD.Vector
     fails = []
     def check(ok, msg):
@@ -62,77 +121,110 @@ def main():
         if not ok: fails.append(msg)
     prof = os.path.join(REPO, "cad/data/print-profile.json")
     CH, TD = printchamfer.profile(prof), td.profile(prof)
-    z0, ztop = ROOF_TOP + D["FL_T"], ROOF_TOP + D["FL_T"] + D["TOP"]
+    os.makedirs(OUT, exist_ok=True)
 
-    def rbox(x0, x1, y0, y1, za, zb, r, edges):
-        """a box with its vertical edges at the named corners ('-+' = x0,y1 ...) rounded r"""
-        b = Part.makeBox(x1 - x0, y1 - y0, zb - za, V(x0, y0, za))
-        want = []
-        for e in b.Edges:
-            p, q = e.Vertexes[0].Point, e.Vertexes[1].Point
-            if abs(p.x - q.x) > 1e-6 or abs(p.y - q.y) > 1e-6: continue
-            k = ("-" if abs(p.x - x0) < 1e-6 else "+") + ("-" if abs(p.y - y0) < 1e-6 else "+")
-            if k in edges: want.append(e)
-        return b.makeFillet(r, want) if want else b
+    # the history: built, or the owner's edit read back (its sheet drives the checks' numbers)
+    src = os.environ.get("ROOF_CLAMP_FROM")
+    if src:
+        hdoc = FreeCAD.openDocument(src); hdoc.recompute()
+        sheet = hdoc.getObject("Params"); changed = []
+        for k in PARAMS:
+            v = float(sheet.get(k))
+            if abs(v - D[k]) > 1e-9: changed.append(f"{k} {D[k]:g} -> {v:g}"); D[k] = v
+        base_b, cap_b = hdoc.getObject("Base"), hdoc.getObject("Cap")
+        log(f"history from {src}; sheet changes: {changed or 'none'}")
+    else:
+        hdoc = FreeCAD.newDocument("roof_clamp_u_history")
+        hdoc.License, hdoc.LicenseURL, hdoc.CreatedBy = "GPL-3.0-or-later", "https://www.gnu.org/licenses/gpl-3.0.html", "dvystrcil"
+        _, base_b, cap_b = history(hdoc)
+    for b in (base_b, cap_b):
+        sk = [o for o in b.Group if o.isDerivedFrom("Sketcher::SketchObject")]
+        bad = [o.Label for o in sk if not o.FullyConstrained or list(o.ConflictingConstraints) or list(o.RedundantConstraints)]
+        check(not bad, f"{b.Name} history: every sketch fully constrained, no conflicts ({bad or len(sk)} sketches)")
+        broken = [o.Label for o in b.Group if "Invalid" in o.State or "Error" in o.State]
+        check(not broken, f"{b.Name} history: every feature recomputes ({broken or len(b.Group)} objects)")
+    R_T, R_C, BORE, SPLIT = D["TUBE_D"] / 2, D["CABLE_D"] / 2, D["BORE_CLR"], D["SPLIT"]
+    TX, CX = -R_C, R_T
+    z0, ztop = ROOF_TOP + D["FL_T"], ROOF_TOP + D["FL_T"] + D["CL_H"]
+    base_h, cap_h = base_b.Shape.copy(), cap_b.Shape.copy()
+    log(f"history: base {base_h.Volume:.0f} mm3, cap {cap_h.Volume:.0f} mm3")
+    # the history's holes are where they should be (a reversed pocket goes the wrong way silently)
+    for nm, sh, pts in (("base", base_h, [V(s * D["M3_DX"], -SPLIT - D["INS_HOLE"] + 0.3, D["FL_T"] + D["M3_Z"]) for s in (-1, 1)]
+                                         + [V(s * D["M5_DX"], D["SLOT_DY"], D["FL_T"] / 2) for s in (-1, 1)]),
+                        ("cap", cap_h, [V(s * (D["M3_DX"] + D["M3_CB"] / 2 - 0.3), D["CAP_D"] - D["M3_CBD"] + 0.3, D["M3_Z"] - D["CAP_LIFT"]) for s in (-1, 1)]
+                                       + [V(s * D["M3_DX"], SPLIT + 0.5, D["M3_Z"] - D["CAP_LIFT"]) for s in (-1, 1)])):
+        inside = [p for p in pts if sh.isInside(p, 1e-6, True)]
+        check(not inside, f"{nm} history: the screw and insert holes are open where they belong ({len(inside)} filled)")
 
-    def bores(x, za, zb, grow=BORE):
-        return Part.makeCylinder(R_T + grow, zb - za, V(x + TX, LEG_Y, za)).fuse(Part.makeCylinder(R_C + grow, zb - za, V(x + CX, LEG_Y, za)))
+    # print preparation, baked (outside the tree): the block-flange blend, print chamfers, teardrops
+    try:
+        jn = [e for e in base_h.Edges if abs(e.BoundBox.ZMin - D["FL_T"]) < 1e-6 and abs(e.BoundBox.ZMax - D["FL_T"]) < 1e-6
+              and e.BoundBox.YMax < -SPLIT - 1e-6 and e.BoundBox.XMin > -D["BLK_HW"] - 1e-6 and e.BoundBox.XMax < D["BLK_HW"] + 1e-6]
+        base_r = base_h.makeFillet(2.0, jn); check(base_r.isValid(), f"base: the block-flange blend R 2 ({len(jn)} edges)")
+    except Exception as ex:
+        base_r = base_h; check(False, f"base: the block-flange blend refused ({ex})")
+    UPB, UPC = V(0, 0, 1), V(0, -1, 0)
+    base_c, ib = printchamfer.chamfer(base_r, UPB, CH["bottom"], CH["top"], CH["step"])
+    base_c, tb = td.teardrop(base_c, UPB, **TD)
+    # the insert holes lie flat in print: the profile's shallow point (apex 0.2) leaves a 4 mm ceiling hanging
+    # (floating.hanging_edges found it), and at 45 deg Orca still supported the hole: flanks at 55 deg from horizontal,
+    # tangent to the circle, so no wall of the hole overhangs more than 35 deg
+    ri = D["INS_D"] / 2; steep = ri / math.cos(math.radians(55)) - ri
+    for s in (-1, 1):
+        base_c = base_c.cut(td.point(V(s * D["M3_DX"], -SPLIT + 0.01, D["FL_T"] + D["M3_Z"]), V(0, -1, 0), UPB, ri, D["INS_HOLE"], steep))
+    base_c = base_c.removeSplitter()
+    cap_c, ic = printchamfer.chamfer(cap_h, UPC, CH["bottom"], CH["top"], CH["step"])
+    cap_c, tc = td.teardrop(cap_c, UPC, **TD)
+    log(f"chamfers base {ib['bottom']}+{ib['top']} (reduced {len(ib['reduced'])}), cap {ic['bottom']}+{ic['top']}; "
+        f"teardrops base {[(r['kind'], r['action']) for r in tb if r['action'] != 'none']}, cap {[(r['kind'], r['action']) for r in tc if r['action'] != 'none']}")
+    for nm, s0, s1, up in (("base", base_r, base_c, UPB), ("cap", cap_h, cap_c, UPC)):
+        check(s1.isValid() and len(s1.Solids) == 1, f"{nm}: one valid solid ({len(s1.Solids)}, {s1.Volume:.0f} mm3)")
+        left = printchamfer.unchamfered(s0, s1, up, CH["bottom"], CH["top"], CH["step"])
+        check(not left, f"{nm}: no print chamfer missed ({len(left)} left)")
+        miss = td.missing(s1, up, **TD)
+        check(not miss, f"{nm}: every bridged bore has its point ({len(miss)} without)")
+    for nm, o in (("Baked_Base", base_c), ("Baked_Cap", cap_c)):
+        f = hdoc.getObject(nm) or hdoc.addObject("Part::Feature", nm); f.Shape = o
+        f.Label = f"{nm} (print-prepared: blend, chamfers, teardrops; regenerate with the script, don't edit)"
+    hdoc.recompute(); hdoc.saveAs(os.path.join(OUT, "roof_clamp_u_history.FCStd"))
+    log(f"saved {os.path.join(OUT, 'roof_clamp_u_history.FCStd')}")
+
+    # as printed: STLs, hanging edges, slice
+    rot = FreeCAD.Placement(V(0, 0, 0), FreeCAD.Rotation(V(1, 0, 0), -90))   # the cap's -Y up (its back face down)
+    for nm, sh, pl in (("base", base_c, FreeCAD.Placement()), ("cap", cap_c, rot)):
+        s = sh.copy(); s.Placement = pl.multiply(s.Placement)
+        s.translate(V(0, 0, -s.BoundBox.ZMin))
+        hang = floating.hanging_edges(s, 0.0)
+        check(not hang, f"{nm} as printed: no edge hangs in the air ({len(hang)}: {hang})")
+        import MeshPart
+        m = MeshPart.meshFromShape(Shape=s, LinearDeflection=0.02, AngularDeflection=0.1)
+        m.write(os.path.join(OUT, f"roof_clamp_u_{nm}.stl"))
+    log(f"STLs in {OUT} (slice: platform/parts/slice-check.py, run after this script)")
+
+    # in place: the frames moved to each tool's exit
+    def placed(sh, x, z):
+        s = sh.copy(); s.translate(V(x, LEG_Y, z)); return s
 
     def stadium(x, za, zb):
         x0, x1 = x + TX - R_T - HOLE_CLR, x + CX + R_C + HOLE_CLR; r = R_C + HOLE_CLR
         s = Part.makeBox(x1 - x0 - 2 * r, 2 * r, zb - za, V(x0 + r, LEG_Y - r, za))
         return s.fuse([Part.makeCylinder(r, zb - za, V(x0 + r, LEG_Y, za)), Part.makeCylinder(r, zb - za, V(x1 - r, LEG_Y, za))]).removeSplitter()
 
-    def build(x):
-        f = rbox(x - D["FL_HW"], x + D["FL_HW"], D["FL_Y0"], D["FL_Y1"], ROOF_TOP, z0, D["FL_R"], ("--", "-+", "+-", "++"))
-        blk = rbox(x - D["BLK_HW"], x + D["BLK_HW"], LEG_Y - D["BLK_D"], LEG_Y - SPLIT, z0 - 0.01, ztop, D["BLK_R"], ("--", "+-"))
-        base = f.fuse(blk).removeSplitter()
-        try:
-            jn = [e for e in base.Edges if abs(e.BoundBox.ZMin - z0) < 1e-6 and abs(e.BoundBox.ZMax - z0) < 1e-6
-                  and e.BoundBox.YMax < LEG_Y - SPLIT - 1e-6 and abs(e.BoundBox.XMin - x) < D["BLK_HW"] + 1e-6 and abs(e.BoundBox.XMax - x) < D["BLK_HW"] + 1e-6]
-            base = base.makeFillet(2.0, jn)
-        except Exception as ex: log(f"  slot x {x}: the block-flange blend refused ({ex}); left sharp")
-        base = base.cut(bores(x, ROOF_TOP - 1, ztop + 1))
-        for s in (-1, 1):
-            base = base.cut(Part.makeCylinder(D["M5_D"] / 2, D["FL_T"] + 2, V(x + s * D["M5_DX"], SLOT_Y, ROOF_TOP - 1)))
-            base = base.cut(Part.makeCylinder(D["INS_D"] / 2, D["INS_HOLE"], V(x + s * D["M3_DX"], LEG_Y - SPLIT + 0.01, z0 + D["M3_Z"]), V(0, -1, 0)))
-        cap = rbox(x - D["BLK_HW"], x + D["BLK_HW"], LEG_Y + SPLIT, LEG_Y + D["CAP_D"], z0 + D["CAP_LIFT"], ztop, D["BLK_R"], ("-+", "++"))
-        cap = cap.cut(bores(x, z0 - 1, ztop + 1))
-        for s in (-1, 1):
-            c = V(x + s * D["M3_DX"], LEG_Y + D["CAP_D"] + 0.01, z0 + D["M3_Z"])
-            cap = cap.cut(Part.makeCylinder(D["M3_D"] / 2, D["CAP_D"] + 1, c, V(0, -1, 0)))
-            cap = cap.cut(Part.makeCylinder(D["M3_CB"] / 2, D["M3_CBD"] + 0.01, c, V(0, -1, 0)))
-        return base.removeSplitter(), cap.removeSplitter()
-
     def screws(x):
         """stand-ins at the outside size: M5x12 SHCS (head on the flange), M3x12 SHCS (head in its counterbore), inserts"""
         out = []
         for s in (-1, 1):
-            p = V(x + s * D["M5_DX"], SLOT_Y, z0)
-            out.append((f"M5x12 SHCS {'L' if s < 0 else 'R'}", Part.makeCylinder(D["M5_HEAD"] / 2, D["M5_HH"], p).fuse(Part.makeCylinder(2.5, D["M5_L"], p, V(0, 0, -1)))))
+            p = V(x + s * D["M5_DX"], LEG_Y + D["SLOT_DY"], z0)
+            out.append((f"M5x12 SHCS {'L' if s < 0 else 'R'}", Part.makeCylinder(HW["M5_HEAD"] / 2, HW["M5_HH"], p).fuse(Part.makeCylinder(2.5, HW["M5_L"], p, V(0, 0, -1)))))
             hb = V(x + s * D["M3_DX"], LEG_Y + D["CAP_D"] - D["M3_CBD"], z0 + D["M3_Z"])
-            out.append((f"M3x12 SHCS {'L' if s < 0 else 'R'}", Part.makeCylinder(D["M3_HEAD"] / 2, D["M3_HH"], hb, V(0, 1, 0)).fuse(Part.makeCylinder(1.5, D["M3_L"], hb, V(0, -1, 0)))))
-            out.append((f"M3 heat-set insert {'L' if s < 0 else 'R'}", Part.makeCylinder(D["INS_D"] / 2, D["INS_L"], V(x + s * D["M3_DX"], LEG_Y - SPLIT, z0 + D["M3_Z"]), V(0, -1, 0))))
+            out.append((f"M3x12 SHCS {'L' if s < 0 else 'R'}", Part.makeCylinder(HW["M3_HEAD"] / 2, HW["M3_HH"], hb, V(0, 1, 0)).fuse(Part.makeCylinder(1.5, HW["M3_L"], hb, V(0, -1, 0)))))
+            out.append((f"M3 heat-set insert {'L' if s < 0 else 'R'}", Part.makeCylinder(D["INS_D"] / 2, HW["INS_L"], V(x + s * D["M3_DX"], LEG_Y - SPLIT, z0 + D["M3_Z"]), V(0, -1, 0))))
         return out
 
-    # the parts
     parts = {}
     for n, x in EXIT_X.items():
-        base, cap = build(x)
-        log(f"slot {n} X {x}: base {base.Volume:.0f} mm3, cap {cap.Volume:.0f} mm3")
-        base_c, ib = printchamfer.chamfer(base, V(0, 0, 1), CH["bottom"], CH["top"], CH["step"])
-        base_c, tb = td.teardrop(base_c, V(0, 0, 1), **TD)
-        cap_c, ic = printchamfer.chamfer(cap, V(0, -1, 0), CH["bottom"], CH["top"], CH["step"])
-        cap_c, tc = td.teardrop(cap_c, V(0, -1, 0), **TD)
-        log(f"  chamfers base {ib['bottom']}+{ib['top']} (reduced {len(ib['reduced'])}, failed {len(ib.get('failed', []))}), cap {ic['bottom']}+{ic['top']}; "
-            f"teardrops base {[(r['kind'], r['action']) for r in tb if r['action'] not in ('none',)]}, cap {[(r['kind'], r['action']) for r in tc if r['action'] not in ('none',)]}")
-        for nm, s0, s1, up in (("base", base, base_c, V(0, 0, 1)), ("cap", cap, cap_c, V(0, -1, 0))):
-            check(s1.isValid() and len(s1.Solids) == 1, f"slot {n} {nm}: one valid solid ({len(s1.Solids)})")
-            left = printchamfer.unchamfered(s0, s1, up, CH["bottom"], CH["top"], CH["step"])
-            check(not left, f"slot {n} {nm}: no print chamfer missed ({len(left)} left)")
-            miss = td.missing(s1, up, **TD)
-            check(not miss, f"slot {n} {nm}: every bridged bore has its point ({len(miss)} without)")
-        parts[n] = dict(x=x, base=base_c, cap=cap_c, screws=screws(x), hole=stadium(x, FELT_BOT - 1, ROOF_TOP + 0.01).fuse([Part.makeCylinder(D["M5_D"] / 2, ROOF_TOP - FELT_BOT + 2, V(x + s * D["M5_DX"], SLOT_Y, FELT_BOT - 1)) for s in (-1, 1)]),
+        parts[n] = dict(x=x, base=placed(base_c, x, ROOF_TOP), cap=placed(cap_c, x, z0 + D["CAP_LIFT"]), screws=screws(x),
+                        hole=stadium(x, FELT_BOT - 1, ROOF_TOP + 0.01).fuse([Part.makeCylinder(D["M5_D"] / 2, ROOF_TOP - FELT_BOT + 2, V(x + s * D["M5_DX"], LEG_Y + D["SLOT_DY"], FELT_BOT - 1)) for s in (-1, 1)]),
                         bundle=Part.makeCylinder(R_T, 90, V(x + TX, LEG_Y, 640)).fuse(Part.makeCylinder(R_C, 90, V(x + CX, LEG_Y, 640))))
 
     # geometry of each clamp on its own
@@ -150,9 +242,8 @@ def main():
                 o = s.common(ps).Volume
                 check(o < 0.05, f"slot {n} {nm} clear of the {pn} ({o:.3f} mm3)")
         for s in (-1, 1):
-            # M3 into the insert: screw tip past the split face
-            into = D["M3_L"] - (D["CAP_D"] - D["M3_CBD"] - SPLIT) - 2 * SPLIT
-            check(into >= D["INS_L"] and into <= D["INS_HOLE"] - 0.5, f"slot {n} M3 {'LR'[s > 0]}: {into:.2f} into the base (insert {D['INS_L']}, hole {D['INS_HOLE']})")
+            into = HW["M3_L"] - (D["CAP_D"] - D["M3_CBD"] - SPLIT) - 2 * SPLIT        # the screw's tip past the base's face
+            check(into >= HW["INS_L"] and into <= D["INS_HOLE"] - 0.5, f"slot {n} M3 {'LR'[s > 0]}: {into:.2f} into the base (insert {HW['INS_L']}, hole {D['INS_HOLE']})")
             iw = Part.makeCylinder(D["INS_D"] / 2, D["INS_HOLE"], V(x + s * D["M3_DX"], LEG_Y - SPLIT, z0 + D["M3_Z"]), V(0, -1, 0))
             check(iw.distToShape(bun)[0] >= 1.5, f"slot {n} insert {'LR'[s > 0]}: wall to the bore {iw.distToShape(bun)[0] - BORE:.2f}")
             side = D["BLK_HW"] - D["M3_DX"] - D["INS_D"] / 2
@@ -185,10 +276,10 @@ def main():
         if worst is None: check(True, f"slot {n}: clamp and screws hit nothing of lite-91")
         bar = [k for lab, k in keep if lab.startswith("4040 (1)004")]
         for s in (-1, 1):
-            shank = Part.makeCylinder(2.5, D["M5_L"] - D["FL_T"] - (ROOF_TOP - ROOF_BOT), V(p["x"] + s * D["M5_DX"], SLOT_Y, ROOF_BOT), V(0, 0, -1))
+            shank = Part.makeCylinder(2.5, HW["M5_L"] - D["FL_T"] - (ROOF_TOP - ROOF_BOT), V(p["x"] + s * D["M5_DX"], LEG_Y + D["SLOT_DY"], ROOF_BOT), V(0, 0, -1))
             inbar = shank.common(bar[0]).Volume if bar else -1
-            depth = D["M5_L"] - D["FL_T"] - (ROOF_TOP - ROOF_BOT)
-            check(bar and inbar < 1e-3 and BAR_Y0 < SLOT_Y < BAR_Y1, f"slot {n} M5 {'LR'[s > 0]}: {depth:.1f} into the 4040's top slot, clear of its solid ({inbar:.3f} mm3)")
+            depth = HW["M5_L"] - D["FL_T"] - (ROOF_TOP - ROOF_BOT)
+            check(bar and inbar < 1e-3 and BAR_Y0 < LEG_Y + D['SLOT_DY'] < BAR_Y1, f"slot {n} M5 {'LR'[s > 0]}: {depth:.1f} into the 4040's top slot, clear of its solid ({inbar:.3f} mm3)")
         dmin = min(p["bundle"].distToShape(c.cut(p["hole"]))[0] for lab, c in cut if c.BoundBox.intersect(p["bundle"].BoundBox))
         check(dmin >= HOLE_CLR - 0.01, f"slot {n}: bundle {dmin:.2f} clear of the cut roof and felt")
 
@@ -203,8 +294,8 @@ def main():
             o = out.addObject("Part::Feature", "ctx"); o.Label = lab; o.Shape = k
     for n, p in parts.items():
         for nm in ("base", "cap"):
-            o = out.addObject("Part::Feature", f"{nm}{n}"); o.Label = f"Roof clamp {nm} slot {n} (U row r1, printed, vt350, GPL-3.0-or-later)"; o.Shape = p[nm]
-            p[nm].exportStep(os.path.join(OUT, f"roof_clamp_u_{nm}_{n}.step"))
+            o = out.addObject("Part::Feature", f"{nm}{n}"); o.Label = f"Roof clamp {nm} slot {n} (U row r2, printed, vt350, GPL-3.0-or-later)"; o.Shape = p[nm]
+            if n == 3: p[nm].exportStep(os.path.join(OUT, f"roof_clamp_u_{nm}_inplace.step"))
         for nm, s in p["screws"]:
             o = out.addObject("Part::Feature", "scr"); o.Label = f"Roof clamp slot {n} {nm} (stand-in)"; o.Shape = s
         o = out.addObject("Part::Feature", f"bundle{n}"); o.Label = f"Bundle slot {n}: PTFE 4 (-X) + O2S cable 5.1 (+X), static leg"; o.Shape = p["bundle"]
