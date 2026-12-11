@@ -188,6 +188,11 @@ def main():
     # they never bear on it); the next tool's static leg runs the foot's full height
     bundle_ko = yz_ring(rs, HUMP_R + BD / 2 + 0.5, -5.0, HUMP_END + 3, dx - BW / 2 - 0.5, dx + BW / 2 + 0.5)
     slots = [box(dx - BW / 2 - 0.5, dx + BW / 2 + 0.5, D["FOOT_Y0"] - 0.01, LEG_Y + BD / 2 + 0.5, 600, HUMP_Z)]
+    # print fix (2026-12-11): the pocket's front (the web's back face) is its ceiling when the bracket prints on its back
+    # face, 10 mm across: a 45 deg gable into the web instead
+    hw = BW / 2 + 0.5
+    slots.append(Part.Face(Part.makePolygon([V(dx - hw, D["FOOT_Y0"], 600), V(dx + hw, D["FOOT_Y0"], 600), V(dx, D["FOOT_Y0"] - hw, 600),
+                                              V(dx - hw, D["FOOT_Y0"], 600)])).extrude(V(0, 0, HUMP_Z - 600)))
     if NEXT_DX[SLOT] is not None:
         nx = NEXT_DX[SLOT]
         slots.append(box(nx - BW / 2 - 0.5, nx + BW / 2 + 0.5, D["FOOT_Y0"] - 0.01, LEG_Y + BD / 2 + 0.5, 600, 700))
@@ -221,26 +226,29 @@ def main():
     pins = [Part.makeCylinder(D["PIN_R"], D["ROOT_W"] / 2 - 0.2 - D["YOKE_R"] + 1, V(s * (D["YOKE_R"] - 1), AXIS_Y, D["ARM_Z"]),
                               V(s, 0, 0)) for s in (-1, 1)]
     yoke = yoke.fuse(pins).cut(Part.makeCylinder(1.7, 30, V(0, AXIS_Y, D["YOKE_Z0"] - 1))).removeSplitter()
+    # print fix (2026-12-11): the pins stood out sideways at mid-height (supported in print); the yoke prints as two halves
+    # split at the pins' axis, each on its cut face, the M3 axle through both (the arm's cheeks turn them together)
+    yoke_lo = yoke.common(box(-20, 20, AXIS_Y - 20, AXIS_Y + 20, 600, D["ARM_Z"])).removeSplitter()
+    yoke_hi = yoke.common(box(-20, 20, AXIS_Y - 20, AXIS_Y + 20, D["ARM_Z"], 700)).removeSplitter()
 
     # ---- the arm, built level and pointing forward ----
     z0, z1 = D["ARM_Z"] - D["ARM_T"] / 2, D["ARM_Z"] + D["ARM_T"] / 2
     zb = D["BAR_Z0"]                                               # r6: the print bed
     root = box(-D["ROOT_W"] / 2, D["ROOT_W"] / 2, Y(D["ROOT_R1"]), Y(D["ROOT_R0"]), zb, z1)
-    root = root.common(Part.makeCylinder(D["TAIL_R"], 50, V(0, AXIS_Y, 640)).fuse(box(-50, 50, AXIS_Y - 50, AXIS_Y, 640, 700)))
+    root = root.common(Part.makeCylinder(D["TAIL_R"], 80, V(0, AXIS_Y, zb - 1)).fuse(box(-50, 50, AXIS_Y - 50, AXIS_Y, zb - 1, 700)))
     gap = box(-D["CHEEK_GAP"] / 2, D["CHEEK_GAP"] / 2, AXIS_Y - D["YOKE_R"] - 1.5, Y(D["ROOT_R0"]) + 1, zb - 1, z1 + 1)
     slot = box(-D["ROOT_W"], D["ROOT_W"], AXIS_Y - D["PIN_R"] - 0.1, AXIS_Y + D["PIN_R"] + 0.1, D["ARM_Z"] - 0.1, z1 + 1)
     slot = slot.fuse(Part.makeCylinder(D["PIN_R"] + 0.1, 2 * D["ROOT_W"], V(-D["ROOT_W"], AXIS_Y, D["ARM_Z"]), V(1, 0, 0)))
-    ann = Part.makeCylinder(D["RING_R1"] + 1.5, D["RELIEF"] + 1, V(0, AXIS_Y, z0 - 1)).cut(
-        Part.makeCylinder(D["RING_R0"] - 0.5, D["RELIEF"] + 3, V(0, AXIS_Y, z0 - 2)))
-    relief = ann.common(box(-50, 50, AXIS_Y - 50, AXIS_Y + 50, 600, 700))
-    gi, go = D["RING_R0"] - 0.5, D["RING_R1"] + 1.5; gm = (gi + go) / 2; gz = D["GROOVE_Z"]
-    gprof = Part.Face(Part.makePolygon([V(r_, AXIS_Y, z_) for r_, z_ in ((gi - 2.3, zb - 1), (go + 2.3, zb - 1), (go, gz), (gm, gz + (go - gi) / 2),
+    # print fix (2026-12-11): r5's relief ring (r 7.5-14.5, up to Z z0 + RELIEF) left a flat ceiling over the groove: gone;
+    # the roof is 55 deg (Orca's check supports a 45 deg slope: its threshold is 45, inclusive)
+    gi, go = D["RING_R0"] - 0.5, D["RING_R1"] + 1.5; gm = (gi + go) / 2; gz = D["GROOVE_Z"]; ROOF = math.tan(math.radians(55))
+    gprof = Part.Face(Part.makePolygon([V(r_, AXIS_Y, z_) for r_, z_ in ((gi - 2.3, zb - 1), (go + 2.3, zb - 1), (go, gz), (gm, gz + ROOF * (go - gi) / 2),
                                                                   (gi, gz), (gi - 2.3, zb - 1))]))
-    relief = relief.fuse(gprof.revolve(V(0, AXIS_Y, 0), V(0, 0, 1), 360))
+    relief = gprof.revolve(V(0, AXIS_Y, 0), V(0, 0, 1), 360)
     # the roller's pocket (open below) and its pin's hole, blind from the root's front face
     bc = D["BRG_AT"]
     pocket = box(-D["BRG_R"] - 0.5, D["BRG_R"] + 0.5, Y(bc + D["BRG_W"] / 2 + 0.4), Y(bc - D["BRG_W"] / 2 - 0.4),
-                 zb - 1, D["BRG_Z"] + D["BRG_R"] + 0.5)
+                 zb - 1, z1 + 1)          # print fix (2026-12-11): open through the top (its flat roof was a 7 mm bridge)
     pinhole = Part.makeCylinder(D["BRG_BORE"], D["PIN_L"] + 0.5, V(0, Y(D["ROOT_R1"]) - 0.01, D["BRG_Z"]), V(0, 1, 0))
     relief = relief.fuse([pocket, pinhole])
     L, tip_r = D["ARM_L"], D["ARM_L"]
@@ -270,6 +278,18 @@ def main():
     pad = box(-D["LOOP_OUT"], D["LOOP_OUT"], Y(lr1), Y(lr0), zb, D["ARM_Z"]).cut(
         Part.makeCylinder(D["LOOP_IN"], D["LOOP_LEN"] + 2, c + V(0, 1, 0), V(0, -1, 0)))
     tipset = loop.fuse(ears + [pad]).removeSplitter()
+    # print fix (2026-12-11): the bore lies flat in print: a full point, flanks 55 deg tangent to it (Orca supports a flat
+    # top and a 45 deg flank); its tip is over the loop's top, so the loop gets a ridge with 55 deg flanks, 1.2 over the tip
+    fa = math.radians(55); RI, RO = D["LOOP_IN"], D["LOOP_OUT"]
+    def point_prism(r, h, y0, ln):
+        """the region over a circle of radius r (axis along Y at Z ARM_Z): flanks at fa tangent to it, cut flat at h"""
+        xt, zt = r * math.sin(fa), r * math.cos(fa); xf = max(xt - (h - zt) / math.tan(fa), 0.0)
+        pts = [(-xt, zt - 0.3), (xt, zt - 0.3), (xt, zt), (xf, h)] + ([(-xf, h)] if xf > 0 else []) + [(-xt, zt), (-xt, zt - 0.3)]
+        return Part.Face(Part.makePolygon([V(x_, y0, D["ARM_Z"] + z_) for x_, z_ in pts])).extrude(V(0, -ln, 0))
+    tip_in = RI / math.cos(fa); ridge = tip_in + 1.2
+    tipset = tipset.fuse(point_prism(RO, ridge, c.y, D["LOOP_LEN"])).removeSplitter()
+    tipset = tipset.cut(point_prism(RI, tip_in + 1.0, c.y + 1, D["LOOP_LEN"] + 2)).removeSplitter()
+    check(True, f"the loop bore's point: flanks 55 deg, tip {tip_in - RI:.1f} over the bore; the loop's ridge to Z {D['ARM_Z'] + ridge:.1f}")
     if SIDE < 0:
         frame, tipset = (x.mirror(V(0, 0, 0), V(1, 0, 0)) for x in (frame, tipset))
     arm = frame.fuse(tipset).removeSplitter()
@@ -434,7 +454,7 @@ def main():
         for n_, (a, b) in enumerate(zip(pts[:-1], pts[1:]), 1):
             add(g, f"Chain link {n_}, {names[k]}", link_shape(a, b, lat))
         add(g, f"Bundle, {names[k]} (solved shape, 9.2 mm; through the chain)", tube(Pn))
-    for n, s in (("bracket", bracket), ("yoke", yoke), ("arm", arm)):
+    for n, s in (("bracket", bracket), ("yoke", yoke), ("yoke_lo", yoke_lo), ("yoke_hi", yoke_hi), ("arm", arm)):
         s = s.copy(); s.translate(V(X0, 0, 0)); s.exportStep(os.path.join(OUT, f"loop_arm_{n}.step"))
     doc.recompute(); fn = os.path.join(OUT, "loop_arm_concept.FCStd"); doc.saveAs(fn)
     log(f"saved {fn}")
