@@ -13,18 +13,19 @@ info  bracket: at (-6.9, -7.5, 39.9) the ring bore's last 1 mm under the ramp's 
 info  bracket: at (-4.1, -7.5, 39.9) the ring bore's last 1 mm under the ramp's docked top (inner rim, r 8; the roller rides r 9.25-11.75): accepted
 ok    bracket: nothing starts in mid-air (0: []; 2 over the support's ribs)
 ok    bracket: its print support, 3 ribs on the bed, a layer (0.2) clear of the part along Z
-ok    arm: read, one valid solid (12510 mm3), 32.0 x 130.3 x 21.8 as printed
+ok    arm: read, one valid solid (12430 mm3), 32.0 x 130.3 x 21.8 as printed
 info arm: print chamfers ...
 info arm: steep points ...
-info arm: steep points [(2.6, 'open above or pointed: left'), (2.6, 'open above or pointed: left'), (1.5, 2.7, 'full'), (1.5, 3.0, 'full'), (5.5, 'open above or pointed: left')]
-info arm: chamfers 16 bottom + 41 top (reduced 32); points [('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop')]
-ok    arm: print-prepared, one valid solid (12328 mm3)
+info arm: steep points [(2.6, 'open above or pointed: left'), (2.6, 'open above or pointed: left'), (1.5, 2.9, 'full'), (1.5, 2.8, 'full'), (5.5, 'open above or pointed: left')]
+info arm: chamfers 16 bottom + 41 top (reduced 37); points [('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop')]
+ok    arm: print-prepared, one valid solid (12254 mm3)
 ok    arm: on the bed (Z min 0.000)
 info  arm: print chamfer edges left sharp: 2
 ok    arm: every bridged hole has its point (0 without)
-info  arm: at (-5.0, 51.3, 3.9) the strip joining the cheeks over the ramp ring (they can't reach the bed: the arm tips 10 deg): accepted
+info  arm: at (-2.5, 50.3, 8.2) the bridge joining the cheeks, over the gap at the groove (the cheeks can't reach the bed: the arm tips 10 deg); its foot was a thin plate to Z 3.9 until 2026-12-11: accepted
+info  arm: at (-7.5, 50.3, 8.2) the bridge joining the cheeks, over the gap at the groove (the cheeks can't reach the bed: the arm tips 10 deg); its foot was a thin plate to Z 3.9 until 2026-12-11: accepted
 ok    arm: no edge hangs in the air (0: [])
-info  arm: at (-5.0, 51.3, 3.9) the strip joining the cheeks over the ramp ring (they can't reach the bed: the arm tips 10 deg): accepted
+info  arm: at (-5.0, 50.3, 7.6) the bridge joining the cheeks, over the gap at the groove (the cheeks can't reach the bed: the arm tips 10 deg); its foot was a thin plate to Z 3.9 until 2026-12-11: accepted
 ok    arm: nothing starts in mid-air (0: []; 1 over the support's ribs)
 ok    yoke_lo: read, one valid solid (583 mm3), 16.0 x 10.0 x 7.5 as printed
 info yoke_lo: print chamfers ...

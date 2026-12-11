@@ -58,7 +58,7 @@ def steep_points(sh, up):
 
 
 # spots that print over air on purpose: the owner's accepted Orca-support spot (2026-12-11, #312), and known small ones
-ACCEPTED = [("arm", (-5.0, 51.3, 3.9), "the strip joining the cheeks over the ramp ring (they can't reach the bed: the arm tips 10 deg)")]
+ACCEPTED = [("arm", (-5.0, 50.3, 7.6), "the bridge joining the cheeks, over the gap at the groove (the cheeks can't reach the bed: the arm tips 10 deg); its foot was a thin plate to Z 3.9 until 2026-12-11", 3.0)]
 # known and small (2026-12-11): the ring bore's point stops 1.0 under the ramp's docked top (the roller's flat stays
 # whole), so its last 1 mm of ceiling (r 8, the inner rim, where the roller never rides) starts in mid-air: a droop at most
 ACCEPTED += [("bracket", (-5.5, -7.5, 39.9), "the ring bore's last 1 mm under the ramp's docked top (inner rim, r 8; the roller rides r 9.25-11.75)")]
@@ -83,8 +83,8 @@ def main():
     doc.License, doc.LicenseURL, doc.CreatedBy = "GPL-3.0-or-later", "https://www.gnu.org/licenses/gpl-3.0.html", "dvystrcil"
     UP = V(0, 0, 1)
     def accepted(nm, p):
-        for an, ap, why in ACCEPTED:
-            if an == nm and (V(*p) - V(*ap)).Length < 1.5:
+        for an, ap, why, *rad in ACCEPTED:          # (part, point, why[, match radius, default 1.5])
+            if an == nm and (V(*p) - V(*ap)).Length < (rad[0] if rad else 1.5):
                 log(f"info  {nm}: at {tuple(round(x, 1) for x in p)} {why}: accepted"); return True
         return False
     for nm, ax, ang in POSES:

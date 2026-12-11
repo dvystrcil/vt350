@@ -270,7 +270,11 @@ def main():
     zb = D["BAR_Z0"]                                               # r6: the print bed
     root = box(-D["ROOT_W"] / 2, D["ROOT_W"] / 2, Y(D["ROOT_R1"]), Y(D["ROOT_R0"]), zb, z1)
     root = root.common(Part.makeCylinder(D["TAIL_R"], 80, V(0, AXIS_Y, zb - 1)).fuse(box(-50, 50, AXIS_Y - 50, AXIS_Y, zb - 1, 700)))
-    gap = box(-D["CHEEK_GAP"] / 2, D["CHEEK_GAP"] / 2, AXIS_Y - D["YOKE_R"] - 1.5, Y(D["ROOT_R0"]) + 1, zb - 1, z1 + 1)
+    # print fix (2026-12-11, owner: "too thin"): the gap ended at r YOKE_R + 1.5 = 6.5, short of the groove's inner wall
+    # (r RING_R0 - 0.5 = 7.5 at its top): a curved plate up to 1 mm thick, pointed at its foot, hung between the cheeks.
+    # The gap now runs to the groove's inner wall at its top, so the cheeks' bridge starts on the groove's 55 deg roof
+    GAP_R = max(D["YOKE_R"] + 1.5, D["RING_R0"] - 0.5)
+    gap = box(-D["CHEEK_GAP"] / 2, D["CHEEK_GAP"] / 2, Y(GAP_R), Y(D["ROOT_R0"]) + 1, zb - 1, z1 + 1)
     slot = box(-D["ROOT_W"], D["ROOT_W"], AXIS_Y - D["PIN_R"] - 0.1, AXIS_Y + D["PIN_R"] + 0.1, D["ARM_Z"] - 0.1, z1 + 1)
     slot = slot.fuse(Part.makeCylinder(D["PIN_R"] + 0.1, 2 * D["ROOT_W"], V(-D["ROOT_W"], AXIS_Y, D["ARM_Z"]), V(1, 0, 0)))
     # print fix (2026-12-11): r5's relief ring (r 7.5-14.5, up to Z z0 + RELIEF) left a flat ceiling over the groove: gone;
@@ -300,8 +304,8 @@ def main():
     roller = Part.makeCylinder(D["BRG_R"], D["BRG_W"], V(0, Y(bc - D["BRG_W"] / 2), D["BRG_Z"]), V(0, -1, 0)).cut(
         Part.makeCylinder(D["BRG_BORE"], D["BRG_W"] + 2, V(0, Y(bc - D["BRG_W"] / 2) + 1, D["BRG_Z"]), V(0, -1, 0)))
     pin = Part.makeCylinder(D["BRG_BORE"], D["PIN_L"], V(0, Y(D["ROOT_R1"]), D["BRG_Z"]), V(0, 1, 0))
-    check(D["ROOT_R1"] - D["PIN_L"] > D["YOKE_R"] + 1.5, f"the pin's hole ends at r {D['ROOT_R1'] - D['PIN_L']:.1f}, "
-          f"in front of the yoke's gap (r {D['YOKE_R'] + 1.5:.1f})")
+    check(D["ROOT_R1"] - D["PIN_L"] > GAP_R, f"the pin's hole ends at r {D['ROOT_R1'] - D['PIN_L']:.1f}, "
+          f"in front of the yoke's gap (r {GAP_R:.1f})")
     c = V(0, Y(lr0), D["ARM_Z"])
     loop = Part.makeCylinder(D["LOOP_OUT"], D["LOOP_LEN"], c, V(0, -1, 0)).cut(
         Part.makeCylinder(D["LOOP_IN"], D["LOOP_LEN"] + 2, c + V(0, 1, 0), V(0, -1, 0)))
