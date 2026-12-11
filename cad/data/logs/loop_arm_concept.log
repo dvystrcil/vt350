@@ -1,24 +1,25 @@
+ok   the ring bore's print point: flat 0.7 at r 12, up to Z 644.8 (ramp's docked top 645.8)
+ok   the bracket's print support: 3 ribs, one layer (0.2) under the arc along the print's up (0.14 square to it)
 ok   bracket under the felt: top Z 678.50 (saddle surface top 670.45, the bundle's top 675.55)
 ok   the M3 insert ends 6.2 under the saddle's surface over the axis
 ok   the legs (this tool's below the hump, the next tool's static) clear the bracket by 0.50
 ok   the hump rests on the saddle, not in it: overlap 0.07 mm3
 ok   the pin's hole ends at r 8.0, in front of the yoke's gap (r 6.5)
-ok   bracket: one valid solid, 47786 mm3
+ok   the loop bore's point: flanks 55 deg, tip 4.1 over the bore; the loop's ridge to Z 660.8
+ok   bracket: one valid solid, 48977 mm3
 ok   yoke: one valid solid, 992 mm3
-ok   arm: one valid solid, 12473 mm3
-ok   the bundle clears the arm's frame (root, connector, side bar, web) in every position: 0 of 148 touch, closest 1.18 mm
-info the bundle rides the loop in 148 of 148 positions (on purpose)
-info pose parked: swing +0.1 deg, tip down -0.0 deg, turn at the tip 3 deg
-info pose straight: swing -5.5 deg, tip down -0.0 deg, turn at the tip 1 deg
-info pose swung: swing -84.2 deg, tip down 10.1 deg, turn at the tip 35 deg
-info pose turn: swing +7.7 deg, tip down 1.4 deg, turn at the tip 133 deg
+ok   arm: one valid solid, 12510 mm3
+ok   the bundle clears the arm's frame (root, connector, side bar, web) in every position: 0 of 152 touch, closest 1.47 mm
+info the bundle rides the loop in 142 of 152 positions (on purpose)
+info pose parked: swing +0.0 deg, tip down -0.0 deg, turn at the tip 2 deg
+info pose straight: swing +0.5 deg, tip down -0.0 deg, turn at the tip 1 deg
+info pose swung: swing +79.0 deg, tip down 10.1 deg, turn at the tip 35 deg
+info pose turn: swing +4.6 deg, tip down -0.0 deg, turn at the tip 134 deg
 ok   the chain in every position: no joint past its stop (14.4 of 14.4 deg, R 40), the turn at the tip inside the chain in all but 0
 ok   the roller rides the ramp at every swing to +-93: largest gap 0.255 mm, largest overlap 0.311 mm3 (at the bends; the tip within 2.7 mm of the study's)
 info the ramp's steepest slope under the roller: 44 deg (the climb back to the dock; the test print)
-info this tool swings -84.2 to +11.0 deg; checked to 3 deg past each end
-ok   swing -87.2: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
-ok   swing -87.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
-ok   swing -84.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+info this tool swings -78.5 to +79.0 deg; checked to 3 deg past each end
+ok   swing -81.5: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing -81.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing -78.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing -75.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
@@ -39,8 +40,8 @@ ok   swing -33.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00
 ok   swing -30.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing -27.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing -24.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
-ok   swing -21.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
-ok   swing -18.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing -21.0: tilt 10.3; overlaps bracket 0.01, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing -18.0: tilt 10.3; overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing -15.0: tilt  7.7; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing -12.0: tilt  5.1; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing  -9.0: tilt  2.6; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
@@ -52,13 +53,36 @@ ok   swing  +6.0: tilt  0.0; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00
 ok   swing  +9.0: tilt  2.6; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing +10.0: tilt  3.4; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing +12.0: tilt  5.1; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
-ok   swing +14.0: tilt  6.8; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +15.0: tilt  7.7; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing +17.5: tilt  9.9; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +18.0: tilt 10.3; overlaps bracket 0.02, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +21.0: tilt 10.3; overlaps bracket 0.01, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +24.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 ok   swing +25.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
-info print bracket: overhang by bed face (up): +X 1712, -X 1704, +Y 3545, -Y 593, +Z 1368, -Z 2236; chosen up -Y
+ok   swing +27.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +30.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +33.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +36.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +39.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +42.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +45.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +48.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +51.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +54.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +57.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +60.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +63.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +66.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +69.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +72.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +75.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +78.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +81.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+ok   swing +82.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
+info print bracket: overhang by bed face (up): +X 2678, -X 2672, +Y 4012, -Y 454, +Z 1551, -Z 2359; chosen up -Y
 info print yoke: overhang by bed face (up): +X 105, -X 105, +Y 138, -Y 138, +Z 24, -Z 24; chosen up +Z
-info print arm: overhang by bed face (up): +X 1495, -X 705, +Y 478, -Y 554, +Z 210, -Z 1400; chosen up +Z
+info print arm: overhang by bed face (up): +X 1649, -X 858, +Y 513, -Y 589, +Z 12, -Z 1299; chosen up +Z
 ok   bracket, yoke and arm under the roof felt (top Z 678.50 <= 679.0)
-info the arm docked: Z 639.0-657.5, Y 325.0-453.2 (the loop reaches 123 from the axis; the docked chain to 219, Z 627.0-657.2, nothing under Z 627.0)
-saved /home/dan/Documents/VT350/parts/loop-arm-concept/r6/slot5/loop_arm_concept.FCStd
+info the arm docked: Z 639.0-660.8, Y 325.0-455.3 (the loop reaches 123 from the axis; the docked chain to 219, Z 627.0-657.2, nothing under Z 627.0)
+saved /home/dan/Documents/VT350/parts/loop-arm-concept/r6/slot3/loop_arm_concept.FCStd
 loop_arm_concept: OK
