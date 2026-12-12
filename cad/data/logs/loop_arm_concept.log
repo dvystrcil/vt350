@@ -7,7 +7,7 @@ ok   the hump rests on the saddle, not in it: overlap 0.07 mm3
 ok   the pin's hole ends at r 8.0, in front of the yoke's gap (r 7.5)
 ok   bracket: one valid solid, 50029 mm3
 ok   yoke: one valid solid, 992 mm3
-ok   arm: one valid solid, 12684 mm3
+ok   arm: one valid solid, 13252 mm3
 ok   the bundle clears the arm's frame (root, connector, side bar, web) in every position: 0 of 152 touch, closest 1.47 mm
 info the bundle rides the loop in 152 of 152 positions (on purpose)
 info pose parked: swing +0.0 deg, tip down -0.0 deg, turn at the tip 2 deg
@@ -81,7 +81,7 @@ ok   swing +81.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00
 ok   swing +82.0: tilt 10.3; overlaps bracket 0.00, yoke 0.00, yoke/bracket 0.00 mm3
 info print bracket: overhang by bed face (up): +X 2617, -X 2612, +Y 3994, -Y 538, +Z 1541, -Z 2349; chosen up -Y
 info print yoke: overhang by bed face (up): +X 105, -X 105, +Y 138, -Y 138, +Z 24, -Z 24; chosen up +Z
-info print arm: overhang by bed face (up): +X 1487, -X 696, +Y 435, -Y 560, +Z 102, -Z 1460; chosen up +Z
+info print arm: overhang by bed face (up): +X 1361, -X 704, +Y 460, -Y 585, +Z 94, -Z 1354; chosen up +Z
 ok   bracket, yoke and arm under the roof felt (top Z 678.50 <= 679.0)
 info the arm docked: Z 639.0-657.5, Y 325.0-455.3 (the loop reaches 123 from the axis; the docked chain to 219, Z 627.0-657.2, nothing under Z 627.0)
 saved /home/dan/Documents/VT350/parts/loop-arm-concept/r6/slot3/loop_arm_concept.FCStd

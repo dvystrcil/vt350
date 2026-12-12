@@ -325,7 +325,9 @@ def main():
     ew = D["LINK_W"] / 2
     ears = [box(sx * ew if sx > 0 else -ew - D["EAR"], ew + D["EAR"] if sx > 0 else -ew, Y(lr1 + 6), Y(lr1 - 3),
                 zb, D["ARM_Z"] + 6) for sx in (1, -1)]
-    pad = box(-D["LOOP_OUT"], D["LOOP_OUT"], Y(lr1), Y(lr0), zb, D["ARM_Z"]).cut(
+    # print fix (2026-12-11, owner: "why can't you fill this part in"): the loop's round top filled square, out to the
+    # ears' outer faces and up to the loop's top, so the loop, ears and floor are one block
+    pad = box(-ew - D["EAR"], ew + D["EAR"], Y(lr1), Y(lr0), zb, D["ARM_Z"] + D["LOOP_OUT"]).cut(
         Part.makeCylinder(D["LOOP_IN"], D["LOOP_LEN"] + 2, c + V(0, 1, 0), V(0, -1, 0)))
     # print fix (2026-12-11, owner: the two ears "could be made one piece so they are less fragile"): a floor joins them
     # under the first link, which is pinned in line with the arm and never swings (the chain bends from its 2nd joint)

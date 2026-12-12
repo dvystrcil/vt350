@@ -9,10 +9,10 @@ ok    bracket: every bridged hole has its point (0 without)
 info  bracket: hanging-edge check skipped (5205 edges); the slice's bridges judge it
 ok    bracket: nothing starts in mid-air (0: []; 0 over the support's ribs)
 ok    bracket: its print support, 3 ribs on the bed, a layer (0.2) clear of the part along Z
-ok    arm: read, one valid solid (12684 mm3), 32.0 x 130.3 x 18.5 as printed
+ok    arm: read, one valid solid (13252 mm3), 32.0 x 130.3 x 18.5 as printed
 info arm: print chamfers ...
-info arm: chamfers 12 bottom + 40 top (reduced 34); points [('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop')]
-ok    arm: print-prepared, one valid solid (12512 mm3)
+info arm: chamfers 11 bottom + 42 top (reduced 33); points [('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop'), ('flat', 'teardrop')]
+ok    arm: print-prepared, one valid solid (13060 mm3)
 ok    arm: on the bed (Z min 0.000)
 ok    arm: print chamfer edges left sharp: 0
 ok    arm: every bridged hole has its point (0 without)
