@@ -85,7 +85,11 @@ D = dict(
                                                                 #   underside is the ramp's top (Z 666) when docked
     YOKE_R=5.0, YOKE_Z0=642.5, YOKE_Z1=655.0, PIN_R=2.5,
     RING_R0=8.0, RING_R1=13.0, RING_ZB=642.2, RING_TOP=646.0,
-    RAMP_A0=6.0, RAMP_A1=18.0, RAMP_SPAN=95.0, TIP_DROP=20.0,
+    RAMP_A0=8.0, RAMP_A1=20.0, RAMP_SPAN=95.0, TIP_DROP=20.0,
+    # owner 2026-12-11: the docked top was "too pointed, it will never balance": the flat widened (A0 6 -> 8, A1 18 -> 20,
+    # the same slope) and a shallow dimple at 0 for the roller to rest in, so other heads' vibration can't walk
+    # it off to the side: DIMPLE_D deep at the roller, +-DIMPLE_W along the track (mm at r BRG_AT), cos^2 sides
+    DIMPLE_D=0.2, DIMPLE_W=3.0,        # +-3: a narrower one met the drop's first bend (roller off the ramp 0.27, limit 0.3)
     FOOT_Y0=470.0, FOOT_Z0=626.0, FOOT_Z1=678.5, M5_CB=9.5, M5_CBD=5.0,
     PLATE_X=18.0, PLATE_Y0=435.0, PLATE_Z0=655.5, PLATE_Z1=658.8,
     LINK_X0=8.0, LINK_X1=13.0, LINK_Y0=448.5, LINK_Z0=626.0, LINK_Z1=634.0,     # r6: the legs under the arm's flat bottom
@@ -110,7 +114,11 @@ def tilt_of(a):
     """the arm's tilt (deg, tip down) at swing a: the study's ramp (bowden_swing_arm.ramp_drop: the tip down
     TIP_DROP x 0..1, linear from RAMP_A0 to RAMP_A1)"""
     a = abs(a); f = 0.0 if a <= D["RAMP_A0"] else 1.0 if a >= D["RAMP_A1"] else (a - D["RAMP_A0"]) / (D["RAMP_A1"] - D["RAMP_A0"])
-    return math.degrees(math.asin(D["TIP_DROP"] * f / D["ARM_L"]))
+    t = math.degrees(math.asin(D["TIP_DROP"] * f / D["ARM_L"]))
+    s_ = D["BRG_AT"] * math.radians(a)                               # along the track at the roller, mm
+    if s_ < D["DIMPLE_W"]:                                           # the rest dimple: the roller sits lower, the tip a little down
+        t += math.degrees(math.atan(D["DIMPLE_D"] * math.cos(math.pi / 2 * s_ / D["DIMPLE_W"]) ** 2 / D["BRG_AT"]))
+    return t
 
 
 def ramp_top(r, a):
@@ -171,7 +179,8 @@ def main():
     # and solid behind the ring up to its base (|X| <= 9, from behind the full bore to the foot): its back faces the bed's
     # way in the print pose; nothing of the arm reaches there (inside r 16.8 the arm is grooved, its connector starts at
     # r 14.5 and swung reaches |X| > 9 behind the axis)
-    links.append(box(-9.0, 9.0, AXIS_Y + D["RING_R0"], D["FOOT_Y0"] + 0.01, D["LINK_Z1"] - 0.01, D["RING_ZB"]))
+    # owner 2026-12-11: no reason for a step at the sides: the ring's full width (was |X| <= 9; the swing checks judge it)
+    links.append(box(-D["LINK_X1"], D["LINK_X1"], AXIS_Y + D["RING_R0"], D["FOOT_Y0"] + 0.01, D["LINK_Z1"] - 0.01, D["RING_ZB"]))
     # the saddle: a SADDLE_T shell under the hump, and solid from its surface down to the plate where it is over it
     dx = DX[SLOT]
     def yz_ring(r0, r1, a0, a1, x0, x1, nn=60):
@@ -208,16 +217,19 @@ def main():
     holes.append(Part.makeCylinder(1.7, D["PLATE_Z0"] - D["YOKE_Z0"] + 2, V(0, AXIS_Y, D["YOKE_Z0"] - 1), V(0, 0, 1)))
     holes.append(Part.makeCylinder(LOW_BORE, D["RING_ZB"] - D["LINK_Z0"] + 2, V(0, AXIS_Y, D["LINK_Z0"] - 1), V(0, 0, 1)))   # the key's way in
     holes.append(Part.makeCylinder(2.0, 6.5, V(0, AXIS_Y, D["PLATE_Z0"] - 0.5), V(0, 0, 1)))
-    # print fix (2026-12-11): the ring's 16 mm bore lies flat when the bracket prints on its back face (up = -Y): a point
-    # with 50 deg flanks, cut flat 1.0 inside the ring's outside, up the whole bore (its loft part too, which the print
-    # script's bore finder can't see) and stopped 1.0 under the ramp's docked top, so the roller's flat stays whole
-    fa_ = math.radians(50); r8 = D["RING_R0"]; hr = D["RING_R1"] - 1.0
-    xt_, zt_ = r8 * math.sin(fa_), r8 * math.cos(fa_); xf_ = xt_ - (hr - zt_) / math.tan(fa_)
-    ztop = min(ramp_env(r_, 0.0) for r_ in (r8, (r8 + hr) / 2, hr)) - 1.0
+    # print fix (2026-12-11): the ring's 16 mm bore lies flat when the bracket prints on its back face (up = -Y). The
+    # print profile's shallow point (owner #364/#367: tip APEX over the circle, flanks tangent, no flat), up the whole bore
+    # (its loft part too, which the print script's bore finder can't see) and out through the ramp's top, so no layer of
+    # it starts in mid-air (owner 2026-12-11: r6's 50 deg point stopped 1 mm short; "too pointed", "starts in mid air").
+    # The notch it leaves in the ramp's top is inside r RING_R0 + APEX, the roller rides from r BRG_AT - BRG_W / 2
+    APEX = json.load(open(os.path.join(REPO, "cad/data/print-profile.json")))["teardrop"]["apex"]
+    r8 = D["RING_R0"]; h_ = r8 + APEX; t_ = math.acos(r8 / h_); xt_, zt_ = r8 * math.sin(t_), r8 * math.cos(t_)
+    ztop = max(ramp_env(r8, a_) for a_ in range(0, int(D["RAMP_SPAN"]) + 1, 3)) + 2.0
     wedge = Part.Face(Part.makePolygon([V(x_, AXIS_Y - y_, D["BAR_Z0"] - 1.5) for x_, y_ in
-        ((-xt_, zt_ - 0.3), (xt_, zt_ - 0.3), (xt_, zt_), (xf_, hr), (-xf_, hr), (-xt_, zt_), (-xt_, zt_ - 0.3))]))
+        ((-xt_, zt_ - 0.3), (xt_, zt_ - 0.3), (xt_, zt_), (0.0, h_), (-xt_, zt_), (-xt_, zt_ - 0.3))]))
     holes.append(wedge.extrude(V(0, 0, ztop - (D["BAR_Z0"] - 1.5))))
-    check(ztop > D["RING_ZB"] and xf_ < 0.8, f"the ring bore's print point: flat {2 * xf_:.1f} at r {hr:.0f}, up to Z {ztop:.1f} (ramp's docked top {ztop + 1:.1f})")
+    check(h_ < D["BRG_AT"] - D["BRG_W"] / 2, f"the ring bore's print point: tip {APEX} over the bore (r {h_:.1f}), out through "
+          f"the ramp's top (to Z {ztop:.1f}); the roller rides from r {D['BRG_AT'] - D['BRG_W'] / 2:.2f}")
     bracket = bracket.cut(slots + [bundle_ko] + holes).removeSplitter()
     # print support, designed in (owner 2026-12-11: "add your own support ... a one layer gap between the support part ...
     # and the actual part"): printed on its back face, the saddle's lower arc (theta 0-48 deg, where the bundle bends off
@@ -315,19 +327,13 @@ def main():
                 zb, D["ARM_Z"] + 6) for sx in (1, -1)]
     pad = box(-D["LOOP_OUT"], D["LOOP_OUT"], Y(lr1), Y(lr0), zb, D["ARM_Z"]).cut(
         Part.makeCylinder(D["LOOP_IN"], D["LOOP_LEN"] + 2, c + V(0, 1, 0), V(0, -1, 0)))
-    tipset = loop.fuse(ears + [pad]).removeSplitter()
-    # print fix (2026-12-11): the bore lies flat in print: a full point, flanks 55 deg tangent to it (Orca supports a flat
-    # top and a 45 deg flank); its tip is over the loop's top, so the loop gets a ridge with 55 deg flanks, 1.2 over the tip
-    fa = math.radians(55); RI, RO = D["LOOP_IN"], D["LOOP_OUT"]
-    def point_prism(r, h, y0, ln):
-        """the region over a circle of radius r (axis along Y at Z ARM_Z): flanks at fa tangent to it, cut flat at h"""
-        xt, zt = r * math.sin(fa), r * math.cos(fa); xf = max(xt - (h - zt) / math.tan(fa), 0.0)
-        pts = [(-xt, zt - 0.3), (xt, zt - 0.3), (xt, zt), (xf, h)] + ([(-xf, h)] if xf > 0 else []) + [(-xt, zt), (-xt, zt - 0.3)]
-        return Part.Face(Part.makePolygon([V(x_, y0, D["ARM_Z"] + z_) for x_, z_ in pts])).extrude(V(0, -ln, 0))
-    tip_in = RI / math.cos(fa); ridge = tip_in + 1.2
-    tipset = tipset.fuse(point_prism(RO, ridge, c.y, D["LOOP_LEN"])).removeSplitter()
-    tipset = tipset.cut(point_prism(RI, tip_in + 1.0, c.y + 1, D["LOOP_LEN"] + 2)).removeSplitter()
-    check(True, f"the loop bore's point: flanks 55 deg, tip {tip_in - RI:.1f} over the bore; the loop's ridge to Z {D['ARM_Z'] + ridge:.1f}")
+    # print fix (2026-12-11, owner: the two ears "could be made one piece so they are less fragile"): a floor joins them
+    # under the first link, which is pinned in line with the arm and never swings (the chain bends from its 2nd joint)
+    EAR_FLOOR_Z1 = D["ARM_Z"] - D["LINK_H"] / 2 - 0.5
+    floor_ = box(-ew - D["EAR"], ew + D["EAR"], Y(lr1 + 6), Y(lr1) + 0.5, zb, EAR_FLOOR_Z1)
+    tipset = loop.fuse(ears + [pad, floor_]).removeSplitter()
+    # the loop bore's print point: the print script's teardrop.py (the profile's shallow point; r6's 55 deg point and
+    # its ridge over the loop were "too pointed", owner 2026-12-11)
     if SIDE < 0:
         frame, tipset = (x.mirror(V(0, 0, 0), V(1, 0, 0)) for x in (frame, tipset))
     arm = frame.fuse(tipset).removeSplitter()
@@ -405,6 +411,11 @@ def main():
             pts.append(pts[-1] + d * D["PITCH"])
         m = min(range(j, len(P)), key=lambda q: (P[q] - pts[-1]).Length); m = min(len(P) - 1, m + 3)
         return pts, bends, max(left, 0.0), P[:k + 1] + pts + P[m:], lat
+    # the ears' floor stays clear of the first link (fixed in line) and the second at its stop
+    F0 = V(0, Y(lr1), D["ARM_Z"]); F1 = V(0, Y(lr1 + D["PITCH"]), D["ARM_Z"]); sr = math.radians(STOP)
+    L0 = link_shape(F0, F1, V(1, 0, 0)); L1 = link_shape(F1, F1 + V(0, -math.cos(sr), -math.sin(sr)) * D["PITCH"], V(1, 0, 0))
+    fl_gap = min(floor_.distToShape(L_)[0] for L_ in (L0, L1))
+    check(fl_gap >= 0.3, f"the ears' floor (to Z {EAR_FLOOR_Z1:.1f}) clears the first two links by {fl_gap:.2f}")
     most, unfit = 0.0, 0
     for i, sw, ti, turn, P in walk():
         pts, bends, left, _, _ = chain(P, sw, ti)

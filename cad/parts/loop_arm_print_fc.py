@@ -23,45 +23,8 @@ _log = open(os.path.join(REPO, "cad/data/logs/loop_arm_print.log"), "w")
 def log(*a): _log.write(" ".join(str(x) for x in a) + "\n"); _log.flush()
 
 
-FLANK = 50.0     # deg from horizontal: Orca (threshold 45) leaves it; 50 not 55, so a capped point keeps its flat short (Orca
-                 # supported a whole bore under a 2.7 mm flat, #312)
-SKIN = 1.0       # a point that would come within this of the outside stops there, flat
-
-
-def steep_points(sh, up):
-    """a point with FLANK flanks over every bore that lies flat (the profile's shallow point still got support), cut flat
-    SKIN under the outside where the wall above is thinner than the point. -> (shape, [(r, wall, 'full'|flat width)])"""
-    import math, FreeCAD, Part, teardrop as td
-    V = FreeCAD.Vector
-    fa = math.radians(FLANK); out = []; cuts = []
-    for foot, a, r, ivs in td.bores(sh):
-        if abs(a.dot(up)) > 1e-3: continue
-        t = up - a * up.dot(a); t.normalize(); n = a.cross(t)
-        for t0, t1 in ivs:
-            wall, open_ = 1e9, False
-            for k in range(7):
-                c = foot + a * (t0 + (t1 - t0) * (0.05 + 0.9 * k / 6)); p0 = c + t * (r + 0.05)
-                if not sh.isInside(p0, 1e-6, True): open_ = True; break      # open above, or already pointed
-                xs = sorted((v.Point - p0).dot(t) for v in sh.section(Part.makeLine(p0, p0 + t * 60)).Vertexes)
-                wall = min(wall, (xs[0] if xs else 60.0) + 0.05)
-            if open_: out.append((round(r, 2), "open above or pointed: left")); continue
-            full = r / math.cos(fa)                                # the tip's height over the centre
-            h = min(full, r + wall - SKIN)
-            xt, zt = r * math.sin(fa), r * math.cos(fa); xf = max(xt - (h - zt) / math.tan(fa), 0.0)
-            pts2 = [(-xt, zt - 0.3), (xt, zt - 0.3), (xt, zt), (xf, h)] + ([(-xf, h)] if xf > 1e-6 else []) + [(-xt, zt), (-xt, zt - 0.3)]
-            c0 = foot + a * t0
-            f = Part.Face(Part.makePolygon([c0 + n * u + t * v for u, v in pts2]))
-            cuts.append(f.extrude(a * (t1 - t0)))
-            out.append((round(r, 2), round(wall, 1), "full" if xf < 1e-6 else f"flat {2 * xf:.1f}"))
-    for c_ in cuts: sh = sh.cut(c_)
-    return sh.removeSplitter(), out
-
-
-# spots that print over air on purpose: the owner's accepted Orca-support spot (2026-12-11, #312), and known small ones
+# spots that print over air on purpose: the owner's accepted Orca-support spot (2026-12-11, #312): (part, point, why[, radius])
 ACCEPTED = [("arm", (-5.0, 50.3, 7.6), "the bridge joining the cheeks, over the gap at the groove (the cheeks can't reach the bed: the arm tips 10 deg); its foot was a thin plate to Z 3.9 until 2026-12-11", 3.0)]
-# known and small (2026-12-11): the ring bore's point stops 1.0 under the ramp's docked top (the roller's flat stays
-# whole), so its last 1 mm of ceiling (r 8, the inner rim, where the roller never rides) starts in mid-air: a droop at most
-ACCEPTED += [("bracket", (-5.5, -7.5, 39.9), "the ring bore's last 1 mm under the ramp's docked top (inner rim, r 8; the roller rides r 9.25-11.75)")]
 
 
 def main():
@@ -105,9 +68,8 @@ def main():
             sc, info = printchamfer.chamfer(sh, UP, CH["bottom"], CH["top"], CH["step"], leave=leave)
         except Exception as ex:
             sc, info = sh, {"bottom": 0, "top": 0, "reduced": []}; check(False, f"{nm}: print chamfers refused ({ex})")
-        log(f"info {nm}: steep points ...")
-        sc, steep = steep_points(sc, UP)
-        log(f"info {nm}: steep points {steep}")
+        # the bores' points: the print profile's shallow point only (teardrop.py, owner #364/#367). r6's 50 deg
+        # steep_points() were "too pointed" (owner 2026-12-11): removed
         st, tds = td.teardrop(sc, UP, **TD)
         st = st.removeSplitter()
         acted = [(r["kind"], r["action"]) for r in tds if r["action"] != "none"]
@@ -121,7 +83,19 @@ def main():
         # hanging_edges tests every edge: the ramp's loft (a section per 0.5 deg) has hundreds and ran 15+ min
         # without ending; there the slice's bridge report (--max-bridge 5) is the check
         if len(st.Edges) <= 400:
-            hang = [h_ for h_ in floating.hanging_edges(st, 0.0) if not accepted(nm, h_[:3])]
+            # a flat bore's shallow point (the profile's apex) has its tip line and tangent lines along the bore's top:
+            # those are the point itself, not a line over air (kbmount does the same, LESSONS 2026-12-04)
+            pts_ = [r_ for r_ in tds if r_["action"] == "teardrop"]
+            def on_point(p_):
+                q = V(*p_)
+                for r_ in pts_:
+                    c_, a_ = V(*r_["centre"]), V(*r_["axis"]); d_ = q - c_; along = d_.dot(a_); rad = (d_ - a_ * along).Length
+                    if abs(along) <= r_["length"] / 2 + 0.1 and r_["r"] - 0.05 <= rad <= r_["r"] + TD["apex"] + 0.05 and d_.dot(UP) > 0:
+                        return True
+                return False
+            hang_all = floating.hanging_edges(st, 0.0); on_pt = [h_ for h_ in hang_all if on_point(h_[:3])]
+            if on_pt: log(f"info  {nm}: {len(on_pt)} edges along the bores' shallow points (the point's own lines)")
+            hang = [h_ for h_ in hang_all if h_ not in on_pt and not accepted(nm, h_[:3])]
             check(not hang, f"{nm}: no edge hangs in the air ({len(hang)}: {hang[:4]})")
         else: log(f"info  {nm}: hanging-edge check skipped ({len(st.Edges)} edges); the slice's bridges judge it")
         m = MeshPart.meshFromShape(Shape=st, LinearDeflection=0.02, AngularDeflection=0.1)
