@@ -293,6 +293,7 @@ STEP_EXPORT_SRC=~/Documents/VT350/vt350-lite-87.FCStd STEP_EXPORT_SETS=cad/data/
 ```bash
 platform/freecad/stl2solid.sh part.stl                     # part.FCStd + part.step next to it
 platform/freecad/stl2solid.sh part.stl -o ~/Documents/VT350/step/part.step --repair
+platform/freecad/stl2solid.sh part.stl --scale 1000 --fix     # written in metres; broken mesh: MeshFix first
 FC_VIEWER_URL=https://fc-viewer.sirddail.net \
   platform/freecad/stl2solid.sh part.stl --push part-name -m "why"   # + the fc-viewer link
 ```
@@ -302,9 +303,20 @@ FC_VIEWER_URL=https://fc-viewer.sirddail.net \
   sewn into one solid, and coplanar triangles merge into one flat face each. The solid must be valid and match the
   mesh's volume to 0.1 %, and the file must read back the same, or nothing is written.
 - **What you get:** flat sides you can pick and measure, booleans and overlap checks that work. Curved sides stay
-  faceted: it does not rebuild real cylinders. Units are read as mm.
-- **`--repair`:** removes duplicate and crossing facets, fixes inverted normals and fills holes of up to 10 edges.
-  A mesh with many crossings (a fold in the CAD surface, #357) usually stays refused: fix the source, not the mesh.
+  faceted: it does not rebuild real cylinders.
+- **Several bodies in one STL** (an exporter that didn't join them, so the bodies overlap and the mesh crosses
+  itself): each clean body becomes a solid and they are fused with a CAD boolean. Slivers (< 4 facets) are dropped.
+  Nothing to set: it happens when the whole mesh fails and it has several pieces.
+- **Units:** STL has none; numbers are read as mm. A part under 1 mm across is refused: it was almost surely
+  written in metres. `--scale 1000` (metres) or `--scale 25.4` (inches); also `STL2SOLID_SCALE`.
+- **`--repair`** (or `STL2SOLID_REPAIR=1`): FreeCAD's mesh repair, on each body alone: duplicate and crossing
+  facets, inverted normals, holes of up to 10 edges. A body with many crossings (a fold in the CAD surface, #357)
+  usually stays refused: fix the source, not the mesh.
+- **`--fix`:** MeshFix first (`platform/mesh/stl_fix.sh`, its own pinned venv in `~/.cache/platform-mesh/`, made
+  on first use). It joins open shells, removes self-crossings and fills holes, but it can also "close" a part by
+  dropping a body or filling space that should be empty, so its result is **refused** if the surface area moves over
+  10 %, a side of the box over 1 %, or (closed input) the volume over 5 %. The fixed STL is kept as
+  `<out>.fixed.stl`. Look at the result before trusting it for fit.
 - **`--push NAME`:** sends the STEP to fc-viewer as NAME's next revision. fc-viewer also takes a raw STL, but then
   it measures point to point only.
 - **Licence:** check a downloaded part's licence before it goes into a model or a public page.

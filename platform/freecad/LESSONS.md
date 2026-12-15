@@ -233,6 +233,17 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
   and `fillupHoles(10)` can't close what is left: the mesh came out open with 117 crossings. Fix the folded face in
   the CAD shape (`meshcheck.folded_faces`), then write the STL again. After `makeShapeFromMesh` + `makeSolid`,
   `removeSplitter()` merges coplanar triangles into flat faces (a box mesh becomes 6 faces) and keeps the volume.
+- **A mesh repair must prove it kept the part** (`platform/mesh/stl_fix.py`, 2026-12-15). MeshFix "repaired" a
+  downloaded holder into one closed shell with +603 % volume and two blocks gone, and r6's bracket into 13 % of
+  itself: it keeps one component and fills what it thinks is a hole. Compare area and box before and after, and the
+  volume only when the input was closed: an open mesh's volume is a number with no meaning (a box missing one
+  triangle reads 5,000 of 6,000). Check the units first: an STL in metres reads as a part 0.2 mm long, and FreeCAD's
+  mm-sized repair tolerances then merge real points.
+- **FreeCAD's mesh fixes segfault on an empty mesh** (`fixIndices` after `fixDegenerations` emptied a 2-facet sliver,
+  2026-12-15): check `CountFacets` before each fix, and drop pieces under 4 facets (no solid has fewer) first.
+- **Several bodies in one STL: fuse solids, don't repair the mesh.** Overlapping closed bodies make the whole mesh
+  "self-intersecting", and a mesh repair deletes the overlap's facets. `getSeparateComponents()`, one solid per clean
+  body, then `multiFuse` (stl2solid.py). Repair each body alone if needed.
 - **An overlap check is how to prove a part sits in a slot** (lite-57 holder keys, lite-58 door sheets): put it where
   the slot should be and check it against the profile. 0 overlap means open slot, so the check guards the design,
   not just the pass.
