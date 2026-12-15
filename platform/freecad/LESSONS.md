@@ -225,6 +225,10 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
   other edge: `shape.mirror(base, normal)` (one mirror across x + y = 0 both turned the front door onto the side face
   and put its hinges at the rear). The copies are reflected, so they can't be App::Links (`dupes.py` reports them
   as reflected); handles and latches become mirrored prints.
+- **A `PartDesign::Mirrored` made with `body.newObject` doesn't become the Tip** (FreeCAD 26.3, 2026-12-15, a part
+  rebuilt from an STL). Pads and Pockets made the same way do. Every feature added after it went in *before* it, and
+  `body.Shape` (the Tip's) left out the mirrored pocket: 65,530 mm3 instead of 31,143, with every check green. Set
+  `body.Tip = m` after making a Mirrored, and check each feature's volume in tree order once.
 - **A mesh becomes a solid in two calls** (lite-57): `sh = Part.Shape(); sh.makeShapeFromMesh(mesh.Topology, 0.05)`,
   then `Part.makeSolid(sh)`. Check `isValid()` and that its volume matches the mesh's: then the usual `common()`
   overlap checks work on it. A 2,200-facet printed part is cheap enough to keep as a solid.
