@@ -228,6 +228,11 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
 - **A mesh becomes a solid in two calls** (lite-57): `sh = Part.Shape(); sh.makeShapeFromMesh(mesh.Topology, 0.05)`,
   then `Part.makeSolid(sh)`. Check `isValid()` and that its volume matches the mesh's: then the usual `common()`
   overlap checks work on it. A 2,200-facet printed part is cheap enough to keep as a solid.
+- **Mesh repair can't undo a fold** (`stl2solid.py`, 2026-12-15). A mesh that is closed and manifold can still cross
+  itself: r6's `loop_arm_bracket.stl` had 712 crossings. `Mesh.fixSelfIntersections()` deletes the crossing facets,
+  and `fillupHoles(10)` can't close what is left: the mesh came out open with 117 crossings. Fix the folded face in
+  the CAD shape (`meshcheck.folded_faces`), then write the STL again. After `makeShapeFromMesh` + `makeSolid`,
+  `removeSplitter()` merges coplanar triangles into flat faces (a box mesh becomes 6 faces) and keeps the volume.
 - **An overlap check is how to prove a part sits in a slot** (lite-57 holder keys, lite-58 door sheets): put it where
   the slot should be and check it against the profile. 0 overlap means open slot, so the check guards the design,
   not just the pass.

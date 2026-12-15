@@ -51,6 +51,7 @@ flowchart TD
 | Where is part X? What sits below/above Z? (no FreeCAD) | `jq` on `~/Documents/VT350/<model>.parts.json` (below; `part_index.py --check` first) | instant |
 | A GLB of part of the printer for the 3D viewer (licence-checked) | `cad/viewer/export_glb.sh [N] [selection.json]` (below) | a few minutes; prints the GLB path, `glb-export: OK` |
 | Show a quick edit or how parts mount, as one STEP | `platform/freecad/step_export.py` (a named set from `cad/data/step-sets.json` as a coloured STEP with its assembly tree; below) | ~2 min; open it in any STEP viewer or slicer |
+| Turn an STL (a download, an old print file) into a solid you can measure, cut or send as STEP | `platform/freecad/stl2solid.sh part.stl [--push NAME]` (checked FCStd + STEP; below) | ~5 s for a few thousand triangles |
 | A render of a sweep pose (clash in red) | `export_pose.py`, then `gpu-batch-submit.py` (below) | ~5 min, result posted to the issue |
 | A new model change (lite-N) | a GUI pass script: Claude writes it, you click **Wait**; at the end a box says SAVED or NOT SAVED (#280; `PASS_GUI_NOTICE=report` for unattended runs) | 5–40 min |
 
@@ -286,6 +287,27 @@ STEP_EXPORT_SRC=~/Documents/VT350/vt350-lite-87.FCStd STEP_EXPORT_SETS=cad/data/
 - **Sets stay small** (a toolhead is ~110 MB of STEP; a browser viewer meshes it): one set per area, not the whole
   printer. The whole printer is the 3D viewer's job (above).
 - **Private:** some sets hold parts we may not share (`cad/viewer/licences.json`); never publish these STEPs.
+
+### `platform/freecad/stl2solid.sh`: an STL as a checked solid (FCStd + STEP)
+
+```bash
+platform/freecad/stl2solid.sh part.stl                     # part.FCStd + part.step next to it
+platform/freecad/stl2solid.sh part.stl -o ~/Documents/VT350/step/part.step --repair
+FC_VIEWER_URL=https://fc-viewer.sirddail.net \
+  platform/freecad/stl2solid.sh part.stl --push part-name -m "why"   # + the fc-viewer link
+```
+
+- **What happens:** FreeCAD (headless, through the heavy-job queue) reads the STL and refuses it unless it is a
+  closed, manifold mesh that doesn't cross itself (`meshcheck.py`). Each triangle becomes a face, the faces are
+  sewn into one solid, and coplanar triangles merge into one flat face each. The solid must be valid and match the
+  mesh's volume to 0.1 %, and the file must read back the same, or nothing is written.
+- **What you get:** flat sides you can pick and measure, booleans and overlap checks that work. Curved sides stay
+  faceted: it does not rebuild real cylinders. Units are read as mm.
+- **`--repair`:** removes duplicate and crossing facets, fixes inverted normals and fills holes of up to 10 edges.
+  A mesh with many crossings (a fold in the CAD surface, #357) usually stays refused: fix the source, not the mesh.
+- **`--push NAME`:** sends the STEP to fc-viewer as NAME's next revision. fc-viewer also takes a raw STL, but then
+  it measures point to point only.
+- **Licence:** check a downloaded part's licence before it goes into a model or a public page.
 
 ### The public toolhead / printer pages: rebuilt from a new lite-N (#220)
 
