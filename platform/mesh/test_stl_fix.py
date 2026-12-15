@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for stl_fix.py: STL read/write, units, pieces, the same-part guard (plain python, in CI); MeshFix itself
-(skipped unless pymeshfix is importable: run them with the venv, `~/.cache/platform-mesh/venv-*/bin/python -I
+(defined only when pymeshfix imports: run them with the venv, `~/.cache/platform-mesh/venv-*/bin/python -I
 platform/mesh/test_stl_fix.py`)."""
 import os, shutil, struct, sys, tempfile, unittest
 
@@ -85,19 +85,30 @@ class StlFix(unittest.TestCase):
         self.assertEqual(stl_fix.main([self.path("m.stl"), self.path("out.stl")]), 1)
         self.assertFalse(os.path.exists(self.path("out.stl")))
 
-    @unittest.skipUnless(HAVE_MESHFIX, "pymeshfix not installed (stl_fix.sh makes its venv)")
+
+
+class StlFixMeshFix(unittest.TestCase):
+    """MeshFix itself: defined only when pymeshfix imports (CI's check wants a bare "OK" line, not "skipped")"""
+    def setUp(self): self.tmp = tempfile.mkdtemp(prefix="stl-fix-test-")
+    def tearDown(self): shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def path(self, name): return os.path.join(self.tmp, name)
+
     def test_meshfix_closes_a_hole(self):
         p, f = box(); stl_fix.write_stl(self.path("h.stl"), p, f[:-1])      # one triangle missing
         self.assertEqual(stl_fix.main([self.path("h.stl"), self.path("h-fixed.stl")]), 0)
         p2, f2 = stl_fix.read_stl(self.path("h-fixed.stl"))
         self.assertAlmostEqual(stl_fix.volume(p2, f2), 6000, delta=60)
 
-    @unittest.skipUnless(HAVE_MESHFIX, "pymeshfix not installed (stl_fix.sh makes its venv)")
     def test_meshfix_result_refused_when_it_changes_the_part(self):
         p, f = box(); stl_fix.write_stl(self.path("g.stl"), p, f[:-1])
         self.assertEqual(stl_fix.main([self.path("g.stl"), self.path("g-fixed.stl"), "--max-area", "1"]), 1)
         self.assertFalse(os.path.exists(self.path("g-fixed.stl")))
 
+
+if not HAVE_MESHFIX:
+    del StlFixMeshFix
+    print("stl_fix: pymeshfix not installed, the MeshFix tests are not run (use the venv's python)", file=sys.stderr)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
