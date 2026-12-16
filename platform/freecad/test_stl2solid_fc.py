@@ -83,9 +83,61 @@ class Stl2Solid(unittest.TestCase):
         self.assertFalse(ok); self.assertIn("unknown output type", LOG[-1])
 
 
+def boxes_mesh(*specs):
+    """one mesh holding several closed box meshes (x, y, z, dx, dy, dz): an STL whose bodies weren't joined"""
+    m = Mesh.Mesh()
+    for x, y, z, dx, dy, dz in specs:
+        m.addMesh(meshcheck.shape_mesh(Part.makeBox(dx, dy, dz, V(x, y, z))))
+    return m
+
+
+class Stl2SolidBodies(unittest.TestCase):
+    """several bodies in one STL; units"""
+    def setUp(self): LOG.clear()
+
+    def test_overlapping_bodies_fuse(self):
+        stl = write_stl(boxes_mesh((0, 0, 0, 20, 10, 10), (15, 0, 0, 20, 10, 10)), "two.stl")
+        self.assertFalse(meshcheck.mesh_report(Mesh.Mesh(stl))["ok"])      # the whole mesh crosses itself
+        ok, files = stl2solid.convert(stl, os.path.join(TMP, "two.step"), log=LOG.append)
+        self.assertTrue(ok, LOG)
+        s = Part.read(files[0])
+        self.assertEqual(len(s.Solids), 1); self.assertAlmostEqual(s.Volume, 35 * 10 * 10, delta=1)
+        self.assertEqual(len(s.Faces), 6)                                    # one box after the fuse + refine
+        self.assertTrue(any("fused 2 bodies" in l for l in LOG), LOG)
+
+    def test_slivers_dropped(self):
+        m = boxes_mesh((0, 0, 0, 20, 10, 10), (15, 0, 0, 20, 10, 10))
+        m.addFacet(V(50, 0, 0), V(51, 0, 0), V(50, 1, 0))                  # a lone triangle, away from the boxes
+        stl = write_stl(m, "sliver.stl")
+        ok, _ = stl2solid.convert(stl, os.path.join(TMP, "sliver.step"), log=LOG.append)
+        self.assertTrue(ok, LOG); self.assertTrue(any("dropped 1 slivers" in l for l in LOG), LOG)
+
+    def test_one_broken_body_refused(self):
+        a = meshcheck.shape_mesh(Part.makeBox(20, 10, 10))
+        b = meshcheck.shape_mesh(Part.makeBox(20, 10, 10, V(15, 0, 0))); b.removeFacets([0])
+        m = Mesh.Mesh(); m.addMesh(a); m.addMesh(b)
+        stl = write_stl(m, "broken-body.stl")
+        ok, files = stl2solid.convert(stl, os.path.join(TMP, "broken-body.step"), log=LOG.append)
+        self.assertFalse(ok); self.assertEqual(files, [])
+        self.assertIn("on its own", LOG[-1])
+
+    def test_metres_refused_then_scaled(self):
+        stl = write_stl(meshcheck.shape_mesh(Part.makeBox(0.02, 0.01, 0.005)), "metres.stl")
+        ok, _ = stl2solid.convert(stl, os.path.join(TMP, "metres.step"), log=LOG.append)
+        self.assertFalse(ok); self.assertIn("STL2SOLID_SCALE=1000", LOG[-1])
+        LOG.clear()
+        ok, files = stl2solid.convert(stl, os.path.join(TMP, "metres.step"), scale=1000, log=LOG.append)
+        self.assertTrue(ok, LOG); self.assertAlmostEqual(Part.read(files[0]).Volume, 20 * 10 * 5, delta=0.5)
+
+    def test_repair_on_empty_piece_does_not_crash(self):
+        m = Mesh.Mesh(); m.addFacet(V(0, 0, 0), V(1, 0, 0), V(2, 0, 0))     # degenerate: repair empties it
+        r, done = stl2solid.repair(m)
+        self.assertEqual(r.CountFacets, 0); self.assertIn("nothing left", done)
+
+
 try:
     res = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(
-        unittest.defaultTestLoader.loadTestsFromTestCase(Stl2Solid))
+        unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(c) for c in (Stl2Solid, Stl2SolidBodies)]))
     code = 0 if res.wasSuccessful() else 1
 except Exception:
     traceback.print_exc(); code = 1
