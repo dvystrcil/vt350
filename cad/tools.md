@@ -23,7 +23,7 @@ Not a parts list: physical parts are the BOM (#22).
 | FreeCAD | `FreeCAD_26.3-Linux-x86_64.AppImage` (26.3) | `platform/README.md` (`FREECAD_APPIMAGE`) | LGPL-2.0-or-later | https://www.freecad.org |
 | GitHub Actions: checkout | `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 (v7)` | `.github/workflows/*.yml` | MIT | https://github.com/actions/checkout |
 | GitHub Actions: cache | `actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 (v6)` | `.github/workflows/test-tmp.yml` (the static ffmpeg) | MIT | https://github.com/actions/cache |
-| GitHub Actions: Pages | `actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d (v6)`, `actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 (v5)`, `actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 (v5)` | `.github/workflows/*.yml` | MIT | https://github.com/actions/deploy-pages |
+| GitHub Actions: Pages | `actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d (v6)`, `actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf (v5)`, `actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 (v5)` | `.github/workflows/*.yml` | MIT | https://github.com/actions/deploy-pages |
 | Secret scan | `dvystrcil/secret-scan-action@v1` | `.github/workflows/*.yml` | the action's own | https://github.com/dvystrcil/secret-scan-action |
 | Temp-dir cleanup check | `dvystrcil/tmp-cleanup-action@v1` | `.github/workflows/*.yml` | the action's own | https://github.com/dvystrcil/tmp-cleanup-action |
 
