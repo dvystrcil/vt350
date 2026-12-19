@@ -14,8 +14,9 @@
 #   virtual MCU   pedrolamas/docker-kalico-virtual-mcu at VMCU_SHA (repo MIT; its src/virtual files GPL-3.0, as
 #                 Kalico): Kalico's MCU code as a Linux process with simulated pins, heaters and travel-based
 #                 endstops. Checked by commit and by the sha256 of its tree (git archive), so VMCU_URL can point at
-#                 any other copy and still build the same source. The monthly health review checks that VMCU_URL
-#                 still serves the commit and tree (check_sources.sh).
+#                 any other copy and still build the same source. The fallback is the owner's fork: --build-arg
+#                 VMCU_URL=https://github.com/dvystrcil/docker-kalico-virtual-mcu.git. The monthly health review
+#                 checks that both still serve the commit and tree (check_sources.sh).
 #   firmware      Kalico at the kalisim image's own commit (/opt/dicts/KALICO_SHA) with the virtual MCU added
 #                 (build_firmware.sh: only src/Kconfig may change), from virtual-mcu.config
 #   Moonraker     Arksine/moonraker v0.11.0 = 985c1d0 (GPL-3.0); its Python packages at the versions in

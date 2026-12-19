@@ -195,11 +195,14 @@ so a second one never replaces the first. Give `status`, `smoke` and `stop` the 
 - **A reproducible build:** every input is pinned, and each pin is on [`cad/tools.md`](../tools.md) (CI fails when one
   isn't). Debian packages at exact versions from snapshot.debian.org as of `DEBIAN_SNAPSHOT` (a version Debian has
   since replaced still downloads); pip packages by version and sha256 (`--require-hashes`); the virtual MCU by commit
-  and by the sha256 of its tree, so another copy builds the same source or fails (`docker build --build-arg
-  VMCU_URL=<another copy> ...`). Its `install.sh` adds `src/virtual` and one `MACH_VIRTUAL` choice to Kalico's
+  and by the sha256 of its tree, so another copy builds the same source or fails. If the pedrolamas repo goes away, build
+  from the owner's fork: `docker build --build-arg VMCU_URL=https://github.com/dvystrcil/docker-kalico-virtual-mcu.git
+  ...` (`virtualprinter.sh` builds with the default). Its `install.sh` adds `src/virtual` and one `MACH_VIRTUAL` choice to Kalico's
   `src/Kconfig`, and the build fails if it changes any other Kalico file. The monthly health review checks that
-  `VMCU_URL` still serves the pinned commit and tree (`platform/virtualprinter/check_sources.sh`), and watches the
-  virtual MCU and Moonraker commits for upstream moves.
+  both still serve the pinned commit and tree (`platform/virtualprinter/check_sources.sh`), and watches the virtual
+  MCU and Moonraker commits for upstream moves. A fork doesn't follow its upstream by itself: after a `VMCU_SHA` bump
+  merges, run `gh repo sync dvystrcil/docker-kalico-virtual-mcu`. Until then the health review lists the fork as
+  FAIL ("can't fetch").
 - **Moonraker's `docs` root** is Kalico's `docs/` at the image's commit (the published Kalico image has none, and
   Moonraker warned "Supplied path (/opt/klipper/docs) for (docs) is invalid").
 - **What to click (AC2),** in Fluidd. `INITIALIZE_TOOLCHANGER` and `UNSELECT_TOOL` are klipper-toolchanger
