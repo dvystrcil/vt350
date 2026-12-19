@@ -14,7 +14,7 @@ ARG DEBIAN_SNAPSHOT=20261120T000000Z
 
 FROM ${VIRTUALPRINTER_IMAGE} AS vp
 
-FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS build
+FROM python:3.12-slim-bookworm@sha256:77ef0923e54ba27cd858ab39addb22d0e6cddb22165b8618429c9065dbf3fe68 AS build
 ARG DEBIAN_SNAPSHOT
 ARG VMCU_SHA
 COPY --from=vp /usr/local/sbin/apt_snapshot.sh /usr/local/sbin/
