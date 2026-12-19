@@ -80,7 +80,11 @@ case $cmd in
         [ "$s" = ready ] ;;
     stop)
         docker stop "$name" > /dev/null 2>&1 || true
-        docker inspect "$name" > /dev/null 2>&1 && { echo "virtual-printer: still running"; exit 1; }
-        echo "virtual-printer: stopped" ;;
+        # docker stop returns before --rm has removed the container: wait up to 30 s for it to go
+        for _ in $(seq 30); do
+            docker inspect "$name" > /dev/null 2>&1 || { echo "virtual-printer: stopped"; exit 0; }
+            sleep 1
+        done
+        echo "virtual-printer: still running"; exit 1 ;;
     *) sed -n '2,19p' "$0"; exit 2 ;;
 esac
