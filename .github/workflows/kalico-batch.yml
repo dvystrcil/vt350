@@ -47,15 +47,10 @@ jobs:
         run: python3 platform/klipper/test_frontend.py 2>&1 | tee test-frontend.log
       - name: Confirm every front-end test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-frontend.log && tail -1 test-frontend.log | grep -qx 'OK'
-      - name: Test the pin-map generator (pinmap.py; no Kalico)
-        run: python3 platform/klipper/test_pinmap.py 2>&1 | tee test-pinmap.log
-      - name: Confirm every pin-map test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-pinmap.log && tail -1 test-pinmap.log | grep -qx 'OK'
-      - name: Check the pin map covers every pin in printer.cfg (vt350#224 AC3)
-        run: |
-          python3 platform/klipper/pinmap.py check --config cad/klipper/printer.cfg --map cad/klipper/pinmap.json \
-            | tee pinmap.log
-          tail -1 pinmap.log | grep -qx 'pinmap: OK'
+      - name: Test the config loader (cfgpins.py; no Kalico)
+        run: python3 platform/klipper/test_cfgpins.py 2>&1 | tee test-cfgpins.log
+      - name: Confirm every config-loader test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-cfgpins.log && tail -1 test-cfgpins.log | grep -qx 'OK'
       # Kalico's thermistor list at the kalisim image's commit, so a heater's sensor_type is judged as the container
       # judges it. The unit tests (test-tmp.yml) cover a fake [heater_bed] failing this check.
       - name: Check the virtual printer covers printer.cfg, pins and heaters (vt350#224)
@@ -64,7 +59,7 @@ jobs:
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/temperature_sensors.cfg" \
             "https://raw.githubusercontent.com/KalicoCrew/kalico/$sha/klippy/extras/temperature_sensors.cfg"
           python3 platform/virtualprinter/prepare.py --check --source . --config cad/klipper/printer.cfg \
-            --map cad/klipper/pinmap.json --sensors "$RUNNER_TEMP/temperature_sensors.cfg" | tee vp-check.log
+            --sensors "$RUNNER_TEMP/temperature_sensors.cfg" | tee vp-check.log
           tail -1 vp-check.log | grep -qx 'virtual-printer: check OK'
       - name: Test the batch-mode runner against a fake klippy (kalisim; no Kalico)
         run: python3 platform/kalisim/test_kalisim.py 2>&1 | tee test-kalisim.log
@@ -75,9 +70,18 @@ jobs:
       - name: Confirm the batch-mode run reached the end
         run: |
           tail -1 test-batch.log | grep -qx 'kalico-batch: OK'
-      # FROM the kalisim image just built: every virtual-printer pin (snapshot apt versions, simulavr commit and tree
-      # sha256, pip hashes, Fluidd sha256) is checked by building it (vt350#224)
-      - name: Build the virtual-printer image FROM it
+      # The virtual printer, live (vt350#224): builds the kalisim image and the virtual-printer image FROM it, which
+      # checks every virtual-printer pin (snapshot apt versions, the virtual MCU's commit and tree sha256, pip hashes,
+      # Fluidd sha256); starts it; then homes, picks up T0, probes over the Zero and heats T0 (bench.py --check)
+      - name: Start the virtual printer
+        run: bash cad/klipper/virtual-printer.sh start
+      - name: Smoke-test it (home, tool change, probe, heat)
         run: |
-          docker build -q --build-arg KALISIM_IMAGE=vt350-kalisim:local --build-context pinmap=platform/klipper \
-            -t virtual-printer:ci platform/virtualprinter
+          bash cad/klipper/virtual-printer.sh smoke 2>&1 | tee vp-smoke.log
+          tail -1 vp-smoke.log | grep -qx 'bench: OK'
+      - name: The end of klippy.log (on failure)
+        if: failure()
+        run: docker exec virtual-printer tail -n 80 /opt/printer_data/logs/klippy.log || true
+      - name: Stop the virtual printer
+        if: always()
+        run: bash cad/klipper/virtual-printer.sh stop

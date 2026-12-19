@@ -36,7 +36,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(ROOT, "platform", "klipper")]
-import pinmap  # noqa: E402
+import cfgpins  # noqa: E402
 
 BEACON_CFG = os.path.join(ROOT, "cad", "klipper", "beacon.cfg")
 PRINTER_CFG = os.path.join(ROOT, "cad", "klipper", "printer.cfg")
@@ -59,8 +59,8 @@ def _xy_list(v):
 
 def settings(beacon_cfg=BEACON_CFG, printer_cfg=PRINTER_CFG):
     """The values the video uses, from the config files."""
-    b = pinmap.load(beacon_cfg).sections
-    p = pinmap.load(printer_cfg).sections
+    b = cfgpins.load(beacon_cfg).sections
+    p = cfgpins.load(printer_cfg).sections
     pc = [int(t) for t in b["bed_mesh"]["probe_count"].split(",")]
     get = lambda sec, d: {k: type(v)(b[sec].get(k, v)) for k, v in d.items()}
     return dict(beacon=get("beacon", BEACON_DEFAULTS), z_tilt=get("z_tilt", Z_TILT_DEFAULTS),

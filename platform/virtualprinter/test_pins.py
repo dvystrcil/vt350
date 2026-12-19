@@ -145,12 +145,12 @@ class TheDockerfile(unittest.TestCase):
 
     def test_pip_installs_require_hashes(self):
         commands = [c for c in re.split(r"&&|\n", self.text.replace("\\\n", " ")) if "pip install" in c]
-        self.assertEqual(len(commands), 3)
+        self.assertEqual(len(commands), 2)
         for line in commands:
             if "--no-index" in line:
                 continue
             self.assertIn("--require-hashes", line)
-        for f in ("moonraker-requirements.txt", "simulavr-build-requirements.txt"):
+        for f in ("moonraker-requirements.txt",):
             with open(os.path.join(HERE, f)) as fh:
                 text = fh.read()
             pins = [l for l in text.splitlines() if pip_lock.PIN.match(l)]
@@ -158,10 +158,11 @@ class TheDockerfile(unittest.TestCase):
             for p in pins:
                 self.assertTrue(p.endswith("\\"), f"{f}: {p} has no hash")
 
-    def test_simulavr_pinned_by_commit_and_tree_hash(self):
-        self.assertRegex(self.text, r"(?m)^ARG SIMULAVR_SHA=[0-9a-f]{40}$")
-        self.assertRegex(self.text, r"(?m)^ARG SIMULAVR_TREE_SHA256=[0-9a-f]{64}$")
-        self.assertIn('[ "$tree" = "$SIMULAVR_TREE_SHA256" ]', self.text)
+    def test_the_virtual_mcu_pinned_by_commit_and_tree_hash(self):
+        self.assertRegex(self.text, r"(?m)^ARG VMCU_SHA=[0-9a-f]{40}$")
+        self.assertRegex(self.text, r"(?m)^ARG VMCU_TREE_SHA256=[0-9a-f]{64}$")
+        self.assertIn('[ "$tree" = "$VMCU_TREE_SHA256" ]', self.text)
+        self.assertNotIn("SIMULAVR", self.text)
 
     def test_every_external_from_is_by_digest(self):
         for image in re.findall(r"(?m)^FROM (\S+)", self.text):

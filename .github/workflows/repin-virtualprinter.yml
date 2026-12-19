@@ -4,8 +4,8 @@ name: Repin the virtual printer
 #   repin           monthly and by hand: a new Debian snapshot with the exact apt versions it serves, Moonraker's
 #                   python packages re-resolved within Moonraker's own ranges, fresh hashes, cad/tools.md, and both
 #                   images built (the build is the test). Opens a PR when anything changed.
-#   renovate-fixup  on Renovate's pushes to renovate/* (renovate.json): what Renovate can't compute (simulavr's tree
-#                   sha256 for a new SIMULAVR_SHA, pip_lock.py's hashes, cad/tools.md), committed to that branch.
+#   renovate-fixup  on Renovate's pushes to renovate/* (renovate.json): what Renovate can't compute (the virtual MCU's tree
+#                   sha256 for a new VMCU_SHA, pip_lock.py's hashes, cad/tools.md), committed to that branch.
 # A push or PR made with GITHUB_TOKEN starts no workflow runs, so each job then starts the PR's checks itself with
 # workflow_dispatch (the one event GITHUB_TOKEN may start) on the branch.
 on:
@@ -80,7 +80,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0          # the merge base with main
-      - name: Recompute what Renovate can't (simulavr tree sha256, pip hashes, cad/tools.md)
+      - name: Recompute what Renovate can't (virtual MCU tree sha256, pip hashes, cad/tools.md)
         run: |
           base=$(git merge-base HEAD origin/main)
           bash cad/klipper/repin.sh fixup "$base" 2>&1 | tee "$RUNNER_TEMP/fixup.log"
@@ -90,7 +90,7 @@ jobs:
           if git diff --quiet; then echo "renovate-fixup: nothing to change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qam "renovate-fixup: simulavr tree sha256, pip hashes, cad/tools.md (#224)"
+          git commit -qam "renovate-fixup: virtual MCU tree sha256, pip hashes, cad/tools.md (#224)"
           git push -q origin "HEAD:$GITHUB_REF_NAME"
           gh workflow run test-tmp.yml --ref "$GITHUB_REF_NAME"
           gh workflow run kalico-batch.yml --ref "$GITHUB_REF_NAME"

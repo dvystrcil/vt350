@@ -4,7 +4,7 @@
 #
 #   tree_sha.sh <git URL> <commit>
 #
-# For SIMULAVR_TREE_SHA256 when SIMULAVR_SHA moves (cad/klipper/repin.sh simulavr-tree). A shallow fetch of exactly
+# For VMCU_TREE_SHA256 when VMCU_SHA moves (cad/klipper/repin.sh vmcu-tree). A shallow fetch of exactly
 # that commit, in a temp dir that's removed. Needs git and the network. Generic: the URL and commit are arguments.
 set -euo pipefail
 (( $# == 2 )) || { sed -n '2,9p' "$0"; exit 2; }

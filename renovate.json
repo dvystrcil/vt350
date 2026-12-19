@@ -9,22 +9,22 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "The virtual printer's simulavr commit (vt350#224): pedrolamas/simulavr's master head. SIMULAVR_TREE_SHA256 must change with it; .github/workflows/repin-virtualprinter.yml (renovate-fixup) recomputes it on the renovate/* branch.",
+      "description": "The virtual printer's virtual MCU commit (vt350#224): pedrolamas/docker-kalico-virtual-mcu's master head. VMCU_TREE_SHA256 must change with it; .github/workflows/repin-virtualprinter.yml (renovate-fixup) recomputes it on the renovate/* branch.",
       "managerFilePatterns": [
         "/^platform/virtualprinter/Dockerfile$/"
       ],
       "matchStrings": [
-        "ARG SIMULAVR_SHA=(?<currentDigest>[0-9a-f]{40})\\n"
+        "ARG VMCU_SHA=(?<currentDigest>[0-9a-f]{40})\\n"
       ],
       "currentValueTemplate": "master",
-      "depNameTemplate": "simulavr",
-      "packageNameTemplate": "https://github.com/pedrolamas/simulavr",
+      "depNameTemplate": "virtual-mcu",
+      "packageNameTemplate": "https://github.com/pedrolamas/docker-kalico-virtual-mcu",
       "datasourceTemplate": "git-refs"
     }
   ],
   "packageRules": [
     {
-      "description": "The virtual printer's and kalisim's build pins (vt350#224) in one monthly PR: the builder image digest, simulavr's commit, simulavr's build python package. renovate-fixup (.github/workflows/repin-virtualprinter.yml) then recomputes what Renovate can't (simulavr's tree sha256, pip_lock.py's hashes) and updates cad/tools.md, which lists every pin.",
+      "description": "The virtual printer's and kalisim's build pins (vt350#224) in one monthly PR: the builder image digest, the virtual MCU's commit. renovate-fixup (.github/workflows/repin-virtualprinter.yml) then recomputes what Renovate can't (the virtual MCU's tree sha256, pip_lock.py's hashes) and updates cad/tools.md, which lists every pin.",
       "matchFileNames": [
         "platform/kalisim/**",
         "platform/virtualprinter/**"
