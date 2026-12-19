@@ -32,7 +32,7 @@ sys.path[:0] = [HERE, os.path.join(ROOT, "cad", "scripts"), os.path.join(ROOT, "
                 os.path.join(ROOT, "cad", "motion"), os.path.join(ROOT, "platform", "klipper")]
 import sweep_toolhead as st  # noqa: E402
 import beacon_scan as bs  # noqa: E402
-import pinmap  # noqa: E402
+import cfgpins  # noqa: E402
 
 BALL = (50.0, -9.5)                  # printer XY of the ball centre (lite-78, mellow_edge_reach.py)
 PROBE_PREFIX = "Nozzle offset probe"  # the Zero's group (lite-78; sweep_toolhead.rides_with_bed)
@@ -46,7 +46,7 @@ BEACON = "Beacon"                    # the Beacon's object Name (lite24_beacon.p
 
 
 def cfg():
-    c = pinmap.load(os.path.join(ROOT, "cad", "klipper", "toolchanger.cfg")).sections
+    c = cfgpins.load(os.path.join(ROOT, "cad", "klipper", "toolchanger.cfg")).sections
     m = json.load(open(os.path.join(ROOT, "cad", "klipper", "xy_mapping.json")))
     tc = c["toolchanger"]
     tools = {t: dict(park=float(c[f"tool {t}"]["params_park_x"]), detach=float(c[f"tool {t}"]["params_detach_x"])) for t in ("T0", "T1")}

@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
-"""SPIKE (vt350#224): time one G-code sequence on a running virtual printer, through klippy's API socket.
+"""Run and time one G-code sequence on a running virtual printer, through klippy's API socket (vt350#224).
 
     bench.py [--sock /opt/printer_data/comms/klippy.sock] [--log /opt/printer_data/logs/klippy.log]
-             [--heater extruder] [--target 200] [--hold 30] [--step-timeout 900] -- GCODE ...
+             [--heater extruder] [--target 200] [--hold 30] [--step-timeout 900]
+             [--check [--allow-error TEXT ...]] -- GCODE ...
 
-Run inside the container (docker exec), straight after it starts. Prints one JSON object: seconds to "ready" (and how
-many host restarts that took), each G-code's seconds and its error if any, the heat-up time to target - 3 and the
-range it then held, and what klippy.log says about timing (Timer too close, shutdowns, the MCU clock warning).
+Run inside the container (docker exec; virtualprinter.sh smoke does), straight after it starts. Prints one JSON
+object: seconds to "ready" (and how many host restarts that took), each G-code's seconds and its error if any, the
+heat-up time to target - 3 and the range it then held for --hold seconds, and what klippy.log says about timing
+(Timer too close, shutdowns, lost communication, the MCU clock warning).
+
+--check then judges it, last line "bench: OK" or "bench: FAILED: <why>" (exit 1): ready with no host restart,
+every G-code without an error (or with one containing an --allow-error text), the heater at target - 3 and held
+within 5 C of target, no Timer too close, shutdown, lost communication or clock warning, and klippy ready at the end.
+It was the simulavr / virtual MCU comparison (vt350#224, PR #435); the virtual MCU passes it, simulavr didn't.
+
 Plain python3, standard library only.
 """
 import argparse
@@ -80,6 +88,9 @@ def main(argv):
     ap.add_argument("--hold", type=float, default=30)
     ap.add_argument("--ready-timeout", type=float, default=300)
     ap.add_argument("--step-timeout", type=float, default=900)
+    ap.add_argument("--check", action="store_true", help="judge the run: last line bench: OK or bench: FAILED")
+    ap.add_argument("--allow-error", action="append", default=[], metavar="TEXT",
+                    help="--check: a G-code error containing TEXT is expected (repeatable)")
     ap.add_argument("gcode", nargs="*")
     a = ap.parse_args(argv)
     out = {"steps": []}
@@ -133,7 +144,38 @@ def main(argv):
     out["total_s"] = round(time.time() - t0, 1)
     out["log"] = log_facts(a.log)
     print(json.dumps(out, indent=1))
-    return 0
+    if not a.check:
+        return 0
+    why = verdict(out, a)
+    print("bench: OK" if not why else f"bench: FAILED: {'; '.join(why)}")
+    return 1 if why else 0
+
+
+def verdict(out, a):
+    """[reasons the run fails --check]; [] when it passes."""
+    why = []
+    if out.get("ready_s") is None or out.get("host_restarts"):
+        why.append(f"ready {out.get('ready_state')} after {out.get('host_restarts')} host restarts")
+    for s in out["steps"]:
+        if s["error"] and not any(t in s["error"] for t in a.allow_error):
+            why.append(f"{s['gcode']}: {s['error']}")
+    if len(out["steps"]) < len(a.gcode):
+        why.append(f"ran {len(out['steps'])} of {len(a.gcode)} G-code lines")
+    elif out.get("heat_error") or "heat_s" not in out:
+        why.append(f"heating: {out.get('heat_error') or 'not run'}")
+    elif "hold" in out and not (a.target - 5 <= out["hold"]["min"] <= out["hold"]["max"] <= a.target + 5):
+        why.append(f"held {out['hold']['min']}..{out['hold']['max']}, not within 5 of {a.target:g}")
+    log = out.get("log", {})
+    for key in ("timer_too_close", "lost_communication"):
+        if log.get(key):
+            why.append(f"klippy.log: {key} x{log[key]}")
+    if log.get("shutdowns"):
+        why.append(f"klippy.log: shutdown: {log['shutdowns'][0]}")
+    if log.get("clock_warnings"):
+        why.append(f"klippy.log: an MCU runs slow: {log['clock_warnings'][0]}")
+    if out.get("final_state", "ready") != "ready":
+        why.append(f"klippy {out['final_state']} at the end")
+    return why
 
 
 if __name__ == "__main__":

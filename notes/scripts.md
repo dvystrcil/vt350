@@ -40,10 +40,10 @@ flowchart TD
 | Changed `parts/printed/manifest.csv` or `bom/bom.csv`, or added an assembly page | `python3 platform/docs/step_parts.py`: rewrites each `docs/assembly/stage-N-*.md` page's Print and Buy tables; CI runs `--check` | instant |
 | What has the build cost, and what's left to buy? (or after editing `bom/bom.csv`) | `python3 bom/totals.py [--heads N]`: spent / still to spend / grand total per currency for N toolheads (default 2; `per head` rows list one head's parts and are multiplied by N), unpriced and `decide` (undecided, not counted) rows listed; `--check` only validates the CSV (rules in the script's docstring) | instant |
 | What do I buy first, if not everything at once? (or after editing `bom/bom.csv` / `bom/rounds.json`) | `python3 bom/totals.py --rounds --write-page [--heads N]`: rewrites `bom/buying-rounds.md`, the still-to-buy rows split into buying rounds in build order (`bom/rounds.json` puts each stage #7–#15 in one round), with each round's priced cost, unpriced count and the `decide` rows to settle first; `--rounds` alone prints it, `--check-page` fails if the page is stale (CI) | instant |
-| Changed a pin in `cad/klipper/printer.cfg` (or a file it includes) | `python3 platform/klipper/pinmap.py generate --config cad/klipper/printer.cfg --map cad/klipper/pinmap.json`, then `... check ...` ("pinmap: OK"; CI runs the check) | instant |
+| Changed a pin or a heater in `cad/klipper/printer.cfg` (or a file it includes) | Nothing to regenerate: the virtual printer takes the config's own pins. `python3 platform/virtualprinter/prepare.py --check --source . --config cad/klipper/printer.cfg --sensors <Kalico's temperature_sensors.cfg>` ("virtual-printer: check OK"; CI runs it) says whether it still simulates every heater | instant |
 | A CAD log changed the axis limits (a refresh's sweep or z_sweep) | `python3 cad/klipper/limits.py --cfg > cad/klipper/cad_values.cfg`, `python3 cad/klipper/limits.py --gcode > cad/klipper/envelope.gcode`, then `python3 cad/klipper/limits.py --check` ("limits: OK") | instant |
-| Click through the Kalico macros in Fluidd, before the hardware exists (#224) | `bash cad/klipper/virtual-printer.sh start` ("virtual-printer: ready", Fluidd at http://127.0.0.1:8080/), `... stop` ("virtual-printer: stopped"); below | ~30 s cached, ~5 min first build |
-| Repin the virtual printer's build (new Debian snapshot, apt versions, Moonraker's packages, hashes, `cad/tools.md`); CI does it monthly and on Renovate's PRs (#224) | `bash cad/klipper/repin.sh monthly` ("repin: monthly OK"); one step: `snapshot`, `moonraker`, `pip-lock`, `simulavr-tree`, `tools-page <ref>`, `build`; see `cad/klipper/README.md`, "Keeping pins current" | minutes (two image builds) |
+| Click through the Kalico macros in Fluidd, before the hardware exists (#224) | `bash cad/klipper/virtual-printer.sh start` ("virtual-printer: ready", Fluidd at http://127.0.0.1:8080/), `... smoke` ("bench: OK"; CI runs it), `... stop` ("virtual-printer: stopped"); below | ~20 s cached, ~2 min first build; smoke ~3 min |
+| Repin the virtual printer's build (new Debian snapshot, apt versions, Moonraker's packages, hashes, `cad/tools.md`); CI does it monthly and on Renovate's PRs (#224) | `bash cad/klipper/repin.sh monthly` ("repin: monthly OK"); one step: `snapshot`, `moonraker`, `pip-lock`, `vmcu-tree`, `tools-page <ref>`, `build`; see `cad/klipper/README.md`, "Keeping pins current" | minutes (two image builds) |
 | Checking pinned upstream STLs haven't drifted | `python3 platform/parts/check-printed.py --upstream` (network; CI doesn't run it) | ~1 min |
 | See what refresh *would* do, writing nothing | `python3 cad/scripts/refresh.py N --dry-run` | seconds |
 | `--local`: rerun a step even though its inputs are unchanged (#324) | `python3 cad/scripts/refresh.py N --local --fresh` (every step) or `--fresh STEP [STEP ...]` (those and everything after them); without it, `sweep`, `z_sweep`, `print_area` and `test_print_area` are reused when their code, config and the model's part boxes match their last successful run (`cad/data/logs/refresh_inputs.json`); `--dry-run` lists each step as run / reused / forced / always | seconds to decide |
@@ -396,15 +396,17 @@ VT350_REUSE_EXPORT=<run>/export cad/render/render_full.sh   # changed only a rol
 bash cad/klipper/virtual-printer.sh start    # builds the kalisim and virtual-printer images, starts, waits for klippy
                                              # "virtual-printer: ready"; Fluidd at http://127.0.0.1:8080/
 bash cad/klipper/virtual-printer.sh status   # "virtual-printer: ready" (exit 1 otherwise)
+bash cad/klipper/virtual-printer.sh smoke    # home, pick up T0, probe over the Zero, heat T0: "bench: OK" (exit 1 otherwise)
 bash cad/klipper/virtual-printer.sh stop     # "virtual-printer: stopped"
 ```
 
-- **What it is:** live Kalico with `printer.cfg`, each MCU a simulavr board, plus Moonraker and Fluidd, in one
-  container on this laptop. No registry, no cluster. Details and limits: `cad/klipper/README.md`, "The virtual printer".
+- **What it is:** live Kalico with `printer.cfg`, each MCU a virtual MCU (Kalico's MCU code as a Linux process with
+  simulated pins, in real time), plus Moonraker and Fluidd, in one container on this laptop or in CI. No registry, no
+  cluster. Details and limits: `cad/klipper/README.md`, "The virtual printer".
 - **What it writes:** nothing outside the container (repo mounted read-only, `docker run --rm`, no volume). Config
   edits made in Fluidd are lost on stop.
 - **When it fails:** `start` prints the end of `klippy.log`. `docker logs virtual-printer` has every process's output.
-- **Who can run it:** anyone with Docker. The first build compiles simulavr (a few minutes).
+- **Who can run it:** anyone with Docker. The first build compiles the virtual MCU (under a minute).
 
 ### `platform/freecad/part_index.py`: layout questions with `jq`, not FreeCAD (#90)
 

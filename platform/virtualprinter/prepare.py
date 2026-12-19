@@ -1,71 +1,78 @@
 #!/usr/bin/env python3
 """Set up a virtual printer's data folder before supervisord starts it (vt350#224).
 
-    prepare.py --source /src --config cad/klipper/printer.cfg --map cad/klipper/pinmap.json \\
-               [--home-file REL=SRC ...] --supervisord-out <file>
-    prepare.py --check --source . --config cad/klipper/printer.cfg --map cad/klipper/pinmap.json \\
+    prepare.py --source /src --config cad/klipper/printer.cfg [--home-file REL=SRC ...]
+    prepare.py --check --source . --config cad/klipper/printer.cfg \\
                [--sensors <Kalico's klippy/extras/temperature_sensors.cfg>]     # "virtual-printer: check OK"
 
-Run by entrypoint.sh in the virtual-printer image. --config, --map and each SRC are paths inside --source (the
-printer's files, mounted read-only); nothing under --source is written. It writes:
+Run by entrypoint.sh in the virtual-printer image. --config and each SRC are paths inside --source (the printer's
+files, mounted read-only); nothing under --source is written. Each [mcu] becomes one virtual MCU: Kalico's MCU code
+as a Linux process with simulated pins (Dockerfile, virtual-mcu.config), on its own pty. It takes the config's own
+pin names, so the config runs unchanged. It writes:
 
-- <data>/config/src/...      the printer's config and every file it includes, each MCU pin moved to its simulated
-                             board's pin (platform/klipper/pinmap.py apply), same layout as under --source
-- <data>/config/printer.cfg  [include src/<config>], then each [mcu]'s serial pointed at its simulator's pty,
-                             homing_retract_dist: 0 for each simulated endstop, each probe's pin inverted so it
-                             reads untriggered, and each simulated heater's verify_heater checks stretched for the
-                             slow simulated clock (see top_config, verify_heaters)
+- <data>/config/src/...      the printer's config and every file it includes, unchanged, same layout as under
+                             --source
+- <data>/config/printer.cfg  [include src/<config>], then each [mcu]'s serial pointed at its virtual MCU's pty, each
+                             simulated heater's sensor set to the model's thermistor, each probe input that isn't an
+                             axis's endstop inverted so it reads untriggered, and homing_retract_dist: 0 for an
+                             endstop with no simulated axis (see top_config)
 - <data>/config/moonraker.conf
 - <home>/<REL>               a copy of SRC for each --home-file (e.g. a save file seeded from its template)
-- <run>/heaters-<mcu>.json   each heater on that board whose sensor is a thermistor on the same board, for its
-                             simulator's thermal model (heatsim.py; see heater_specs)
-- the supervisord config:    one simulavr per [mcu] (heatsim.py: Kalico's scripts/avrsim.py with heaters that
-                             heat), klippy, Moonraker, nginx, and reset_watch.py (restarts a board's simulator when
-                             klippy resets it)
+- the supervisord config:    one virtual MCU per [mcu], with its axes (-E) and heaters (-T), then klippy, Moonraker
+                             and nginx
 
-Each run replaces what the last one wrote.
+What the virtual MCU simulates, and how the config decides it:
 
---check writes nothing: it fails when the virtual printer no longer covers the config (drift, e.g. printer.cfg gains a
-[heater_bed] or a fan): a pin the pin map doesn't cover (or one it has that the config dropped), or a heater the
-container wouldn't simulate (heater and sensor on different boards, or a sensor_type that isn't a thermistor in
---sensors or the config's own [thermistor] sections). Such a heater would read a steady idle value, and a target
-on it would shut the printer down. CI runs it on the printer's config.
+- Axes (-E STEP:[!]DIR:[!]ENDSTOP:STEPS_PER_MM:LENGTH_MM:START_MM): each [stepper_*] whose step, dir and endstop pins
+  are on one board. It counts the step pin's steps and reads the endstop triggered at either end of a rail of
+  position_max - position_min, starting in the middle, so homing travels and retracts as on a printer. On CoreXY an
+  axis is one motor (stepper_x = A = x+y), not the head's X: homing works, the trigger position isn't the head's.
+- Heaters (-T HEATER:SENSOR:hotend|bed): each heater whose heater and sensor pins are on one board and whose
+  sensor_type is a thermistor. The model is a first-order heater (hotend: about 200 C after 40 s, 300 C at full
+  power; bed: 60 C after 150 s, 130 C) read through an EPCOS 100K B57560G104F on a 4.7 kOhm pull-up, so the top
+  config sets that sensor on each simulated heater (the printer's own sensor would read wrong: a Semitec 104GT-2 on
+  2.2 kOhm reads 42 C at 25 C).
+- Any other input reads its pull-up, so a probe reads triggered (hence the inversion), and an analog pin with no
+  heater reads 25 C. No TMC driver, accelerometer or Beacon answers: a config with one fails at connect.
+
+--check writes nothing: it fails when the virtual printer no longer covers the config (drift, e.g. printer.cfg gains
+a [heater_bed] on another board): a pin name the virtual MCU doesn't have, a heater it wouldn't simulate (heater and
+sensor on different boards, a sensor_type that isn't a thermistor in --sensors or the config's own [thermistor]
+sections, an inverted heater pin, which the model doesn't follow), or more than MAX_PER_BOARD axes or heaters on one
+board. Such a heater would read a steady 25 C, and a target on it would shut the printer down. CI runs it on the
+printer's config.
 
 Generic: no printer knowledge. Plain python3, standard library only.
 """
 import argparse
-import json
 import os
+import re
 import shutil
 import sys
 
-import heatsim
-
-# pinmap.py sits next to this file in the image, and in platform/klipper in the repo (prepare.py --check, in CI)
+# cfgpins.py sits next to this file in the image, and in platform/klipper in the repo (prepare.py --check, in CI)
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "klipper"))
-import pinmap  # noqa: E402
+import cfgpins  # noqa: E402
 
 KALICO = "/opt/klipper"
 KLIPPY_PYTHON = "/opt/venv/bin/python"
 MOONRAKER = "/opt/moonraker/moonraker/moonraker.py"
 MOONRAKER_PYTHON = "/opt/moonraker-env/bin/python"
-PYSIMULAVR = "/opt/virtualprinter/pysimulavr"
 NGINX_CONF = "/opt/virtualprinter/nginx.conf"
-RESET_WATCH = "/opt/virtualprinter/reset_watch.py"
-HEATSIM = "/opt/virtualprinter/heatsim.py"
-# Kalico's built-in thermistors ([thermistor <sensor_type>] sections), for the heater model's sensor curves
+# Kalico's built-in thermistors ([thermistor <sensor_type>] sections)
 SENSORS_CFG = KALICO + "/klippy/extras/temperature_sensors.cfg"
 FIRMWARE = "/opt/virtualprinter/firmware/klipper.elf"
-# the firmware's board: simulavr.config (atmega644p at 20 MHz, 250000 baud on UART0)
-MACHINE, SPEED, BAUD = "atmega644p", 20000000, 250000
 MOONRAKER_PORT = 7125
-# Moonraker sees requests from nginx, with the viewer's address in X-Real-IP: the host through Docker's bridge
+# The virtual MCU's heater model reads as this thermistor (src/virtual/thermal.c)
+MODEL_SENSOR, MODEL_PULLUP = "EPCOS 100K B57560G104F", 4700
+# src/virtual: MAX_AXES (motion.c) and MAX_ZONES (thermal.c)
+MAX_PER_BOARD = 8
+# Pin names the virtual MCU has (src/virtual/gpio.c): PA0..PL15 and gpio0..gpio47
+PIN = re.compile(r"^(?:P[A-L](?:[0-9]|1[0-5])|gpio(?:[0-9]|[1-3][0-9]|4[0-7]))$")
 # Sections whose option is a probe's input: a simulated input reads its pull-up (high), so each is inverted to read
 # untriggered (top_config). Matched on the section name's first word ([tool_probe T0] too).
-# verify_heater counts wall-clock time, and a simulated heater heats in simulated time, which simulavr runs 10 to 25
-# times slower (heatsim.py). Its checks on each simulated heater are stretched by this much (see verify_heaters).
-VERIFY_STRETCH = 30
 PROBE_PINS = {"probe": "pin", "tools_calibrate": "pin", "tool_probe": "pin"}
+# Moonraker sees requests from nginx, with the viewer's address in X-Real-IP: the host through Docker's bridge
 TRUSTED = ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "FE80::/10", "::1/128"]
 
 
@@ -80,146 +87,141 @@ def section(mcu):
     return "mcu" if mcu == "mcu" else f"mcu {mcu}"
 
 
-def endstop_sections(cfg, mcus):
-    """Sections whose endstop_pin is an input on a simulated MCU (not a probe's virtual endstop)."""
-    out = []
-    for name, opts in cfg.sections.items():
-        if opts.get("endstop_pin") and pinmap.split_pin(opts["endstop_pin"])[1] in mcus:
-            out.append(name)
-    return sorted(out)
+def _num(opts, key, default):
+    return float(opts.get(key, default))
+
+
+def axes(cfg, mcus):
+    """{mcu: [(stepper section, -E spec)]}: each [stepper_*] whose step, dir and endstop pins are on that board."""
+    out = {}
+    for name, opts in sorted(cfg.sections.items()):
+        if not name.lower().startswith("stepper_") or not all(opts.get(k) for k in ("endstop_pin", "step_pin",
+                                                                                      "dir_pin")):
+            continue
+        emods, echip, epin = cfgpins.split_pin(opts["endstop_pin"])
+        _, schip, spin = cfgpins.split_pin(opts["step_pin"])
+        dmods, dchip, dpin = cfgpins.split_pin(opts["dir_pin"])
+        if echip not in mcus or not (schip == dchip == echip):
+            continue
+        steps = _num(opts, "full_steps_per_rotation", 200) * _num(opts, "microsteps", 16) \
+            / _num(opts, "rotation_distance", 40)
+        length = _num(opts, "position_max", 300) - _num(opts, "position_min", 0)
+        dinv = "!" if dmods.count("!") % 2 else ""
+        einv = "!" if emods.count("!") % 2 else ""
+        out.setdefault(echip, []).append(
+            (name, f"{spin}:{dinv}{dpin}:{einv}{epin}:{steps:g}:{length:g}:{length / 2:g}"))
+    return out
+
+
+def thermistors(*cfgs):
+    """The sensor_type names that are thermistors: each config's [thermistor <name>] sections."""
+    out = set()
+    for cfg in cfgs:
+        for name in cfg.sections:
+            kind, _, sensor = name.partition(" ")
+            if kind.lower() == "thermistor" and sensor.strip():
+                out.add(sensor.strip())
+    return out
+
+
+def zones(cfg, mcus, sensors):
+    """({mcu: [(heater section, -T spec)]}, [skipped heaters and why]). A heater is simulated when its heater_pin and
+    sensor_pin are on one board, its heater pin isn't inverted and its sensor_type is a thermistor (in `sensors`)."""
+    out, skipped = {}, []
+    for name, opts in sorted(cfg.sections.items()):
+        if not (opts.get("heater_pin") and opts.get("sensor_pin")):
+            continue
+        hmods, hchip, hpin = cfgpins.split_pin(opts["heater_pin"])
+        _, schip, spin = cfgpins.split_pin(opts["sensor_pin"])
+        sensor = opts.get("sensor_type", "").strip()
+        if hchip not in mcus or schip != hchip:
+            skipped.append(f"[{name}]: heater and sensor not on one simulated board")
+        elif "!" in hmods:
+            skipped.append(f"[{name}]: heater_pin is inverted; the heater model doesn't follow that")
+        elif sensor not in sensors:
+            skipped.append(f"[{name}]: sensor_type {sensor!r} is not a thermistor")
+        else:
+            preset = "hotend" if name.lower().startswith("extruder") else "bed"
+            out.setdefault(hchip, []).append((name, f"{hpin}:{spin}:{preset}"))
+    return out, skipped
+
+
+def unsimulated_endstops(cfg, mcus, simulated):
+    """Sections whose endstop_pin is an input on a board but has no simulated axis: it reads triggered from the start."""
+    return sorted(name for name, opts in cfg.sections.items()
+                  if opts.get("endstop_pin") and cfgpins.split_pin(opts["endstop_pin"])[1] in mcus
+                  and name not in simulated)
 
 
 def invert_pin(desc):
     """'^PC2' -> '^!PC2' and back: the pull-up kept, the inversion flipped (Klipper reads ^/~ before !)."""
-    mods, chip, pin = pinmap.split_pin(desc)
+    mods, chip, pin = cfgpins.split_pin(desc)
     pull = "".join(c for c in mods if c in "^~")
     bang = "" if mods.count("!") % 2 else "!"
     return f"{pull}{bang}{chip + ':' if chip != 'mcu' or ':' in desc else ''}{pin}"
 
 
-def probe_pins(cfg, mcus):
-    """[(section, option, inverted value)] for each probe input on a simulated MCU, from the pin-mapped config."""
+def probe_pins(cfg, mcus, endstops=()):
+    """[(section, option, inverted value)] for each probe input on a board that isn't a simulated axis's endstop."""
+    taken = {cfgpins.split_pin(cfg.sections[n]["endstop_pin"])[1:] for n in endstops}
     out = []
     for name, opts in cfg.sections.items():
         option = PROBE_PINS.get(name.split()[0].lower())
         value = opts.get(option) if option else None
-        if value and pinmap.split_pin(value)[1] in mcus:
+        if value and cfgpins.split_pin(value)[1] in mcus and cfgpins.split_pin(value)[1:] not in taken:
             out.append((name, option, invert_pin(value)))
     return sorted(out)
 
 
-def _sim_pin(pin):
-    """'PC3' -> 'C3': simulavr names a pin by port letter and bit."""
-    return pin[1:] if pin.upper().startswith("P") else pin
-
-
-def thermistors(*cfgs):
-    """{sensor_type: Kalico's Thermistor parameters} from each config's [thermistor <name>] sections; later win."""
-    out = {}
-    for cfg in cfgs:
-        for name, opts in cfg.sections.items():
-            kind, _, sensor = name.partition(" ")
-            if kind.lower() != "thermistor" or not sensor.strip():
-                continue
-            try:
-                p = {"t1": float(opts["temperature1"]), "r1": float(opts["resistance1"])}
-                if "beta" in opts:
-                    p["beta"] = float(opts["beta"])
-                else:
-                    for i in ("2", "3"):
-                        p["t" + i] = float(opts["temperature" + i])
-                        p["r" + i] = float(opts["resistance" + i])
-            except (KeyError, ValueError):
-                continue
-            out[sensor.strip()] = p
-    return out
-
-
-def heater_specs(cfg, mcus, sensors):
-    """({mcu: [heater spec for heatsim.py]}, [skipped heaters and why]) from the pin-mapped config.
-
-    A heater is simulated when its heater_pin and sensor_pin are on the same simulated board and its sensor_type is
-    a thermistor (in `sensors`, from thermistors()). Any other heater keeps the idle reading."""
-    out, skipped = {}, []
-    for name, opts in sorted(cfg.sections.items()):
-        if not (opts.get("heater_pin") and opts.get("sensor_pin")):
-            continue
-        hmods, hchip, hpin = pinmap.split_pin(opts["heater_pin"])
-        _, schip, spin = pinmap.split_pin(opts["sensor_pin"])
-        sensor = opts.get("sensor_type", "").strip()
-        if hchip not in mcus or schip != hchip:
-            skipped.append(f"[{name}]: heater and sensor not on one simulated board")
-            continue
-        if sensor not in sensors:
-            skipped.append(f"[{name}]: sensor_type {sensor!r} is not a thermistor")
-            continue
-        try:
-            pullup = float(opts.get("pullup_resistor", 4700.0))
-            inline = float(opts.get("inline_resistor", 0.0))
-        except ValueError:
-            skipped.append(f"[{name}]: pullup_resistor or inline_resistor is not a number")
-            continue
-        spec = {"name": name, "heater_pin": _sim_pin(hpin), "inverted": hmods.count("!") % 2 == 1,
-                "sensor_pin": _sim_pin(spin), "pullup": pullup, "inline": inline, "thermistor": sensors[sensor]}
-        spec.update(heatsim.KINDS[heatsim.kind_of(name)])
-        out.setdefault(hchip, []).append(spec)
-    return out, skipped
-
-
-def check(source, config, pin_map, sensors_cfg=SENSORS_CFG):
-    """(problems, simulated heaters) for the config: problems is [] when the pin map covers every MCU pin, exactly,
-    and every heater would be simulated (see heater_specs). Writes nothing."""
-    source = os.path.abspath(source)
-    loaded = pinmap.load(_inside(source, config, "--config"))
-    problems = [f"pin map: {p}" for p in pinmap.check(pinmap.pin_uses(loaded), load_map(_inside(source, pin_map, "--map")))]
+def _load_sensors(cfg, sensors_cfg):
     if not os.path.exists(sensors_cfg):
         raise ValueError(f"no thermistor list at {sensors_cfg} (Kalico's klippy/extras/temperature_sensors.cfg; "
                          "pass --sensors)")
-    specs, skipped = heater_specs(loaded, pinmap.mcu_names(loaded), thermistors(pinmap.load(sensors_cfg), loaded))
+    return thermistors(cfgpins.load(sensors_cfg), cfg)
+
+
+def check(source, config, sensors_cfg=SENSORS_CFG):
+    """(problems, simulated heaters) for the config: problems is [] when the virtual MCU has every pin the config
+    uses and simulates every heater (see zones). Writes nothing."""
+    source = os.path.abspath(source)
+    cfg = cfgpins.load(_inside(source, config, "--config"))
+    mcus = cfgpins.mcu_names(cfg)
+    problems, seen = [], set()
+    for u in cfgpins.pin_uses(cfg):
+        if not PIN.match(u.pin) and (u.mcu, u.pin) not in seen:
+            seen.add((u.mcu, u.pin))
+            problems.append(f"pin {u.mcu}:{u.pin} ({u.where}): the virtual MCU has PA0..PL15 and gpio0..gpio47")
+    zn, skipped = zones(cfg, mcus, _load_sensors(cfg, sensors_cfg))
     problems += [f"heater not simulated: {why}" for why in skipped]
-    return problems, sorted(h["name"] for v in specs.values() for h in v)
+    for kind, per in (("axes", axes(cfg, mcus)), ("heaters", zn)):
+        problems += [f"{mcu}: {len(v)} simulated {kind}; a virtual MCU has at most {MAX_PER_BOARD}"
+                     for mcu, v in sorted(per.items()) if len(v) > MAX_PER_BOARD]
+    return problems, sorted(n for v in zn.values() for n, _ in v)
 
 
-def verify_heaters(cfg, names):
-    """[(heater, check_gain_time, max_error)]: each simulated heater's verify_heater checks, from the printer's
-    [verify_heater <heater>] or Kalico's defaults (20 s for an extruder, else 60 s; 120), times VERIFY_STRETCH."""
-    out = []
-    for name in sorted(names):
-        opts = cfg.sections.get(f"verify_heater {name}", {})
-        gain = float(opts.get("check_gain_time", 20.0 if name.startswith("extruder") else 60.0))
-        error = float(opts.get("max_error", 120.0))
-        out.append((name, gain * VERIFY_STRETCH, error * VERIFY_STRETCH))
-    return out
-
-
-def top_config(include, mcus, run, endstops=(), probes=(), verify=()):
+def top_config(include, mcus, run, heaters=(), probes=(), endstops=()):
     lines = ["# Generated by platform/virtualprinter/prepare.py at container start; each run replaces it.",
-             "# The printer's own config, its MCU pins moved to the simulated boards' (platform/klipper/pinmap.py):",
-             f"[include {include}]", "",
-             "# Each MCU is a simulavr board: its serial is that simulator's pty. A pty has no DTR line to reset a",
-             "# board with, so each is reset by command, and reset_watch.py then restarts its simulator (simulavr has",
-             "# no watchdog to reboot it).", ""]
+             "# The printer's own config, unchanged:", f"[include {include}]", "",
+             "# Each MCU is a virtual MCU (a Linux process): its serial is that process's pty. A pty has no DTR line",
+             "# to reset a board with, so each is reset by command (config_reset runs the process again).", ""]
     for mcu in sorted(mcus):
-        lines += [f"[{section(mcu)}]", f"serial: {os.path.join(run, mcu + '.tty')}", f"baud: {BAUD}",
-                  "restart_method: command", ""]
-    if endstops:
-        lines += ["# A simulated endstop input reads its pull-up, so it is triggered from the start and a homing retract",
-                  "# never clears it (\"Endstop x still triggered after retract\"). With no retract, homing ends at once,",
-                  "# at position_endstop (as mainsail-crew/virtual-klipper-printer's configs do).", ""]
-        for name in endstops:
-            lines += [f"[{name}]", "homing_retract_dist: 0", ""]
+        lines += [f"[{section(mcu)}]", f"serial: {os.path.join(run, mcu + '.tty')}", "restart_method: command", ""]
+    if heaters:
+        lines += [f"# The virtual MCU's heater model reads as an {MODEL_SENSOR} on a {MODEL_PULLUP} ohm pull-up.", ""]
+        for name in heaters:
+            lines += [f"[{name}]", f"sensor_type: {MODEL_SENSOR}", f"pullup_resistor: {MODEL_PULLUP}",
+                      "inline_resistor: 0", ""]
     if probes:
-        lines += ["# A simulated probe input reads its pull-up too, so a probe would read triggered from the start",
+        lines += ["# A simulated probe input reads its pull-up, so it would read triggered from the start",
                   "# (\"Probe triggered prior to movement\"). Inverted, it reads untriggered: each probing move runs its",
                   "# full distance, as in batch mode (platform/kalisim). The printer's own config is unchanged.", ""]
         for name, option, value in probes:
             lines += [f"[{name}]", f"{option}: {value}", ""]
-    if verify:
-        lines += ["# A simulated heater heats in simulated time (heatsim.py), 10 to 25 times slower than the wall clock",
-                  f"# verify_heater counts in, so its checks are {VERIFY_STRETCH} times longer here. It still shuts down a",
-                  "# heater that doesn't heat, only later.", ""]
-        for name, gain, error in verify:
-            lines += [f"[verify_heater {name}]", f"check_gain_time: {gain:g}", f"max_error: {error:g}", ""]
+    if endstops:
+        lines += ["# An endstop with no simulated axis reads its pull-up: triggered from the start, so a homing retract",
+                  "# would never clear it. With no retract, homing ends at once, at position_endstop.", ""]
+        for name in endstops:
+            lines += [f"[{name}]", "homing_retract_dist: 0", ""]
     return "\n".join(lines)
 
 
@@ -253,13 +255,13 @@ enable_object_processing: False
 """
 
 
-def supervisord_conf(mcus, data, run, firmware):
-    def program(name, command, env=None):
-        out = [f"[program:{name}]", f"command={command}", "autostart=true", "autorestart=true",
-               "startsecs=2", "redirect_stderr=true", "stdout_logfile=/dev/stdout", "stdout_logfile_maxbytes=0"]
-        if env:
-            out.append("environment=" + ",".join(f'{k}="{v}"' for k, v in env.items()))
-        return out + [""]
+def supervisord_conf(mcus, data, run, firmware, ax=None, zn=None):
+    ax, zn = ax or {}, zn or {}
+
+    def program(name, command, priority=900):
+        return [f"[program:{name}]", f"command={command}", "autostart=true", "autorestart=true", "startsecs=1",
+                f"priority={priority}", "redirect_stderr=true", "stdout_logfile=/dev/stdout",
+                "stdout_logfile_maxbytes=0", ""]
 
     cfg = os.path.join(data, "config", "printer.cfg")
     lines = ["; Generated by platform/virtualprinter/prepare.py at container start.",
@@ -270,18 +272,15 @@ def supervisord_conf(mcus, data, run, firmware):
              "supervisor.rpcinterface_factory = supervisor.rpcinterface:make_main_rpcinterface", "",
              "[supervisorctl]", f"serverurl=unix://{os.path.join(run, 'supervisor.sock')}", ""]
     for mcu in sorted(mcus):
-        lines += program(
-            f"simulavr-{mcu}",
-            f"{KLIPPY_PYTHON} {HEATSIM} --heaters {os.path.join(run, 'heaters-' + mcu + '.json')} "
-            f"-m {MACHINE} -s {SPEED} -b {BAUD} -p {os.path.join(run, mcu + '.tty')} {firmware}",
-            {"PYTHONPATH": PYSIMULAVR})
+        args = [f"-I {os.path.join(run, mcu + '.tty')}"]
+        args += [f"-E {spec}" for _, spec in ax.get(mcu, [])] or ["-E none"]
+        args += [f"-T {spec}" for _, spec in zn.get(mcu, [])] or ["-T none"]
+        lines += program(f"vmcu-{mcu}", f"{firmware} {' '.join(args)}", priority=100)
     lines += program("klippy", f"{KLIPPY_PYTHON} {KALICO}/klippy/klippy.py {cfg} "
                      f"-l {os.path.join(data, 'logs', 'klippy.log')} -a {os.path.join(data, 'comms', 'klippy.sock')}")
     lines += program("moonraker", f"{MOONRAKER_PYTHON} {MOONRAKER} -d {data} "
                      f"-c {os.path.join(data, 'config', 'moonraker.conf')} "
                      f"-l {os.path.join(data, 'logs', 'moonraker.log')}")
-    lines += program("reset-watch", f"python3 {RESET_WATCH} {os.path.join(data, 'logs', 'klippy.log')} "
-                     f"{os.path.join(run, 'supervisord.conf')}")
     lines += program("nginx", f"nginx -e stderr -c {NGINX_CONF} -g 'daemon off;'")
     return "\n".join(lines)
 
@@ -292,56 +291,43 @@ def _write(path, text):
         f.write(text)
 
 
-def prepare(source, config, pin_map, data, run, home, home_files, firmware=FIRMWARE, sensors_cfg=SENSORS_CFG):
-    """Write the virtual printer's configs; returns {"config": top config, "supervisord": its config}."""
+def prepare(source, config, data, run, home, home_files, firmware=FIRMWARE, sensors_cfg=SENSORS_CFG):
+    """Write the virtual printer's configs; returns {"config", "supervisord", "heaters", "unheated", "axes"}."""
     source = os.path.abspath(source)
     config_src = _inside(source, config, "--config")
-    map_src = _inside(source, pin_map, "--map")
     seeds = {_inside(home, rel, "--home-file"): _inside(source, src, "--home-file source")
              for rel, src in home_files.items()}
-    cfg = load_map(map_src)
-    problems = pinmap.check(pinmap.pin_uses(pinmap.load(config_src)), cfg)
-    if problems:
-        raise ValueError("the pin map doesn't match the config: " + "; ".join(problems))
-    loaded = pinmap.load(config_src)
-    mcus = pinmap.mcu_names(loaded)
+    cfg = cfgpins.load(config_src)
+    mcus = cfgpins.mcu_names(cfg)
+    ax = axes(cfg, mcus)
+    zn, skipped = zones(cfg, mcus, thermistors(*([cfgpins.load(sensors_cfg)] if os.path.exists(sensors_cfg)
+                                                  else []), cfg))
+    simulated = {n for v in ax.values() for n, _ in v}
+    heaters = sorted(n for v in zn.values() for n, _ in v)
 
     for d in ("config", "logs", "gcodes", "comms", "database"):
         os.makedirs(os.path.join(data, d), exist_ok=True)
     os.makedirs(run, exist_ok=True)
     tree = os.path.join(data, "config", "src")
     shutil.rmtree(tree, ignore_errors=True)
-    top, _ = pinmap.apply(config_src, cfg, tree)
-    mapped = pinmap.load(top)
-    builtin = [pinmap.load(sensors_cfg)] if os.path.exists(sensors_cfg) else []
-    specs, skipped = heater_specs(mapped, mcus, thermistors(*builtin, mapped))
-    simulated = [h["name"] for v in specs.values() for h in v]
+    top = cfgpins.copy_tree(config_src, tree)
     top_cfg = os.path.join(data, "config", "printer.cfg")
-    _write(top_cfg, top_config(os.path.relpath(top, os.path.dirname(top_cfg)), mcus, run,
-                                endstop_sections(loaded, mcus), probe_pins(mapped, mcus),
-                                verify_heaters(mapped, simulated)))
+    _write(top_cfg, top_config(os.path.relpath(top, os.path.dirname(top_cfg)), mcus, run, heaters,
+                               probe_pins(cfg, mcus, simulated), unsimulated_endstops(cfg, mcus, simulated)))
     _write(os.path.join(data, "config", "moonraker.conf"), moonraker_conf(data, run))
-    for mcu in sorted(mcus):
-        _write(os.path.join(run, f"heaters-{mcu}.json"), json.dumps(specs.get(mcu, []), indent=1) + "\n")
     for dst, src in seeds.items():
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copyfile(src, dst)
     sup = os.path.join(run, "supervisord.conf")
-    _write(sup, supervisord_conf(mcus, data, run, firmware))
-    return {"config": top_cfg, "supervisord": sup, "heaters": sorted(simulated),
-            "unheated": skipped}
-
-
-def load_map(path):
-    with open(path) as f:
-        return json.load(f)
+    _write(sup, supervisord_conf(mcus, data, run, firmware, ax, zn))
+    return {"config": top_cfg, "supervisord": sup, "heaters": heaters, "unheated": skipped,
+            "axes": {m: [n for n, _ in v] for m, v in ax.items()}}
 
 
 def main(argv):
     ap = argparse.ArgumentParser(prog="prepare", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--source", required=True, help="the printer's files (read-only)")
     ap.add_argument("--config", required=True, help="the top config, relative to --source")
-    ap.add_argument("--map", required=True, help="the pin map, relative to --source")
     ap.add_argument("--home-file", action="append", default=[], metavar="REL=SRC",
                     help="copy SRC (relative to --source) to REL in the home folder, e.g.\n"
                          "printer_data/config/offset_save_file.cfg=cad/klipper/madmax/offset_save_file.cfg")
@@ -353,12 +339,10 @@ def main(argv):
     ap.add_argument("--sensors", default=SENSORS_CFG, help="--check: Kalico's temperature_sensors.cfg")
     a = ap.parse_args(argv)
     if a.check:
-        problems, heaters = check(a.source, a.config, a.map, a.sensors)
+        problems, heaters = check(a.source, a.config, a.sensors)
         for p in problems:
             print(f"virtual-printer: {p}")
         if problems:
-            print(f"virtual-printer: fix the config, or regenerate the map: python3 platform/klipper/pinmap.py "
-                  f"generate --config {a.config} --map {a.map}")
             print("virtual-printer: check FAILED")
             return 1
         print(f"virtual-printer: simulated heaters: {', '.join(heaters) or 'none'}")
@@ -370,11 +354,13 @@ def main(argv):
         if not sep:
             ap.error(f"--home-file {h!r}: expected REL=SRC")
         home_files[rel] = src
-    out = prepare(a.source, a.config, a.map, a.data, a.run, a.home, home_files)
+    out = prepare(a.source, a.config, a.data, a.run, a.home, home_files)
     print(f"virtual-printer: config {out['config']}")
+    for mcu, names in sorted(out["axes"].items()):
+        print(f"virtual-printer: {mcu}: simulated axes: {', '.join(names)}")
     print(f"virtual-printer: simulated heaters: {', '.join(out['heaters']) or 'none'}")
     for why in out["unheated"]:
-        print(f"virtual-printer: not simulated (reads a steady idle value): {why}")
+        print(f"virtual-printer: not simulated (reads a steady 25 C): {why}")
     return 0
 
 
