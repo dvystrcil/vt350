@@ -210,7 +210,7 @@ def history(doc):
         # the V between the sloped roof and the ears, filled to the ears' top (owner 2026-12-21: nothing moves through it;
         # the ears of the link before turn within 4.3 of the joint, this starts at BLOCK_R0)
         for n, m in (("R", 1), ("L", -1)):
-            v = pd.polygon(b, f"Fill_{n}", xz(), s(*[(x * m, z) for x, z in ((P.WALL_X, ax + 1.9), (P.WALL_X, ax + P.TAIL_H), (P.SLIT_HW + 2.65, ax + P.TAIL_H), (P.WALL_X - 0.8, ax + 1.9))]))
+            v = pd.polygon(b, f"Fill_{n}", xz(), s(*[(x * m, z) for x, z in ((P.WALL_X, ax + 1.9), (P.WALL_X, ax + P.TAIL_H), (P.SLIT_HW + 2.65, ax + P.TAIL_H), (P.WALL_X - 0.8, ax + 1.9))[::m]]))
             pd.pad(b, at(v, y=-P.BLOCK_R0), e - P.BLOCK_R0, name=f"Fill_{n}_pad")
         if not end: front(b, P.PITCH, ax, 0.0)
         for n, sx in (("R", 1), ("L", -1)): cone(b, f"Boss_{n}", "Additive", sx, P.LANE_X1 - 0.1, P.BOSS_R, P.BOSS_R - P.BOSS_DR, P.BOSS_H + 0.1, 0.0, ax)
@@ -497,7 +497,9 @@ def main():
         # the parts as printed, teardrops and chamfers and all: the owner looked for the teardrops here and found none
         parts.update(ready); arm = ready["arm"].copy()
         if SIDE < 0: arm = arm.mirror(V(), V(1, 0, 0))
-        check(not td.missing(ready["arm"], V(0, 0, 1), **TD), "in place: the arm shown is the printed one, a point on every bore that needs one")
+        for n in ready:
+            no = td.missing(ready[n], V(0, 0, 1), **TD)
+            check(not no, f"in place: the {n} shown is the printed one, a point on every bore that needs one" + "".join(f"\n      none on {q}" for q in no))
         doc = FreeCAD.newDocument("LoopArmR7"); doc.License, doc.LicenseURL, doc.CreatedBy = h.License, h.LicenseURL, "dvystrcil"
         def add(g, label, s):
             s = s.copy(); s.translate(V(X0, 0, 0)); f = doc.addObject("Part::Feature", "Part"); f.Shape = s; f.Label = label; g.addObject(f)
