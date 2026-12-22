@@ -160,7 +160,7 @@ def history(doc):
                                                    ((130.0, 20.0), None), ((10.0, 20.0), None), ((10.0, P.BAR_H0), None)]), name="Taper_cut")
     root = pd.polygon(arm, "Root", xy(), s((-P.ROOT_HW, -P.ROOT_R1), (P.ROOT_HW, -P.ROOT_R1), (P.ROOT_HW, 3.4), (7.36, 5.0), (-7.36, 5.0), (-P.ROOT_HW, 3.4)))
     pd.pad(arm, root, P.ROOT_H, name="Root_pad")
-    g = pd.polygon(arm, "Neck", xz(), s((-P.WALL_X, 0.0), (P.WALL_X, 0.0), (P.WALL_X, 4.6), (-P.WALL_X, 4.6)))      # low: under the bundle at full swing, and under the wires' ends
+    g = pd.polygon(arm, "Neck", xz(), s((-P.WALL_X, 0.0), (P.WALL_X, 0.0), (P.WALL_X, P.BAR_H1), (-P.WALL_X, P.BAR_H1)))      # level with the bar and the loop's floor (was 4.6, a step for nothing: owner 2026-12-21)
     pd.pad(arm, at(g, y=-P.TAIL_R), P.MOUTH_R - P.TAIL_R + 0.5, name="Neck_pad")
     tube(arm, "Loop", 0.0, ax, P.MOUTH_R, P.JOINT_R - P.END_CLR)
     for n, x0, x1 in (("R", P.WALL_X - 0.1, P.LANE_X1), ("L", -P.LANE_X1, -P.WALL_X + 0.1)):           # what the first link's tails stop on
