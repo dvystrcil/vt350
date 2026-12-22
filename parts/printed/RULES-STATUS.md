@@ -45,8 +45,8 @@ They go through the rules in those PRs, not here.
 One part per PR, so each can be judged and undone by itself.
 
 1. Write down its loads, print direction and fits first. Ask the owner where they aren't known.
-2. Check the part as it is, and keep the result.
+2. Run `platform/freecad/printcheck.sh` on the part as it is, and keep the output.
 3. Fix what fails. Leave everything else alone.
 4. Give a reason for every changed face, with a before/after picture and an fc-viewer compare link.
 5. Don't change a fit or a mating face without the owner's yes. Something may already be printed to it.
-6. Check it again, slice it, and update its row.
+6. Run it again, compare the two outputs, slice it, and update its row.

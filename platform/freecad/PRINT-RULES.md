@@ -7,6 +7,7 @@ model the part, run the check. Every size comes from your printer's own data fil
   [`cad/data/print-profile.json`](../../cad/data/print-profile.json); copy it and put in your own.
 - **The helpers** are FreeCAD Python: [`printchamfer.py`](printchamfer.py), [`teardrop.py`](teardrop.py) and
   [`floating.py`](floating.py).
+- **The check** is one command, [`printcheck.sh`](printcheck.sh) (rule 9).
 
 ## 1. Choose the print direction first
 
@@ -83,9 +84,33 @@ A sharp inside corner is where a crack starts.
 - If a square part has to fit, cut a small cylinder down the corner. It relieves the stress and clears the square edge.
 - Then measure the wall behind the relief. Move or shrink the relief if the wall falls under rule 5.
 
-## 8. Before you print
+## 8. The print note
 
-1. Slice the part in its print direction. [`slice-check.py`](../parts/slice-check.py) reports supports, bridges and time.
-2. Look at the layers through each thin wall, bore and joint.
-3. Check that a support can come out: room for pliers, something to grip, and a straight way out.
-4. Check that the parts can be put together, one after another. Fitting in the final place isn't enough.
+A few lines beside the part, in `<part>.print.json`, that say what the geometry can't. `printcheck.sh --init <part.step>`
+writes an empty one.
+
+```json
+{
+  "up": [0, 0, 1],
+  "why_up": "on its side: the jaw's profile is in every layer",
+  "loads": [{"what": "the jaw flexes over the edge", "stretch": [0, 1, 0]}],
+  "fits": [{"what": "M3 screw in its bore", "clearance": 0.4, "why": "free fit; the nut pulls it tight"}],
+  "exceptions": [{"rule": "bore", "at": [12, 0, 4], "why": "a magnet is pressed in: it must stay round"}]
+}
+```
+
+- `up`: the print direction, in the part file's own axes.
+- `stretch`: the direction from rule 1. A stretch within 45° of `up` fails, unless `"accepted"` says why it holds.
+- `loads` and `fits` can be a sentence when there are none: `"none: a cover, nothing pushes on it"`.
+- `exceptions`: `rule` is `bed`, `bore` or `wall`; `at` is the place the check printed. It covers 1 mm round it, or
+  `"within"`.
+
+## 9. Before you print
+
+1. Run the check: `platform/freecad/printcheck.sh <part.step>`. It fails on a missed bed chamfer, a bore with no point or
+   a steep one, a thin wall or floor, and an incomplete note. It warns about edges with no room for the chamfer, and
+   about sharp inside corners. **It can't tell whether your loads and fits are right, or all there.**
+2. Slice the part in its print direction. [`slice-check.py`](../parts/slice-check.py) reports supports, bridges and time.
+3. Look at the layers through each thin wall, bore and joint.
+4. Check that a support can come out: room for pliers, something to grip, and a straight way out.
+5. Check that the parts can be put together, one after another. Fitting in the final place isn't enough.
