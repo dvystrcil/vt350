@@ -19,9 +19,14 @@ It's a modified version of a GPL-3.0 part.
 in the standoffs' tops (the heads are the hooks).
 Every standoff is 4 mm, except the left head's rear-top: **8 mm** (an M3×8+6 standoff, its stud also ground to 3 mm; or two 4 mm stacked).
 The screw clamps on the standoff, so the hook height is the standoff's body, not how far a screw is turned.
-**Magnets:** the plate's hex hole at each parked screw takes a 6×3 N52. With the pads it's ~11.5 mm long: press the magnet
-in **from the pad side**, flush with the channel floor, so it sits right behind the screw head as on the upstream plate.
+**Magnets:** the plate's hex hole at each parked screw takes a 6×3 N52. With the pads it's up to 11.7 mm long: press the magnet
+in **from the back** (the outer face) until it stops on the lip, flush with the channel's floor, right behind the screw head,
+as on the upstream plate. The lip leaves less than 6 mm open on the pad side, so it can't go in there. Slots 3 and 4: press
+all six in before the pair is screwed to the tongue, which covers the backs.
 Step by step: `docs/assembly/stage-12-toolheads.md`.
+
+> **WARNING: don't print these docks yet (2026-12-21).** Their keyslots are straight-sided and don't hold the hooks' heads.
+> See `cad/studies/dock-as-printed-review.md`.
 
 **Print:** outer face down, pads up, no supports. Left: 3 (Left Dock, slots 2 and 4); right: 2 (Right Dock, slot 3).
 The mounting holes and their heat-sets are unchanged.

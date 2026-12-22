@@ -1175,3 +1175,12 @@ Slice-check the part before calling a flat hole done.
   bed, it bridged 5.5 mm with no point. Print such a part with the grooves opening upward.
 - An R3 round on a vertical edge becomes a bed edge when the part prints on its side: it overhangs the bed and Orca
   supports it. Leave those corners sharp (the first-layer chamfer does the rest).
+
+## A slot copied by extruding one section loses its undercut; mesh booleans for checks (2026-12-21, #59 docks)
+
+- lite-68 rebuilt MadMax's keyslot on a pad by extruding the section taken 1 mm down. Upstream's slot is a dovetail, so
+  the copy had straight walls and held nothing, through every later pass. The model's checks looked at outlines and
+  clearances. Test the function: put the screw head in and pull it out, on the original part as well.
+- OCC booleans on these remixed solids left a cut out without an error, or returned a null shape. manifold3d on the
+  exported meshes built and tested five docks in under a minute (`cad/studies/dock_print_fixes.py`). After any cut,
+  measure what is left inside the cutter.

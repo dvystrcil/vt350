@@ -1,0 +1,6 @@
+ok   today: 10 bores bridge without a point
+ok   fixed: every bridging bore has its point ([]), one valid solid
+ok   hanger-now.stl: mesh closed True, manifold True, self-intersecting False (facets 13122, volume 57489.47)
+ok   hanger-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 12514, volume 57485.84)
+ok   hanger-fixed: nothing starts in mid air ([])
+dock print fixes hanger: OK
