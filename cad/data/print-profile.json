@@ -13,6 +13,13 @@
   "overhang_deg": 45
  },
  "_teardrop": "A bore is modelled as a perfect circle; the slicer turns the top of a flat one into a bridge and puts a seam on it (owner 2026-12-02, #367). So every bore whose top prints as a bridge gets a shallow point (platform/freecad/teardrop.py, vt350#364): apex: its tip this far above the circle, the flanks straight and tangent to the circle, NO flat on top (a flat is itself a short bridge, which #366 first drew). The point only has to give the seam a place and stop the bridge after slicing; it need not be large. flank_deg: the cone over an upright bore's roof (steep: a shallow cone would still span it). overhang_deg: a tilted bore whose upper wall is flatter than this from horizontal gets the point too.",
+ "wall": {
+  "line_outer": 0.42,
+  "line_inner": 0.45,
+  "min_lines": 2,
+  "min_floor_layers": 3
+ },
+ "_wall": "The line widths Orca writes in our g-code (outer_wall_line_width, inner_wall_line_width; classic walls). min_lines: a wall narrower than this many lines fails the print check; min_floor_layers: the same for a floor or roof, in layers. Both minimums are PROPOSED (2026-12-22), not yet the owner's: a wall that carries a load needs more (platform/freecad/PRINT-RULES.md).",
  "bed_mm": [
   220,
   220
