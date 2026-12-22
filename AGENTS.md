@@ -42,6 +42,9 @@ it doesn't repeat them, so they can't drift apart.
   something the owner can edit by hand, and the part's script re-checks an edited file. An existing part built as
   plain solids (`cad/studies/*_fc.py`, `parts/printed/`) is converted when it is next changed. The printer model's
   passes (`cad/passes/`) are not parts and stay as they are.
+- **Every print support must come out safely by hand** (owner 2026-12-21): nothing smaller than needle-nose pliers can
+  get at. A solid grip outside the part, room for a jaw on both sides, a straight way out; check it in the script
+  (`cad/parts/loop_arm_r7_bracket_fc.py`).
 
 ## Working rules
 

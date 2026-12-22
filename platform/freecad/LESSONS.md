@@ -1189,3 +1189,75 @@ Slice-check the part before calling a flat hole done.
   sections where the profile is constant, worked.
 - A probe for the wall above a bore must first check that the bore's top is solid. When it isn't (an open cradle, or
   a bore already pointed), the wall reads 0 and a capped point cuts below its own tangent points, into the walls.
+
+## What a part's own checks don't ask: can it be put together? (2026-12-21, #312 loop arm r7)
+
+- Overlap checks compare parts in their final places, so they can't see whether a part can get there: r6's cable plug
+  (as modelled) is wider than the closed loop it had to pass. Extrude each pin, screw, plug and key along the path it takes
+  and require nothing of the part in it (`loop_arm_r7_fc.py`, "it goes together").
+- **Try every way in before calling a part impossible to assemble.** The first r7 said r6's roller pin couldn't go in, because
+  the front was solid, and drilled a hole through the bar for it. The pin goes in from the other side, before the
+  yoke; the owner saw it at once. The needless hole then weakened the part.
+- Measure the thinnest wall round every bore and groove, as well as clearances: the same arm passed all its checks with a
+  0.2 mm edge under the loaded pin and a groove breaking out through the front wall. A map of the whole surface (from points
+  all over the STL, straight in to the far side) then found legs, wire covers and ridges of 0.3 to 0.5 nobody had looked at.
+- A clearance cut all the way round for a motion that goes one way wastes wall: legs splayed for the arm's tilt were 0.4 thick,
+  though it tilts only front to back. Cutting the obstacle itself, tilted, left them 2.07.
+- Don't draw a bore's point by hand. The owner's spec is the print profile's (0.2 over the circle, `teardrop.py`); 50 deg points
+  were turned down on r6 and drawn again on r7. On a very small bore the slicer may still flag a bridge over it: look at how
+  wide the gap is in that layer before steepening anything.
+- `Shape.BoundBox` is loose round tilted or curved faces: "flat on the bed" failed on a flat part. Use
+  `optimalBoundingBox(False, False)` where the number decides something.
+- Look for stand-ins before trusting a clearance or a weight: r6's chain links were plain boxes, and were 72 % of the
+  moment the ramp has to lift.
+- A PartDesign pocket "through all, both ways" (`pd.pocket` without a depth) cuts the whole body along that line: two wire
+  bores meant for the arm's tip also ran through its connector, 80 mm away. No geometry check failed; the slice's
+  bridge report ("bridge at Z 6.6") showed it. Give a pocket a depth unless it really crosses everything.
+- `slice-check.py` reported this arm's bridges turned 180° in the STL's coordinates (a spot at Y +54 came out as Y −54):
+  its map only looks for 90° turns. Check one known spot before hunting for a reported one.
+
+## A faster sweep with the same answer (2026-12-21, #312 loop arm r7)
+
+- Smallest distance between two sets of parts over many poses: give each part its bounding box in its **own** frame, posed with it. The
+  distance between two such boxes is never more than the parts' own, so sort pairs by it and stop at the first that is further
+  than the smallest found so far. Same 0.83 mm as the full run, about 80 s where it took 220 to 250 (world-axis boxes alone
+  barely helped: a swung arm's box is mostly air).
+- Stages that need nothing from each other can run as separate `freecadcmd` processes inside **one** heavy-run job
+  (`loop_arm_r7_run.sh`): one memory cap, one place in the queue. A slot went from 6.5 min to 1.5.
+
+## Shape faces for the tool path: one surface per wall, and look at the layers (2026-12-21, #312 loop arm r7)
+
+- Two cuts that meet at a few degrees (a groove's cone roof, and the same roof tilted by 10) leave sliver faces and a kink in
+  the outer wall on every layer they cross. The owner marks these: "optimized so the tool path is coherent". First ask
+  whether both cuts are needed. Here the upright roof cleared the tilted ring already, so the tilted cut now stops at it.
+- To stop one cut at another's surface, give the cutter its own body, trim it with that surface, then cut it from the part:
+  `paramdoc.revolve()`, `groove()`, `boolean(body, [tool])`. Editing the sheet still rebuilds it.
+- Slicer totals don't show it (gap fill 121.3 against 121.4 mm). Draw the walls of the layers through the spot, before and
+  after, and check you drew the right end of the part.
+- A V left between two features (a sloped roof beside an ear) is a groove to fill unless something moves through it. Work
+  out what sweeps there before leaving it open, and say so in the script.
+- Show the owner the parts as printed. An assembly built from the history's bodies has no teardrops or chamfers, since those are
+  baked afterwards: it looks as if they were forgotten.
+- `teardrop.py` stopped a point where the bore's wall ends. On a face leaning 7 deg out over the bore that left a 0.025 mm skin
+  across the point; only `missing()`, run on the finished part, saw it. The point now runs out through open ends. Run
+  `missing()` after `teardrop()` on every part, and believe it: a "bore" of length 0 in its list was the real skin.
+- Check the assembly that ships, not just the shapes that went into it: swapping in as-printed parts lost the move to the pivot, and
+  the arm lay 450 mm away while every clearance check passed. Read the finished document back (each part against the
+  next one it joins), and look at a picture of the whole before sending the link.
+
+## Designed-in print support, and a cam as one face (2026-12-21, #312)
+
+- **A support has to come out by hand.** The owner's rule: nothing smaller than needle-nose pliers can get at. r6's
+  bracket had three 1.2 ribs in slits, flush with the back face: nothing to hold. r7's is one block with a solid tail
+  outside the part, 5 mm free on both sides of it, and a straight way out. Check all three on the solids: the tail's size,
+  a box either side of it for the jaws, and the block moved out 1 mm at a time against the part.
+- **Look for the volume the moving part really sweeps before leaving a gap.** Walls, ledges and gaps that "clear the arm"
+  were nowhere near it: the arm's mesh turned through every swing and marked in a 1 mm grid takes 20 s and shows what is
+  free.
+- **A cam surface: two interpolated closed curves and `Part.makeRuledSurface`, not a loft with a section every half
+  degree.** r6's ring had 2477 faces; the same ramp as one face gives 43 for the whole bracket and an identical height
+  (checked at 189 points). Give the curves a parameter range about as long as the face is wide.
+- **`Mesh.hasSelfIntersections()` also flags neighbours that only touch.** ~170 pairs on a good mesh, none deeper than
+  0.002. Measure how far each flagged pair reaches through the other before chasing it.
+- **A bore that ends on a wavy face** (the ring's, on the ramp) can need its teardrop run out past the highest spot:
+  `teardrop.point()` with your own length, before `teardrop()`.
