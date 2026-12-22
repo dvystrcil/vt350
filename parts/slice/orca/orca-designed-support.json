@@ -1,0 +1,15 @@
+{
+ "_doc": "As orca.json, with Orca's own supports off: for a part that carries its own designed-in support (ribs one layer under the overhang, vt350#312 loop arm bracket), printed as the user prints by default (supports off). slice-check then reports what still bridges, including the lines laid one layer over the ribs.",
+ "vendors": [
+  "Elegoo",
+  "OrcaFilamentLibrary"
+ ],
+ "machine": "machine/Elegoo Neptune 4 Pro (0.4 nozzle) -  MMU.json",
+ "process": "process/0.20mm Standard @Elegoo Neptune4Pro (0.4 nozzle) - MMU.json",
+ "filament": "filament/E RPETG Red - MMU - cht-mze + bimetal.json",
+ "support_check": {
+  "enable_support": "0",
+  "support_on_build_plate_only": "0",
+  "support_threshold_angle": "45"
+ }
+}
