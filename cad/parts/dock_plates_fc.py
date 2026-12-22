@@ -125,7 +125,8 @@ class Dock:
 
 
 def support(d, n, x, y, h):
-    """a break-off tube under the lip over a magnet hole (platform/freecad/builtin_support.py); push it out through the keyslot"""
+    """a break-off tube under the lip over a magnet hole (platform/freecad/builtin_support.py), pushed out through the keyslot. A
+    build-up won't do here (PRINT-RULES.md 9): the magnet seats flat against that lip, and any slope under it would hold it off"""
     return bs.support(d.doc, d.P, n, "tube", d.x(x), y, under=h - d.P.LAYER * d.P.SLOT_LAYERS, w=d.P.SUP_DIA)
 
 
@@ -168,10 +169,10 @@ def dock(doc, part, vals):
 
 def test(doc, vals):
     d = Dock(doc, "test", "L", vals); P = d.P
-    d.out("Block", [((-9.0, -14.0), 2.0), ((45.0, -14.0), 2.0), ((45.0, 9.0), 2.0), ((-9.0, 9.0), 2.0)], P.BLOCK_H)
-    for i, g in enumerate((0.0, 0.1, 0.2)):
+    d.out("Block", [((-9.0, -14.0), 2.0), ((63.0, -14.0), 2.0), ((63.0, 9.0), 2.0), ((-9.0, 9.0), 2.0)], P.BLOCK_H)
+    for i, g in enumerate((0.0, 0.1, 0.2, 0.0)):       # 4 dots: as 1 dot, but its lip prints with no support, to compare
         d.keyslot(f"K{i + 1}", 18.0 * i, 0.0, P.BLOCK_H, 1.65, grow=g)
-        support(d, f"K{i + 1}", 18.0 * i, 0.0, P.BLOCK_H)
+        if i < 3: support(d, f"K{i + 1}", 18.0 * i, 0.0, P.BLOCK_H)
         d.rnd(f"Dots{i + 1}", [(18.0 * i + 2 * k - i, 6.8) for k in range(i + 1)], 0.6, cut=1.0, z=P.BLOCK_H)
     return d
 

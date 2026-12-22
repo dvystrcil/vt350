@@ -3,4 +3,7 @@ ok   slot3: 24 sketches fully constrained, 24 features, one valid solid, 15343 m
 ok   slot3: first-layer chamfer on 26 edges (failed [], skipped 4); bores without a point: []
 ok   slot3-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 16426, volume 15308.14)
 ok   slot3: nothing starts in mid air ([])
+     supports: [{'name': 'Support_FT', 'min': [-2.9, -22.9, 0.0], 'max': [2.9, -17.1, 11.49]}, {'name': 'Support_RB', 'min': [-50.65, -21.4, 0.0], 'max': [-44.85, -15.6, 11.22]}]
+ok   slot3: 2 built-in supports: on the bed, one empty layer under the part, clear at the sides, and they come out of the back ([])
+ok   slot3-print.stl: mesh closed True, manifold True, self-intersecting False (facets 19298, volume 15599.32)
 dock plates slot3: OK

@@ -168,7 +168,7 @@ if __name__ == "__main__":
     log = open(os.path.join(REPO, "cad/data/logs/dock_print_fixes.log"), "w"); w = lambda s: (log.write(s + "\n"), print(s))
     w("MadMax's own plate (the control):"); up = upstream(w); data["upstream"] = up
     if min(v["bite_5_5_mm3"] for v in up.values()) < 0.5: bad += 1; w("FAIL the control: MadMax's keyslot holds the head")
-    T = trimesh.load(os.path.join(OUT, "keyslot-test-fixed.stl")); w("the keyslot test piece:"); tp = hooks(T, {f"{i + 1} dots": (18 * i, 0, 8, 1) for i in range(3)}, w);
+    T = trimesh.load(os.path.join(OUT, "keyslot-test-fixed.stl")); w("the keyslot test piece:"); tp = hooks(T, {f"{i + 1} dots": (18 * i, 0, 8, 1) for i in range(4)}, w);
     if not (T.is_volume and min(v["bite_5_5_mm3"] for v in tp.values()) > 1 and max(v["jam_mm3"] for v in tp.values()) < 0.05): bad += 1; w("FAIL the test piece holds and slides")
     with ProcessPoolExecutor(5) as ex:
         for slot, lg, er, num in ex.map(one, want): w(f"== {slot}"); [w(x) for x in lg]; bad += len(er); data[slot] = num

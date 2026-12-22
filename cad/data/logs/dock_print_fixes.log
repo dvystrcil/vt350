@@ -6,6 +6,7 @@ the keyslot test piece:
      1 dots: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
      2 dots: stops 1.34 short of the magnet's axis; pulled out it bites 4.9 mm3 (dia 6.0 head), 3.4 (dia 5.5); a head 0.1 bigger all round slides
      3 dots: stops 1.24 short of the magnet's axis; pulled out it bites 4.5 mm3 (dia 6.0 head), 3.1 (dia 5.5); a head 0.1 bigger all round slides
+     4 dots: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
 == slot1
 ok   slot1: today's part, watertight, its back on the bed (45598 mm3)
 ok   proposal: one closed body, 45598 -> 45878 mm3

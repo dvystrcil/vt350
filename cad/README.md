@@ -256,7 +256,7 @@ row first (refresh only updates existing rows).
 | Script | Kind | Purpose |
 |---|---|---|
 | `cad/passes/make_lite.py` | GUI, writes | original → lite |
-| `cad/parts/dock_plates_fc.py`, `cad/studies/dock_extract_fc.py`, `dock_print_fixes_run.sh`, `dock_as_printed_figs.py` | read-only; writes STLs under `~/Documents/VT350/prints/dock-print-fixes/` | The docks as printed (#59): lite-91's five docks and hanger tested on hook hold, magnet way in, walls, bar fit and slices, beside a proposal: the five docks as editable histories, sized in printed lines and layers. Findings: `cad/studies/dock-as-printed-review.md`. Needs a python with trimesh, manifold3d, shapely |
+| `cad/parts/dock_plates_fc.py`, `cad/studies/dock_extract_fc.py`, `dock_print_fixes_run.sh`, `dock_as_printed_figs.py`, `dock_support_fig.py` | read-only; writes STLs under `~/Documents/VT350/prints/dock-print-fixes/` | The docks as printed (#59): lite-91's five docks and hanger tested on hook hold, magnet way in, walls, bar fit and slices, beside a proposal: the five docks as editable histories, sized in printed lines and layers, with break-off supports under the magnet lips. Findings: `cad/studies/dock-as-printed-review.md`. Needs a python with trimesh, manifold3d, shapely |
 | `cad/studies/extract_fasteners.py` | headless, read-only | records every STEP fastener: type, size, axis, tip, centre of mass, parent → `data/fasteners/` |
 | `cad/passes/rebuild_fasteners.py` | GUI, writes | lite → lite-2 |
 | `cad/studies/frame_map.py` | headless, read-only | Z extents of every shape → `data/frame_map/frame_map.json` |

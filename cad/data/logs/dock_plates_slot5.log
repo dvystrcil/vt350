@@ -4,4 +4,7 @@ ok   slot5: first-layer chamfer on 15 edges (failed [], skipped 5); bores withou
 ok   slot5: the bar's window is 20.25 wide, 21.17 at the bed
 ok   slot5-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 14728, volume 46475.6)
 ok   slot5: nothing starts in mid air ([])
+     supports: [{'name': 'Support_FT', 'min': [-2.9, -22.9, 0.0], 'max': [2.9, -17.1, 11.49]}, {'name': 'Support_RB', 'min': [-50.65, -21.4, 0.0], 'max': [-44.85, -15.6, 11.22]}]
+ok   slot5: 2 built-in supports: on the bed, one empty layer under the part, clear at the sides, and they come out of the back ([])
+ok   slot5-print.stl: mesh closed True, manifold True, self-intersecting False (facets 17600, volume 46765.63)
 dock plates slot5: OK

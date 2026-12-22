@@ -1,6 +1,6 @@
 # The docks as printed: findings (lite-91, 2026-12-21; proposal reworked 2026-12-22)
 
-**Don't print a dock yet.** None of the 15 keyslots holds its hook (finding 1). A 9-minute test piece can prove the fix first.
+**Don't print a dock yet.** None of the 15 keyslots holds its hook (finding 1). A 12-minute test piece can prove the fix first.
 This is a study: no lite-N model or committed STL was changed.
 
 The first proposal (2026-12-21) added clearances and walls as plain numbers. The owner sent it back: it didn't apply "the
@@ -56,9 +56,20 @@ with the closed parts round it.
 
 ## Printing
 
-- **Block supports in the magnet holes.** With automatic supports on, the slicer puts most of slot 4's support there.
-- The lip over each magnet is a short bridge, 5.4 to 5.7 mm (6.0 on the test piece). The slice check fails every dock on it (its limit is 5).
-  The hanger still has its 8.1 mm bridge.
+- **Slice `<part>-print.stl` with supports off.** Each dock has its own two break-off supports, drawn as part of the model
+  ([picture](../renders/dock-as-printed/7-built-in-support.png)). The hanger needs none.
+- After printing, push each support out through the back: put a hex key through the keyslot, on the support's middle web.
+  Do it before the magnets go in. Small needle-nose pliers reach them from the back too.
+- **Why a support and not a build-up** (the last choice, `platform/freecad/PRINT-RULES.md` rule 9):
+
+  | Overhang | Without help | What it gets | Why |
+  | --- | --- | --- | --- |
+  | The lip over the front-top and rear-bottom magnets, all docks | Its curved edge hangs 7.9 mm in air | Break-off support: 4.3 to 4.8 mm | The magnet seats flat against this lip. A slope under it would hold the magnet off, so it would pull less |
+  | The lip over the rear-top magnet | Reaches 0.3 mm over the hole; its strand is 4.1 mm | Nothing | Short enough |
+  | The hanger's two front M5 recesses | 7.0 mm, straight, held at both ends | Nothing more | The floor already closes in steps, a build-up from lite-87. A slope would lift the screw head off its seat |
+  | Flat M5 bores (hanger, one-piece docks) | 5.3 mm | Their shallow point | Rule 4 |
+
+- An earlier version of this page called the lip a 5.4 to 5.7 mm bridge. Those lines lie on a wall. What hangs is the lip's edge.
 - The first layer has its 0.5 chamfer. The 1 mm top chamfers and the cast rounds are not on these parts: lite-86's cast adds them in
   the model pass. Two small V marks on the plate's rear edge, left from MadMax's outline, are gone.
 
@@ -78,11 +89,12 @@ dovetail, so the lip was lost. The hooks' screws aren't in the model, so no chec
 ## Run it
 
 Files go to `~/Documents/VT350/prints/dock-print-fixes/`: `<part>.FCStd` (the history), `<part>-now.stl`, `<part>-fixed.stl`
-and `keyslot-test-fixed.stl`.
+and, with the supports, `<part>-print.stl`.
 
 1. Take the parts out of the model: `cad/studies/dock_extract_fc.py` (about a minute, read-only).
 2. Build, test and slice: `~/.claude/scripts/heavy-run.sh cad/studies/dock_print_fixes_run.sh` (about 2.5 minutes).
-3. Draw the pictures: `cad/studies/dock_as_printed_figs.py`.
+3. Draw the pictures: `cad/studies/dock_as_printed_figs.py` and `dock_support_fig.py`.
 
-The keyslot test piece has three keyslots with magnet holes. One dot is the proposal, two dots is 0.1 mm wider on each side,
+The keyslot test piece has four keyslots with magnet holes. Four dots is the proposal again **without** a support, to see if
+it is needed. One dot is the proposal, two dots is 0.1 mm wider on each side,
 three dots is 0.2 mm wider on each side.
