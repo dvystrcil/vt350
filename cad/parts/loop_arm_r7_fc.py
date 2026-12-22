@@ -131,6 +131,12 @@ def history(doc):
                (P.SLIT_HW, ax + P.ROOF_Z1), (P.BORE_HW, ax + P.ROOF_Z0), (P.BORE_HW, ax - P.BORE_HW + P.BEVEL), (P.BORE_HW - P.BEVEL, ax - P.BORE_HW)]
         pts += [(-x, z) for x, z in reversed(pts[2:])]
         pd.pad(b, at(pd.polygon(b, name, xz(), s(*pts)), y=-r0), r1 - r0, name=name + "_pad")
+    def fill(b, ax, r0, r1):
+        # the V between the sloped roof and the ears (the arm: its shoulders), filled to the ears' top (owner 2026-12-21:
+        # nothing moves through it; the ears of the link before turn within 4.3 of the joint, a link's fill starts at BLOCK_R0)
+        for n, m in (("R", 1), ("L", -1)):
+            v = pd.polygon(b, f"Fill_{n}", xz(), s(*[(x * m, z) for x, z in ((P.WALL_X, ax + 1.9), (P.WALL_X, ax + P.TAIL_H), (P.SLIT_HW + 2.65, ax + P.TAIL_H), (P.WALL_X - 0.8, ax + 1.9))[::m]]))
+            pd.pad(b, at(v, y=-r0), r1 - r0, name=f"Fill_{n}_pad")
     def front(b, j, ax, low):                                     # the front end at joint radius j: lean, ears, nubs
         e = j - P.END_CLR; k = P.STOP_DX / (P.BORE_HW + P.FLOOR_T)
         cut = pd.polygon(b, "Front_lean", rz(), s((e, ax), (e - k * (ax + 1.0), -1.0), (j + 6.0, -1.0), (j + 6.0, ax)))
@@ -159,7 +165,8 @@ def history(doc):
     tube(arm, "Loop", 0.0, ax, P.MOUTH_R, P.JOINT_R - P.END_CLR)
     for n, x0, x1 in (("R", P.WALL_X - 0.1, P.LANE_X1), ("L", -P.LANE_X1, -P.WALL_X + 0.1)):           # what the first link's tails stop on
         r1 = P.JOINT_R - (P.PITCH - P.WALL_R1)
-        slab(arm, f"Shoulder_{n}", x0, x1, [((P.MOUTH_R, 0.0), None), ((r1, 0.0), None), ((r1, ax + P.TAIL_H), None), ((P.MOUTH_R + 3.0, ax + P.TAIL_H), None), ((P.MOUTH_R, ax + 1.0), None)])
+        slab(arm, f"Shoulder_{n}", x0, x1, [((P.MOUTH_R, 0.0), None), ((r1, 0.0), None), ((r1, ax + P.TAIL_H), None), ((P.MOUTH_R, ax + P.TAIL_H), None)])
+    fill(arm, ax, P.MOUTH_R, P.JOINT_R - P.END_CLR)
     front(arm, P.JOINT_R, ax, ax - P.BORE_HW - P.FLOOR_T)
     # the gap's front follows the yoke's round barrel, so the lip that carries the pin is thick all the way across
     pd.pocket(arm, pd.polygon(arm, "Cheek_gap", xy(), s((-P.GAP_HW, -P.GAP_R * 0.576), (-P.GAP_R * 0.581, -P.GAP_R * 0.839), (-P.GAP_R * 0.21, -P.GAP_R),
@@ -207,11 +214,7 @@ def history(doc):
             slab(b, f"Rear_ear_{n}", x0, x1, s((P.END_CLR + P.STOP_DX, 0.0), (P.WALL_R1, 0.0), (P.WALL_R1, ax + P.TAIL_H),
                                                (-back, ax + P.TAIL_H), (-back, ax - 0.31), (P.END_CLR + P.STOP_DX, 0.12)))
             slab(b, f"Cross_{n}", c0, c1, s((P.BLOCK_R0, 0.0), (P.WALL_R1, 0.0), (P.WALL_R1, ax + P.TAIL_H), (P.BLOCK_R0, ax + P.TAIL_H)))
-        # the V between the sloped roof and the ears, filled to the ears' top (owner 2026-12-21: nothing moves through it;
-        # the ears of the link before turn within 4.3 of the joint, this starts at BLOCK_R0)
-        for n, m in (("R", 1), ("L", -1)):
-            v = pd.polygon(b, f"Fill_{n}", xz(), s(*[(x * m, z) for x, z in ((P.WALL_X, ax + 1.9), (P.WALL_X, ax + P.TAIL_H), (P.SLIT_HW + 2.65, ax + P.TAIL_H), (P.WALL_X - 0.8, ax + 1.9))[::m]]))
-            pd.pad(b, at(v, y=-P.BLOCK_R0), e - P.BLOCK_R0, name=f"Fill_{n}_pad")
+        fill(b, ax, P.BLOCK_R0, e)
         if not end: front(b, P.PITCH, ax, 0.0)
         for n, sx in (("R", 1), ("L", -1)): cone(b, f"Boss_{n}", "Additive", sx, P.LANE_X1 - 0.1, P.BOSS_R, P.BOSS_R - P.BOSS_DR, P.BOSS_H + 0.1, 0.0, ax)
         for n, sx in (("R", 1), ("L", -1)): cone(b, f"Dimple_{n}", "Subtractive", sx, P.LANE_X0 - 0.1, P.NUB_R - 0.1 + P.NUB_CLR, P.NUB_R - 0.1 + P.NUB_CLR - P.NUB_DR, P.NUB_H, 0.0, ax)
@@ -277,9 +280,11 @@ def main():
     over = lambda s, r0, x, z0, z1: sum(e.Length for e in s.common(Part.makeLine(V(x, -r0, z0), V(x, -r0, z1))).Edges)
     wz = LH - D["WIRE_DZ"]; under = min(over(parts[n], 5.0, sx * D["WIRE_X"], -1, wz) for n in ("link", "end") for sx in (1, -1))
     top_ = min(over(parts[n], q, sx * D["WIRE_X"], z_, z_ + 3.0) for n, q, z_ in (("link", 5.0, wz), ("end", 5.0, wz), ("arm", 118.0, D["AXIS_H"] - D["WIRE_DZ"])) for sx in (1, -1))
-    vee = [parts[n].common(Part.makeBox(x1 - x0, r1 - r0, 1.5, V(x0 if sx > 0 else -x1, -r1, LH + 2.4))).Volume / ((x1 - x0) * (r1 - r0) * 1.5)
-           for n in ("link", "end") for sx in (1, -1) for x0, x1, r0, r1 in ((5.8, 6.35, 4.7, 9.5), (5.8, 7.9, 4.7, 6.1))]
-    check(min(vee) > 0.999, f"no groove left between the links' roof and ears (filled {min(vee):.1%})")
+    vee = [parts[n].common(Part.makeBox(x1 - x0, r1 - r0, 1.5, V(x0 if sx > 0 else -x1, -r1, zax + 2.4))).Volume / ((x1 - x0) * (r1 - r0) * 1.5)
+           for n, zax, spots in (("link", LH, ((5.8, 6.35, 4.7, 9.5), (5.8, 7.9, 4.7, 6.1))), ("end", LH, ((5.8, 6.35, 4.7, 9.5), (5.8, 7.9, 4.7, 6.1))),
+                                 ("arm", D["AXIS_H"], ((5.8, 6.35, D["MOUTH_R"] + 0.1, D["JOINT_R"] - 0.5), (5.8, 7.9, D["MOUTH_R"] + 0.1, D["JOINT_R"] - 3.9))))
+           for sx in (1, -1) for x0, x1, r0, r1 in spots]
+    check(min(vee) > 0.999, f"no groove left between the roof and ears of the links, or the roof and shoulders of the arm's loop (filled {min(vee):.1%})")
     sock = min(sum(e.Length for e in parts[n].common(Part.makeLine(V(sx * 5.5, -r_, LH + z_), V(sx * 9.5, -r_, LH + z_))).Edges) for n in ("link", "end") for sx in (1, -1)
                for r_ in (-0.6, 0.0, 0.6) for z_ in (-0.6, 0.0, 0.6))
     check(sock >= 1.05, f"behind each snap socket: {sock:.2f} thick at its deepest (r7's first version: 0.6)")
@@ -495,8 +500,9 @@ def main():
     if "parts" in STAGES:
         # ---- in place: three poses, one tree ----
         # the parts as printed, teardrops and chamfers and all: the owner looked for the teardrops here and found none
-        parts.update(ready); arm = ready["arm"].copy()
+        checked = arm; parts.update(ready); arm = ready["arm"].copy()
         if SIDE < 0: arm = arm.mirror(V(), V(1, 0, 0))
+        arm.translate(V(0, AXIS_Y, BED_Z))
         for n in ready:
             no = td.missing(ready[n], V(0, 0, 1), **TD)
             check(not no, f"in place: the {n} shown is the printed one, a point on every bore that needs one" + "".join(f"\n      none on {q}" for q in no))
@@ -514,7 +520,17 @@ def main():
             F = ends[0]; k = min(range(len(P)), key=lambda j: (P[j] - F).Length); m_ = min(range(k, len(P)), key=lambda j: (P[j] - ends[-1]).Length)
             Q = P[:max(k - 1, 1)] + ends + P[min(m_ + 3, len(P) - 1):]
             add(g, f"Bundle, {nm} (solved shape, through the chain)", Part.makeCompound([Part.makeCylinder(RB, (b - a).Length, a, b - a) for a, b in zip(Q, Q[1:]) if (b - a).Length > 1e-3] + [Part.makeSphere(RB, q) for q in Q[1:-1]]))
-        doc.recompute(); doc.saveAs(os.path.join(OUT, "loop_arm_r7.FCStd")); log(f"saved in {OUT}")
+        doc.recompute()
+        # the model itself, read back: r5 in the viewer had its arm lying 450 mm from the pivot, and no check looked
+        for nm, (sw, ti, _) in (("docked", walk[0]), ("sharpest turn", turn), ("furthest swing", swung)):
+            if nm == "docked": ti = tilt_of(0)
+            o = {f.Label.rsplit(",", 1)[0]: f.Shape for f in doc.Objects if f.TypeId == "Part::Feature" and f.Label.endswith(", " + nm)}
+            A, want = o["Arm r7"], pose(checked, sw, ti); off = (A.CenterOfMass - want.CenterOfMass - V(X0, 0, 0)).Length
+            gaps = [A.distToShape(o["Yoke (r6)"])[0], A.distToShape(o["Link 1"])[0]] + [o[f"Link {i}"].distToShape(o["End link" if i + 1 == NLINK else f"Link {i + 1}"])[0] for i in range(1, NLINK)]
+            check(off < 0.3 and max(gaps) < 0.6, f"in place, {nm}: assembled: the arm is where the checks had it ({off:.2f} off, from its chamfers), and yoke, arm and {NLINK} links each sit within {max(gaps):.2f} of the next")
+        one = Part.makeCompound([f.Shape for f in doc.Objects if f.TypeId == "Part::Feature" and (f.Label.endswith(", docked") or f.Label.startswith("Bracket")) and not f.Label.startswith("Bundle")])
+        MeshPart.meshFromShape(Shape=one, LinearDeflection=0.1, AngularDeflection=0.3).write(os.path.join(OUT, "loop_arm_r7_inplace.stl"))       # to look at
+        doc.saveAs(os.path.join(OUT, "loop_arm_r7.FCStd")); log(f"saved in {OUT}")
     log(f"loop_arm_r7: {' '.join(STAGES)}: " + ("OK" if not fails else f"FAILED ({len(fails)})"))
 
 
