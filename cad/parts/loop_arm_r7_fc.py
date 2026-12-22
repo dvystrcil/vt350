@@ -61,7 +61,7 @@ RHO, G = 1.27e-3, 9.81e-3                                        # PETG g/mm3; N
 PARAMS = {       # own frame: X across (+ the bar's side), r forward from the pivot, Z up from the print bed
     "AXIS_H": (11.0, "arm: pivot and bore axis over the bed"), "ROOT_HW": (8.2, "root half width (r6)"),
     "ROOT_R1": (19.5, "root front: solid past the groove (r6: 16)"), "ROOT_H": (15.0, "root top (r6)"),
-    "GAP_HW": (5.2, "half the gap between the cheeks (r6)"), "GAP_R": (6.1, "gap front = back of the lip that holds the pin (r6: 7.5; the yoke is 5)"), "LIP_Z": (7.0, "that lip's flat underside"),
+    "GAP_HW": (5.2, "half the gap between the cheeks (r6)"), "GAP_R": (6.2, "gap front = back of the lip that holds the pin (r6: 7.5; the yoke is 5)"), "LIP_Z": (7.4, "that lip's flat underside"),
     "PIV_R": (2.6, "trunnion slot radius (r6)"),
     "GRV_IN": (7.5, "ramp groove inner radius (r6)"), "GRV_OUT": (14.5, "ramp groove outer radius (r6)"),
     "GRV_Z": (7.6, "ramp groove wall height (r6)"), "GRV_TOP": (12.6, "ramp groove roof peak, 55 deg (r6)"),
@@ -159,8 +159,10 @@ def history(doc):
         r1 = P.JOINT_R - (P.PITCH - P.WALL_R1)
         slab(arm, f"Shoulder_{n}", x0, x1, [((r1 - 9.0, 0.0), None), ((r1, 0.0), None), ((r1, ax + P.TAIL_H), None), ((r1 - 3.0, ax + P.TAIL_H), 2.0)])
     front(arm, P.JOINT_R, ax, 4.8)
-    pd.pocket(arm, pd.polygon(arm, "Cheek_gap", xy(), s((-P.GAP_HW, -P.GAP_R), (P.GAP_HW, -P.GAP_R), (P.GAP_HW, 6.0), (-P.GAP_HW, 6.0))), name="Cheek_gap_cut")
-    pd.pocket(arm, pd.polygon(arm, "Lip_under", xy(), s((-P.GAP_HW, -8.0), (P.GAP_HW, -8.0), (P.GAP_HW, -5.0), (-P.GAP_HW, -5.0))), depth=P.LIP_Z, reversed=True, name="Lip_under_cut")
+    # the gap's front follows the yoke's round barrel, so the lip that carries the pin is thick all the way across
+    pd.pocket(arm, pd.polygon(arm, "Cheek_gap", xy(), s((-P.GAP_HW, -P.GAP_R * 0.576), (-P.GAP_R * 0.581, -P.GAP_R * 0.839), (-P.GAP_R * 0.21, -P.GAP_R),
+        (P.GAP_R * 0.21, -P.GAP_R), (P.GAP_R * 0.581, -P.GAP_R * 0.839), (P.GAP_HW, -P.GAP_R * 0.576), (P.GAP_HW, 6.0), (-P.GAP_HW, 6.0))), name="Cheek_gap_cut")
+    pd.pocket(arm, pd.polygon(arm, "Lip_under", xy(), s((-P.GAP_HW, -8.0), (P.GAP_HW, -8.0), (P.GAP_HW, -3.4), (-P.GAP_HW, -3.4))), depth=P.LIP_Z, reversed=True, name="Lip_under_cut")
     pd.pocket(arm, pd.circles(arm, "Trunnion", rz(), [(0.0, ax)], P.PIV_R), name="Trunnion_cut")
     pd.pocket(arm, pd.polygon(arm, "Trunnion_way", rz(), s((-P.PIV_R, ax - 0.1), (P.PIV_R, ax - 0.1), (P.PIV_R, 20.0), (-P.PIV_R, 20.0))), name="Trunnion_way_cut")
     gm = (P.GRV_IN + P.GRV_OUT) / 2
@@ -246,7 +248,7 @@ def main():
     def run(x, z, r0, r1):                                        # how much of the line from r0 to r1 at (x, z) is solid
         return sum(e.Length for e in A.common(Part.makeLine(V(x, -r0, z), V(x, -r1, z))).Edges)
     wall = min((run(x, z, 11.0, D["ROOT_R1"] + 0.5), x, z) for x in (-7.5, -5, -2.5, 0, 2.5, 5, 7.5) for z in (0.6, 2, 4, 6))
-    lip = min((run(x, z, D["GAP_R"] - 0.5, 8.9), x, z) for x in (-3, -1, 0, 1, 3) for z in (D["LIP_Z"] + 0.1, 8.0, zp - D["PIN_R"] - 0.05))
+    lip = min((run(x, z, 4.0, 8.9), x, z) for x in (-3, -1, 0, 1, 3) for z in (D["LIP_Z"] + 0.1, 8.0, zp - D["PIN_R"] - 0.05))
     check(wall[0] >= 2.4, f"the wall in front of the ramp groove is closed and at least 2.4 thick: thinnest {wall[0]:.2f} at X {wall[1]}, Z {wall[2]} (r7's first version: 0)")
     check(lip[0] >= 1.15, f"the lip under the pin's back end is at least 1.15 thick: thinnest {lip[0]:.2f} at X {lip[1]}, Z {lip[2]:.1f} (r7's first version: 0.2)")
     wb = lambda x, r0, r1: parts["arm"].common(Part.makeCylinder(0.45, r1 - r0, V(x, -r0, D["AXIS_H"] - D["WIRE_DZ"]), V(0, -1, 0))).Volume
