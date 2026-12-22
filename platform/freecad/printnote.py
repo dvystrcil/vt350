@@ -8,11 +8,11 @@
 #                                              stretch: the direction the load stretches the plastic. Layers are weakest
 #                                              pulled apart, so a stretch near `up` fails unless `accepted` says why it holds
 #    "fits": [{"what": "...", "clearance": 0.2, "why": "..."}],      mm, total (negative: a press fit)
-#    "exceptions": [{"rule": "bed|bore|wall", "at": [x, y, z], "why": "...", "within": 1.0}]}
+#    "exceptions": [{"rule": "bed|bore|wall|air", "at": [x, y, z], "why": "...", "within": 1.0}]}
 # loads and fits may be a sentence instead of a list when there are none ("none: a cover, nothing pushes on it").
 import json, math
 
-RULES = ("bed", "bore", "wall")
+RULES = ("bed", "bore", "wall", "air")
 ACROSS_DEG = 45.0          # a stretch closer than this to `up` pulls the layers apart more than it runs along them
 
 

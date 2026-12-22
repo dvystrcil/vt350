@@ -1,0 +1,18 @@
+{
+ "_about": "Parts designed before the print rules became a chain step (vt350#450), each with its STL's sha256. They pass platform/parts/print-rules.py until they change. This list may only get shorter: bring a part up to the rules, commit its receipt, and take it off here.",
+ "parts": {
+  "vt350/madmax-andrewmcgr-carriage-beacon/MadMaxCarriage Beacon RevH pocket 9mm belts.stl": "00d085b70dcbbd3cbfb98d1699b0b9f2096340c1da5cdd1753d4600c199df836",
+  "vt350/vt350-beacon-cord/Beacon cord clip block.stl": "3d5409924a6d5d1ffed681bfa46e63d0f5a75fbdea7ee7a1cc3f32ca4de02c9a",
+  "vt350/madmax-andrewmcgr-dock-arm/Dock Arm -9.06mm.stl": "61eb3e3ee40cc3fe1261297f3740312558cc008b67b42d9311a7b3c38ec3329d",
+  "vt350/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-left MadMax dock.stl": "2dfc8cd92725c0e57f47604b0e31071b1e9ca0d7ac589cb10bef8dc70dd6fe9e",
+  "vt350/a4tv2-duct-4010-madmax-dock/A4Tv2 Duct-4010-right MadMax dock.stl": "eaab2d610d5d8cb802a5a9bf750c72a2e6a69b55b17e98faed11d41692b14f28",
+  "vt350/btt5160-base-4-middle-screws/btt5160-base-4-middle-screws.stl": "a708516e533f7e82961568937cd55126432395a0a28a0b936eaef5595e50149d",
+  "vt350/madmax-andrewmcgr-dock-keyslot-pads/Dock Asembly standoff pads left.stl": "ef1736d76855d2225320b1b40378f4002dd3a41657a0c92d1b723725ea6397cf",
+  "vt350/vt350-dancer-stacks/Dancer stack X -324.2 section 1 of 3.stl": "95742d35bb0d63e5086130cba212fbd71170b77f39a2bf94c6c8c46d8fccdbb0",
+  "vt350/vt350-dancer-stacks/Dancer stack X -324.2 section 2 of 3.stl": "f9f22fe1354d20aacbf5d9aa15d608cbdedc7d3955452fb459cb42645dc19dfa",
+  "vt350/vt350-dancer-stacks/Dancer stack X -324.2 section 3 of 3.stl": "784e04959d1efd52961abd7b04022d40fe9be9c120b871cdff1c35a152106834",
+  "vt350/vt350-dancer-stacks/Dancer stack X -167 section 1 of 3.stl": "a8c1c716fc515bf5be8dbfcd0c024fba6a449379e989d57a9c459db49598ad90",
+  "vt350/vt350-dancer-stacks/Dancer stack X -167 section 2 of 3.stl": "e41a1ec8752799943befda785612386724fdc758456a591a940d162a9a77299a",
+  "vt350/vt350-dancer-stacks/Dancer stack X -167 section 3 of 3.stl": "891de8dc66da327f8f005d37714f18514f0fcd87feb016344518ace21306285e"
+ }
+}

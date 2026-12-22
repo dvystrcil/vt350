@@ -18,6 +18,20 @@ jobs:
       - name: Confirm the check ran to the end
         run: |
           grep -qx 'check-printed: OK' check.log
+      # vt350#450: every new or changed part of ours has a passing receipt from the print chain; the list of parts from
+      # before the rules may only get shorter (compared with main's)
+      - name: Test the print-rules gate
+        run: python3 platform/parts/test_print_rules.py
+      - name: Check our printed parts' receipts
+        run: |
+          set -o pipefail
+          git fetch --depth=1 origin main
+          base=()
+          if git show FETCH_HEAD:parts/printed/rules-known.json > base-known.json 2>/dev/null; then base=(--base-known base-known.json); fi
+          python3 platform/parts/print-rules.py "${base[@]}" | tee print-rules.log
+      - name: Confirm the print-rules check ran to the end
+        run: |
+          grep -qx 'print-rules: OK' print-rules.log
       # vt350#40: each assembly page's generated Print/Buy tables match the manifest and bom/bom.csv
       - name: Test the per-step parts tables generator
         run: python3 platform/docs/test_step_parts.py

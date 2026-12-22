@@ -49,4 +49,6 @@ One part per PR, so each can be judged and undone by itself.
 3. Fix what fails. Leave everything else alone.
 4. Give a reason for every changed face, with a before/after picture and an fc-viewer compare link.
 5. Don't change a fit or a mating face without the owner's yes. Something may already be printed to it.
-6. Run it again, compare the two outputs, slice it, and update its row.
+6. Send its FreeCAD project through [the print chain](../../platform/chain/README.md). Commit the STL and its receipt
+   (`<part>.receipt.json`, beside the STL), and take the part off `rules-known.json`. CI checks both.
+7. Compare the two outputs, slice it, and update its row.
