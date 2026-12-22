@@ -65,7 +65,7 @@ with the closed parts round it.
   | Overhang | Without help | What it gets | Why |
   | --- | --- | --- | --- |
   | The lip over the front-top and rear-bottom magnets, all docks | Its curved edge hangs 7.9 mm in air | Break-off support: 4.3 to 4.8 mm | The magnet seats flat against this lip. A slope under it would hold the magnet off, so it would pull less |
-  | The lip over the rear-top magnet | Reaches 0.3 mm over the hole; its strand is 4.1 mm | Nothing | Short enough |
+  | The lip over the rear-top magnet | Reaches 0.3 mm over the hole; its strand is 4.0 to 4.3 mm | Nothing | Short enough |
   | The hanger's two front M5 recesses | 7.0 mm, straight, held at both ends | Nothing more | The floor already closes in steps, a build-up from lite-87. A slope would lift the screw head off its seat |
   | Flat M5 bores (hanger, one-piece docks) | 5.3 mm | Their shallow point | Rule 4 |
 
