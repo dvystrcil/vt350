@@ -10,7 +10,7 @@ for p in slot1 slot2 slot3 slot4 slot5 test; do rm -f $L/dock_plates_$p.log; DOC
 for p in slot1 slot2 slot3 slot4 slot5 test; do grep -qx "dock plates $p: OK" $L/dock_plates_$p.log && echo "history $p: OK" || { echo "history $p: FAILED"; rc=1; }; done
 "${VENV:-$HOME/.cache/vt350-dock-venv}/bin/python" cad/studies/dock_print_fixes.py >/dev/null 2>"$O/err.txt" &
 P="slot1 slot2 slot3 slot4 slot5 hanger keyslot-test"
-for p in $P; do python3 platform/parts/slice-check.py "$O/$p-fixed.stl" --out "$O/slice-$p" --max-bridge 5 >"$O/$p-slice.txt" 2>&1 & done; wait
+for p in $P; do python3 platform/parts/slice-check.py "$O/$p-print.stl" --orca parts/slice/orca/orca-built-in-supports.json --out "$O/slice-$p" --max-bridge 5 >"$O/$p-slice.txt" 2>&1 & done; wait
 grep -qx "dock print fixes: OK" $L/dock_print_fixes.log && echo "tests: OK" || { echo "tests: FAILED"; rc=1; }
 grep -qx "dock print fixes hanger: OK" $L/dock_print_fixes_hanger.log && echo "hanger: OK" || { echo "hanger: FAILED"; rc=1; }
 for p in $P; do grep -h -E 'support (no|yes)|bridge at|FAILED|OK' "$O/$p-slice.txt"; done | tee $L/dock_print_fixes_slices.log; exit $rc

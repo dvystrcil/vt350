@@ -4,7 +4,8 @@
 #   VT350_REPO=$PWD ~/.claude/scripts/heavy-run.sh $APP freecadcmd $PWD/cad/parts/dock_plates_fc.py
 #   DOCK_PART=slot1|slot2|slot3|slot4|slot5|test   one of them (cad/studies/dock_print_fixes_run.sh runs all, then every check)
 #   DOCK_FROM=<edited slot4.FCStd>                 take a file you edited (sheet or sketches), rebuild, re-check, export
-# Out ($DOCK_FIX_OUT, default ~/Documents/VT350/prints/dock-print-fixes): <part>.FCStd (history + Baked_), <part>-fixed.stl/.step.
+# Out ($DOCK_FIX_OUT, default ~/Documents/VT350/prints/dock-print-fixes): <part>.FCStd (history + Baked_), <part>-fixed.stl/.step (the part),
+# <part>-print.stl (the part with its built-in supports: slice this one, supports off).
 #
 # Sized for the printer (owner 2026-12-22: "not applying the understanding of how the 3d printer will work"). The sheet holds the
 # slicer's line widths and layer height (parts/slice/orca: classic walls, 0.42 outer, 0.45 inner, 0.2 layers); WALL4 and
@@ -13,11 +14,11 @@
 # and up on a right one (its mirror); Y as the model's.
 import FreeCAD, Part, Sketcher, math, os, sys, time, traceback
 _REPO = os.environ.get("VT350_REPO") or os.getcwd(); sys.path.insert(0, os.path.join(_REPO, "platform/freecad"))
-import paramdoc as pd, printchamfer, floating, teardrop as td
+import builtin_support as bs, paramdoc as pd, printchamfer, floating, teardrop as td
 from meshcheck import clean_mesh, report_text
 V = FreeCAD.Vector
 OUT = os.environ.get("DOCK_FIX_OUT", os.path.expanduser("~/Documents/VT350/prints/dock-print-fixes")); os.makedirs(OUT, exist_ok=True)
-PROF = os.path.join(_REPO, "cad/data/print-profile.json"); CH = printchamfer.profile(PROF); TD = td.profile(PROF)
+PROF = os.path.join(_REPO, "cad/data/print-profile.json"); CH = printchamfer.profile(PROF); TD = td.profile(PROF); BS = bs.profile(PROF)
 FROM, PART = os.environ.get("DOCK_FROM"), os.environ.get("DOCK_PART", "slot4")
 ORIGIN_Y, ORIGIN_Z = -61.261, 452.3                      # the rear-top magnet in the model
 KIND = {"slot1": ("L", "single"), "slot2": ("L", "single"), "slot3": ("R", "pair3"), "slot4": ("L", "pair4"), "slot5": ("R", "single"), "test": ("L", "test")}
@@ -25,6 +26,7 @@ SHEET = {
     "LINE_OUT": (0.42, "slicer: outer wall line width"), "LINE_IN": (0.45, "slicer: inner wall line width"), "LAYER": (0.2, "slicer: layer height"),
     "WALL4": ("=2*(LINE_OUT-0.2146*LAYER)/2 + LINE_OUT + 2*(LINE_IN-0.2146*LAYER)", "4 lines side by side (they overlap a little)"),
     "WALL6": ("=2*(LINE_OUT-0.2146*LAYER)/2 + LINE_OUT + 4*(LINE_IN-0.2146*LAYER)", "6 lines side by side"),
+    **bs.rows(BS), "SUP_DIA": (4.8, "support tube in a magnet hole, outside"),
     "PLATE_T": (6.0, "plate thickness"),
     "HEAD_CLEAR": (0.0, "keyslot wider by this each side (test piece: 0, 0.1, 0.2)"),
     "NECK_HW": (2.25, "keyslot: half width at the lip"), "NECK_LAYERS": (2, "lip's straight part, whole layers"),
@@ -122,6 +124,11 @@ class Dock:
         groove(s.b, place(poly(s.b, n + "WayIn", pd.frame(o, V(1, 0, 0), V(0, 0, 1)), [(0.0, -1.0), (ro, -1.0), (ro, z0 - 0.05), (ri, z1), (0.0, z1)]), x=x, y=y), "Cut_" + n + "WayIn")
 
 
+def support(d, n, x, y, h):
+    """a break-off tube under the lip over a magnet hole (platform/freecad/builtin_support.py); push it out through the keyslot"""
+    return bs.support(d.doc, d.P, n, "tube", d.x(x), y, under=h - d.P.LAYER * d.P.SLOT_LAYERS, w=d.P.SUP_DIA)
+
+
 def dock(doc, part, vals):
     side, kind = KIND[part]; d = Dock(doc, part, side, vals); P = d.P; w = P.HEX_AF * 0.57735 + 0.05 + P.WALL6
     ft, rb, rt = (P.FT_X, P.FT_Y), (P.RB_X, P.RB_Y), (0.0, 0.0)
@@ -151,6 +158,7 @@ def dock(doc, part, vals):
     d.pad_shape("FT", *ft, P.FT_H); d.pad_shape("RB", *rb, P.RB_H)
     if side == "R": d.pad_shape("RT", pd.Ref(0, "0"), pd.Ref(0, "0"), P.RT_H)
     d.keyslot("FT", *ft, P.FT_H, 1.65); d.keyslot("RB", *rb, P.RB_H, 1.65); d.keyslot("RT", *rt, P.RT_H, 0.65)
+    support(d, "FT", *ft, P.FT_H); support(d, "RB", *rb, P.RB_H)      # the rear-top lip reaches only 0.3 over its hole: none
     if kind.startswith("pair"):
         off = P.CB_RAD + P.WALL6; at = [(x, y) for x in (P.SCR_XA, P.SCR_XB) for y in (P.PLATE_YA + off, P.PLATE_YB - off)]
         d.rnd("PairScrews" if kind == "pair3" else "PairInserts", at, P.M3_RAD if kind == "pair3" else P.INS_RAD)
@@ -163,6 +171,7 @@ def test(doc, vals):
     d.out("Block", [((-9.0, -14.0), 2.0), ((45.0, -14.0), 2.0), ((45.0, 9.0), 2.0), ((-9.0, 9.0), 2.0)], P.BLOCK_H)
     for i, g in enumerate((0.0, 0.1, 0.2)):
         d.keyslot(f"K{i + 1}", 18.0 * i, 0.0, P.BLOCK_H, 1.65, grow=g)
+        support(d, f"K{i + 1}", 18.0 * i, 0.0, P.BLOCK_H)
         d.rnd(f"Dots{i + 1}", [(18.0 * i + 2 * k - i, 6.8) for k in range(i + 1)], 0.6, cut=1.0, z=P.BLOCK_H)
     return d
 
@@ -174,7 +183,7 @@ def main():
     if FROM:                                   # your file as it is: its sheet, its sketches, its features
         doc = FreeCAD.openDocument(FROM); d = Dock.__new__(Dock); d.doc, d.m = doc, 1 if side == "L" else -1; sh = doc.getObject("Params")
         [doc.removeObject(o.Name) for o in list(doc.Objects) if o.Name.startswith("Baked_")]
-        doc.recompute(); d.P = pd.Params(sh, {k: float(sh.get(k)) for k in vals}); d.b = next(o for o in doc.Objects if o.isDerivedFrom("PartDesign::Body")); say(f"rebuilt from {FROM}")
+        doc.recompute(); d.P = pd.Params(sh, {k: float(sh.get(k)) for k in vals}); d.b = doc.getObject(PART); say(f"rebuilt from {FROM}")
     else: doc = FreeCAD.newDocument(PART); d = test(doc, vals) if kind == "test" else dock(doc, PART, vals); doc.recompute()
     b = d.b
     sk = [o for o in b.Group if o.isDerivedFrom("Sketcher::SketchObject")]
@@ -195,7 +204,13 @@ def main():
     pr = B.copy(); pr.translate(V(-ORIGIN_Z * d.m, ORIGIN_Y, 0) if kind != "test" else V())      # as cad/studies/dock_print_fixes.py's print frame
     stl = os.path.join(OUT, ("keyslot-test" if kind == "test" else PART) + "-fixed.stl"); _, _, rpt, _ = clean_mesh(pr, stl); check(rpt["ok"], f"{os.path.basename(stl)}: {report_text(rpt)}")
     fl = floating.floating_starts(*floating.stl_triangles(stl), tol=0.01); check(not fl, f"{PART}: nothing starts in mid air ({fl[:3]})")
-    pr.exportStep(stl[:-4] + ".step"); o = doc.addObject("Part::Feature", "Baked_" + PART); o.Shape = B; o.Label = f"Baked_{PART} (bore points and print chamfers on the history)"
+    pr.exportStep(stl[:-4] + ".step")
+    sup = [o for o in doc.Objects if o.Name.startswith("Support_")]; bad = [k.Label for o in sup for k in o.Group if (k.isDerivedFrom("Sketcher::SketchObject") and not k.FullyConstrained) or "Invalid" in k.State]
+    q = bs.check(B, [o.Shape for o in sup], BS, names=[o.Name for o in sup]); say(f"     supports: {bs.boxes(sup)}")
+    check(sup and not bad and not q, f"{PART}: {len(sup)} built-in supports: on the bed, one empty layer under the part, clear at the sides, and they come out of the back ({bad + q})")
+    al = Part.makeCompound([B] + [o.Shape for o in sup]); al.translate(V(-ORIGIN_Z * d.m, ORIGIN_Y, 0) if kind != "test" else V())
+    f_ = stl.replace("-fixed.stl", "-print.stl"); _, _, rpt, _ = clean_mesh(al, f_); check(rpt["ok"], f"{os.path.basename(f_)}: {report_text(rpt)}")
+    o = doc.addObject("Part::Feature", "Baked_" + PART); o.Shape = B; o.Label = f"Baked_{PART} (bore points and print chamfers on the history)"
     doc.License, doc.LicenseURL, doc.CreatedBy = "GPL-3.0-or-later", "https://www.gnu.org/licenses/gpl-3.0.html", "dvystrcil"
     doc.recompute(); doc.saveAs(os.path.join(OUT, ("keyslot-test" if kind == "test" else PART) + ".FCStd"))
 

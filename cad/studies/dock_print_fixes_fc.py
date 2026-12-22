@@ -6,7 +6,7 @@
 # Reads the breps of cad/studies/dock_extract_fc.py; writes hanger-fixed.stl/.step to ~/Documents/VT350/prints/dock-print-fixes/.
 import FreeCAD, Part, os, sys, traceback
 REPO = os.environ.get("VT350_REPO") or os.getcwd(); sys.path.insert(0, os.path.join(REPO, "platform/freecad"))
-import floating, teardrop as td
+import builtin_support as bs, floating, paramdoc as pd, teardrop as td
 from meshcheck import clean_mesh, report_text
 V = FreeCAD.Vector; W = "hanger"
 SRC = os.environ.get("DOCK_EXTRACT_OUT", os.path.expanduser("~/Documents/VT350/cache/dock-review"))
@@ -45,6 +45,15 @@ def export(s, up, n):
 
 try:
     S, N, up = hanger()
+    # built-in supports: a tube in each front M5 recess, under its floor (platform/freecad/builtin_support.py)
+    PRINT = FreeCAD.Placement(V(0, 0, -N.BoundBox.YMin), FreeCAD.Rotation(up, V(0, 0, 1))); H = N.copy(); H.Placement = PRINT.multiply(H.Placement)
+    cb = sorted({(round(f.Surface.Center.x, 3), round(f.Surface.Center.y, 3)) for f in H.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Radius - 4.75) < 0.01 and abs(f.Surface.Axis.z) > 0.999})
+    pf = bs.profile(os.path.join(REPO, "cad/data/print-profile.json")); d = FreeCAD.newDocument("hanger_supports"); P = pd.params(d, {**bs.rows(pf), "RECESS": (5.2, "M5 head recess depth"), "SUP_DIA": 8.0})
+    sup = [bs.support(d, P, f"M5_{'AB'[i]}", "tube", x, y, under=P.RECESS, w=P.SUP_DIA, foot=0.25) for i, (x, y) in enumerate(cb)]; d.recompute()
+    q = bs.check(H, [o.Shape for o in sup], pf); check(len(sup) == 2 and not q, f"{len(sup)} built-in supports in the front M5 recesses: on the bed, one empty layer, they come out of the front ({q}); {bs.boxes(sup)}")
+    d.saveAs(os.path.join(OUT, W + "-supports.FCStd")); back = PRINT.inverse(); sup = [o.Shape.copy() for o in sup]
+    for t in sup: t.Placement = back.multiply(t.Placement)
+    export(Part.makeCompound([N] + sup), up, W + "-print")
     export(S, up, W + "-now"); export(N, up, W + "-fixed"); N.exportBrep(os.path.join(OUT, W + "-fixed.brep"))
 except Exception: say("ERROR", traceback.format_exc()); ERR.append("x")
 say(f"dock print fixes {W}: " + ("OK" if not ERR else f"FAILED: {len(ERR)} problems") ); LOG.close(); os._exit(1 if ERR else 0)
