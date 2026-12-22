@@ -24,6 +24,19 @@ layers apart.
 Example: a clip that snaps over an edge is printed lying on its side. Its profile is then drawn in every layer, and the
 jaw flexes along the layers. Printed standing up, the same jaw splits between two layers.
 
+**Consider FEM for every part, and write down the answer**, also when it is no. FreeCAD brings the tools (gmsh and
+CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
+
+- **Run it** when a load must cross the layers, when two print directions both look possible, or when a break would
+  damage something or hurt someone.
+- **Skip it** when nothing much pushes on the part, or when every load clearly runs along the layers in a thick section.
+- **What it tells you:** how hard a load pulls the layers apart, and which print direction is better for that load.
+- **What it can't tell you:** whether you forgot a load, guessed its size wrong, or chose a bad fit. It also treats the
+  part as solid plastic, so a part with infill is weaker than it says.
+- **It can rank two directions, but not promise that a part holds**, until the layer strength of your own filament and
+  settings has been measured ([#448](https://github.com/dvystrcil/vt350/issues/448), which also makes this one command).
+  Until then, start from [the dock end bracket's script](../../cad/studies/dock_end_bracket/endbracket_fem_fc.py).
+
 ## 2. First-layer edges: one small chamfer
 
 - Chamfer the outside edges of the face on the bed by `chamfer.first_layer`. The first layer is squeezed and spreads
