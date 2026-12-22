@@ -1,0 +1,19 @@
+ok   cowl_insert_guide_left: history: 11 sketches fully constrained, every feature recomputes, one valid solid ([])
+ok   cowl_insert_guide_left: the sheet's pockets, tilt and intake are the cowl's (0.0005 mm off, 10.00 deg, R 14.30)
+ok   cowl_insert_guide_left: lead-in on the ring's outer edge (1)
+ok   cowl_insert_guide_left: baked: one valid solid 7.58 cm3; chamfers 8 bed, 24 top, failed []
+ok   cowl_insert_guide_left: no bore needs a point ([])
+ok   cowl_insert_guide_left.stl: mesh closed True, manifold True, self-intersecting False (facets 5008, volume 7576.19)
+ok   cowl_insert_guide_left: nothing starts in mid air ([]), no hanging edge ([])
+ok   cowl_insert_guide_left: the whole insert (3.0) is inside the guide when it rests on the pocket's mouth: 3.28 at the short side
+ok   cowl_insert_guide_left: the tip (4.6 long) reaches the seat with 0.42 left before its shoulder meets the plate (>= 0.3)
+     cowl_insert_guide_left: insert can lean at most 2.5 deg in the bore as drawn (10 deg if pressed square to the face)
+ok   cowl_insert_guide_left: an insert slides down the bore at (-6.6, -24.4) onto its pocket, touching nothing (0.0000 mm3)
+ok   cowl_insert_guide_left: an insert slides down the bore at (12.2, 23.3) onto its pocket, touching nothing (0.0000 mm3)
+ok   cowl_insert_guide_left: an insert slides down the bore at (13.8, -24.4) onto its pocket, touching nothing (0.0000 mm3)
+ok   cowl_insert_guide_left: the cowl's mesh is the cowl (10250 / 10245 mm3, lowest point Z -0.00)
+ok   cowl_insert_guide_left: control: pushed 1 mm into the cowl, the fit check sees it (135477 points inside)
+ok   cowl_insert_guide_left: sits on the cowl and lifts straight off without touching ([0, 0, 0, 0, 0, 0] of 278799 + 145275 points)
+ok   cowl_insert_guide_left: the cowl places it: 0.3 any way or 0.4 deg of turn touches; a bore is at most 0.30 mm off its pocket
+ok   slice: cowl_insert_guide_left.stl: support no (0.00 cm3), 8m 24s, 5.54 cm3, 7.15 g, cost 0.10; warnings none; keep-out clear
+cowl insert guide: OK

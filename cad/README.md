@@ -191,6 +191,7 @@ edit and re-runs every check. The STL in `parts/printed/` is still derived from 
 | Script | Part | Notes |
 | --- | --- | --- |
 | `cad/parts/beacon_cord_clip_block_fc.py` | Beacon cord clip block (#357, #408) | `CLIP_BLOCK_FROM`; as built, equal to lite-91's block before print preparation (0.0000 mm³); its own bake cuts 3 top chamfers a layer or two smaller at the R3 corner, where OCC refuses the full 1.0 on this topology |
+| `cad/parts/cowl_insert_guide_fc.py` (run all: `cowl_insert_guide_run.sh`) | Guides for the A4Tv2 cowls' three dock inserts, left and right, bore coupon 4.9 to 5.3 and practice block (#442) | `GUIDE_FROM`, `GUIDE_PART`, `GUIDE_RED`; reads the cowls as breps from `cad/studies/dock_extract_fc.py`; a ring in the fan intake and lips on the straight sides place it; bores 10° off the face on the pockets' axes; output in `~/Documents/VT350/prints/cowl-insert-guide/` |
 
 ## Running the scripts
 
