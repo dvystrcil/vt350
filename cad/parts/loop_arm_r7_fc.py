@@ -260,7 +260,8 @@ def main():
         parts[n] = Part.Solid(s.Solids[0]) if ok else s.copy()
     if fails: raise RuntimeError("the parts failed; nothing else to check")
     LH = D["BORE_HW"] + D["FLOOR_T"]
-    r6 = {n: Part.read(os.path.join(R6, f"loop_arm_{n}.step")) for n in ("bracket", "yoke", "arm")}
+    r6 = {n: Part.read(os.path.join(R6, f"loop_arm_{n}.step")) for n in ("yoke", "arm")}
+    r6["bracket"] = Part.read(os.path.join(OUT, "loop_arm_r7_bracket.step"))      # r7's own (loop_arm_r7_bracket_fc.py), as printed
     for s in r6.values(): s.translate(V(-X0, 0, 0))
 
     # ---- it goes together ----
@@ -315,7 +316,7 @@ def main():
               f"{up} deg past straight and {dn} past {STOP:.1f}")
 
     lap("joints")
-    # ---- in place, against r6's bracket and yoke ----
+    # ---- in place, against r7's bracket and r6's yoke ----
     arm = parts["arm"].copy()
     if SIDE < 0: arm = arm.mirror(V(), V(1, 0, 0))
     arm.translate(V(0, AXIS_Y, BED_Z))
@@ -384,7 +385,7 @@ def main():
                 for o in (r6["bracket"], pose(r6["yoke"], sw, 0)):
                     if A.BoundBox.intersect(o.BoundBox): hit += A.common(o).Volume
             if hit > worst: worst, where = hit, sw
-        check(worst < 0.5, f"arm against r6's bracket and yoke, every 3 deg from {lo - 3 if half == 'swing-' else 0:.0f} to {0 if half == 'swing-' else hi + 3:.0f}: largest overlap {worst:.3f} mm3" + (f" at {where}" if where is not None else ""))
+        check(worst < 0.5, f"arm against r7's bracket and r6's yoke, every 3 deg from {lo - 3 if half == 'swing-' else 0:.0f} to {0 if half == 'swing-' else hi + 3:.0f}: largest overlap {worst:.3f} mm3" + (f" at {where}" if where is not None else ""))
         # the lip stands close in front of the yoke's barrel, which doesn't tilt with the arm. Only the lip: the cheeks
         # beside the barrel run 0.2 off it by design (r6: 5.2 against 5.0)
         lip_ = arm.common(Part.makeBox(9.8, 6.0, 30, V(-4.9, AXIS_Y - 9.0, BED_Z - 1)))
@@ -509,7 +510,7 @@ def main():
         doc = FreeCAD.newDocument("LoopArmR7"); doc.License, doc.LicenseURL, doc.CreatedBy = h.License, h.LicenseURL, "dvystrcil"
         def add(g, label, s):
             s = s.copy(); s.translate(V(X0, 0, 0)); f = doc.addObject("Part::Feature", "Part"); f.Shape = s; f.Label = label; g.addObject(f)
-        fx = doc.addObject("App::DocumentObjectGroup", "Fixed"); fx.Label = "Fixed (r6, unchanged)"; add(fx, "Bracket (r6)", r6["bracket"])
+        fx = doc.addObject("App::DocumentObjectGroup", "Fixed"); fx.Label = "Fixed"; add(fx, "Bracket r7", r6["bracket"])
         turn = max(walk[1:], key=lambda w: chain(w[2], w[0], w[1])[2]); swung = max(walk[1:], key=lambda w: abs(w[0]))
         for nm, (sw, ti, P) in (("docked", walk[0]), ("sharpest turn", turn), ("furthest swing", swung)):
             if nm == "docked": ti = tilt_of(0)
