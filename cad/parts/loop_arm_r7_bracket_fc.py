@@ -171,6 +171,8 @@ def main():
     prof = os.path.join(REPO, "cad/data/print-profile.json"); CH, TD = printchamfer.profile(prof), td.profile(prof); UP = V(0, -1, 0)
     try: sc, info = printchamfer.chamfer(part, UP, CH["bottom"], CH["top"], CH["step"])
     except Exception as ex: sc, info = part, None; check(False, f"print chamfers refused ({ex})")
+    # the ring's bore ends on the ramp, higher at the dock than round the rest: the tool's own point, run out through the peak
+    sc = sc.cut(td.point(V(0, 448.0, PARAMS["BORE_Z"][0]), V(0, 0, 1), UP, PARAMS["RING_RI"][0], 14.0, TD["apex"]))
     st, tds = td.teardrop(sc, UP, **TD); st = st.removeSplitter()
     if info: log(f"info  chamfers {info['bottom']} bottom, {info['top']} top ({len(info['reduced'])} reduced, {len(info['failed'])} refused); points {[(r['kind'], round(r['r'], 2)) for r in tds if r['action'] != 'none']}")
     check(st.isValid() and len(st.Solids) == 1 and 0.95 * part.Volume < st.Volume < part.Volume, f"print-ready: one valid solid ({part.Volume:.0f} -> {st.Volume:.0f} mm3)")
@@ -178,13 +180,11 @@ def main():
     st = Part.Solid(st.Solids[0])
 
     # ---- what r6's bracket did, this one does ----
-    worst = 0.0                                                  # the ramp, on the solid, against r6's own formula
-    for a in range(-93, 94, 3):
-        for r in (9.3, 10.5, 11.7):
-            x, y = r * math.sin(math.radians(a)), 448.0 - r * math.cos(math.radians(a))
-            z = max((v.Z for v in st.common(Part.makeLine(V(x, y, 640), V(x, y, 650))).Vertexes), default=0.0)
-            worst = max(worst, abs(z - ramp_env(r, a)))
-    check(worst < 0.02, f"the ramp under the roller is r6's: largest difference {worst:.4f} mm at 189 points, +-93 deg")
+    top = lambda s, r, a: max((v.Z for v in s.common(Part.makeLine(V(r * math.sin(math.radians(a)), 448.0 - r * math.cos(math.radians(a)), 640), V(r * math.sin(math.radians(a)), 448.0 - r * math.cos(math.radians(a)), 650))).Vertexes), default=0.0)
+    flat8 = lambda r, a: ramp_env(8.0, a) + (ramp_env(13.0, a) - ramp_env(8.0, a)) * (r - 8.0) / 5.0      # r6 built it straight from r 8 to r 13
+    w1 = max(abs(top(st, r, a) - flat8(r, a)) for a in range(-93, 94, 3) for r in (9.3, 10.5, 11.7))
+    w2 = max(abs(top(st, 10.5, a) - top(r6b, 10.5, a)) for a in (-60, -20.5, -14, -8, -2, 0, 1.5, 6, 10, 17.5, 19, 22, 75))
+    check(w1 < 0.01 and w2 < 0.01, f"the ramp under the roller is r6's: largest difference {w1:.4f} mm at 189 points (+-93 deg), and {w2:.4f} against r6's own solid at 13")
     def rot(s, a): s = s.copy(); s.rotate(V(0, 448, 0), V(0, 0, 1), a); return s
     hit = max(rot(yoke, a).common(st).Volume for a in range(-90, 91, 30))
     check(hit < 0.5, f"the yoke turns free in it (overlap {hit:.3f} mm3)")
@@ -226,7 +226,7 @@ def main():
     def flat(s): s = s.copy(); s.rotate(V(), V(1, 0, 0), -90); return s
     pr, ps = flat(st), flat(sup); c = pr.fuse(ps).BoundBox; mv = V(-c.Center.x, -c.Center.y, -pr.BoundBox.ZMin); pr.translate(mv); ps.translate(mv)
     m = MeshPart.meshFromShape(Shape=pr, LinearDeflection=0.02, AngularDeflection=0.1)
-    check(m.isSolid() and not m.hasNonManifolds() and not m.hasSelfIntersections(), f"its STL is closed, manifold and doesn't cross itself ({m.CountFacets} facets; r6's crossed itself ~700 times)")
+    check(m.isSolid() and not m.hasNonManifolds() and not m.hasSelfIntersections(), f"closed {m.isSolid()}, manifold {not m.hasNonManifolds()}, crossings {[[round(q, 2) for q in (*i[2], *i[3])] if len(i) > 3 else i for i in m.getSelfIntersections()[:4]] if m.hasSelfIntersections() else 0}: its STL is closed, manifold and doesn't cross itself ({m.CountFacets} facets; r6's crossed itself ~700 times)")
     fl = floating.floating_starts([V(p.x, p.y, p.z) for p in m.Points], [f.PointIndices for f in m.Facets], 0.0)
     held = lambda z, q: ps.distToShape(Part.Vertex(V((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, z - 0.2)))[0] < 1.0
     free = [(round(z, 1), [round(t, 1) for t in q]) for z, q, *_ in fl if not held(z, q)]
