@@ -21,6 +21,9 @@ layers apart.
 4. If one load must cross the layers, keep it small. Make the section there thicker, or carry the load with a screw.
 5. Then choose the direction with the fewest overhangs, among those that hold.
 
+The workbench's [**Print note** button](../freecad-workbench/README.md) suggests a direction by these steps, and draws its
+layers on the model. Check the suggestion: it only knows the loads you gave it.
+
 Example: a clip that snaps over an edge is printed lying on its side. Its profile is then drawn in every layer, and the
 jaw flexes along the layers. Printed standing up, the same jaw splits between two layers.
 
