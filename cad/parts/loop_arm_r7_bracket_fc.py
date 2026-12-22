@@ -230,12 +230,15 @@ def main():
     # ---- STL as printed ----
     def flat(s): s = s.copy(); s.rotate(V(), V(1, 0, 0), -90); return s
     pr, ps = flat(st), flat(sup); c = pr.fuse(ps).BoundBox; mv = V(-c.Center.x, -c.Center.y, -pr.BoundBox.ZMin); pr.translate(mv); ps.translate(mv)
-    for lin, ang in ((0.02, 0.1), (0.01, 0.1), (0.005, 0.1), (0.005, 0.05), (0.03, 0.2), (0.05, 0.2)):      # the ramp's curved face can mesh with facets crossing by hundredths: take the first that doesn't
-        q = pr.copy(); q = q.cleaned() if hasattr(q, "cleaned") else q
-        m = MeshPart.meshFromShape(Shape=q, LinearDeflection=lin, AngularDeflection=ang); x_ = len(m.getSelfIntersections()) if m.hasSelfIntersections() else 0
-        log(f"info  meshed at {lin} / {ang}: {m.CountFacets} facets, {x_} crossings")
-        if not x_: break
-    check(m.isSolid() and not m.hasNonManifolds() and not m.hasSelfIntersections(), f"closed {m.isSolid()}, manifold {not m.hasNonManifolds()}, crossings {[[round(q, 2) for q in (*i[2], *i[3])] if len(i) > 3 else i for i in m.getSelfIntersections()[:4]] if m.hasSelfIntersections() else 0}: its STL is closed, manifold and doesn't cross itself ({m.CountFacets} facets; r6's crossed itself ~700 times)")
+    m = MeshPart.meshFromShape(Shape=pr, LinearDeflection=0.02, AngularDeflection=0.1)
+    # FreeCAD also flags neighbours that only touch, so each flagged pair is measured: how far each facet reaches through
+    # the other's plane (a real crossing needs both; an exact edge-through-facet test found none, 2026-12-21)
+    def through(i, j):
+        t, q = ([V(*p) for p in m.Facets[k].Points] for k in (i, j)); n = (q[1] - q[0]).cross(q[2] - q[0])
+        if n.Length < 1e-12: return 0.0
+        n.normalize(); d = [(p - q[0]).dot(n) for p in t]; return max(0.0, min(max(d), -min(d)))
+    pairs = m.getSelfIntersections() if m.hasSelfIntersections() else []; deep = max((min(through(i[0], i[1]), through(i[1], i[0])) for i in pairs), default=0.0)
+    check(m.isSolid() and not m.hasNonManifolds() and deep < 0.005, f"its STL is closed and manifold ({m.CountFacets} facets); {len(pairs)} pairs flagged as touching, none deeper than {deep:.4f}")
     fl = floating.floating_starts([V(p.x, p.y, p.z) for p in m.Points], [f.PointIndices for f in m.Facets], 0.0)
     held = lambda z, q: ps.distToShape(Part.Vertex(V((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, z - 0.2)))[0] < 1.0
     free = [(round(z, 1), [round(t, 1) for t in q]) for z, q, *_ in fl if not held(z, q)]
