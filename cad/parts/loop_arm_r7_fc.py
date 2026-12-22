@@ -206,7 +206,12 @@ def history(doc):
             back = P.TAIL_BACK
             slab(b, f"Rear_ear_{n}", x0, x1, s((P.END_CLR + P.STOP_DX, 0.0), (P.WALL_R1, 0.0), (P.WALL_R1, ax + P.TAIL_H),
                                                (-back, ax + P.TAIL_H), (-back, ax - 0.31), (P.END_CLR + P.STOP_DX, 0.12)))
-            slab(b, f"Cross_{n}", c0, c1, s((P.BLOCK_R0, 0.0), (P.WALL_R1, 0.0), (P.WALL_R1, ax + P.SHOULD_Z), (P.BLOCK_R0, ax + P.SHOULD_Z)))
+            slab(b, f"Cross_{n}", c0, c1, s((P.BLOCK_R0, 0.0), (P.WALL_R1, 0.0), (P.WALL_R1, ax + P.TAIL_H), (P.BLOCK_R0, ax + P.TAIL_H)))
+        # the V between the sloped roof and the ears, filled to the ears' top (owner 2026-12-21: nothing moves through it;
+        # the ears of the link before turn within 4.3 of the joint, this starts at BLOCK_R0)
+        for n, m in (("R", 1), ("L", -1)):
+            v = pd.polygon(b, f"Fill_{n}", xz(), s(*[(x * m, z) for x, z in ((P.WALL_X, ax + 1.9), (P.WALL_X, ax + P.TAIL_H), (P.SLIT_HW + 2.65, ax + P.TAIL_H), (P.WALL_X - 0.8, ax + 1.9))]))
+            pd.pad(b, at(v, y=-P.BLOCK_R0), e - P.BLOCK_R0, name=f"Fill_{n}_pad")
         if not end: front(b, P.PITCH, ax, 0.0)
         for n, sx in (("R", 1), ("L", -1)): cone(b, f"Boss_{n}", "Additive", sx, P.LANE_X1 - 0.1, P.BOSS_R, P.BOSS_R - P.BOSS_DR, P.BOSS_H + 0.1, 0.0, ax)
         for n, sx in (("R", 1), ("L", -1)): cone(b, f"Dimple_{n}", "Subtractive", sx, P.LANE_X0 - 0.1, P.NUB_R - 0.1 + P.NUB_CLR, P.NUB_R - 0.1 + P.NUB_CLR - P.NUB_DR, P.NUB_H, 0.0, ax)
@@ -272,6 +277,9 @@ def main():
     over = lambda s, r0, x, z0, z1: sum(e.Length for e in s.common(Part.makeLine(V(x, -r0, z0), V(x, -r0, z1))).Edges)
     wz = LH - D["WIRE_DZ"]; under = min(over(parts[n], 5.0, sx * D["WIRE_X"], -1, wz) for n in ("link", "end") for sx in (1, -1))
     top_ = min(over(parts[n], q, sx * D["WIRE_X"], z_, z_ + 3.0) for n, q, z_ in (("link", 5.0, wz), ("end", 5.0, wz), ("arm", 118.0, D["AXIS_H"] - D["WIRE_DZ"])) for sx in (1, -1))
+    vee = [parts[n].common(Part.makeBox(x1 - x0, r1 - r0, 1.5, V(x0 if sx > 0 else -x1, -r1, LH + 2.4))).Volume / ((x1 - x0) * (r1 - r0) * 1.5)
+           for n in ("link", "end") for sx in (1, -1) for x0, x1, r0, r1 in ((5.8, 6.35, 4.7, 9.5), (5.8, 7.9, 4.7, 6.1))]
+    check(min(vee) > 0.999, f"no groove left between the links' roof and ears (filled {min(vee):.1%})")
     sock = min(sum(e.Length for e in parts[n].common(Part.makeLine(V(sx * 5.5, -r_, LH + z_), V(sx * 9.5, -r_, LH + z_))).Edges) for n in ("link", "end") for sx in (1, -1)
                for r_ in (-0.6, 0.0, 0.6) for z_ in (-0.6, 0.0, 0.6))
     check(sock >= 1.05, f"behind each snap socket: {sock:.2f} thick at its deepest (r7's first version: 0.6)")
