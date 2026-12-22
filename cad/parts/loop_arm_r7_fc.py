@@ -172,9 +172,15 @@ def history(doc):
                                                           (gm, P.GRV_TOP), (P.GRV_IN, P.GRV_Z))), name="Ramp_groove_cut")
     # the ring again, as the arm sees it when it tilts (it tilts only front to back, so only the legs' rear edges give way:
     # r6 splayed the groove's inner wall all round for this, which left the legs 0.4 thick at the bottom)
+    # One roof: the tilted ring only shapes the legs' walls, and stops at the groove's own roof (carried on inward), which
+    # clears the tilted ring too. Two roofs crossing at a few degrees left slivers no tool path follows (owner 2026-12-21)
     c, s_ = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
-    tl = at(pd.polygon(arm, "Ring_tilted", pd.frame(V(), V(0, c, -s_), V(0, s_, c)), s((P.GRV_IN, -13.5), (10.0, -13.5), (10.0, 0.17), (P.GRV_IN, -3.4))), z=P.AXIS_H)
-    pd.groove(arm, tl, name="Ring_tilted_cut", angle=200.0)      # the rear half; its top slopes on into the groove's roof, no ledge
+    ring = doc.addObject("PartDesign::Body", "Ring_clear"); ring.Label = "The bracket's ring, tilted (cut from the arm)"
+    tl = at(pd.polygon(ring, "Ring_tilted", pd.frame(V(), V(0, c, -s_), V(0, s_, c)), s((P.GRV_IN, -13.5), (10.0, -13.5), (10.0, 2.0), (P.GRV_IN, 2.0))), z=P.AXIS_H)
+    pd.revolve(ring, tl, name="Ring_tilted_turn", angle=180.0)
+    k = (P.GRV_TOP - P.GRV_Z) / (gm - P.GRV_IN); far = 14.0
+    pd.groove(ring, pd.polygon(ring, "Roof", rz(), s((0.0, P.GRV_Z - P.GRV_IN * k), (far, P.GRV_Z + (far - P.GRV_IN) * k), (far, 30.0), (0.0, 30.0))), name="Roof_cut")
+    pd.boolean(arm, [ring], "Cut", name="Ring_tilted_cut")
     # the legs' ends, blunt instead of running out to an edge: rear sloped (prints without support), front square
     pd.pocket(arm, pd.polygon(arm, "Leg_rear", rz(), s((-2.0, -1.0), (-2.0, 0.0), (-P.LEG_R, P.LIP_Z), (-P.LEG_R - 2.0, P.LIP_Z + 2.4), (-P.LEG_R - 2.0, -1.0))), name="Leg_rear_cut")
     lf = pd.polygon(arm, "Leg_front", xy(), s((-P.GRV_IN, -8.0), (P.GRV_IN, -8.0), (P.GRV_IN, -P.LEG_R), (-P.GRV_IN, -P.LEG_R)))
@@ -480,6 +486,10 @@ def main():
     lap("print prep")
     if "parts" in STAGES:
         # ---- in place: three poses, one tree ----
+        # the parts as printed, teardrops and chamfers and all: the owner looked for the teardrops here and found none
+        parts.update(ready); arm = ready["arm"].copy()
+        if SIDE < 0: arm = arm.mirror(V(), V(1, 0, 0))
+        check(not td.missing(ready["arm"], V(0, 0, 1), **TD), "in place: the arm shown is the printed one, a point on every bore that needs one")
         doc = FreeCAD.newDocument("LoopArmR7"); doc.License, doc.LicenseURL, doc.CreatedBy = h.License, h.LicenseURL, "dvystrcil"
         def add(g, label, s):
             s = s.copy(); s.translate(V(X0, 0, 0)); f = doc.addObject("Part::Feature", "Part"); f.Shape = s; f.Label = label; g.addObject(f)

@@ -253,10 +253,8 @@ def polygon(body, name, placement, corners):
     return sk
 
 
-def groove(body, sketch, name=None, angle=360.0):
-    """Cut the sketch revolved round its own vertical axis (the sketch's y axis, through its origin): a full turn, or
-    `angle` degrees, half to each side of the sketch."""
-    g = body.newObject("PartDesign::Groove", name or f"Groove_{sketch.Name}")
+def _turn(body, kind, sketch, name, angle):
+    g = body.newObject(f"PartDesign::{kind}", name)
     g.Profile = sketch
     g.ReferenceAxis = (sketch, ["V_Axis"])
     if angle < 360.0:
@@ -265,6 +263,27 @@ def groove(body, sketch, name=None, angle=360.0):
     g.Angle = angle
     sketch.Visibility = False
     return g
+
+
+def groove(body, sketch, name=None, angle=360.0):
+    """Cut the sketch revolved round its own vertical axis (the sketch's y axis, through its origin): a full turn, or
+    `angle` degrees, half to each side of the sketch."""
+    return _turn(body, "Groove", sketch, name or f"Groove_{sketch.Name}", angle)
+
+
+def revolve(body, sketch, name=None, angle=360.0):
+    """groove()'s opposite: the same turn, added."""
+    return _turn(body, "Revolution", sketch, name or f"Revolve_{sketch.Name}", angle)
+
+
+def boolean(body, tools, kind="Cut", name=None):
+    """Cut (or Fuse, Common) whole bodies from this one, as a feature of its tree: for a cutter that needs shaping of
+    its own first. Add it when `body` already has a solid."""
+    b = body.newObject("PartDesign::Boolean", name or kind)
+    b.Type = kind
+    b.setObjects(tools)
+    for t in tools: t.Visibility = False
+    return b
 
 
 def circles(body, name, placement, centres, r):

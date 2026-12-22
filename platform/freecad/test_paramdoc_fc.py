@@ -234,6 +234,18 @@ class PolygonAndGroove(unittest.TestCase):
         self.assertAlmostEqual(v0 - s.Volume, math.pi * (64 - 25) * 4 / 2, delta=0.5)
         self.assertFalse(s.isInside(V(0, 6.5, 2), 1e-6, True)); self.assertTrue(s.isInside(V(0, -6.5, 2), 1e-6, True))
 
+    def test_boolean_cuts_a_shaped_body_and_follows_the_sheet(self):
+        P = self.P
+        pd.pad(self.body, pd.circles(self.body, "Disc2", pd.frame(V(), V(1, 0, 0), V(0, 1, 0)), [(0.0, 0.0)], 20.0), 10.0)
+        tool = self.doc.addObject("PartDesign::Body", "Tool")
+        sk = pd.polygon(tool, "Tool_ring", pd.frame(V(), V(1, 0, 0), V(0, 0, 1)),
+                        [((P.GR_IN, -1.0), None), ((P.GR_IN + 4, -1.0), None), ((P.GR_IN + 4, 3.0), None), ((P.GR_IN, 3.0), None)])
+        pd.revolve(tool, sk, angle=180.0); pd.boolean(self.body, [tool]); self.doc.recompute()
+        half = lambda r: math.pi * ((r + 4) ** 2 - r * r) * 3 / 2
+        self.assertAlmostEqual(self.body.Shape.Volume, math.pi * 4000 - half(6), places=3)
+        P.set("GR_IN", 9.0); self.doc.recompute()
+        self.assertAlmostEqual(self.body.Shape.Volume, math.pi * 4000 - half(9), places=3)
+
 
 if __name__ in ("__main__", "test_paramdoc_fc"):
     try:
