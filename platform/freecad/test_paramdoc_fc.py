@@ -163,10 +163,73 @@ class Sketches(unittest.TestCase):
             FreeCAD.closeDocument(d2.Name)
 
 
+class PolygonAndGroove(unittest.TestCase):
+    """polygon(): an outline with edges at any angle; groove(): a cut revolved round the sketch's own vertical axis"""
+
+    def setUp(self):
+        self.doc = FreeCAD.newDocument("t_poly")
+        self.P = pd.params(self.doc, {"WID": 30.0, "HGT": 20.0, "SKEW": 8.0, "RAD_A": 4.0, "RAD_C": 3.0, "THK": 5.0, "GR_IN": 6.0})
+        self.body = self.doc.addObject("PartDesign::Body", "Body")
+
+    def tearDown(self):
+        FreeCAD.closeDocument(self.doc.Name)
+
+    def corners(self):
+        P = self.P        # a sheared slab with a notch: slanted edges, a convex and a concave round, a zero coordinate
+        return [((0.0, 0.0), None), ((P.WID, 0.0), P.RAD_A), ((P.WID + P.SKEW, P.HGT), None),
+                ((P.WID / 2, P.HGT / 2), P.RAD_C), ((P.SKEW, P.HGT), None)]
+
+    @staticmethod
+    def area(pts, rounds):
+        a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1])) / 2
+        for i, r in rounds:
+            p, c, q = pts[i - 1], pts[i], pts[(i + 1) % len(pts)]
+            u, w = (c[0] - p[0], c[1] - p[1]), (q[0] - c[0], q[1] - c[1])
+            t = math.atan2(u[0] * w[1] - u[1] * w[0], u[0] * w[0] + u[1] * w[1])      # the turn, + = convex
+            a -= math.copysign(r * r * (math.tan(abs(t) / 2) - abs(t) / 2), t)
+        return a
+
+    def expected(self, wid=30.0, r1=4.0):
+        return self.area([(0, 0), (wid, 0), (wid + 8, 20), (wid / 2, 10), (8, 20)], [(1, r1), (3, 3.0)])
+
+    def test_slanted_outline_is_fully_constrained_and_follows_the_sheet(self):
+        sk = pd.polygon(self.body, "Poly", pd.frame(V(), V(1, 0, 0), V(0, 1, 0)), self.corners())
+        pd.pad(self.body, sk, self.P.THK)
+        self.doc.recompute()
+        self.assertTrue(sk.FullyConstrained, f"DoF {sk.DoF}")
+        self.assertEqual((list(sk.ConflictingConstraints), list(sk.RedundantConstraints)), ([], []))
+        self.assertAlmostEqual(self.body.Shape.Volume, 5 * self.expected(), places=4)
+        self.P.set("WID", 36.0); self.P.set("RAD_A", 2.0); self.doc.recompute()
+        self.assertTrue(self.body.Shape.isValid())
+        self.assertAlmostEqual(self.body.Shape.Volume, 5 * self.expected(36.0, 2.0), places=4)
+
+    def test_a_round_too_big_for_its_edges_is_refused(self):
+        with self.assertRaises(ValueError) as cm:
+            pd.polygon(self.body, "Bad", pd.frame(V(), V(1, 0, 0), V(0, 1, 0)),
+                       [((0, 0), 6.0), ((10, 0), 6.0), ((10, 10), None), ((0, 10), None)])
+        self.assertIn("edge 0", str(cm.exception))
+
+    def test_clockwise_is_refused(self):
+        with self.assertRaises(ValueError):
+            pd.polygon(self.body, "Cw", pd.frame(V(), V(1, 0, 0), V(0, 1, 0)), [((0, 0), None), ((0, 9), None), ((9, 0), None)])
+
+    def test_groove_cuts_a_ring_and_follows_the_sheet(self):
+        P = self.P
+        disc = pd.circles(self.body, "Disc", pd.frame(V(), V(1, 0, 0), V(0, 1, 0)), [(0.0, 0.0)], 20.0)
+        pd.pad(self.body, disc, 10.0)
+        sk = pd.polygon(self.body, "Ring", pd.frame(V(), V(1, 0, 0), V(0, 0, 1)),
+                        [((P.GR_IN, -1.0), None), ((P.GR_IN + 4, -1.0), None), ((P.GR_IN + 4, 3.0), None), ((P.GR_IN, 3.0), None)])
+        pd.groove(self.body, sk); self.doc.recompute()
+        ring = lambda r: math.pi * ((r + 4) ** 2 - r * r) * 3
+        self.assertAlmostEqual(self.body.Shape.Volume, math.pi * 4000 - ring(6), places=3)
+        P.set("GR_IN", 9.0); self.doc.recompute()
+        self.assertAlmostEqual(self.body.Shape.Volume, math.pi * 4000 - ring(9), places=3)
+
+
 if __name__ in ("__main__", "test_paramdoc_fc"):
     try:
         suite = unittest.TestSuite()
-        for case in (Params, Sketches):
+        for case in (Params, Sketches, PolygonAndGroove):
             suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(case))
         r = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
         print("OK" if r.wasSuccessful() else "FAILED")

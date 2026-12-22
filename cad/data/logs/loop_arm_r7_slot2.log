@@ -1,0 +1,62 @@
+ok    history: every feature recomputes, every sketch fully constrained (bad [], loose [])
+ok    arm: one valid solid, 12601 mm3, 31.2 x 137.3 x 17.4
+ok    arm: flat on the bed
+ok    link: one valid solid, 629 mm3, 16.0 x 16.7 x 12.6
+ok    link: flat on the bed
+ok    end: one valid solid, 584 mm3, 16.0 x 13.6 x 12.6
+ok    end: flat on the bed
+ok    the roller's 3 x 8 pin goes in from in front (r6: 57 mm3 of arm in its way)
+ok    the wire bores are open from the guide to the first joint, and don't run on through the connector
+ok    arm: open on top, slit 3.7: the O2S cable goes in sideways (its plug, 12.6 x 10.0, never passes the bore)
+ok    link: open on top, slit 3.7: the O2S cable goes in sideways (its plug, 12.6 x 10.0, never passes the bore)
+ok    end: open on top, slit 3.7: the O2S cable goes in sideways (its plug, 12.6 x 10.0, never passes the bore)
+ok    the slit holds both lines in: 0.42 under the PTFE's 4.12, 1.40 under the cable's 5.1
+ok    link on link: free from straight to 14.4 deg down (overlaps [0.0, 0.0, 0.0, 0.0, 0.0] mm3); stops 1.5 deg past straight and 1.0 past 14.4
+ok    end on link: free from straight to 14.4 deg down (overlaps [0.0, 0.0, 0.0, 0.0, 0.0] mm3); stops 1.5 deg past straight and 1.0 past 14.4
+ok    link on arm: free from straight to 14.4 deg down (overlaps [0.0, 0.0, 0.0, 0.0, 0.0] mm3); stops 1.5 deg past straight and 1.0 past 14.4
+ok    the arm's four pieces add up to the arm
+info  gravity moment about the pivot, solid PETG: r7 arm 9.5 + chain 13.7 = 23.2 N mm; r6 10.5 + 27.2 = 37.8 (38 % less); arm 16.0 g (r6 16.8), chain 7.9 g (r6 16.2)
+ok    the moment is at least 30 % under r6's
+info  side force at the tip to climb the ramp, frictionless, the bundle's weight not counted: 0.18 N (r6 0.29); the bundle pulls 0.42 N in all
+info  the two 0.4 wires, pre-bent to R 83, hold 6.1 N mm; the chain's own weight at its first joint: r7 3.9, r6 7.1; they slide 12 mm in the arm at 130 deg, their bore there is 21 long
+info  arm: chamfers 16 bottom, 44 top (40 reduced, 3 refused); points 6
+ok    arm: print-ready, one valid solid on the bed (12601 -> 12486 mm3)
+ok    arm: its STL is closed and manifold (7212 facets)
+ok    arm: nothing starts in mid-air ([]; accepted 1)
+info  link: chamfers 4 bottom, 20 top (20 reduced, 0 refused); points 2
+ok    link: print-ready, one valid solid on the bed (629 -> 624 mm3)
+ok    link: its STL is closed and manifold (5606 facets)
+ok    link: nothing starts in mid-air ([]; accepted 0)
+info  end: chamfers 4 bottom, 20 top (20 reduced, 0 refused); points 2
+ok    end: print-ready, one valid solid on the bed (584 -> 579 mm3)
+ok    end: its STL is closed and manifold (3094 facets)
+ok    end: nothing starts in mid-air ([]; accepted 0)
+ok    print-ready link on link: still free from straight to 14.4 deg ([0.0, 0.0, 0.0] mm3), still stopped 3 past straight and 2 past 14.4
+ok    print-ready end on link: still free from straight to 14.4 deg ([0.0, 0.0, 0.0] mm3), still stopped 3 past straight and 2 past 14.4
+ok    print-ready link on arm: still free from straight to 14.4 deg ([0.0, 0.0, 0.0] mm3), still stopped 3 past straight and 2 past 14.4
+saved in /home/dan/Documents/VT350/parts/loop-arm-concept/r7/slot2
+loop_arm_r7: parts: OK
+ok    the arm's four pieces add up to the arm
+ok    the ramp's tilt matches r6's log at its 60 swings (largest difference 0.042 deg)
+ok    arm against r6's bracket and yoke, every 3 deg from -73 to 0: largest overlap 0.001 mm3 at -21.0
+loop_arm_r7: swing-: OK
+ok    the arm's four pieces add up to the arm
+ok    the ramp's tilt matches r6's log at its 60 swings (largest difference 0.042 deg)
+ok    arm against r6's bracket and yoke, every 3 deg from 0 to 85: largest overlap 0.002 mm3 at 20.0
+loop_arm_r7: swing+: OK
+ok    the arm's four pieces add up to the arm
+ok    the bundle coming to the loop clears the arm in all 150 positions: closest 0.93 mm at swing +82.3
+ok    the bundle leaving the chain clears the arm in all 150 positions: closest over 8 mm
+info  closest at X 6.2, r 104.1, Z 6.0 over the arm's bottom
+ok    the chain takes every turn at the tip: needs up to 143 deg, has 151 (10 joints x 15.1: the stop's 14.4 and the 0.75 play measured above; R 38 at the tightest, the bundle's limit is 30)
+ok    docked, under the roof felt: top Z 654.3 <= 679.0
+loop_arm_r7: bundle: OK
+ok    the arm's four pieces add up to the arm
+ok    slot 2 active, slot 1 docked: arms and chains in 149 positions: 0 touch, closest 1.21 mm at swing -59.3
+info  slot 2's bundle rests on slot 1's docked arm or chain in 2 of 149 (open since r4, #428)
+loop_arm_r7: near1: OK
+ok    the arm's four pieces add up to the arm
+ok    slot 2 active, slot 3 docked: arms and chains in 149 positions: 0 touch, closest 0.83 mm at swing +55.8
+info  slot 2's bundle rests on slot 3's docked arm or chain in 22 of 149 (open since r4, #428)
+loop_arm_r7: near2: OK
+loop_arm_r7 slot 2: OK

@@ -1189,3 +1189,26 @@ Slice-check the part before calling a flat hole done.
   sections where the profile is constant, worked.
 - A probe for the wall above a bore must first check that the bore's top is solid. When it isn't (an open cradle, or
   a bore already pointed), the wall reads 0 and a capped point cuts below its own tangent points, into the walls.
+
+## What a part's own checks don't ask: can it be put together? (2026-12-21, #312 loop arm r7)
+
+- r6 of the loop arm passed every check (valid, clear at every swing, printable) and still couldn't be assembled: 9 mm
+  of connector stood in front of the roller pin's blind hole, and the cable's plug is wider than the closed loop it had
+  to pass. Overlap checks compare parts in their final places, so they can't see either. Check the way in: extrude each pin,
+  screw, plug and key along the path it takes and require nothing of the part in it (`loop_arm_r7_fc.py`, "it goes together").
+- Look for stand-ins before trusting a clearance or a weight: r6's chain links were plain boxes, and were 72 % of the
+  moment the ramp has to lift.
+- A PartDesign pocket "through all, both ways" (`pd.pocket` without a depth) cuts the whole body along that line: two wire
+  bores meant for the arm's tip also ran through its connector, 80 mm away. No geometry check failed; the slice's
+  bridge report ("bridge at Z 6.6") showed it. Give a pocket a depth unless it really crosses everything.
+- `slice-check.py` reported this arm's bridges turned 180° in the STL's coordinates (a spot at Y +54 came out as Y −54):
+  its map only looks for 90° turns. Check one known spot before hunting for a reported one.
+
+## A faster sweep with the same answer (2026-12-21, #312 loop arm r7)
+
+- Smallest distance between two sets of parts over many poses: give each part its bounding box in its **own** frame, posed with it. The
+  distance between two such boxes is never more than the parts' own, so sort pairs by it and stop at the first that is further
+  than the smallest found so far. Same 0.83 mm as the full run, about 80 s where it took 220 to 250 (world-axis boxes alone
+  barely helped: a swung arm's box is mostly air).
+- Stages that need nothing from each other can run as separate `freecadcmd` processes inside **one** heavy-run job
+  (`loop_arm_r7_run.sh`): one memory cap, one place in the queue. A slot went from 6.5 min to 1.5.
