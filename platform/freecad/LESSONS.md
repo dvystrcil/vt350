@@ -1203,6 +1203,9 @@ Slice-check the part before calling a flat hole done.
   all over the STL, straight in to the far side) then found legs, wire covers and ridges of 0.3 to 0.5 nobody had looked at.
 - A clearance cut all the way round for a motion that goes one way wastes wall: legs splayed for the arm's tilt were 0.4 thick,
   though it tilts only front to back. Cutting the obstacle itself, tilted, left them 2.07.
+- Don't draw a bore's point by hand. The owner's spec is the print profile's (0.2 over the circle, `teardrop.py`); 50 deg points
+  were turned down on r6 and drawn again on r7. On a very small bore the slicer may still flag a bridge over it: look at how
+  wide the gap is in that layer before steepening anything.
 - `Shape.BoundBox` is loose round tilted or curved faces: "flat on the bed" failed on a flat part. Use
   `optimalBoundingBox(False, False)` where the number decides something.
 - Look for stand-ins before trusting a clearance or a weight: r6's chain links were plain boxes, and were 72 % of the

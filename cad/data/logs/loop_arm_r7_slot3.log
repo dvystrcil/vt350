@@ -1,14 +1,15 @@
 ok    history: every feature recomputes, every sketch fully constrained (bad [], loose [])
-ok    arm: one valid solid, 14478 mm3, 31.2 x 136.7 x 18.0
+ok    arm: one valid solid, 14493 mm3, 31.2 x 135.4 x 18.0
 ok    arm: flat on the bed (-0.00000)
-ok    link: one valid solid, 644 mm3, 16.0 x 16.7 x 12.6
+ok    link: one valid solid, 667 mm3, 17.0 x 16.7 x 12.6
 ok    link: flat on the bed (-0.00000)
-ok    end: one valid solid, 600 mm3, 16.0 x 13.6 x 12.6
+ok    end: one valid solid, 624 mm3, 17.0 x 13.6 x 12.6
 ok    end: flat on the bed (-0.00000)
 ok    the roller's 3 x 8 pin goes in from the yoke's side, between the cheeks, before the yoke
 ok    and its bore is blind in front: nothing shows on the bar
 ok    the legs under the pivot slots: 2.07 thick under the pivot, thinnest anywhere 1.43 at r 3.5, Z 0.7 (r7's first version: 0.4, and 0)
-ok    round the wires: 0.65 under them in the links, 1.14 over them in the links and the arm (r7's first version: 0.5 and 0.8)
+ok    behind each snap socket: 1.10 thick at its deepest (r7's first version: 0.6)
+ok    round the wires: 0.75 under them in the links, 1.55 over them in the links and the arm (r7's first version: 0.5 and 0.8)
 ok    the wall in front of the ramp groove is closed and at least 2.4 thick: thinnest 3.63 at X 0, Z 0.6 (r7's first version: 0)
 ok    the lip under the pin's back end is at least 1.15 thick: thinnest 1.23 at X 1, Z 7.5 (r7's first version: 0.2)
 ok    the wire bores are open from the loop's mouth to the first joint, and don't run on through the connector
@@ -20,27 +21,27 @@ ok    link on link: free from straight to 14.4 deg down (overlaps [0.0, 0.0, 0.0
 ok    end on link: free from straight to 14.4 deg down (overlaps [0.0, 0.0, 0.0, 0.0, 0.0] mm3); stops 1.5 deg past straight and 1.0 past 14.4
 ok    link on arm: free from straight to 14.4 deg down (overlaps [0.0, 0.0, 0.0, 0.0, 0.0] mm3); stops 1.5 deg past straight and 1.0 past 14.4
 ok    the arm's four pieces add up to the arm
-info  gravity moment about the pivot, solid PETG: r7 arm 10.4 + chain 14.1 = 24.5 N mm; r6 10.5 + 27.2 = 37.8 (35 % less); arm 18.4 g (r6 16.8), chain 8.1 g (r6 16.2)
+info  gravity moment about the pivot, solid PETG: r7 arm 10.4 + chain 14.6 = 25.0 N mm; r6 10.5 + 27.2 = 37.8 (34 % less); arm 18.4 g (r6 16.8), chain 8.4 g (r6 16.2)
 ok    the moment is at least 30 % under r6's
 info  side force at the tip to climb the ramp, frictionless, the bundle's weight not counted: 0.19 N (r6 0.29); the bundle pulls 0.42 N in all
-info  the two 0.4 wires, pre-bent to R 83, hold 6.1 N mm; the chain's own weight at its first joint: r7 4.0, r6 7.1; they slide 11 mm in the arm at 130 deg, their bore there is 17 long
+info  the two 0.4 wires, pre-bent to R 83, hold 6.1 N mm; the chain's own weight at its first joint: r7 4.1, r6 7.1; they slide 11 mm in the arm at 130 deg, their bore there is 17 long
 ok    the wires' ends stay inside the arm's bores: slide + 3 fits
-info  arm: chamfers 18 bottom, 51 top (52 reduced, 1 refused); points 6
-ok    arm: print-ready, one valid solid on the bed (14478 -> 14321 mm3)
-ok    arm: its STL is closed and manifold (6912 facets)
+info  arm: chamfers 18 bottom, 51 top (48 reduced, 1 refused); points 6
+ok    arm: print-ready, one valid solid on the bed (14493 -> 14334 mm3)
+ok    arm: its STL is closed and manifold (7004 facets)
 ok    arm: nothing starts in mid-air ([]; accepted 0)
-info  link: chamfers 4 bottom, 20 top (20 reduced, 0 refused); points 2
-ok    link: print-ready, one valid solid on the bed (644 -> 640 mm3)
-ok    link: its STL is closed and manifold (5596 facets)
+info  link: chamfers 4 bottom, 22 top (22 reduced, 0 refused); points 2
+ok    link: print-ready, one valid solid on the bed (667 -> 663 mm3)
+ok    link: its STL is closed and manifold (7072 facets)
 ok    link: nothing starts in mid-air ([]; accepted 0)
-info  end: chamfers 4 bottom, 20 top (20 reduced, 0 refused); points 2
-ok    end: print-ready, one valid solid on the bed (600 -> 596 mm3)
-ok    end: its STL is closed and manifold (3084 facets)
+info  end: chamfers 4 bottom, 22 top (22 reduced, 0 refused); points 2
+ok    end: print-ready, one valid solid on the bed (624 -> 619 mm3)
+ok    end: its STL is closed and manifold (4560 facets)
 ok    end: nothing starts in mid-air ([]; accepted 0)
 ok    print-ready link on link: still free from straight to 14.4 deg ([0.0, 0.0, 0.0] mm3), still stopped 3 past straight and 2 past 14.4
 ok    print-ready end on link: still free from straight to 14.4 deg ([0.0, 0.0, 0.0] mm3), still stopped 3 past straight and 2 past 14.4
 ok    print-ready link on arm: still free from straight to 14.4 deg ([0.0, 0.0, 0.0] mm3), still stopped 3 past straight and 2 past 14.4
-saved in /tmp/tmp5b5xw0af/base/r7/slot3
+saved in /tmp/tmp2gor1qu7/base/r7/slot3
 loop_arm_r7: parts: OK
 ok    the arm's four pieces add up to the arm
 ok    the ramp's tilt matches r6's log at its 60 swings (largest difference 0.042 deg)
