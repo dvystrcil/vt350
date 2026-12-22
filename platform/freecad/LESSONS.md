@@ -1199,7 +1199,12 @@ Slice-check the part before calling a flat hole done.
   the front was solid, and drilled a hole through the bar for it. The pin goes in from the other side, before the
   yoke; the owner saw it at once. The needless hole then weakened the part.
 - Measure the thinnest wall round every bore and groove, as well as clearances: the same arm passed all its checks with a
-  0.2 mm edge under the loaded pin and a groove breaking out through the front wall.
+  0.2 mm edge under the loaded pin and a groove breaking out through the front wall. A map of the whole surface (from points
+  all over the STL, straight in to the far side) then found legs, wire covers and ridges of 0.3 to 0.5 nobody had looked at.
+- A clearance cut all the way round for a motion that goes one way wastes wall: legs splayed for the arm's tilt were 0.4 thick,
+  though it tilts only front to back. Cutting the obstacle itself, tilted, left them 2.07.
+- `Shape.BoundBox` is loose round tilted or curved faces: "flat on the bed" failed on a flat part. Use
+  `optimalBoundingBox(False, False)` where the number decides something.
 - Look for stand-ins before trusting a clearance or a weight: r6's chain links were plain boxes, and were 72 % of the
   moment the ramp has to lift.
 - A PartDesign pocket "through all, both ways" (`pd.pocket` without a depth) cuts the whole body along that line: two wire
