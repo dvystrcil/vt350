@@ -30,6 +30,12 @@ SPOT = 3.0                 # mm: thin spots closer than this are one finding
 def _r(p): return tuple(round(float(c), 2) for c in p)
 
 
+def _along(e):
+    """points along an edge; its ends when OCC can't divide it (an edge with no length, at a cone's tip or a round's end)"""
+    try: return e.discretize(9)
+    except Exception: return [v.Point for v in e.Vertexes]
+
+
 def bed(sh, up, size):
     """[(problem, midpoint, room)] for the outside edges of the first-layer face; room: False when printchamfer's own rule
     leaves the edge sharp, because a face beside it is too narrow (or the edge too short) for the profile's one size"""
@@ -48,7 +54,7 @@ def bed(sh, up, size):
             if ang > 60: out.append(("sharp", at, min(pc.NARROW_FRAC * min(pc._width(f1), pc._width(f2)), pc.STUB_FRAC * e.Length) >= size)); continue
             if ang < 30: out.append(("rounded, not chamfered", at, True)); continue
             g = f2 if f1.isSame(f) else f1
-            h = max(p.dot(up) for x in g.Edges for p in x.discretize(9)) - lo
+            h = max(p.dot(up) for x in g.Edges for p in _along(x)) - lo
             if h < size - 0.05: out.append((f"chamfered {h:.2f}, the profile says {size}", at, True))
     return out
 

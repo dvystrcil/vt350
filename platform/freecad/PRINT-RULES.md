@@ -37,6 +37,8 @@ CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
   settings has been measured ([#448](https://github.com/dvystrcil/vt350/issues/448), which also makes this one command).
   Until then, start from [the dock end bracket's script](../../cad/studies/dock_end_bracket/endbracket_fem_fc.py).
 
+**See the rules in one finished part:** [the CYD desk stand](WORKED-EXAMPLE.md), with the reason for each shape.
+
 ## 2. First-layer edges: one small chamfer
 
 - Chamfer the outside edges of the face on the bed by `chamfer.first_layer`. The first layer is squeezed and spreads

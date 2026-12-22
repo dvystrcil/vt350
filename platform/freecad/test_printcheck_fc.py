@@ -106,6 +106,12 @@ class PrintCheck(unittest.TestCase):
         r = pk.check(ready(block().cut(Part.makeBox(10, 10, 30, V(-5, -5, -1)))), NOTE, PROFILE)
         self.assertEqual(r["fails"], []); self.assertEqual(len([w for w in r["warns"] if w["rule"] == "corner"]), 4)
 
+    def test_an_edge_that_cannot_be_divided_gives_its_ends(self):
+        class E:                                                  # as OCC does on the picture-frame stand's rounds
+            Vertexes = [Part.Vertex(1, 2, 3)]
+            def discretize(self, n): raise Part.OCCError("Discretization of edge failed")
+        self.assertEqual(pk._along(E()), [V(1, 2, 3)])
+
     def test_the_input_is_untouched(self):
         s = ready(bored()); v = s.Volume; pk.check(s, NOTE, PROFILE); self.assertEqual(s.Volume, v)
 
