@@ -1224,3 +1224,20 @@ Slice-check the part before calling a flat hole done.
   barely helped: a swung arm's box is mostly air).
 - Stages that need nothing from each other can run as separate `freecadcmd` processes inside **one** heavy-run job
   (`loop_arm_r7_run.sh`): one memory cap, one place in the queue. A slot went from 6.5 min to 1.5.
+
+## Shape faces for the tool path: one surface per wall, and look at the layers (2026-12-21, #312 loop arm r7)
+
+- Two cuts that meet at a few degrees (a groove's cone roof, and the same roof tilted by 10) leave sliver faces and a kink in
+  the outer wall on every layer they cross. The owner marks these: "optimized so the tool path is coherent". First ask
+  whether both cuts are needed. Here the upright roof cleared the tilted ring already, so the tilted cut now stops at it.
+- To stop one cut at another's surface, give the cutter its own body, trim it with that surface, then cut it from the part:
+  `paramdoc.revolve()`, `groove()`, `boolean(body, [tool])`. Editing the sheet still rebuilds it.
+- Slicer totals don't show it (gap fill 121.3 against 121.4 mm). Draw the walls of the layers through the spot, before and
+  after, and check you drew the right end of the part.
+- A V left between two features (a sloped roof beside an ear) is a groove to fill unless something moves through it. Work
+  out what sweeps there before leaving it open, and say so in the script.
+- Show the owner the parts as printed. An assembly built from the history's bodies has no teardrops or chamfers, since those are
+  baked afterwards: it looks as if they were forgotten.
+- `teardrop.py` stopped a point where the bore's wall ends. On a face leaning 7 deg out over the bore that left a 0.025 mm skin
+  across the point; only `missing()`, run on the finished part, saw it. The point now runs out through open ends. Run
+  `missing()` after `teardrop()` on every part, and believe it: a "bore" of length 0 in its list was the real skin.
