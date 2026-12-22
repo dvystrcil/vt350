@@ -256,6 +256,7 @@ row first (refresh only updates existing rows).
 | Script | Kind | Purpose |
 |---|---|---|
 | `cad/passes/make_lite.py` | GUI, writes | original → lite |
+| `cad/studies/dock_wiper_concept.py` | read-only; plain python with trimesh, manifold3d, shapely | Concept for #333 AC3: a silicone brush under each parked nozzle. One holder for slots 1, 2 and 5, one shared by 3+4. Reads the parts `cad/studies/dock_extract_fc.py` takes out of lite-91; pictures in `cad/renders/dock-wiper/` |
 | `cad/studies/extract_fasteners.py` | headless, read-only | records every STEP fastener: type, size, axis, tip, centre of mass, parent → `data/fasteners/` |
 | `cad/passes/rebuild_fasteners.py` | GUI, writes | lite → lite-2 |
 | `cad/studies/frame_map.py` | headless, read-only | Z extents of every shape → `data/frame_map/frame_map.json` |

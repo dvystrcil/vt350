@@ -1,0 +1,27 @@
+ok   holder, single: one closed body, 7.6 cm3, [50.0, 46.0, 17.0] mm
+ok   holder, pair: one closed body, 16.5 cm3, [114.0, 46.0, 17.0] mm
+ok   every holder stays under every head on any path: top 390.0 at its highest setting, nozzle tips at 390.9
+ok   no head part is lower than the tips ([])
+ok   slot 1: the nozzle parks at h 45.00, Y -52.46, tip Z 390.90
+ok   slot 2: the nozzle parks at h 45.00, Y -52.46, tip Z 390.90
+ok   slot 3: the nozzle parks at h 45.00, Y -52.46, tip Z 390.90
+ok   slot 4: the nozzle parks at h 45.00, Y -52.46, tip Z 390.90
+ok   slot 5: the nozzle parks at h 45.00, Y -52.46, tip Z 390.90
+ok   parked, sliding and leaving, the tip stays over the brush, 1.5 mm in from its sides; it brushes 33 mm of bristles
+ok   the bristles end 0.4 below the ducts: they touch the nozzle only
+     nearest other part to a holder, heads apart: none within 15 mm
+ok   nothing else within 2 mm of a holder
+ok   holders end at Y -34; the bed's nearest part is at Y 6.4 (the offset probe)
+ok   slot 3: the plate has its two M3 holes at Z 385.3
+ok   slot 3: the shared holder lies on the plate without cutting it (0.00 mm3)
+ok   slot 4: the plate has its two M3 holes at Z 385.3
+ok   slot 4: the shared holder lies on the plate without cutting it (0.00 mm3)
+     slots 3+4: the pair's two lower M3x10 become M3x16: 4 flange + 6 plate + 2 tongue, then 4 in the insert
+     slot 1: the plate ends at Z 386.3 and has no M3 holes; material at Y -65/-74, Z 387/391: [True, True, True, True]
+     slot 2: the plate ends at Z 386.3 and has no M3 holes; material at Y -65/-74, Z 387/391: [True, True, True, True]
+     slot 5: the plate ends at Z 386.3 and has no M3 holes; material at Y -65/-74, Z 387/391: [True, True, True, True]
+ok   slot 1's dock with a foot and two heat-set holes: one closed body (+0.52 cm3)
+ok   the single holder lies on it (0.00 mm3)
+ok   slice: wiper-holder-single.stl: support no (0.00 cm3), 13m 55s, 5.60 cm3, 7.22 g, cost 0.10; warnings none; keep-out clear
+ok   slice: wiper-holder-slots-3-4.stl: support no (0.00 cm3), 20m 3s, 11.89 cm3, 15.33 g, cost 0.21; warnings none; keep-out clear
+dock wiper concept: OK
