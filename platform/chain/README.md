@@ -8,6 +8,8 @@ flowchart LR
   A[FreeCAD project<br/>sketches] --> B[rebuild] --> C[print note<br/>direction, loads, fits] --> D[add teardrops<br/>and chamfers] --> E[check] --> F[STL, STEP<br/>and a receipt]
 ```
 
+**Rather click than type?** [The FreeCAD workbench](../freecad-workbench/README.md) has buttons for the print note and the check.
+
 ## Try it on the example
 
 You need FreeCAD 26.3 as an AppImage, bash and Python 3.
