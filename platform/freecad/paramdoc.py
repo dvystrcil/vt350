@@ -253,12 +253,16 @@ def polygon(body, name, placement, corners):
     return sk
 
 
-def groove(body, sketch, name=None):
-    """Cut the sketch revolved a full turn round its own vertical axis (the sketch's y axis, through its origin)."""
+def groove(body, sketch, name=None, angle=360.0):
+    """Cut the sketch revolved round its own vertical axis (the sketch's y axis, through its origin): a full turn, or
+    `angle` degrees, half to each side of the sketch."""
     g = body.newObject("PartDesign::Groove", name or f"Groove_{sketch.Name}")
     g.Profile = sketch
     g.ReferenceAxis = (sketch, ["V_Axis"])
-    g.Angle = 360.0
+    if angle < 360.0:
+        if hasattr(g, "SideType"): g.SideType = "Symmetric"       # 26.3
+        else: g.Midplane = True
+    g.Angle = angle
     sketch.Visibility = False
     return g
 

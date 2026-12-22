@@ -225,6 +225,15 @@ class PolygonAndGroove(unittest.TestCase):
         P.set("GR_IN", 9.0); self.doc.recompute()
         self.assertAlmostEqual(self.body.Shape.Volume, math.pi * 4000 - ring(9), places=3)
 
+    def test_a_part_turn_groove_cuts_only_its_own_side(self):
+        V = FreeCAD.Vector
+        pd.pad(self.body, pd.polygon(self.body, "Half_block", pd.frame(V(), V(1, 0, 0), V(0, 1, 0)), [((-20, -20), None), ((20, -20), None), ((20, 20), None), ((-20, 20), None)]), 10.0)
+        self.doc.recompute(); v0 = self.body.Shape.Volume
+        sk = pd.polygon(self.body, "Half_ring", pd.frame(V(), V(0, 1, 0), V(0, 0, 1)), [((5, -1), None), ((8, -1), None), ((8, 4), None), ((5, 4), None)])
+        pd.groove(self.body, sk, angle=180.0); self.doc.recompute(); s = self.body.Shape
+        self.assertAlmostEqual(v0 - s.Volume, math.pi * (64 - 25) * 4 / 2, delta=0.5)
+        self.assertFalse(s.isInside(V(0, 6.5, 2), 1e-6, True)); self.assertTrue(s.isInside(V(0, -6.5, 2), 1e-6, True))
+
 
 if __name__ in ("__main__", "test_paramdoc_fc"):
     try:

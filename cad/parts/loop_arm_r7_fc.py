@@ -89,7 +89,8 @@ PARAMS = {       # own frame: X across (+ the bar's side), r forward from the pi
     "EAR_NOSE": (1.03, "ears' underside meets the ear's front this far under the axis (52 deg)"),
     "NOTCH": (1.8, "floor cut back under the ears of the link before"),
     "NUB_R": (1.8, "cone nub base radius"), "NUB_H": (0.9, "cone nub height"), "NUB_DR": (1.15, "cone nub radius lost over its height (52 deg)"), "NUB_CLR": (0.15, "dimple over the nub"),
-    "WIRE_X": (4.1, "wire from the centre plane"), "WIRE_DZ": (5.05, "wire under the axis"), "WIRE_R": (0.5, "wire bore radius (0.4 wire)"),
+    "WIRE_X": (4.1, "wire from the centre plane"), "WIRE_DZ": (5.05, "wire under the axis"), "WIRE_R": (0.4, "wire bore radius (0.4 wire); this small, the print profile's 0.2 point closes it without a bridge"),
+    "BOSS_R": (2.9, "pad outside each snap socket, radius at the ear"), "BOSS_H": (0.5, "its height over the ear"), "BOSS_DR": (0.77, "its cone: radius lost over height + 0.1 (52 deg, prints without support)"),
 }
 D = {k: v for k, (v, _) in PARAMS.items()}
 TILT = 10.3                                                      # the arm's largest tilt (tilt_of past the ramp's drop)
@@ -141,12 +142,7 @@ def history(doc):
     def wires(b, ax, r0=None):                                    # the two wire bores: right through a link; in the arm from r0 forward
         sk = pd.circles(b, "Wire_bores", xz(), [(-P.WIRE_X, ax - P.WIRE_DZ), (P.WIRE_X, ax - P.WIRE_DZ)], P.WIRE_R)
         if r0 is None: pd.pocket(b, sk, name="Wire_bores_cut")
-        else:
-            pd.pocket(b, at(sk, y=-r0), depth=40.0, reversed=True, name="Wire_bores_cut")
-            z0 = ax - P.WIRE_DZ                                   # 17 long, lying flat: pointed roofs, or Orca bridges along them
-            for n, x in (("R", P.WIRE_X), ("L", -P.WIRE_X)):
-                pt = pd.polygon(b, f"Wire_point_{n}", xz(), s((x - P.WIRE_R * 0.788, z0 + P.WIRE_R * 0.6157), (x + P.WIRE_R * 0.788, z0 + P.WIRE_R * 0.6157), (x, z0 + P.WIRE_R * 1.6243)))
-                pd.pocket(b, at(pt, y=-r0), depth=40.0, reversed=True, name=f"Wire_point_{n}_cut")
+        else: pd.pocket(b, at(sk, y=-r0), depth=40.0, reversed=True, name="Wire_bores_cut")
 
     # ---- the arm ----
     arm = doc.addObject("PartDesign::Body", "Arm"); arm.Label = "Arm r7 (bar on +X: slots 3-5; mirrored for 1-2)"; ax = P.AXIS_H
@@ -177,20 +173,18 @@ def history(doc):
     # the ring again, as the arm sees it when it tilts (it tilts only front to back, so only the legs' rear edges give way:
     # r6 splayed the groove's inner wall all round for this, which left the legs 0.4 thick at the bottom)
     c, s_ = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
-    tl = at(pd.polygon(arm, "Ring_tilted", pd.frame(V(), V(0, -c, s_), V(0, s_, c)), s((P.GRV_IN, -13.5), (10.0, -13.5), (10.0, -3.8), (P.GRV_IN, -3.8))), z=P.AXIS_H)
-    pd.groove(arm, tl, name="Ring_tilted_cut")
+    tl = at(pd.polygon(arm, "Ring_tilted", pd.frame(V(), V(0, c, -s_), V(0, s_, c)), s((P.GRV_IN, -13.5), (10.0, -13.5), (10.0, 0.17), (P.GRV_IN, -3.4))), z=P.AXIS_H)
+    pd.groove(arm, tl, name="Ring_tilted_cut", angle=200.0)      # the rear half; its top slopes on into the groove's roof, no ledge
     # the legs' ends, blunt instead of running out to an edge: rear sloped (prints without support), front square
     pd.pocket(arm, pd.polygon(arm, "Leg_rear", rz(), s((-2.0, -1.0), (-2.0, 0.0), (-P.LEG_R, P.LIP_Z), (-P.LEG_R - 2.0, P.LIP_Z + 2.4), (-P.LEG_R - 2.0, -1.0))), name="Leg_rear_cut")
     lf = pd.polygon(arm, "Leg_front", xy(), s((-P.GRV_IN, -8.0), (P.GRV_IN, -8.0), (P.GRV_IN, -P.LEG_R), (-P.GRV_IN, -P.LEG_R)))
     pd.pocket(arm, lf, depth=P.LIP_Z, reversed=True, name="Leg_front_cut")
     a, b_ = P.BRG_AT - P.BRG_HL, P.BRG_AT + P.BRG_HL
     pd.pocket(arm, pd.polygon(arm, "Roller_pocket", xy(), s((-P.BRG_HW, -b_), (P.BRG_HW, -b_), (P.BRG_HW, -a), (-P.BRG_HW, -a))), name="Roller_pocket_cut")
-    # the pin's bore, from the gap between the cheeks forward to its blind end at PIN_R1
+    # the pin's bore, from the gap between the cheeks forward to its blind end at PIN_R1 (round here: teardrop.py
+    # adds the print profile's shallow point, the owner's spec, as on every bore)
     y0 = P.GAP_R - 1.0; deep = P.PIN_R1 - P.GAP_R + 1.0
     pd.pocket(arm, at(pd.circles(arm, "Pin_bore", xz(), [(0.0, P.PIN_Z)], P.PIN_R), y=-y0), depth=deep, reversed=True, name="Pin_bore_cut")
-    # its print point, 52 deg flanks (r 1.5: tangent at 1.182, 0.924; tip 2.436)
-    pt = pd.polygon(arm, "Pin_point", xz(), s((-P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (0.0, P.PIN_Z + P.PIN_R * 1.6243)))
-    pd.pocket(arm, at(pt, y=-y0), depth=deep, reversed=True, name="Pin_point_cut")
     wires(arm, ax, P.MOUTH_R - 1.0)
 
     # ---- the links ----
@@ -208,6 +202,7 @@ def history(doc):
                                                (-back, ax + P.TAIL_H), (-back, ax - 0.31), (P.END_CLR + P.STOP_DX, 0.12)))
             slab(b, f"Cross_{n}", c0, c1, s((P.BLOCK_R0, 0.0), (P.WALL_R1, 0.0), (P.WALL_R1, ax + P.SHOULD_Z), (P.BLOCK_R0, ax + P.SHOULD_Z)))
         if not end: front(b, P.PITCH, ax, 0.0)
+        for n, sx in (("R", 1), ("L", -1)): cone(b, f"Boss_{n}", "Additive", sx, P.LANE_X1 - 0.1, P.BOSS_R, P.BOSS_R - P.BOSS_DR, P.BOSS_H + 0.1, 0.0, ax)
         for n, sx in (("R", 1), ("L", -1)): cone(b, f"Dimple_{n}", "Subtractive", sx, P.LANE_X0 - 0.1, P.NUB_R - 0.1 + P.NUB_CLR, P.NUB_R - 0.1 + P.NUB_CLR - P.NUB_DR, P.NUB_H, 0.0, ax)
         wires(b, ax)
         if end:                                                   # the wires' hooks: slots from each bore up into the bore's corner
@@ -271,11 +266,14 @@ def main():
     over = lambda s, r0, x, z0, z1: sum(e.Length for e in s.common(Part.makeLine(V(x, -r0, z0), V(x, -r0, z1))).Edges)
     wz = LH - D["WIRE_DZ"]; under = min(over(parts[n], 5.0, sx * D["WIRE_X"], -1, wz) for n in ("link", "end") for sx in (1, -1))
     top_ = min(over(parts[n], q, sx * D["WIRE_X"], z_, z_ + 3.0) for n, q, z_ in (("link", 5.0, wz), ("end", 5.0, wz), ("arm", 118.0, D["AXIS_H"] - D["WIRE_DZ"])) for sx in (1, -1))
+    sock = min(sum(e.Length for e in parts[n].common(Part.makeLine(V(sx * 5.5, -r_, LH + z_), V(sx * 9.5, -r_, LH + z_))).Edges) for n in ("link", "end") for sx in (1, -1)
+               for r_ in (-0.6, 0.0, 0.6) for z_ in (-0.6, 0.0, 0.6))
+    check(sock >= 1.05, f"behind each snap socket: {sock:.2f} thick at its deepest (r7's first version: 0.6)")
     check(under >= 0.6 and top_ >= 1.1, f"round the wires: {under:.2f} under them in the links, {top_:.2f} over them in the links and the arm (r7's first version: 0.5 and 0.8)")
     check(wall[0] >= 2.4, f"the wall in front of the ramp groove is closed and at least 2.4 thick: thinnest {wall[0]:.2f} at X {wall[1]}, Z {wall[2]} (r7's first version: 0)")
     check(lip[0] >= 1.15, f"the lip under the pin's back end is at least 1.15 thick: thinnest {lip[0]:.2f} at X {lip[1]}, Z {lip[2]:.1f} (r7's first version: 0.2)")
-    wb = lambda x, r0, r1: parts["arm"].common(Part.makeCylinder(0.45, r1 - r0, V(x, -r0, D["AXIS_H"] - D["WIRE_DZ"]), V(0, -1, 0))).Volume
-    check(max(wb(x, D["MOUTH_R"] - 1, D["JOINT_R"] - 1) for x in (-D["WIRE_X"], D["WIRE_X"])) < 0.01 and wb(D["WIRE_X"], 18, 30) > 0.99 * math.pi * 0.45 ** 2 * 12,
+    wb = lambda x, r0, r1: parts["arm"].common(Part.makeCylinder(0.35, r1 - r0, V(x, -r0, D["AXIS_H"] - D["WIRE_DZ"]), V(0, -1, 0))).Volume
+    check(max(wb(x, D["MOUTH_R"] - 1, D["JOINT_R"] - 1) for x in (-D["WIRE_X"], D["WIRE_X"])) < 0.01 and wb(D["WIRE_X"], 18, 30) > 0.99 * math.pi * 0.35 ** 2 * 12,
           "the wire bores are open from the loop's mouth to the first joint, and don't run on through the connector")
     slit = 2 * D["SLIT_HW"]
     for n, zax, r0, r1 in (("arm", D["AXIS_H"], D["MOUTH_R"] + 0.5, D["JOINT_R"] - 1), ("link", LH, D["BLOCK_R0"] + 0.2, 9.5), ("end", LH, D["BLOCK_R0"] + 0.2, 9.5)):
