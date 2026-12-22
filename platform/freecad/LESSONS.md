@@ -1192,10 +1192,14 @@ Slice-check the part before calling a flat hole done.
 
 ## What a part's own checks don't ask: can it be put together? (2026-12-21, #312 loop arm r7)
 
-- r6 of the loop arm passed every check (valid, clear at every swing, printable) and still couldn't be assembled: 9 mm
-  of connector stood in front of the roller pin's blind hole, and the cable's plug is wider than the closed loop it had
-  to pass. Overlap checks compare parts in their final places, so they can't see either. Check the way in: extrude each pin,
-  screw, plug and key along the path it takes and require nothing of the part in it (`loop_arm_r7_fc.py`, "it goes together").
+- Overlap checks compare parts in their final places, so they can't see whether a part can get there: r6's cable plug
+  (as modelled) is wider than the closed loop it had to pass. Extrude each pin, screw, plug and key along the path it takes
+  and require nothing of the part in it (`loop_arm_r7_fc.py`, "it goes together").
+- **Try every way in before calling a part impossible to assemble.** The first r7 said r6's roller pin couldn't go in, because
+  the front was solid, and drilled a hole through the bar for it. The pin goes in from the other side, before the
+  yoke; the owner saw it at once. The needless hole then weakened the part.
+- Measure the thinnest wall round every bore and groove, as well as clearances: the same arm passed all its checks with a
+  0.2 mm edge under the loaded pin and a groove breaking out through the front wall.
 - Look for stand-ins before trusting a clearance or a weight: r6's chain links were plain boxes, and were 72 % of the
   moment the ramp has to lift.
 - A PartDesign pocket "through all, both ways" (`pd.pocket` without a depth) cuts the whole body along that line: two wire

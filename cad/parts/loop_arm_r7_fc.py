@@ -11,8 +11,12 @@
 # Log: cad/data/logs/loop_arm_r7_slot<N>.log, ending OK or FAILED.
 #
 # Why (what r6's checks could not see; each is a check here):
-#   - r6's roller pin can't go in: the connector is solid in front of its hole (r 16 to 25). Here the bore runs out
-#     through the connector.
+#   - the root was thin round the roller (owner 2026-12-21, on r7's first version): the lip behind the roller, which
+#     carries the pin's back end, was 1.35 thick and ran out to 0.2 under the pin; the ramp groove broke out through the
+#     front wall's bottom edge. Here the lip is about twice that, squared off under the pin, and the front wall is
+#     solid past the groove, in one block with the bar.
+#   - the pin goes in from the YOKE's side, through the gap between the cheeks, before the yoke is fitted (as r6's did);
+#     its bore is blind in front, and the yoke then keeps it in.
 #   - r6's loop is a closed 11 mm ring, and the O2S cable's plug (Micro-Fit 2x3, lite-82's stand-in: 12.6 x 10) doesn't
 #     pass it. Here the arm's loop and every link are open on top: cable and tube press in one at a time through a
 #     SLIT narrower than either (the bundle pulls UP on the loop, to 0.15 N, in over half the solved positions,
@@ -33,7 +37,7 @@ import json, math, os, sys, time, traceback
 REPO = os.environ.get("VT350_REPO", os.getcwd())
 sys.path[:0] = [os.path.join(REPO, "platform/freecad")]
 SLOT = int(os.environ.get("LOOP_ARM_SLOT", "3"))
-BASE = os.path.expanduser("~/Documents/VT350/parts/loop-arm-concept")
+BASE = os.path.expanduser(os.environ.get("LOOP_ARM_BASE", "~/Documents/VT350/parts/loop-arm-concept"))
 R6 = os.path.join(BASE, f"r6/slot{SLOT}")
 OUT = os.path.expanduser(os.environ.get("LOOP_ARM_R7_OUT", os.path.join(BASE, f"r7/slot{SLOT}")))
 SHAPES = os.path.join(REPO, "cad/data/bowden_swing_arm_feed_urow_p448_shapes.json")
@@ -56,15 +60,15 @@ PLUG = (12.6, 10.0)                                              # the cable's p
 RHO, G = 1.27e-3, 9.81e-3                                        # PETG g/mm3; N/g
 PARAMS = {       # own frame: X across (+ the bar's side), r forward from the pivot, Z up from the print bed
     "AXIS_H": (11.0, "arm: pivot and bore axis over the bed"), "ROOT_HW": (8.2, "root half width (r6)"),
-    "ROOT_R1": (16.0, "root front (r6)"), "ROOT_H": (15.0, "root top (r6)"),
-    "GAP_HW": (5.2, "half the gap between the cheeks (r6)"), "GAP_R": (7.5, "gap front (r6)"),
+    "ROOT_R1": (19.5, "root front: solid past the groove (r6: 16)"), "ROOT_H": (15.0, "root top (r6)"),
+    "GAP_HW": (5.2, "half the gap between the cheeks (r6)"), "GAP_R": (6.1, "gap front = back of the lip that holds the pin (r6: 7.5; the yoke is 5)"), "LIP_Z": (7.0, "that lip's flat underside"),
     "PIV_R": (2.6, "trunnion slot radius (r6)"),
     "GRV_IN": (7.5, "ramp groove inner radius (r6)"), "GRV_OUT": (14.5, "ramp groove outer radius (r6)"),
     "GRV_Z": (7.6, "ramp groove wall height (r6)"), "GRV_TOP": (12.6, "ramp groove roof peak, 55 deg (r6)"),
     "GRV_SPLAY": (2.3, "ramp groove splay at the bottom (r6)"),
     "BRG_AT": (10.5, "roller centre radius (r6)"), "BRG_HL": (1.65, "roller pocket half length"),
     "BRG_HW": (3.5, "roller pocket half width"), "PIN_R": (1.5, "roller pin radius"), "PIN_Z": (10.0, "roller pin height (r6)"),
-    "PIN_END": (7.49, "pin bore's inner end, radius"),
+    "PIN_R1": (14.4, "pin bore's blind front end, radius (3 x 8 pin: r 6.3 to 14.3)"),
     "BAR_X0": (13.2, "bar inner face"), "BAR_X1": (20.2, "bar outer face"),
     "BAR_H0": (15.0, "bar height at the root: flush with it"), "BAR_H1": (6.0, "bar height at the tip"),
     "TAPER_R0": (26.0, "taper starts"), "TAPER_R1": (82.0, "taper ends"), "RAD_BAR": (25.0, "plan rounds, root side"),
@@ -140,7 +144,7 @@ def history(doc):
 
     # ---- the arm ----
     arm = doc.addObject("PartDesign::Body", "Arm"); arm.Label = "Arm r7 (bar on +X: slots 3-5; mirrored for 1-2)"; ax = P.AXIS_H
-    plan = pd.polygon(arm, "Plan", xy(), [((-2.0, -14.5), None), ((-2.0, -20.5), None), ((P.BAR_X0, -58.0), P.RAD_BAR),
+    plan = pd.polygon(arm, "Plan", xy(), [((-P.ROOT_HW, -14.5), None), ((-P.ROOT_HW, -P.ROOT_R1), None), ((-1.0, -28.0), 12.0), ((P.BAR_X0, -58.0), P.RAD_BAR),
         ((P.BAR_X0, -90.0), P.RAD_TIP), ((2.0, -107.0), None), ((2.0, -118.0), None), ((P.WALL_X - 0.1, -118.0), None), ((P.BAR_X1, -98.0), P.RAD_TIP),
         ((P.BAR_X1, -50.0), P.RAD_BAR), ((P.ROOT_HW, -14.5), None)])
     pd.pad(arm, plan, P.BAR_H0, name="Plan_pad")
@@ -156,6 +160,7 @@ def history(doc):
         slab(arm, f"Shoulder_{n}", x0, x1, [((r1 - 9.0, 0.0), None), ((r1, 0.0), None), ((r1, ax + P.TAIL_H), None), ((r1 - 3.0, ax + P.TAIL_H), 2.0)])
     front(arm, P.JOINT_R, ax, 4.8)
     pd.pocket(arm, pd.polygon(arm, "Cheek_gap", xy(), s((-P.GAP_HW, -P.GAP_R), (P.GAP_HW, -P.GAP_R), (P.GAP_HW, 6.0), (-P.GAP_HW, 6.0))), name="Cheek_gap_cut")
+    pd.pocket(arm, pd.polygon(arm, "Lip_under", xy(), s((-P.GAP_HW, -8.0), (P.GAP_HW, -8.0), (P.GAP_HW, -5.0), (-P.GAP_HW, -5.0))), depth=P.LIP_Z, reversed=True, name="Lip_under_cut")
     pd.pocket(arm, pd.circles(arm, "Trunnion", rz(), [(0.0, ax)], P.PIV_R), name="Trunnion_cut")
     pd.pocket(arm, pd.polygon(arm, "Trunnion_way", rz(), s((-P.PIV_R, ax - 0.1), (P.PIV_R, ax - 0.1), (P.PIV_R, 20.0), (-P.PIV_R, 20.0))), name="Trunnion_way_cut")
     gm = (P.GRV_IN + P.GRV_OUT) / 2
@@ -163,12 +168,12 @@ def history(doc):
                                                           (gm, P.GRV_TOP), (P.GRV_IN, P.GRV_Z))), name="Ramp_groove_cut")
     a, b_ = P.BRG_AT - P.BRG_HL, P.BRG_AT + P.BRG_HL
     pd.pocket(arm, pd.polygon(arm, "Roller_pocket", xy(), s((-P.BRG_HW, -b_), (P.BRG_HW, -b_), (P.BRG_HW, -a), (-P.BRG_HW, -a))), name="Roller_pocket_cut")
-    # the pin's bore, from in front: through the connector and the root to PIN_END
-    pin = at(pd.circles(arm, "Pin_bore", xz(), [(0.0, P.PIN_Z)], P.PIN_R), y=-P.PIN_END)
-    pd.pocket(arm, pin, depth=30.0, reversed=True, name="Pin_bore_cut")
-    # its print point, 52 deg flanks: the bore is 17 long and Orca put support in a round one (r 1.5: tangent at 1.182, 0.924; tip 2.436)
-    pt = at(pd.polygon(arm, "Pin_point", xz(), s((-P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (0.0, P.PIN_Z + P.PIN_R * 1.6243))), y=-P.PIN_END)
-    pd.pocket(arm, pt, depth=30.0, reversed=True, name="Pin_point_cut")
+    # the pin's bore, from the gap between the cheeks forward to its blind end at PIN_R1
+    y0 = P.GAP_R - 1.0; deep = P.PIN_R1 - P.GAP_R + 1.0
+    pd.pocket(arm, at(pd.circles(arm, "Pin_bore", xz(), [(0.0, P.PIN_Z)], P.PIN_R), y=-y0), depth=deep, reversed=True, name="Pin_bore_cut")
+    # its print point, 52 deg flanks (r 1.5: tangent at 1.182, 0.924; tip 2.436)
+    pt = pd.polygon(arm, "Pin_point", xz(), s((-P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (0.0, P.PIN_Z + P.PIN_R * 1.6243)))
+    pd.pocket(arm, at(pt, y=-y0), depth=deep, reversed=True, name="Pin_point_cut")
     wires(arm, ax, P.TAIL_R - 1.0)
 
     # ---- the links ----
@@ -233,9 +238,17 @@ def main():
     for s in r6.values(): s.translate(V(-X0, 0, 0))
 
     # ---- it goes together ----
-    pin_way = Part.makeCylinder(1.4, 60, V(0, -D["PIN_END"] - 0.1, D["PIN_Z"]), V(0, -1, 0))
-    way6 = Part.makeCylinder(1.4, 60, V(0, AXIS_Y - D["PIN_END"] - 0.6, 649.0), V(0, -1, 0))
-    check(parts["arm"].common(pin_way).Volume < 0.01, f"the roller's 3 x 8 pin goes in from in front (r6: {r6['arm'].common(way6).Volume:.0f} mm3 of arm in its way)")
+    A = parts["arm"]; zp = D["PIN_Z"]
+    way = Part.makeCylinder(D["PIN_R"] - 0.02, D["PIN_R1"] - 0.1 + 14, V(0, 14, zp), V(0, -1, 0))
+    check(A.common(way).Volume < 0.01, "the roller's 3 x 8 pin goes in from the yoke's side, between the cheeks, before the yoke")
+    front = Part.makeCylinder(D["PIN_R"], 30, V(0, -D["PIN_R1"] - 0.01, zp), V(0, -1, 0))
+    check(A.common(front).Volume > math.pi * D["PIN_R"] ** 2 * (D["ROOT_R1"] - D["PIN_R1"] - 0.1), "and its bore is blind in front: nothing shows on the bar")
+    def run(x, z, r0, r1):                                        # how much of the line from r0 to r1 at (x, z) is solid
+        return sum(e.Length for e in A.common(Part.makeLine(V(x, -r0, z), V(x, -r1, z))).Edges)
+    wall = min((run(x, z, 11.0, D["ROOT_R1"] + 0.5), x, z) for x in (-7.5, -5, -2.5, 0, 2.5, 5, 7.5) for z in (0.6, 2, 4, 6))
+    lip = min((run(x, z, D["GAP_R"] - 0.5, 8.9), x, z) for x in (-3, -1, 0, 1, 3) for z in (D["LIP_Z"] + 0.1, 8.0, zp - D["PIN_R"] - 0.05))
+    check(wall[0] >= 2.4, f"the wall in front of the ramp groove is closed and at least 2.4 thick: thinnest {wall[0]:.2f} at X {wall[1]}, Z {wall[2]} (r7's first version: 0)")
+    check(lip[0] >= 1.15, f"the lip under the pin's back end is at least 1.15 thick: thinnest {lip[0]:.2f} at X {lip[1]}, Z {lip[2]:.1f} (r7's first version: 0.2)")
     wb = lambda x, r0, r1: parts["arm"].common(Part.makeCylinder(0.45, r1 - r0, V(x, -r0, D["AXIS_H"] - D["WIRE_DZ"]), V(0, -1, 0))).Volume
     check(max(wb(x, D["TAIL_R"], D["JOINT_R"] - 1) for x in (-D["WIRE_X"], D["WIRE_X"])) < 0.01 and wb(D["WIRE_X"], 18, 30) > 0.99 * math.pi * 0.45 ** 2 * 12,
           "the wire bores are open from the guide to the first joint, and don't run on through the connector")
@@ -330,6 +343,11 @@ def main():
                     if A.BoundBox.intersect(o.BoundBox): hit += A.common(o).Volume
             if hit > worst: worst, where = hit, sw
         check(worst < 0.5, f"arm against r6's bracket and yoke, every 3 deg from {lo - 3 if half == 'swing-' else 0:.0f} to {0 if half == 'swing-' else hi + 3:.0f}: largest overlap {worst:.3f} mm3" + (f" at {where}" if where is not None else ""))
+        # the lip stands close behind the yoke's barrel, which doesn't tilt with the arm
+        near = min((pose(pieces[0], sw, tilt_of(sw)).distToShape(pose(r6["yoke"], sw, 0).common(Part.makeCylinder(4.99 + 0.02, 40, V(0, AXIS_Y, 630))))[0], sw)
+                   for sw in ((-60.0, -20.0, -14.0, 0.0) if half == "swing-" else (8.0, 14.0, 20.0, 60.0)))
+        log(f"info  the arm's lip to the yoke's barrel: closest {near[0]:.2f} at swing {near[1]:+.0f}")
+        check(near[0] >= 0.2, "the lip clears the yoke's barrel at every tilt")
     lap("swings")
     if "bundle" in STAGES:
         fr7 = behind(arm, D["MOUTH_R"] - 0.5); g_in, g_out = [], []
