@@ -23,7 +23,7 @@ for s in "$@"; do
   out=$REPO/cad/data/logs/loop_arm_r7_slot$s.log; : >"$out"
   for g in bracket $STAGES; do
     cat "$T/$s.$g" >>"$out" 2>/dev/null
-    grep -q "^loop_arm_r7: $g: OK" "$T/$s.$g" 2>/dev/null || { echo "slot $s: $g did not end OK"; rc=1; }
+    grep -q "^loop_arm_r7: $g: OK" "$T/$s.$g" 2>/dev/null || { echo "slot $s: $g did not end OK"; [ -s "$T/$s.$g" ] || tail -5 "$T/$s.$g.out"; rc=1; }
   done
   [ $rc = 0 ] && echo "loop_arm_r7 slot $s: OK" | tee -a "$out"
 done

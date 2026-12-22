@@ -26,7 +26,7 @@ _log = open(os.environ.get("LOOP_ARM_LOG", os.path.join(REPO, f"cad/data/logs/lo
 def log(*a): _log.write(" ".join(str(x) for x in a) + "\n"); _log.flush()
 
 # r6's numbers and its ramp, read from its script (importing it would run it)
-R6D = {"math": math}
+R6D = {"math": math, "os": os}
 WANT = {"SLOT_X", "HUMP_Y", "DX", "NEXT_DX", "M5_AT", "BW", "D", "tilt_of", "ramp_top", "ramp_env", "RB"}
 for n in ast.parse(open(os.path.join(REPO, "cad/parts/loop_arm_concept_fc.py")).read()).body:
     names = {n.name} if isinstance(n, ast.FunctionDef) else {e.id for t in n.targets for e in ast.walk(t) if isinstance(e, ast.Name)} if isinstance(n, ast.Assign) else set()
