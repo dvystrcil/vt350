@@ -141,7 +141,12 @@ def history(doc):
     def wires(b, ax, r0=None):                                    # the two wire bores: right through a link; in the arm from r0 forward
         sk = pd.circles(b, "Wire_bores", xz(), [(-P.WIRE_X, ax - P.WIRE_DZ), (P.WIRE_X, ax - P.WIRE_DZ)], P.WIRE_R)
         if r0 is None: pd.pocket(b, sk, name="Wire_bores_cut")
-        else: pd.pocket(b, at(sk, y=-r0), depth=40.0, reversed=True, name="Wire_bores_cut")
+        else:
+            pd.pocket(b, at(sk, y=-r0), depth=40.0, reversed=True, name="Wire_bores_cut")
+            z0 = ax - P.WIRE_DZ                                   # 17 long, lying flat: pointed roofs, or Orca bridges along them
+            for n, x in (("R", P.WIRE_X), ("L", -P.WIRE_X)):
+                pt = pd.polygon(b, f"Wire_point_{n}", xz(), s((x - P.WIRE_R * 0.788, z0 + P.WIRE_R * 0.6157), (x + P.WIRE_R * 0.788, z0 + P.WIRE_R * 0.6157), (x, z0 + P.WIRE_R * 1.6243)))
+                pd.pocket(b, at(pt, y=-r0), depth=40.0, reversed=True, name=f"Wire_point_{n}_cut")
 
     # ---- the arm ----
     arm = doc.addObject("PartDesign::Body", "Arm"); arm.Label = "Arm r7 (bar on +X: slots 3-5; mirrored for 1-2)"; ax = P.AXIS_H
