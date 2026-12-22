@@ -20,7 +20,7 @@ def run(**change):
     out = {"ready_s": 4.5, "ready_state": "ready", "host_restarts": 0, "final_state": "ready",
            "steps": [{"gcode": "G28", "s": 39.7, "error": None},
                      {"gcode": "TC_GET_PROBE_POSITION", "s": 49.2, "error": "No trigger on probe after full movement"}],
-           "heat_s": 46.0, "heat_error": None, "hold": {"s": 30, "min": 197.5, "max": 200.9},
+           "cold": 25.1, "heat_s": 46.0, "heat_error": None, "hold": {"s": 30, "min": 197.5, "max": 200.9},
            "log": {"timer_too_close": 0, "shutdowns": [], "lost_communication": 0, "clock_warnings": []}}
     out.update(change)
     return bench.verdict(out, ARGS)
@@ -48,6 +48,11 @@ class Verdict(unittest.TestCase):
                          ["G28: timeout", "ran 1 of 2 G-code lines"])
         self.assertEqual(run(hold={"s": 30, "min": 190.0, "max": 201.0}), ["held 190.0..201.0, not within 5 of 200"])
         self.assertEqual(run(heat_error="timeout"), ["heating: timeout"])
+
+    def test_a_heater_read_through_the_wrong_thermistor_fails(self):
+        # a 104GT-2 on 2.2 kOhm in the config, the model's default EPCOS on 4.7 kOhm in the virtual MCU
+        self.assertEqual(run(cold=42.0),
+                         ["read 42.0 before heating, not within 2 of 25: wrong thermistor or pull-up"])
 
 
 class Log(unittest.TestCase):

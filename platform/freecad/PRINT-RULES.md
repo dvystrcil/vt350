@@ -21,6 +21,9 @@ layers apart.
 4. If one load must cross the layers, keep it small. Make the section there thicker, or carry the load with a screw.
 5. Then choose the direction with the fewest overhangs, among those that hold.
 
+The **Print note** button of [Print Preflight](../freecad-workbench/README.md), our FreeCAD workbench, suggests a direction by these steps, and draws its
+layers on the model. Check the suggestion: it only knows the loads you gave it.
+
 Example: a clip that snaps over an edge is printed lying on its side. Its profile is then drawn in every layer, and the
 jaw flexes along the layers. Printed standing up, the same jaw splits between two layers.
 
@@ -36,6 +39,8 @@ CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
 - **It can rank two directions, but not promise that a part holds**, until the layer strength of your own filament and
   settings has been measured ([#448](https://github.com/dvystrcil/vt350/issues/448), which also makes this one command).
   Until then, start from [the dock end bracket's script](../../cad/studies/dock_end_bracket/endbracket_fem_fc.py).
+
+**See the rules in one finished part:** [the CYD desk stand](WORKED-EXAMPLE.md), with the reason for each shape.
 
 ## 2. First-layer edges: one small chamfer
 
