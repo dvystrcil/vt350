@@ -225,7 +225,11 @@ def main():
     # ---- STL as printed ----
     def flat(s): s = s.copy(); s.rotate(V(), V(1, 0, 0), -90); return s
     pr, ps = flat(st), flat(sup); c = pr.fuse(ps).BoundBox; mv = V(-c.Center.x, -c.Center.y, -pr.BoundBox.ZMin); pr.translate(mv); ps.translate(mv)
-    m = MeshPart.meshFromShape(Shape=pr, LinearDeflection=0.02, AngularDeflection=0.1)
+    for lin, ang in ((0.02, 0.1), (0.01, 0.1), (0.005, 0.1), (0.005, 0.05), (0.03, 0.2), (0.05, 0.2)):      # the ramp's curved face can mesh with facets crossing by hundredths: take the first that doesn't
+        q = pr.copy(); q = q.cleaned() if hasattr(q, "cleaned") else q
+        m = MeshPart.meshFromShape(Shape=q, LinearDeflection=lin, AngularDeflection=ang); x_ = len(m.getSelfIntersections()) if m.hasSelfIntersections() else 0
+        log(f"info  meshed at {lin} / {ang}: {m.CountFacets} facets, {x_} crossings")
+        if not x_: break
     check(m.isSolid() and not m.hasNonManifolds() and not m.hasSelfIntersections(), f"closed {m.isSolid()}, manifold {not m.hasNonManifolds()}, crossings {[[round(q, 2) for q in (*i[2], *i[3])] if len(i) > 3 else i for i in m.getSelfIntersections()[:4]] if m.hasSelfIntersections() else 0}: its STL is closed, manifold and doesn't cross itself ({m.CountFacets} facets; r6's crossed itself ~700 times)")
     fl = floating.floating_starts([V(p.x, p.y, p.z) for p in m.Points], [f.PointIndices for f in m.Facets], 0.0)
     held = lambda z, q: ps.distToShape(Part.Vertex(V((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, z - 0.2)))[0] < 1.0
