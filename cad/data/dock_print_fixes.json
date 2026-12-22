@@ -25,7 +25,7 @@
  "slot1": {
   "volume": [
    45598,
-   45618
+   45878
   ],
   "today": {
    "front-top": {
@@ -52,41 +52,79 @@
   },
   "fixed": {
    "front-top": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-top": {
-    "stops_short_mm": 0.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 0.44,
+    "bite_6_0_mm3": 5.29,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-bottom": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    }
   },
-  "wall_today": {
-   "front-top": 0.83,
-   "rear-bottom": 0.83
+  "as_printed": {
+   "front-top": {
+    "stops_short_mm": 1.4,
+    "bite_6_0_mm3": 5.11,
+    "bite_5_5_mm3": 3.64,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-top": {
+    "stops_short_mm": 0.48,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.62,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-bottom": {
+    "stops_short_mm": 1.46,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.63,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   }
   },
-  "wall_fixed": {
-   "front-top": 1.38,
-   "rear-bottom": 1.38
+  "walls_today": [
+   0.83,
+   0.83,
+   [
+    -452.3,
+    -81.3,
+    10.1
+   ]
+  ],
+  "walls_fixed": [
+   1.61,
+   1.61,
+   [
+    -452.3,
+    -81.3,
+    6.5
+   ]
+  ],
+  "grip_layers": {
+   "front-top": 15,
+   "rear-top": 16,
+   "rear-bottom": 16
   },
-  "nearest_mm": 2.58
+  "nearest_mm": 2.4
  },
  "slot2": {
   "volume": [
    45598,
-   45618
+   45878
   ],
   "today": {
    "front-top": {
@@ -113,41 +151,79 @@
   },
   "fixed": {
    "front-top": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-top": {
-    "stops_short_mm": 0.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 0.44,
+    "bite_6_0_mm3": 5.29,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-bottom": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    }
   },
-  "wall_today": {
-   "front-top": 0.83,
-   "rear-bottom": 0.83
+  "as_printed": {
+   "front-top": {
+    "stops_short_mm": 1.4,
+    "bite_6_0_mm3": 5.11,
+    "bite_5_5_mm3": 3.64,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-top": {
+    "stops_short_mm": 0.48,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.62,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-bottom": {
+    "stops_short_mm": 1.46,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.63,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   }
   },
-  "wall_fixed": {
-   "front-top": 1.38,
-   "rear-bottom": 1.38
+  "walls_today": [
+   0.83,
+   0.83,
+   [
+    -452.3,
+    -81.3,
+    8.3
+   ]
+  ],
+  "walls_fixed": [
+   1.61,
+   1.61,
+   [
+    -452.3,
+    -81.3,
+    6.5
+   ]
+  ],
+  "grip_layers": {
+   "front-top": 15,
+   "rear-top": 16,
+   "rear-bottom": 16
   },
-  "nearest_mm": 2.58
+  "nearest_mm": 2.4
  },
  "slot3": {
   "volume": [
    14645,
-   14570
+   15308
   ],
   "today": {
    "front-top": {
@@ -174,41 +250,79 @@
   },
   "fixed": {
    "front-top": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-top": {
-    "stops_short_mm": 0.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 0.44,
+    "bite_6_0_mm3": 5.29,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-bottom": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    }
   },
-  "wall_today": {
-   "front-top": 0.83,
-   "rear-bottom": 0.83
+  "as_printed": {
+   "front-top": {
+    "stops_short_mm": 1.4,
+    "bite_6_0_mm3": 5.11,
+    "bite_5_5_mm3": 3.64,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-top": {
+    "stops_short_mm": 0.52,
+    "bite_6_0_mm3": 5.11,
+    "bite_5_5_mm3": 3.61,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-bottom": {
+    "stops_short_mm": 1.46,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.63,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   }
   },
-  "wall_fixed": {
-   "front-top": 1.38,
-   "rear-bottom": 1.38
+  "walls_today": [
+   0.1,
+   0.1,
+   [
+    452.3,
+    -61.4,
+    0.1
+   ]
+  ],
+  "walls_fixed": [
+   1.61,
+   1.61,
+   [
+    452.3,
+    -81.3,
+    6.5
+   ]
+  ],
+  "grip_layers": {
+   "front-top": 15,
+   "rear-top": 16,
+   "rear-bottom": 16
   },
-  "nearest_mm": 2.71
+  "nearest_mm": 2.44
  },
  "slot4": {
   "volume": [
    14121,
-   14174
+   14734
   ],
   "today": {
    "front-top": {
@@ -235,41 +349,79 @@
   },
   "fixed": {
    "front-top": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-top": {
-    "stops_short_mm": 0.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 0.44,
+    "bite_6_0_mm3": 5.29,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-bottom": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    }
   },
-  "wall_today": {
-   "front-top": 0.83,
-   "rear-bottom": 0.83
+  "as_printed": {
+   "front-top": {
+    "stops_short_mm": 1.4,
+    "bite_6_0_mm3": 5.11,
+    "bite_5_5_mm3": 3.64,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-top": {
+    "stops_short_mm": 0.48,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.62,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-bottom": {
+    "stops_short_mm": 1.46,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.63,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   }
   },
-  "wall_fixed": {
-   "front-top": 1.38,
-   "rear-bottom": 1.38
+  "walls_today": [
+   0.1,
+   0.1,
+   [
+    -452.3,
+    -61.4,
+    0.1
+   ]
+  ],
+  "walls_fixed": [
+   1.61,
+   1.61,
+   [
+    -452.3,
+    -81.3,
+    6.5
+   ]
+  ],
+  "grip_layers": {
+   "front-top": 15,
+   "rear-top": 16,
+   "rear-bottom": 16
   },
-  "nearest_mm": 2.58
+  "nearest_mm": 2.4
  },
  "slot5": {
   "volume": [
    46196,
-   46198
+   46476
   ],
   "today": {
    "front-top": {
@@ -296,35 +448,73 @@
   },
   "fixed": {
    "front-top": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-top": {
-    "stops_short_mm": 0.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 0.44,
+    "bite_6_0_mm3": 5.29,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    },
    "rear-bottom": {
-    "stops_short_mm": 1.4,
-    "bite_6_0_mm3": 5.25,
-    "bite_5_5_mm3": 3.77,
+    "stops_short_mm": 1.44,
+    "bite_6_0_mm3": 5.28,
+    "bite_5_5_mm3": 3.81,
     "jam_mm3": 0.0,
     "enter_mm3": 0.0
    }
   },
-  "wall_today": {
-   "front-top": 0.83,
-   "rear-bottom": 0.83
+  "as_printed": {
+   "front-top": {
+    "stops_short_mm": 1.4,
+    "bite_6_0_mm3": 5.11,
+    "bite_5_5_mm3": 3.64,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-top": {
+    "stops_short_mm": 0.52,
+    "bite_6_0_mm3": 5.11,
+    "bite_5_5_mm3": 3.61,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   },
+   "rear-bottom": {
+    "stops_short_mm": 1.46,
+    "bite_6_0_mm3": 5.12,
+    "bite_5_5_mm3": 3.63,
+    "jam_mm3": 0.0,
+    "enter_mm3": 0.0
+   }
   },
-  "wall_fixed": {
-   "front-top": 1.38,
-   "rear-bottom": 1.38
+  "walls_today": [
+   0.83,
+   0.83,
+   [
+    452.3,
+    -81.3,
+    11.1
+   ]
+  ],
+  "walls_fixed": [
+   1.61,
+   1.61,
+   [
+    452.3,
+    -81.3,
+    6.5
+   ]
+  ],
+  "grip_layers": {
+   "front-top": 15,
+   "rear-top": 16,
+   "rear-bottom": 16
   },
-  "nearest_mm": 2.58
+  "nearest_mm": 2.76
  }
 }

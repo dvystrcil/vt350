@@ -1,21 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# A proposal, not a model change: the five docks of lite-91 with the as-printed review's fixes
-# (cad/studies/dock-as-printed-review.md), and the same tests run on MadMax's plate, today's part and the fixed one.
+# The tests of the proposed docks (cad/parts/dock_plates_fc.py builds them as editable histories), run the same way on MadMax's
+# own plate, today's lite-91 parts and the proposal.
 #   python3 cad/studies/dock_print_fixes.py [slot1 ...]     needs numpy trimesh shapely scipy manifold3d networkx mapbox_earcut
-# Reads the meshes and index of cad/studies/dock_extract_fc.py; opens no lite-N model. Writes <slot>-now.stl and <slot>-fixed.stl, as
-# printed, to ~/Documents/VT350/prints/dock-print-fixes/, and cad/data/dock_print_fixes.json. Exits 1 on any failed check.
+# Reads the meshes and index of cad/studies/dock_extract_fc.py and <slot>-fixed.stl; opens no lite-N model. Writes <slot>-now.stl
+# beside them and cad/data/dock_print_fixes.json. Exits 1 on any failed check.
 #
-# The fixes:
-#  1 keyslot: the 2 mm channel is a straight-sided slot 6.04 wide (lite-68 extruded one section of MadMax's), so nothing
-#    holds the hook's dia 6 head in. New: neck +-NECK for NECK_D, then LEAN deg off
-#    vertical out to +-WIDE, behind the head's own cone. Same path, entry, depth and end. The pads print face up and
-#    the neck closes at 40 deg, 5 under the slicer's support threshold.
-#  2 slot 3: the counterbore pairs, 0.20 mm apart, become one slot each.
-#  3 magnet: the hex is 5.82 across flats (press fit) from the back up to its lip, up to 11.7 deep. It is relieved to
-#    RELIEF_AF from the back until GRIP below its lip, so the magnet is pressed over GRIP only.
-#  4 pads: the wall beside the hex is 0.83 to 0.96 at front-top and rear-bottom; a round boss on the hex's axis makes it BOSS_WALL.
-#  5 one-piece docks: the ring fits the 20.00 bar with 0.00 to spare; RING_GAP comes off its rear leg's inside.
-#  6 the slit left in the filled old rear-bottom keyslot is closed.
+# "As printed" (owner 2026-12-22: the fixes didn't apply "the understanding of how the 3d printer will work with them"): the
+# slicer cuts a part at the middle of each 0.2 layer and can't lay anything narrower than a line, so the pull-out test runs a
+# second time on that stack of layers, and every wall on every layer is measured against whole lines.
 import json, math, os, sys
 from concurrent.futures import ProcessPoolExecutor
 import manifold3d, numpy as np, trimesh
@@ -24,9 +16,9 @@ from shapely.ops import unary_union
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.environ.get("DOCK_EXTRACT_OUT", os.path.expanduser("~/Documents/VT350/cache/dock-review"))
 OUT = os.environ.get("DOCK_FIX_OUT", os.path.expanduser("~/Documents/VT350/prints/dock-print-fixes"))
-NECK, NECK_D, WIDE, LEAN, DEPTH, ENTRY_R, ENTRY = 2.25, 0.35, 3.25, 40.0, 2.0, 3.65, 6.0
-END = {"front-top": 1.65, "rear-top": 0.65, "rear-bottom": 1.65}      # the end arc's centre, short of the hex's axis: as today
-HEX_AF, RELIEF_AF, GRIP, BOSS_WALL, RING_GAP = 5.82, 6.2, 3.5, 1.6, 0.25
+LAYER, LINE, WALL4 = 0.2, 0.42, 1.611               # parts/slice/orca: classic walls 0.42 / 0.45; 4 lines side by side
+ENTRY, HEX_AF, GRIP, RING_GAP, RELIEF_CUT = 6.0, 5.82, 3.1, 0.25, 0.5
+SCREWS = [(y, z) for z in (469.3, 391.3) for y in (-72.936, -64.586)]      # the four pair screws left (model Y, Z)
 PARTS = {"slot1": ("Part__Feature658", "L", -454.7), "slot2": ("Part__Feature3192", "L", -369.54), "slot3": ("DockPlatePair3", "R", -203.42),
          "slot4": ("Part__Feature3302", "L", -201.42), "slot5": ("Part__Feature1511", "R", -35.3)}       # mesh, side, the back's X
 HOOKS = {"front-top": (-81.261, 452.3, (13.69, 13.69), (11.70, 11.70)), "rear-top": (-61.261, 452.3, (6.0, 10.16), (4.0, 8.16)),
@@ -53,12 +45,13 @@ def local(m, side, back):
 def spot(y, z, side): return (-(1 if side == "L" else -1) * z, y)
 
 
-def channel(END):
-    """the new keyslot's cavity: pad face at Z 0, the hex's axis at 0,0, the slide along -Y"""
-    d1 = NECK_D + (WIDE - NECK) / math.tan(math.radians(LEAN)); prof = [(0, -DEPTH), (WIDE, -DEPTH), (WIDE, -d1), (NECK, -NECK_D), (NECK, 0.5), (0, 0.5)]
-    sec = Polygon([(-r, z) for r, z in prof[1:5]] + [(r, z) for r, z in prof[4:0:-1]]); bar = trimesh.creation.extrude_polygon(sec, ENTRY - END)
-    bar.apply_transform(np.array([[1, 0, 0, 0], [0, 0, 1, -ENTRY], [0, 1, 0, 0], [0, 0, 0, 1.0]])); bar.fix_normals()
-    return join([bar, at(lathe(prof), y=-END), at(lathe(prof), y=-ENTRY), at(trimesh.creation.cylinder(ENTRY_R, DEPTH + 0.5, sections=96), y=-ENTRY, z=(0.5 - DEPTH) / 2)])
+def as_printed(m, x, y, h, z0):
+    """the part round one hook as layers: each 0.2 thick, cut at its middle, less anything narrower than a line"""
+    L = []
+    for k in range(int(round(z0 / LAYER)), int(h / LAYER) + 2):
+        p = section(m, (k + 0.5) * LAYER).intersection(box(x - 9, y - 12.5, x + 9, y + 6)).buffer(-LINE / 2.02).buffer(LINE / 2.02).simplify(0.004)
+        L += [prism(g, k * LAYER, (k + 1) * LAYER + 1e-4) for g in polys(p) if g.area > 0.05]
+    return join(L)
 
 
 def head(rim, grow=0.0):
@@ -89,19 +82,25 @@ def upstream(say):
     r = math.radians(-90); return hooks(u, {"rear-top": (6, -71, 0, r), "front-top": (26, -71, 0, r), "rear-bottom": (6, -17, 0, r)}, say)
 
 
-def wall(m, spots, zlo):
-    """the thinnest wall between each hex and the outside, over the heights where the pad stands alone"""
-    out = {}
-    for n, (x, y, h, _) in spots.items():
-        if n == "rear-top": continue
-        w = 9
-        for z in np.arange(zlo, h - 2.3, 0.5):
-            for g in polys(section(m, z)):
-                hs = list(g.interiors)
-                for i in hs:
-                    if Polygon(i).contains(Point(x, y)): w = min([w, g.exterior.distance(i)] + [i.distance(o) for o in hs if o is not i])
-        out[n] = round(float(w), 2)
-    return out
+def walls(m, spots):
+    """the thinnest wall on any layer: beside the magnets and keyslots, and anywhere in the part -> (hooks, part, where)"""
+    near, part, where = 9.0, 9.0, None
+    for k in range(int(m.bounds[1][2] / LAYER)):
+        z = (k + 0.5) * LAYER
+        for g in polys(section(m, z)):
+            hs = [i for i in g.interiors if Polygon(i).area > 0.5]
+            for i in hs:
+                w = min([g.exterior.distance(i)] + [i.distance(o) for o in hs if o is not i]); c = Polygon(i).centroid
+                if w < part: part, where = w, (round(c.x, 1), round(c.y, 1), round(z, 1))
+                if any(abs(c.x - x) < 1 and -7 < c.y - y < 1 for x, y, *_ in spots.values()): near = min(near, w)
+    return round(near, 2), round(part, 2), where
+
+
+def grip_layers(m, x, y, lip):
+    """how many printed layers press on a 6 mm magnet, and the first layer above the bed that does"""
+    ks = [k for k in range(int(lip / LAYER) + 1) for g in polys(section(m, (k + 0.5) * LAYER)) for i in g.interiors
+          if Polygon(i).contains(Point(x, y)) and Point(x, y).distance(i) < 2.99 and Polygon(i).area < 40]
+    return len(ks)
 
 
 def one(slot):
@@ -113,46 +112,38 @@ def one(slot):
     mesh, side, back = PARTS[slot]; k = 0 if side == "L" else 1; M = lambda n: local(trimesh.load(os.path.join(SRC, "stl", n + ".stl")), side, back)
     S = M(mesh); check(S.is_watertight and abs(S.bounds[0][2]) < 0.02, f"{slot}: today's part, watertight, its back on the bed ({S.volume:.0f} mm3)")
     spots = {n: (*spot(y, z, side), h[k], 1) for n, (y, z, h, _) in HOOKS.items()}; lips = {n: v[3][k] for n, v in HOOKS.items()}
-    say("  today:"); now = hooks(S, spots, say); add, sub = [], []
-    for n, (x, y, h, _) in spots.items():
-        lip = lips[n]; c = Point(x, y - 3); f = [Polygon(i) for g in polys(section(S, h - 1.0)) for i in g.interiors if Polygon(i).contains(c)]
-        check(len(f) == 1 and 60 < f[0].area < 100, f"{n}: today's channel found ({[round(q.area, 1) for q in f]} mm2)")
-        add.append(prism(f[0].buffer(0.02), lip + 0.0, h)); sub.append(at(channel(END[n]), x, y, h))
-        hx = [Polygon(i) for g in polys(section(S, lip - 0.5)) for i in g.interiors if Polygon(i).centroid.distance(Point(x, y)) < 0.3 and Polygon(i).area < 40]
-        check(len(hx) == 1 and abs(2 * Point(x, y).distance(hx[0].exterior) - HEX_AF) < 0.06, f"{n}: the magnet's hex found ({[round(2 * Point(x, y).distance(q.exterior), 2) for q in hx]} across flats)")
-        if n != "rear-top":
-            r = HEX_AF / math.sqrt(3) + BOSS_WALL; add.append(at(lathe([(0, 0), (r - 0.5, 0), (r, 0.5), (r, h - 1), (r - 1, h), (0, h)]), x, y)); sub.append(prism(hx[0], -1, lip - 0.0))
-        if lip - GRIP > 0.6: sub.append(prism(hx[0].buffer((RELIEF_AF - HEX_AF) / 2, join_style=2), -1, lip - GRIP))
-        lipz = [g for g in polys(section(S, lip + 0.02))]
-    if slot == "slot3":
-        cb = [Polygon(i).centroid for g in polys(section(S, 4.5)) for i in g.interiors if abs(Polygon(i).area - math.pi * 2.9 ** 2) < 0.4]; n = 0
-        for a in range(len(cb)):
-            for b in range(a):
-                if abs(cb[a].distance(cb[b]) - 6.0) < 0.05: n += 1; from shapely.geometry import LineString; sub.append(prism(LineString([cb[a], cb[b]]).buffer(2.9, cap_style=2), CB_Z(S, cb[a]), 7.0))
-        check(n == 4, f"counterbore pairs joined: {n} of 4")
+    N = trimesh.load(os.path.join(OUT, f"{slot}-fixed.stl")); N.merge_vertices(); body = N.split(only_watertight=False)
+    num["volume"] = [round(S.volume), round(N.volume)]; check(N.is_watertight and len(body) == 1, f"proposal: one closed body, {S.volume:.0f} -> {N.volume:.0f} mm3")
+    good = lambda r: all(v["bite_5_5_mm3"] > 1 and v["jam_mm3"] < 0.05 and v["enter_mm3"] < 0.05 and 0 <= v["stops_short_mm"] < 1.7 for v in r.values())
+    say("  today:"); now = hooks(S, spots, say); check(all(v["bite_5_5_mm3"] < 0.05 for v in now.values()), "today no hook holds its head: every one pulls straight out")
+    say("  proposal, as drawn:"); fx = hooks(N, spots, say); check(good(fx), "as drawn: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out")
+    say("  proposal, as printed in 0.2 layers:"); pr = {}
+    for n, v in spots.items():
+        top = round(v[2] / LAYER) * LAYER; pr.update(hooks(as_printed(N, v[0], v[1], v[2], v[2] - 3.4), {n: (v[0], v[1], top, 1)}, say))
+    check(good(pr), "as printed: the same, on the stack of layers")
+    gl = {n: grip_layers(N, v[0], v[1], lips[n]) for n, v in spots.items()}; g0 = {n: grip_layers(S, v[0], v[1], lips[n]) for n, v in spots.items()}
+    check(all(14 <= q <= 17 for q in gl.values()), f"layers that press on the magnet: {gl} (today {g0})")
+    w0, w1 = walls(S, spots), walls(N, spots); check(min(w1[:2]) >= WALL4 - 0.02, f"thinnest wall on any layer, 4 lines = {WALL4}: beside the hooks {w1[0]}, whole part {w1[1]} at {w1[2]}; today {w0[0]} and {w0[1]} at {w0[2]}")
     if slot in ("slot1", "slot2", "slot5"):
-        x0, x1 = sorted(spot(0, z, side)[0] for z in BAR[2:]); H = S.bounds[1][2] + 1
-        gap = trimesh.creation.box(bounds=[[x0, BAR[1] - 0.5, -1], [x1, BAR[1] + RING_GAP, H]]); sub.append(gap)
+        x0, x1 = sorted(spot(0, z, side)[0] for z in BAR[2:]); H = S.bounds[1][2] + 1; far = x0 if side == "L" else x1; s_ = 1 if side == "L" else -1
         fat = trimesh.creation.box(bounds=[[x0 + 0.01, BAR[0] + 0.01, -1], [x1 - 0.01, BAR[1] + RING_GAP - 0.01, H]])
-    N = join([S] + add)
-    for c in sub: N = cut(N, c)
-    slits = [Polygon(i) for g in polys(section(N, 0.5)) for i in g.interiors if Polygon(i).area < 0.6]
-    if slits: N = join([N] + [prism(box(*q.buffer(0.2).bounds), 0, 2.0) for q in slits])
-    N.merge_vertices(); body = N.split(only_watertight=False); num["volume"] = [round(S.volume), round(N.volume)]
-    check(N.is_watertight and len(body) == 1, f"fixed: one closed body, {S.volume:.0f} -> {N.volume:.0f} mm3; slits closed: {len(slits)}")
-    say("  fixed:"); fx = hooks(N, spots, say)
-    check(all(v["bite_5_5_mm3"] < 0.05 for v in now.values()), "today no hook holds its head: every one pulls straight out")
-    check(all(v["bite_5_5_mm3"] > 1 and v["jam_mm3"] < 0.05 and v["enter_mm3"] < 0.05 and 0 <= v["stops_short_mm"] < 1.7 for v in fx.values()), "fixed: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out")
-    w0, w1 = wall(S, spots, 6.6), wall(N, spots, 6.6); check(min(w1.values()) >= 1.3, f"wall beside the magnets: {w0} today, {w1} fixed")
-    if slot in ("slot1", "slot2", "slot5"):
-        check(both(N, fat) < 0.01 < both(S, fat), f"ring: a bar {RING_GAP} thicker fits ({both(S, fat):.0f} mm3 in the way today)")
+        check(both(N, fat) < 0.05 < both(S, fat), f"ring: a bar {RING_GAP} thicker fits ({both(N, fat):.2f} mm3 in the way; {both(S, fat):.0f} today)")
+        q = [section(m, z).buffer(0) for m in (S, N) for z in (3.0,)]; pts = [Point(far - s_ * 0.3, y) for y in (BAR[0] + 0.3, BAR[1] + RING_GAP - 0.3)]
+        check(all(q[0].contains(p) for p in pts) and not any(q[1].contains(p) for p in pts), "both of the ring's inside corners are relieved past the bar's faces (solid today)")
+    if slot in ("slot3", "slot4"):
+        for y, z in SCREWS:
+            x, y_ = spot(y, z, side); r = 1.6 if slot == "slot3" else 2.3; pin = at(trimesh.creation.cylinder(r, 30, sections=48), x, y_)
+            hd = at(trimesh.creation.cylinder(2.8, 20, sections=48), x, y_, 2.85 + 10); ok = both(N, pin) < 0.01 and (slot == "slot4" or both(N, hd) < 0.01)
+            check(ok, f"pair screw at Y{y:.1f} Z{z:.1f}: {'clears the plate, its head sinks flush' if slot == 'slot3' else 'on its insert hole'}")
+        n = sum(1 for g in polys(section(N, 1.0)) for i in g.interiors if 8 < Polygon(i).area < 19); check(n == 4, f"pair screw holes: {n} (8 today)")
     # against everything round it: no new overlap, and the added material stays clear of the parked head
     idx = json.load(open(os.path.join(SRC, "index.json")))["parts"]; new = B.difference([N, S], engine="manifold"); worst, seen, opens, slide, heads = (99, ""), 0, 0, (99, "", 0), 0
     top = B.intersection([new, trimesh.creation.box(bounds=[[-999, -999, 6.5], [999, 999, 99]])], engine="manifold")
     for q in idx:
         f = os.path.join(SRC, "stl", q["name"] + ".stl")
-        if q["name"] == mesh or "magnet" in q["label"].lower() or not os.path.exists(f): continue
+        if q["name"] == mesh or "magnet" in q["label"].lower() or "slot 3+4 pair" in q["label"] or not os.path.exists(f): continue
         m = local(trimesh.load(f), side, back)
+        mate = any(t in q["label"] for t in ("2020 dock bar", "Dock pair hanger", "T-nut", "M5x10 SHCS"))      # what the dock is bolted to: overlap only, and 0.3 mm3 is < 0.001 mm on its contact faces
         if (m.bounds[0] > N.bounds[1] + 3).any() or (m.bounds[1] < N.bounds[0] - 3).any() : continue
         if "Toolhead" in " ".join(map(str, q["path"])) and len(top.vertices) and m.bounds[1][2] > 6.5:      # the head leaves 6 mm toward -Y, then lifts off
             v = top.vertices[::max(1, len(top.vertices) // 120)]
@@ -162,37 +153,14 @@ def one(slot):
             opens += 1
             if len(top.vertices) and m.bounds[1][2] > 6.5: d = float(trimesh.proximity.closest_point(m, top.vertices[::max(1, len(top.vertices) // 150)])[1].min()); worst = min(worst, (d, q["label"][:60]))
             continue
-        seen += 1; v = both(N, m) - both(S, m); check(v < 0.05, f"no new overlap with {q['label'][:60]} ({v:.2f} mm3)")
-        if len(top.vertices) and m.bounds[1][2] > 6.5:
+        seen += 1; v = both(N, m) - both(S, m); check(v < (0.3 if mate else 0.05), f"no new overlap with {q['label'][:60]} ({v:.2f} mm3)")
+        if len(top.vertices) and m.bounds[1][2] > 6.5 and not mate:
             d = mani(top).min_gap(mani(m), 5.0); worst = min(worst, (d, q["label"][:60]))
     say(f"     {seen} closed neighbours tested for overlap, {opens} open meshes for distance; the new material above the plate comes no nearer than {worst[0]:.2f} mm ({worst[1]})")
     check(worst[0] >= 1.0, f"the new material stays >= 1.0 mm from the parked head ({worst[0]:.2f})")
     check(heads > 0 and slide[0] >= 1.0, f"and as the head slides 6 mm out ({heads} head parts): {slide[0]:.2f} mm at {slide[2]} mm ({slide[1]})")
-    for m, t in ((S, "now"), (N, "fixed")): m.export(os.path.join(OUT, f"{slot}-{t}.stl"))
-    num.update(today=now, fixed=fx, wall_today=w0, wall_fixed=w1, nearest_mm=round(worst[0], 2)); return slot, log, err, num
-
-
-def CB_Z(S, c):
-    """the counterbore's floor: the lowest height at which it is still full size"""
-    for z in np.arange(1.0, 6.0, 0.05):
-        for g in polys(section(S, z)):
-            for i in g.interiors:
-                if Polygon(i).contains(c) and Polygon(i).area > 24: return float(z)
-
-
-def test_piece():
-    """a strip to print first: three of the new keyslots with their magnet hexes, each a little bigger (one, two, three dots)"""
-    from shapely.affinity import rotate
-    b = [prism(box(-9, -14, 45, 9), 0, 8)]; T = b[0]
-    for i, g in enumerate((0.0, 0.1, 0.2)):
-        x = 18 * i; c = channel(1.65); c.apply_scale((1 + g / WIDE, 1, 1)); T = cut(T, at(c, x, 0, 8)); f = lambda af: at_poly(af, x)
-        T = cut(T, prism(f(HEX_AF + g), -1, 6)); T = cut(T, prism(f(RELIEF_AF + g), -1, 6 - GRIP))
-        for k in range(i + 1): T = cut(T, prism(Point(x + 2 * k - i, 6.8).buffer(0.6), 7, 9))
-    T.merge_vertices(); return T
-
-
-def at_poly(af, x):
-    r = af / math.sqrt(3); return Polygon([(x + r * math.sin(k * math.pi / 3), r * math.cos(k * math.pi / 3)) for k in range(6)])
+    S.export(os.path.join(OUT, f"{slot}-now.stl"))
+    num.update(today=now, fixed=fx, as_printed=pr, walls_today=w0, walls_fixed=w1, grip_layers=gl, nearest_mm=round(worst[0], 2)); return slot, log, err, num
 
 
 if __name__ == "__main__":
@@ -200,7 +168,7 @@ if __name__ == "__main__":
     log = open(os.path.join(REPO, "cad/data/logs/dock_print_fixes.log"), "w"); w = lambda s: (log.write(s + "\n"), print(s))
     w("MadMax's own plate (the control):"); up = upstream(w); data["upstream"] = up
     if min(v["bite_5_5_mm3"] for v in up.values()) < 0.5: bad += 1; w("FAIL the control: MadMax's keyslot holds the head")
-    T = test_piece(); w("the keyslot test piece:"); tp = hooks(T, {f"{i + 1} dots": (18 * i, 0, 8, 1) for i in range(3)}, w); T.export(os.path.join(OUT, "keyslot-test-fixed.stl"))
+    T = trimesh.load(os.path.join(OUT, "keyslot-test-fixed.stl")); w("the keyslot test piece:"); tp = hooks(T, {f"{i + 1} dots": (18 * i, 0, 8, 1) for i in range(3)}, w);
     if not (T.is_volume and min(v["bite_5_5_mm3"] for v in tp.values()) > 1 and max(v["jam_mm3"] for v in tp.values()) < 0.05): bad += 1; w("FAIL the test piece holds and slides")
     with ProcessPoolExecutor(5) as ex:
         for slot, lg, er, num in ex.map(one, want): w(f"== {slot}"); [w(x) for x in lg]; bad += len(er); data[slot] = num

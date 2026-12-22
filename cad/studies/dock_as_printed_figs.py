@@ -8,6 +8,7 @@ from matplotlib.path import Path
 from matplotlib.patches import PathPatch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dock_print_fixes as F
+from shapely.geometry import Point
 D = os.path.join(F.REPO, "cad/renders/dock-as-printed"); os.makedirs(D, exist_ok=True)
 GREY, RED, INK, HOOK, MAG = "#c9ccd1", "#c62828", "#222222", "#4f7cac", "#8d6e63"
 load = lambda n: trimesh.load(os.path.join(F.OUT, n + ".stl"))
@@ -41,24 +42,37 @@ for ax, sec, t in ((a[0], cutx(up, 26 + 1.6), "MadMax's own keyslot"), (a[1], cu
 note(a[0], "neck 4.3 wide:\nholds the 6.0 head", (2.15, -0.25), (4.4, 4.4), "#2e7d32"); note(a[1], "straight walls, 6.04 wide:\nthe head comes straight out", (3.05, -0.4), (3.2, 4.4)); note(a[2], "neck 4.5 wide:\nholds the head", (2.27, -0.2), (4.4, 4.4), "#2e7d32")
 save(f, "1-keyslot-undercut")
 
-# 2 the paired counterbores of slot 3
-f, a = fig(2, 13, 6); m = now["slot3"]; P = F.section(m, 4.5)
-cb = [F.Polygon(i).centroid for g in F.polys(P) for i in g.interiors if abs(F.Polygon(i).area - math.pi * 2.9 ** 2) < 0.4]; c = min(cb, key=lambda q: (round(q.x), q.y)); near = [q for q in cb if q.distance(c) < 20]; cx, cy = np.mean([q.x for q in near]), np.mean([q.y for q in near])
-for ax, mm, t in ((a[0], m, "Slot 3, today"), (a[1], fix["slot3"], "Proposed: each pair is one slot")): fill(ax, F.section(mm, 4.5)); frame(ax, t + " (seen from the head)", (cx - 11, cx + 11), (cy - 12, cy + 12))
-note(a[0], "wall 0.20 mm", (c.x + 3.0, c.y), (cx, cy)); save(f, "2-counterbore-walls")
+# 2 what the four recess pairs are for: a cut down one pair of screws, through dock 3, the hanger's tongue and dock 4
+f, a = fig(2, 15, 8.4); SCREW, HANG = "#4f7cac", "#e8c98f"; Y0 = -74.261; Y1 = F.SCREWS[0][0]
+def joint(ax, m3, m4, y, zs, t):
+    from shapely.affinity import affine_transform as tr
+    p3, p4 = (cuty(m, y).intersection(F.box(*b)) for m, b in ((m3, (464, -1, 481, 12)), (m4, (-481, -1, -464, 12))))
+    fill(ax, tr(p3, [0, -1, 1, 0, 0, 0])); fill(ax, tr(p4, [0, 1, -1, 0, 2, 0])); fill(ax, F.box(0, 463, 2, 481), HANG)
+    for z in zs:
+        for q, c in ((F.box(-6, z - 1.7, 8, z + 1.7), "white"), (F.box(-2.8, z - 1.5, 7.2, z + 1.5), SCREW), (F.box(-5.8, z - 2.75, -2.8, z + 2.75), SCREW), (F.box(2.6, z - 2.35, 5.6, z - 1.5), "#c9a227"), (F.box(2.6, z + 1.5, 5.6, z + 2.35), "#c9a227")): fill(ax, q, c, z=4 if c != "white" else 3)
+    frame(ax, t, (-15, 17), (462, 483)); ax.text(-3, 481.7, "dock 3", ha="center", fontsize=11); ax.text(1, 463.6, "", ha="center"); ax.text(5, 481.7, "dock 4", ha="center", fontsize=11); ax.set_ylabel("height in the printer, mm")
+joint(a[0], now["slot3"], now["slot4"], Y0, (469.3, 475.3), "Today: 8 screws in 4 pairs (one pair cut here)"); joint(a[1], fix["slot3"], fix["slot4"], Y1, (469.3,), "Proposed: 4 screws, one per corner")
+note(a[0], "recess: sinks the\nscrew head flush", (-5.3, 477.6), (-10.8, 480)); note(a[0], "only 0.20 left\nbetween the recesses", (-4.4, 472.3), (-10.8, 472.3)); note(a[0], "M3x10 screw", (-4, 468.6), (-10.8, 466), SCREW); note(a[0], "brass insert\nin dock 4", (4.4, 467.4), (12, 465.5), "#8a6d00"); note(a[0], "hanger's tongue:\ncarries both docks", (1.6, 472.4), (12, 472.4), "#8a5a00")
+note(a[1], "one recess: solid\nplastic all round it", (-4.6, 474), (-10.8, 476.5), "#2e7d32"); note(a[1], "same screw,\nsame insert", (6.6, 469.3), (12.4, 472), "#2e7d32"); save(f, "2-what-the-recesses-do")
+f, a = fig(2, 15, 6)
+for ax, m, t in ((a[0], now["slot3"], "Dock 3 today, from the head's side"), (a[1], fix["slot3"], "Proposed")): fill(ax, F.section(m, 4.5)); frame(ax, t, (378, 482), (-96, -52))
+for q in ((385.3, Y0), (391.3, Y0), (469.3, Y0), (475.3, Y0), (385.3, -65.261), (391.3, -65.261), (469.3, -65.261), (475.3, -65.261)): fill(a[0], Point(*q).buffer(2.75), SCREW, z=3)
+for y, z in F.SCREWS: fill(a[1], Point(z, y).buffer(2.75), SCREW, z=3)
+save(f, "2-pair-screws")
 
 # 3 + 4 magnet: section along the slide through the hex
 f, a = fig(2, 14, 7)
 for ax, mm, t in ((a[0], now["slot4"], "Today"), (a[1], fix["slot4"], "Proposed")): fill(ax, cutx(mm, x4)); fill(ax, F.box(y4 - 3, l4 - 3, y4 + 3, l4), MAG, z=3); frame(ax, t + ": section through the front-top magnet", (y4 - 12, y4 + 11), (-3.5, 15)); ax.text(y4, l4 - 1.5, "magnet", color="white", ha="center", va="center", fontsize=9, zorder=5); ax.annotate("", (y4, 2.5), (y4, -3), arrowprops=dict(arrowstyle="-|>", color=INK, lw=2), zorder=6); ax.text(y4 + 0.5, -2.7, "in from the BACK", fontsize=10)
-note(a[0], "lip: 6 mm magnet can't\nenter from this side", (y4 + 2.0, l4 + 0.1), (y4 + 6.5, 14.2)); note(a[0], "press fit all the way,\n8.7 mm of travel", (y4 - 2.9, 4), (y4 - 8, 4)); note(a[1], "0.38 wider here", (y4 - 3.1, 4), (y4 - 8, 4), "#2e7d32"); note(a[1], "press fit on 3.5 only", (y4 - 2.9, 10), (y4 - 8.2, 11), "#2e7d32"); save(f, "3-magnet-side")
+note(a[0], "lip: 6 mm magnet can't\nenter from this side", (y4 + 2.0, l4 + 0.1), (y4 + 6.5, 14.2)); note(a[0], "press fit all the way,\n8.7 mm of travel", (y4 - 2.9, 4), (y4 - 8, 4)); note(a[1], "round, loose:\nslides in freely", (y4 - 3.0, 4), (y4 - 8, 4), "#2e7d32"); note(a[1], "press fit 3.1 only:\n3.5 less 2 layers", (y4 - 2.9, 10), (y4 - 8.2, 10.4), "#2e7d32"); note(a[1], "45 deg lead-in", (y4 + 3.1, 8.4), (y4 + 8, 9), "#2e7d32"); save(f, "3-magnet-side")
 f, a = fig(2, 13, 6.2)
-for ax, mm, t in ((a[0], now["slot4"], "Today"), (a[1], fix["slot4"], "Proposed")): fill(ax, F.section(mm, 9.5)); frame(ax, t + ": front-top pad, 9.5 mm up", (x4 - 9, x4 + 9), (y4 - 12, y4 + 7))
-note(a[0], "wall 0.83", (x4 - 2.6, y4 + 3.3), (x4 - 6, y4 + 6)); note(a[1], "wall 1.4 or more", (x4 - 3.0, y4 + 3.5), (x4 - 5.5, y4 + 6.2), "#2e7d32"); save(f, "4-magnet-wall")
+for ax, mm, t in ((a[0], now["slot4"], "Today"), (a[1], fix["slot4"], "Proposed")): fill(ax, F.section(mm, 7.1)); frame(ax, t + ": front-top pad, 7 mm up", (x4 - 9, x4 + 9), (y4 - 12, y4 + 7))
+note(a[0], "wall 0.83:\n2 lines", (x4 - 2.6, y4 + 3.3), (x4 - 6, y4 + 6)); note(a[1], "1.61 at the thinnest:\n4 lines side by side", (x4 - 3.0, y4 + 3.5), (x4 - 5.5, y4 + 6.2), "#2e7d32"); save(f, "4-magnet-wall")
 
-# 5 the ring on the bar
-f, a = fig(2, 14, 7); xb = -489.3
-for ax, mm, t in ((a[0], now["slot1"], "Slot 1, today"), (a[1], fix["slot1"], "Proposed")): fill(ax, F.section(mm, 3.0)); fill(ax, F.box(-499.3, -95.53, -479.3, -75.53), "#e6e0c8", z=0); frame(ax, t + ": the ring round the 2020 bar", (-512, -474), (-108, -70)); ax.text(xb, -85.5, "bar 20.00", ha="center", fontsize=11, zorder=5)
-note(a[0], "0.00 clearance", (-490, -75.6), (-483, -72)); note(a[1], "0.25", (-490, -75.4), (-483, -72), "#2e7d32"); save(f, "5-ring-clearance")
+# 5 the ring on the bar, and one corner close up
+f, a = fig(3, 19, 7); xb = -489.3; bar = F.box(-498.3, -94.53, -480.3, -76.53).buffer(1.0)
+for ax, mm, t, xl, yl in ((a[0], now["slot1"], "Slot 1, today", (-512, -474), (-108, -70)), (a[1], fix["slot1"], "Proposed", (-512, -474), (-108, -70)), (a[2], fix["slot1"], "Proposed, one corner close up", (-501.5, -494.5), (-80, -73))): fill(ax, F.section(mm, 3.0)); fill(ax, bar, "#e6e0c8", z=0); frame(ax, t, xl, yl)
+[ax.text(xb, -85.5, "bar 20.00", ha="center", fontsize=11, zorder=5) for ax in a[:2]]; G = "#2e7d32"
+note(a[0], "0.00 clearance", (-490, -75.6), (-483, -72)); note(a[0], "sharp corner:\nstress starts here", (-499.2, -75.7), (-492, -80.5)); note(a[1], "0.25", (-486, -75.4), (-481, -72), G); note(a[1], "corner relief,\nboth corners", (-499.2, -75.6), (-492, -80.5), G); note(a[2], "round 1.0 mm radius,\n0.5 past each face", (-499.55, -74.95), (-497.2, -73.7), G); note(a[2], "0.25 clearance", (-496, -75.4), (-496, -77.3), G); save(f, "5-ring-clearance")
 
 # 6 hanger bores
 f, a = fig(2, 14, 6)

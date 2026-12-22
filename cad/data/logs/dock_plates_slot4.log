@@ -1,0 +1,6 @@
+ok   slot4: 21 sketches fully constrained, 21 features, one valid solid, 14769 mm3 BoundBox (-27, -32.0754, -7.10543e-15, 71, 6, 13.69) ([])
+     4 lines = 1.611 mm, 6 lines = 2.425 mm, press fit 3.10 mm
+ok   slot4: first-layer chamfer on 26 edges (failed [], skipped 4); bores without a point: []
+ok   slot4-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 13842, volume 14733.53)
+ok   slot4: nothing starts in mid air ([])
+dock plates slot4: OK

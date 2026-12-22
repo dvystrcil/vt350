@@ -1,0 +1,6 @@
+ok   slot3: 24 sketches fully constrained, 24 features, one valid solid, 15343 mm3 BoundBox (-71, -32.0754, -7.10543e-15, 27, 6, 13.69) ([])
+     4 lines = 1.611 mm, 6 lines = 2.425 mm, press fit 3.10 mm
+ok   slot3: first-layer chamfer on 26 edges (failed [], skipped 4); bores without a point: []
+ok   slot3-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 16426, volume 15308.14)
+ok   slot3: nothing starts in mid air ([])
+dock plates slot3: OK

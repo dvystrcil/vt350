@@ -1,6 +1,8 @@
 ok   today: 10 bores bridge without a point
+ok   today: 8 M3 holes through the tongue
+ok   four M3 holes (4); the corner on the bar is relieved past the bar's front face
 ok   fixed: every bridging bore has its point ([]), one valid solid
 ok   hanger-now.stl: mesh closed True, manifold True, self-intersecting False (facets 13122, volume 57489.47)
-ok   hanger-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 12514, volume 57485.84)
+ok   hanger-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 11204, volume 57509.29)
 ok   hanger-fixed: nothing starts in mid air ([])
 dock print fixes hanger: OK

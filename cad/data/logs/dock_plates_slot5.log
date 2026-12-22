@@ -1,0 +1,7 @@
+ok   slot5: 31 sketches fully constrained, 31 features, one valid solid, 46521 mm3 BoundBox (-66, -44.269, -1.20224e-06, 57, 6, 20.5) ([])
+     4 lines = 1.611 mm, 6 lines = 2.425 mm, press fit 3.10 mm
+ok   slot5: first-layer chamfer on 15 edges (failed [], skipped 5); bores without a point: []
+ok   slot5: the bar's window is 20.25 wide, 21.17 at the bed
+ok   slot5-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 14728, volume 46475.6)
+ok   slot5: nothing starts in mid air ([])
+dock plates slot5: OK

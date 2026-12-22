@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The pair hanger (slots 3+4) of lite-91 with teardrop points on its ten bridging bores: a proposal, not a model change.
+# The pair hanger (slots 3+4) of lite-91 for the proposed docks: four pair screws where there were eight (the
+# other holes filled), relief at the inside corner on the bar, and a point on every bore that bridges. A proposal, not a model change.
 # The plates' fixes are in dock_print_fixes.py (mesh booleans: OCC's lost cuts and returned null shapes on these solids).
 #   VT350_REPO=$PWD heavy-run.sh $APP freecadcmd $PWD/cad/studies/dock_print_fixes_fc.py
 # Reads the breps of cad/studies/dock_extract_fc.py; writes hanger-fixed.stl/.step to ~/Documents/VT350/prints/dock-print-fixes/.
@@ -10,6 +11,8 @@ from meshcheck import clean_mesh, report_text
 V = FreeCAD.Vector; W = "hanger"
 SRC = os.environ.get("DOCK_EXTRACT_OUT", os.path.expanduser("~/Documents/VT350/cache/dock-review"))
 OUT = os.environ.get("DOCK_FIX_OUT", os.path.expanduser("~/Documents/VT350/prints/dock-print-fixes")); os.makedirs(OUT, exist_ok=True)
+SCREWS = [(y, z) for z in (469.3, 391.3) for y in (-72.936, -64.586)]      # as cad/parts/dock_plates_fc.py's PairScrews
+RELIEF_RAD, RELIEF_CUT, BAR_Y, BAR_TOP = 1.0, 0.5, -95.53, 499.3
 PARTS = {"hanger": ("DockBracket004", None, 0)}
 LOG = open(os.path.join(REPO, f"cad/data/logs/dock_print_fixes_{W}.log"), "w"); ERR = []
 def say(*a): LOG.write(" ".join(map(str, a)) + "\n"); LOG.flush()
@@ -21,7 +24,15 @@ def load(n): s = Part.Shape(); s.importBrep(os.path.join(SRC, "breps", n + ".bre
 
 def hanger():
     S = load(PARTS[W][0]); up = V(0, 1, 0); pr = td.profile(os.path.join(REPO, "cad/data/print-profile.json"))
-    check(len(td.missing(S, up, **pr)) == 10, "today: 10 bores bridge without a point"); N, rep = td.teardrop(S, up, **pr); N = N.removeSplitter()
+    check(len(td.missing(S, up, **pr)) == 10, "today: 10 bores bridge without a point"); cy = lambda r, x, y, z, l: Part.makeCylinder(r, l, V(x, y, z), V(1, 0, 0))
+    old = [(f.Surface.Center.y, f.Surface.Center.z, f.BoundBox.XMin, f.BoundBox.XMax) for f in S.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Radius - 1.7) < 0.01 and abs(f.Surface.Axis.x) > 0.999]
+    check(len(old) == 8, f"today: {len(old)} M3 holes through the tongue"); q = S
+    for y, z, a, b in old: q = q.fuse(cy(1.72, a, y, z, b - a))
+    for y, z in SCREWS: q = q.cut(cy(1.7, old[0][2] - 1, y, z, old[0][3] - old[0][2] + 2))
+    c = RELIEF_RAD - RELIEF_CUT; q = q.cut(cy(RELIEF_RAD, S.BoundBox.XMin - 1, BAR_Y + c, BAR_TOP - c, S.BoundBox.XLength + 2)).removeSplitter()
+    n = len([f for f in q.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Radius - 1.7) < 0.01 and abs(f.Surface.Axis.x) > 0.999])
+    probe = Part.makeBox(30, 0.2, 0.2, V(S.BoundBox.Center.x - 15, BAR_Y - 0.35, BAR_TOP - 0.45)); check(n == 4 and probe.common(q).Volume < 1e-3 < probe.common(S).Volume, f"four M3 holes ({n}); the corner on the bar is relieved past the bar's front face")
+    N, rep = td.teardrop(q, up, **pr); N = N.removeSplitter()
     m = td.missing(N, up, **pr); check(not m and N.isValid() and len(N.Solids) == 1, f"fixed: every bridging bore has its point ({m}), one valid solid"); return S, N, up
 
 

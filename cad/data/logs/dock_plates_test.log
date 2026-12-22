@@ -1,0 +1,6 @@
+ok   test: 19 sketches fully constrained, 19 features, one valid solid, 8898 mm3 BoundBox (-9, -14, -8.0849e-16, 45, 9, 8) ([])
+     4 lines = 1.611 mm, 6 lines = 2.425 mm, press fit 3.10 mm
+ok   test: first-layer chamfer on 8 edges (failed [], skipped 0); bores without a point: []
+ok   keyslot-test-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 10300, volume 8879.75)
+ok   test: nothing starts in mid air ([])
+dock plates test: OK

@@ -1,37 +1,32 @@
-slot1-fixed.stl: support yes (0.36 cm3), 33m 41s, 20.71 cm3, 26.72 g, cost 0.37; warnings none; keep-out clear
-  bridge at Z 11.6 (STL coordinates), X -406.6..-401.9, Y -78.1..-77.0: longest line 3.4 mm
-  bridge at Z 11.8 (STL coordinates), X -502.9..-487.4, Y -95.7..-79.1: longest line 4.9 mm
-  bridge at Z 12.0 (STL coordinates), X -454.4..-449.6, Y -77.3..-76.2: longest line 3.7 mm
-  bridge at Z 13.8 (STL coordinates), X -507.9..-487.6, Y -100.9..-78.7: longest line 5.2 mm
-slice-check: FAILED: slot1-fixed.stl: 1 bridge layers with a line over 5.0 mm, first at Z 13.8
-slot2-fixed.stl: support yes (0.36 cm3), 33m 42s, 20.71 cm3, 26.72 g, cost 0.37; warnings none; keep-out clear
-  bridge at Z 11.6 (STL coordinates), X -406.6..-401.9, Y -78.1..-77.0: longest line 3.4 mm
-  bridge at Z 11.8 (STL coordinates), X -502.9..-487.4, Y -95.7..-79.1: longest line 4.9 mm
-  bridge at Z 12.0 (STL coordinates), X -454.4..-449.6, Y -77.3..-76.2: longest line 3.7 mm
-  bridge at Z 13.8 (STL coordinates), X -507.9..-487.6, Y -100.9..-78.7: longest line 5.2 mm
-slice-check: FAILED: slot2-fixed.stl: 1 bridge layers with a line over 5.0 mm, first at Z 13.8
-slot3-fixed.stl: support yes (0.16 cm3), 18m 54s, 8.88 cm3, 11.45 g, cost 0.16; warnings none; keep-out clear
-  bridge at Z 0.6 (STL coordinates), X 449.9..454.8, Y -92.0..-90.2: longest line 4.4 mm
-  bridge at Z 11.6 (STL coordinates), X 402.0..407.0, Y -77.3..-76.2: longest line 3.2 mm
-  bridge at Z 12.0 (STL coordinates), X 449.9..454.7, Y -78.7..-77.7: longest line 3.5 mm
-slice-check: OK
-slot4-fixed.stl: support yes (0.16 cm3), 19m 37s, 8.49 cm3, 10.95 g, cost 0.15; warnings none; keep-out clear
-  bridge at Z 0.6 (STL coordinates), X -454.7..-449.8, Y -92.0..-90.2: longest line 4.4 mm
-  bridge at Z 11.6 (STL coordinates), X -407.0..-402.0, Y -77.3..-76.2: longest line 3.2 mm
-  bridge at Z 12.0 (STL coordinates), X -454.7..-449.9, Y -78.7..-77.7: longest line 3.5 mm
-slice-check: OK
-slot5-fixed.stl: support yes (0.36 cm3), 34m 35s, 21.12 cm3, 27.25 g, cost 0.38; warnings none; keep-out clear
-  bridge at Z 11.6 (STL coordinates), X 401.9..406.6, Y -78.1..-77.0: longest line 3.5 mm
-  bridge at Z 11.8 (STL coordinates), X 487.4..502.9, Y -95.7..-79.1: longest line 4.9 mm
-  bridge at Z 12.0 (STL coordinates), X 449.6..454.4, Y -77.3..-76.2: longest line 3.7 mm
-  bridge at Z 13.8 (STL coordinates), X 487.6..507.9, Y -100.9..-78.7: longest line 5.2 mm
-slice-check: FAILED: slot5-fixed.stl: 1 bridge layers with a line over 5.0 mm, first at Z 13.8
-hanger-fixed.stl: support yes (0.34 cm3), 49m 10s, 26.46 cm3, 34.13 g, cost 0.48; warnings none; keep-out clear
+slot1-fixed.stl: support yes (0.36 cm3), 33m 17s, 21.20 cm3, 27.34 g, cost 0.38; warnings none; keep-out clear
+  bridge at Z 11.6 (STL coordinates), X -494.8..-487.4, Y -83.9..-81.3: longest line 5.4 mm
+  bridge at Z 11.8 (STL coordinates), X -447.1..-392.7, Y -84.7..-65.4: longest line 5.6 mm
+  bridge at Z 13.8 (STL coordinates), X -407.9..-387.7, Y -82.2..-60.1: longest line 5.0 mm
+slice-check: FAILED: slot1-fixed.stl: 2 bridge layers with a line over 5.0 mm, first at Z 11.6
+slot2-fixed.stl: support yes (0.36 cm3), 33m 17s, 21.20 cm3, 27.34 g, cost 0.38; warnings none; keep-out clear
+  bridge at Z 11.6 (STL coordinates), X -494.8..-487.4, Y -83.9..-81.3: longest line 5.4 mm
+  bridge at Z 11.8 (STL coordinates), X -447.1..-392.7, Y -84.7..-65.4: longest line 5.6 mm
+  bridge at Z 13.8 (STL coordinates), X -407.9..-387.7, Y -82.2..-60.1: longest line 5.0 mm
+slice-check: FAILED: slot2-fixed.stl: 2 bridge layers with a line over 5.0 mm, first at Z 11.6
+slot3-fixed.stl: support yes (0.13 cm3), 17m 38s, 9.11 cm3, 11.76 g, cost 0.16; warnings none; keep-out clear
+  bridge at Z 11.6 (STL coordinates), X 401.0..408.3, Y -78.7..-76.5: longest line 5.4 mm
+  bridge at Z 11.8 (STL coordinates), X 448.6..456.0, Y -79.9..-77.7: longest line 5.4 mm
+slice-check: FAILED: slot3-fixed.stl: 2 bridge layers with a line over 5.0 mm, first at Z 11.6
+slot4-fixed.stl: support yes (0.11 cm3), 17m 3s, 8.58 cm3, 11.07 g, cost 0.16; warnings none; keep-out clear
+  bridge at Z 11.6 (STL coordinates), X -459.6..-452.3, Y -72.1..-69.9: longest line 5.4 mm
+  bridge at Z 11.8 (STL coordinates), X -411.9..-404.5, Y -70.9..-68.7: longest line 5.4 mm
+slice-check: FAILED: slot4-fixed.stl: 2 bridge layers with a line over 5.0 mm, first at Z 11.6
+slot5-fixed.stl: support yes (0.37 cm3), 34m 7s, 21.65 cm3, 27.92 g, cost 0.39; warnings none; keep-out clear
+  bridge at Z 11.6 (STL coordinates), X 487.6..495.0, Y -84.0..-81.4: longest line 5.7 mm
+  bridge at Z 11.8 (STL coordinates), X 392.7..447.1, Y -84.7..-65.4: longest line 5.5 mm
+  bridge at Z 13.8 (STL coordinates), X 387.7..407.9, Y -82.1..-60.1: longest line 5.0 mm
+slice-check: FAILED: slot5-fixed.stl: 2 bridge layers with a line over 5.0 mm, first at Z 11.6
+hanger-fixed.stl: support yes (0.32 cm3), 48m 57s, 26.58 cm3, 34.29 g, cost 0.48; warnings none; keep-out clear
   bridge at Z 5.4 (STL coordinates), X 4.3..39.7, Y 15.8..24.2: longest line 6.0 mm
   bridge at Z 5.6 (STL coordinates), X 5.4..38.6, Y 14.5..25.6: longest line 8.1 mm
   bridge at Z 23.2 (STL coordinates), X 20.1..24.1, Y 6.7..8.5: longest line 1.9 mm
   bridge at Z 25.2 (STL coordinates), X 20.0..24.1, Y 1.7..6.0: longest line 3.9 mm
 slice-check: FAILED: hanger-fixed.stl: 2 bridge layers with a line over 5.0 mm, first at Z 5.4
-keyslot-test-fixed.stl: support yes (0.07 cm3), 9m 6s, 4.85 cm3, 6.26 g, cost 0.09; warnings none; keep-out clear
-  bridge at Z 6.2 (STL coordinates), X -4.1..40.1, Y 0.9..4.8: longest line 5.6 mm
+keyslot-test-fixed.stl: support yes (0.09 cm3), 9m 5s, 4.81 cm3, 6.20 g, cost 0.09; warnings none; keep-out clear
+  bridge at Z 6.2 (STL coordinates), X -3.7..39.8, Y 1.4..4.1: longest line 6.0 mm
 slice-check: FAILED: keyslot-test-fixed.stl: 1 bridge layers with a line over 5.0 mm, first at Z 6.2
