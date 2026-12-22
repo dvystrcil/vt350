@@ -345,11 +345,13 @@ def main():
                     if A.BoundBox.intersect(o.BoundBox): hit += A.common(o).Volume
             if hit > worst: worst, where = hit, sw
         check(worst < 0.5, f"arm against r6's bracket and yoke, every 3 deg from {lo - 3 if half == 'swing-' else 0:.0f} to {0 if half == 'swing-' else hi + 3:.0f}: largest overlap {worst:.3f} mm3" + (f" at {where}" if where is not None else ""))
-        # the lip stands close behind the yoke's barrel, which doesn't tilt with the arm
-        near = min((pose(pieces[0], sw, tilt_of(sw)).distToShape(pose(r6["yoke"], sw, 0).common(Part.makeCylinder(4.99 + 0.02, 40, V(0, AXIS_Y, 630))))[0], sw)
+        # the lip stands close in front of the yoke's barrel, which doesn't tilt with the arm. Only the lip: the cheeks
+        # beside the barrel run 0.2 off it by design (r6: 5.2 against 5.0)
+        lip_ = arm.common(Part.makeBox(9.8, 6.0, 30, V(-4.9, AXIS_Y - 9.0, BED_Z - 1)))
+        near = min((pose(lip_, sw, tilt_of(sw)).distToShape(pose(r6["yoke"], sw, 0).common(Part.makeCylinder(4.99 + 0.02, 40, V(0, AXIS_Y, 630))))[0], sw)
                    for sw in ((-60.0, -20.0, -14.0, 0.0) if half == "swing-" else (8.0, 14.0, 20.0, 60.0)))
         log(f"info  the arm's lip to the yoke's barrel: closest {near[0]:.2f} at swing {near[1]:+.0f}")
-        check(near[0] >= 0.2, "the lip clears the yoke's barrel at every tilt")
+        check(lip_.Volume > 50 and near[0] >= 0.3, "the lip clears the yoke's barrel at every tilt")
     lap("swings")
     if "bundle" in STAGES:
         fr7 = behind(arm, D["MOUTH_R"] - 0.5); g_in, g_out = [], []
