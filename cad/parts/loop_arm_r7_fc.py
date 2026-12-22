@@ -74,22 +74,22 @@ PARAMS = {       # own frame: X across (+ the bar's side), r forward from the pi
     "TAPER_R0": (26.0, "taper starts"), "TAPER_R1": (82.0, "taper ends"), "RAD_BAR": (25.0, "plan rounds, root side"),
     "RAD_TIP": (12.0, "plan rounds, tip side"),
     "JOINT_R": (127.0, "first joint's radius (r6's first moving joint)"), "MOUTH_R": (110.0, "loop's rear mouth"),
-    "TAIL_R": (106.0, "wire guide's rear end"),
+    "TAIL_R": (106.0, "neck under the loop's mouth starts"),
     "BORE_HW": (5.0, "bore half width = floor under the axis"), "WALL_X": (6.4, "front (inner) lane's outer face"),
     "SLIT_HW": (1.85, "half the slit: PTFE 4.12 and cable 5.1 press through"),
     "ROOF_Z0": (1.6, "roof starts, over the axis"), "ROOF_Z1": (5.35, "roof ends at the slit, over the axis (50 deg)"),
-    "SHOULD_Z": (2.2, "outside slope starts, over the axis"), "TOP_Z": (6.4, "top, over the axis"),
+    "ROOF_UP": (0.9, "the arm's loop: roof this much thicker than a link's"), "SHOULD_Z": (2.2, "outside slope starts, over the axis"), "TOP_Z": (6.4, "top, over the axis"),
     "LANE_X0": (6.6, "rear (outer) lane's inner face"), "LANE_X1": (8.0, "rear lane's outer face"),
-    "FLOOR_T": (1.2, "link floor"), "PITCH": (10.0, "joint to joint"), "END_CLR": (0.05, "each end face short of the joint"),
-    "STOP_DX": (0.78, "lean of each end face over the floor's depth: tan(STOP/2) x 6.2"),
+    "FLOOR_T": (1.8, "link floor"), "PITCH": (10.0, "joint to joint"), "END_CLR": (0.05, "each end face short of the joint"),
+    "STOP_DX": (0.857, "lean of each end face over the floor's depth: tan(STOP/2) x (BORE_HW + FLOOR_T)"),
     "EAR_R": (2.9, "front ear round"), "WALL_R1": (6.25, "rear lane ends, from the link's rear joint"),
     "BLOCK_R0": (4.6, "slit tube starts, from the rear joint"), "TAIL_BACK": (3.68, "rear ears' tails behind the joint"),
     "TAIL_H": (4.0, "tails' top over the axis"),
-    "EAR_LOW": (1.04, "ears' underside meets the floor's bottom this far behind the joint (52 deg)"),
+    "EAR_LOW": (1.51, "ears' underside meets the floor's bottom this far behind the joint (52 deg)"),
     "EAR_NOSE": (1.03, "ears' underside meets the ear's front this far under the axis (52 deg)"),
     "NOTCH": (1.8, "floor cut back under the ears of the link before"),
     "NUB_R": (1.8, "cone nub base radius"), "NUB_H": (0.9, "cone nub height"), "NUB_DR": (1.15, "cone nub radius lost over its height (52 deg)"), "NUB_CLR": (0.15, "dimple over the nub"),
-    "WIRE_X": (4.1, "wire from the centre plane"), "WIRE_DZ": (5.2, "wire under the axis"), "WIRE_R": (0.5, "wire bore radius (0.4 wire)"),
+    "WIRE_X": (4.1, "wire from the centre plane"), "WIRE_DZ": (5.6, "wire under the axis"), "WIRE_R": (0.5, "wire bore radius (0.4 wire)"),
 }
 D = {k: v for k, (v, _) in PARAMS.items()}
 TILT = 10.3                                                      # the arm's largest tilt (tilt_of past the ramp's drop)
@@ -125,13 +125,13 @@ def history(doc):
         at(c, x=x * sx, y=-r if not isinstance(r, float) or r else 0.0, z=z)
         for prop, ref in (("Radius1", r1), ("Radius2", r2), ("Height", h)):
             setattr(c, prop, val(ref)); c.setExpression(prop, ref.expr)
-    def tube(b, name, zb, ax, r0, r1):                            # the slit tube from r0 to r1, floor from zb, axis at ax
-        pts = [(-P.WALL_X, zb), (P.WALL_X, zb), (P.WALL_X, ax + P.SHOULD_Z), (P.SLIT_HW + 1.05, ax + P.TOP_Z), (P.SLIT_HW, ax + P.TOP_Z),
+    def tube(b, name, zb, ax, r0, r1, up=0.0):                    # up: a thicker roof; the slit tube from r0 to r1, floor from zb, axis at ax
+        pts = [(-P.WALL_X, zb), (P.WALL_X, zb), (P.WALL_X, ax + P.SHOULD_Z + up), (P.SLIT_HW + 1.05, ax + P.TOP_Z + up), (P.SLIT_HW, ax + P.TOP_Z + up),
                (P.SLIT_HW, ax + P.ROOF_Z1), (P.BORE_HW, ax + P.ROOF_Z0), (P.BORE_HW, ax - P.BORE_HW + 2.2), (P.BORE_HW - 2.2, ax - P.BORE_HW)]
         pts += [(-x, z) for x, z in reversed(pts[2:])]
         pd.pad(b, at(pd.polygon(b, name, xz(), s(*pts)), y=-r0), r1 - r0, name=name + "_pad")
     def front(b, j, ax, low):                                     # the front end at joint radius j: lean, ears, nubs
-        e = j - P.END_CLR; k = P.STOP_DX / 6.2
+        e = j - P.END_CLR; k = P.STOP_DX / (P.BORE_HW + P.FLOOR_T)
         cut = pd.polygon(b, "Front_lean", rz(), s((e, ax), (e - k * (ax + 1.0), -1.0), (j + 6.0, -1.0), (j + 6.0, ax)))
         pd.pocket(b, cut, name="Front_lean_cut")
         for n, x0, x1 in (("R", P.BORE_HW, P.WALL_X), ("L", -P.WALL_X, -P.BORE_HW)):
@@ -153,13 +153,13 @@ def history(doc):
                                                    ((130.0, 20.0), None), ((10.0, 20.0), None), ((10.0, P.BAR_H0), None)]), name="Taper_cut")
     root = pd.polygon(arm, "Root", xy(), s((-P.ROOT_HW, -P.ROOT_R1), (P.ROOT_HW, -P.ROOT_R1), (P.ROOT_HW, 3.4), (7.36, 5.0), (-7.36, 5.0), (-P.ROOT_HW, 3.4)))
     pd.pad(arm, root, P.ROOT_H, name="Root_pad")
-    g = pd.polygon(arm, "Wire_guide", xz(), s((-P.WALL_X, 0.0), (P.WALL_X, 0.0), (P.WALL_X, 4.6), (5.0, 5.9), (3.2, 5.9), (3.2, 4.6), (-3.2, 4.6), (-3.2, 5.9), (-5.0, 5.9), (-P.WALL_X, 4.6)))      # low: open grooves for the wires, under the bundle at full swing
-    pd.pad(arm, at(g, y=-P.TAIL_R), P.MOUTH_R - P.TAIL_R + 0.5, name="Wire_guide_pad")
-    tube(arm, "Loop", 0.0, ax, P.MOUTH_R, P.JOINT_R - P.END_CLR)
+    g = pd.polygon(arm, "Neck", xz(), s((-P.WALL_X, 0.0), (P.WALL_X, 0.0), (P.WALL_X, 4.6), (-P.WALL_X, 4.6)))      # low: under the bundle at full swing, and under the wires' ends
+    pd.pad(arm, at(g, y=-P.TAIL_R), P.MOUTH_R - P.TAIL_R + 0.5, name="Neck_pad")
+    tube(arm, "Loop", 0.0, ax, P.MOUTH_R, P.JOINT_R - P.END_CLR, P.ROOF_UP)
     for n, x0, x1 in (("R", P.WALL_X - 0.1, P.LANE_X1), ("L", -P.LANE_X1, -P.WALL_X + 0.1)):           # what the first link's tails stop on
         r1 = P.JOINT_R - (P.PITCH - P.WALL_R1)
-        slab(arm, f"Shoulder_{n}", x0, x1, [((r1 - 9.0, 0.0), None), ((r1, 0.0), None), ((r1, ax + P.TAIL_H), None), ((r1 - 3.0, ax + P.TAIL_H), 2.0)])
-    front(arm, P.JOINT_R, ax, 4.8)
+        slab(arm, f"Shoulder_{n}", x0, x1, [((P.MOUTH_R, 0.0), None), ((r1, 0.0), None), ((r1, ax + P.TAIL_H), None), ((P.MOUTH_R, ax + P.TAIL_H), None)])
+    front(arm, P.JOINT_R, ax, ax - P.BORE_HW - P.FLOOR_T)
     # the gap's front follows the yoke's round barrel, so the lip that carries the pin is thick all the way across
     pd.pocket(arm, pd.polygon(arm, "Cheek_gap", xy(), s((-P.GAP_HW, -P.GAP_R * 0.576), (-P.GAP_R * 0.581, -P.GAP_R * 0.839), (-P.GAP_R * 0.21, -P.GAP_R),
         (P.GAP_R * 0.21, -P.GAP_R), (P.GAP_R * 0.581, -P.GAP_R * 0.839), (P.GAP_HW, -P.GAP_R * 0.576), (P.GAP_HW, 6.0), (-P.GAP_HW, 6.0))), name="Cheek_gap_cut")
@@ -186,7 +186,7 @@ def history(doc):
     # its print point, 52 deg flanks (r 1.5: tangent at 1.182, 0.924; tip 2.436)
     pt = pd.polygon(arm, "Pin_point", xz(), s((-P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (P.PIN_R * 0.788, P.PIN_Z + P.PIN_R * 0.6157), (0.0, P.PIN_Z + P.PIN_R * 1.6243)))
     pd.pocket(arm, at(pt, y=-y0), depth=deep, reversed=True, name="Pin_point_cut")
-    wires(arm, ax, P.TAIL_R - 1.0)
+    wires(arm, ax, P.MOUTH_R - 1.0)
 
     # ---- the links ----
     def link(name, label, end):
@@ -242,7 +242,7 @@ def main():
         s = b.Shape; ok = s.isValid() and len(s.Solids) == 1
         check(ok, f"{n}: one valid solid, {s.Volume:.0f} mm3, {s.BoundBox.XLength:.1f} x {s.BoundBox.YLength:.1f} x {s.BoundBox.ZLength:.1f}"
               + ("" if ok else f" ({len(s.Solids)} solids)"))
-        check(abs(s.BoundBox.ZMin) < 1e-6, f"{n}: flat on the bed")
+        zlo = s.optimalBoundingBox(False, False).ZMin; check(abs(zlo) < 1e-4, f"{n}: flat on the bed ({zlo:.5f})")
         parts[n] = Part.Solid(s.Solids[0]) if ok else s.copy()
     if fails: raise RuntimeError("the parts failed; nothing else to check")
     LH = D["BORE_HW"] + D["FLOOR_T"]
@@ -263,11 +263,15 @@ def main():
     leg = min((side(sx * 4.5, y0, z), y0, z) for sx in (1, -1) for y0 in (-1.5, 0.0, 2.0, 3.5) for z in (0.7, 2, 4, 6, 7.2))
     mid = min(side(sx * 4.5, 0.0, z) for sx in (1, -1) for z in (0.7, 2, 4, 6, 7.2))
     check(leg[0] >= 1.2 and mid >= 2.0, f"the legs under the pivot slots: {mid:.2f} thick under the pivot, thinnest anywhere {leg[0]:.2f} at r {leg[1]}, Z {leg[2]} (r7's first version: 0.4, and 0)")
+    over = lambda s, r0, x, z0, z1: sum(e.Length for e in s.common(Part.makeLine(V(x, -r0, z0), V(x, -r0, z1))).Edges)
+    wz = LH - D["WIRE_DZ"]; under = min(over(parts[n], 5.0, sx * D["WIRE_X"], -1, wz) for n in ("link", "end") for sx in (1, -1))
+    top_ = min(over(parts[n], q, sx * D["WIRE_X"], z_, z_ + 3.0) for n, q, z_ in (("link", 5.0, wz), ("end", 5.0, wz), ("arm", 118.0, D["AXIS_H"] - D["WIRE_DZ"])) for sx in (1, -1))
+    check(under >= 0.65 and top_ >= 1.1, f"round the wires: {under:.2f} under them in the links, {top_:.2f} over them in the links and the arm (r7's first version: 0.5 and 0.8)")
     check(wall[0] >= 2.4, f"the wall in front of the ramp groove is closed and at least 2.4 thick: thinnest {wall[0]:.2f} at X {wall[1]}, Z {wall[2]} (r7's first version: 0)")
     check(lip[0] >= 1.15, f"the lip under the pin's back end is at least 1.15 thick: thinnest {lip[0]:.2f} at X {lip[1]}, Z {lip[2]:.1f} (r7's first version: 0.2)")
     wb = lambda x, r0, r1: parts["arm"].common(Part.makeCylinder(0.45, r1 - r0, V(x, -r0, D["AXIS_H"] - D["WIRE_DZ"]), V(0, -1, 0))).Volume
-    check(max(wb(x, D["TAIL_R"], D["JOINT_R"] - 1) for x in (-D["WIRE_X"], D["WIRE_X"])) < 0.01 and wb(D["WIRE_X"], 18, 30) > 0.99 * math.pi * 0.45 ** 2 * 12,
-          "the wire bores are open from the guide to the first joint, and don't run on through the connector")
+    check(max(wb(x, D["MOUTH_R"] - 1, D["JOINT_R"] - 1) for x in (-D["WIRE_X"], D["WIRE_X"])) < 0.01 and wb(D["WIRE_X"], 18, 30) > 0.99 * math.pi * 0.45 ** 2 * 12,
+          "the wire bores are open from the loop's mouth to the first joint, and don't run on through the connector")
     slit = 2 * D["SLIT_HW"]
     for n, zax, r0, r1 in (("arm", D["AXIS_H"], D["MOUTH_R"] + 0.5, D["JOINT_R"] - 1), ("link", LH, D["BLOCK_R0"] + 0.2, 9.5), ("end", LH, D["BLOCK_R0"] + 0.2, 9.5)):
         way = Part.makeBox(slit - 0.02, r1 - r0, 40, V(-slit / 2 + 0.01, -r1, zax))
@@ -440,7 +444,8 @@ def main():
         log(f"info  side force at the tip to climb the ramp, frictionless, the bundle's weight not counted: {(m7a + m7c) * slope / 112:.2f} N (r6 {(m6a + m6c) * slope / 112:.2f}); the bundle pulls 0.42 N in all")
         EI = 200e3 * math.pi * 0.4 ** 4 / 64; hold = 2 * EI / 83; sag = sum(l.Volume * RHO * G * (AXIS_Y - D["JOINT_R"] - l.CenterOfMass.y) for l in L7); sag6 = sum(1160 * RHO * G * (4.9 + 9.88 * i) for i in range(10))
         log(f"info  the two 0.4 wires, pre-bent to R 83, hold {hold:.1f} N mm; the chain's own weight at its first joint: r7 {sag:.1f}, r6 {sag6:.1f}; they slide {math.radians(130) * D['WIRE_DZ']:.0f} mm "
-            f"in the arm at 130 deg, their bore there is {D['JOINT_R'] - D['TAIL_R']:.0f} long")
+            f"in the arm at 130 deg, their bore there is {D['JOINT_R'] - D['MOUTH_R']:.0f} long")
+        check(D["JOINT_R"] - D["MOUTH_R"] >= math.radians(130) * D["WIRE_DZ"] + 3, "the wires' ends stay inside the arm's bores: slide + 3 fits")
 
     lap("moment")
     if "parts" in STAGES:
@@ -451,10 +456,10 @@ def main():
             except Exception as ex: sc, info = s, None; check(False, f"{n}: print chamfers refused ({ex})")
             st, tds = td.teardrop(sc, UP, **TD); acted = [r["action"] for r in tds if r["action"] != "none"]
             if info: log(f"info  {n}: chamfers {info['bottom']} bottom, {info['top']} top ({len(info['reduced'])} reduced, {len(info['failed'])} refused); points {len(acted)}")
-            check(st.isValid() and len(st.Solids) == 1 and abs(st.BoundBox.ZMin) < 1e-6 and st.Volume > 0.9 * s.Volume, f"{n}: print-ready, one valid solid on the bed ({s.Volume:.0f} -> {st.Volume:.0f} mm3)")
+            check(st.isValid() and len(st.Solids) == 1 and abs(st.optimalBoundingBox(False, False).ZMin) < 1e-4 and st.Volume > 0.9 * s.Volume, f"{n}: print-ready, one valid solid on the bed ({s.Volume:.0f} -> {st.Volume:.0f} mm3)")
             ready[n] = st.copy()
             if n == "arm" and SIDE < 0: st = st.mirror(V(), V(1, 0, 0))
-            c = st.BoundBox.Center; st.translate(V(-c.x, -c.y, 0))       # centred, so slice-check's coordinates are the STL's
+            c = st.optimalBoundingBox(False, False).Center; st.translate(V(-c.x, -c.y, 0))       # centred, so slice-check's coordinates are the STL's
             m = MeshPart.meshFromShape(Shape=st, LinearDeflection=0.02, AngularDeflection=0.1)
             check(m.isSolid() and not m.hasNonManifolds(), f"{n}: its STL is closed and manifold ({m.CountFacets} facets)")
             fl = floating.floating_starts([V(p.x, p.y, p.z) for p in m.Points], [f.PointIndices for f in m.Facets], 0.0)
