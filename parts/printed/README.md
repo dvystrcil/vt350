@@ -42,19 +42,26 @@ numbers are in [`cad/data/print-profile.json`](../../cad/data/print-profile.json
   - the print rules above still win: **an edge on the print plate is never filleted, only chamfered** (0.5; owner,
     2026-11-23), the first-layer face stays flat, and nothing may hang (a rounded top edge replaces the 1.0 chamfer
     where it's used). Rounding the outline seen from above is fine: the bottom edge just follows the curve, chamfered.
+  - **size the outline from the holes:** about 5 mm of wall outside a counterbore, then the R3–R4 corners on top of
+    that (owner, 2026-11-30: 0.4 mm beside a Ø9.2 counterbore was "too close to the edge of the part");
   - **mating faces stay flat** for full contact (owner, 2026-11-23): a face that bears on another part (a bracket's
     face on an extrusion, a face something bolts against) is not rounded; its edges get only the 0.5 chamfer. The
     rounding goes on the other side.
 - "First layer" and "top" follow the part's **print orientation**, so settle that first and write it in the pass and
   the part's README. A pass that builds a printed part makes and checks the chamfers with
   `platform/freecad/printchamfer.py` (`chamfer()`, then `unchamfered()`; reduced and skipped edges are logged).
-- **Bores get a slight teardrop** (owner, 2026-12-01, vt350#364): no bore is assumed round in print. A bore lying flat
-  (or tilted past 45°) has a bridged apex: it gets a point toward the top, flanks at 50° from horizontal, a 0.2 flat cap.
-  An upright bore that ends in a roof (blind from below, a counterbore's step) gets a 50° cone over the roof. Upright
-  bores open at the top are left as they are. A pass makes and checks them with `platform/freecad/teardrop.py`
-  (`teardrop()`, then `missing()`), the sizes from `cad/data/print-profile.json` (`teardrop`). Bores that locate by
-  their roundness (magnet pockets, press fits, upstream's parts) are excluded by name in the pass and go to the owner.
-  A part's own exceptions go in as `force=` (a size for an edge the rules skip: a bearing pocket's lead-in, a thin rim
+- **Bores get a slight teardrop** (owner, 2026-12-01 and 12-02, vt350#364): no bore is assumed round in print. A bore
+  lying flat (or tilted past 45°) has a bridged apex: it gets a **shallow point** toward the top, its tip 0.2 above the
+  circle, the flanks straight and tangent to the circle, **no flat on top** (a flat is itself a short bridge). Never draw
+  one by hand or make it steeper: the owner turned down 50° to 55° points on 12-11 and again on 12-21. An upright bore
+  that ends in a roof (blind from below, a counterbore's step) gets a 50° cone over the roof. Upright bores open at the
+  top are left as they are. A pass makes and checks them with `platform/freecad/teardrop.py` (`teardrop()`, then
+  `missing()`), the sizes from `cad/data/print-profile.json` (`teardrop`). Bores that locate by their roundness (magnet
+  pockets, press fits, upstream's parts) are excluded by name in the pass and go to the owner.
+- **The rest, for any printer,** is in [`platform/freecad/PRINT-RULES.md`](../../platform/freecad/PRINT-RULES.md): print
+  direction and load, walls in whole lines, fits, inside corners. Which of our parts meet which rule:
+  [`RULES-STATUS.md`](RULES-STATUS.md).
+- **Exceptions:** a part's own go in as `force=` (a size for an edge the rules skip: a bearing pocket's lead-in, a thin rim
   the owner wants chamfered) and `leave=` (an edge kept sharp: a seat something runs on), written down in the pass.
   Example, the dancer sheave halves (lite-81, owner 2026-11-27): 0.5 on the plate face including the 1.2 rim's outer
   edge; a 0.5 lead-in at the 625's pocket ("if the edge which is part of the bearing plate cannot tolerate a 1.0, then

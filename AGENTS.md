@@ -36,6 +36,11 @@ it doesn't repeat them, so they can't drift apart.
 
 ## Printed parts
 
+- **Read `platform/freecad/PRINT-RULES.md` before you shape a part**, and `parts/printed/README.md` for the VT350's own
+  rules. Print direction against load, bed chamfers, shallow teardrops, walls in whole lines, fits.
+- **Bringing an older part up to those rules** goes one part at a time, from `parts/printed/RULES-STATUS.md`. Every
+  changed face gets a reason. Fits and mating faces stay as they are unless the owner approves. Upstream parts stay
+  untouched.
 - **A new printed part is built as an editable history** (owner 2026-12-04): a parameter sheet, fully constrained
   sketches driven by it and PartDesign pads/pockets, with `platform/freecad/paramdoc.py`; print preparation
   (teardrops, print chamfers, the cast rounds) is baked onto the result outside the tree. The saved `.FCStd` is then
