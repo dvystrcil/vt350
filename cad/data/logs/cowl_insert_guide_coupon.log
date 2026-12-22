@@ -1,0 +1,22 @@
+ok   bore_coupon: history: 13 sketches fully constrained, every feature recomputes, one valid solid ([])
+ok   bore_coupon: baked: one valid solid 5.22 cm3; chamfers 8 bed, 12 top, failed []
+ok   bore_coupon: no bore needs a point ([])
+ok   bore_coupon.stl: mesh closed True, manifold True, self-intersecting False (facets 11980, volume 5221.04)
+ok   bore_coupon: nothing starts in mid air ([]), no hanging edge ([])
+ok   practice_block: history: 11 sketches fully constrained, every feature recomputes, one valid solid ([])
+ok   practice_block: baked: one valid solid 8.73 cm3; chamfers 4 bed, 4 top, failed []
+ok   practice_block: no bore needs a point ([])
+ok   practice_block.stl: mesh closed True, manifold True, self-intersecting False (facets 5108, volume 8728.78)
+ok   practice_block: nothing starts in mid air ([]), no hanging edge ([])
+ok   coupon bore 4.9 (1 dots) lines up with the block's pocket (0.0000 mm3)
+ok   coupon bore 5.0 (2 dots) lines up with the block's pocket (0.0000 mm3)
+ok   coupon bore 5.1 (3 dots) lines up with the block's pocket (0.0000 mm3)
+ok   coupon bore 5.2 (4 dots) lines up with the block's pocket (0.0000 mm3)
+ok   coupon bore 5.3 (5 dots) lines up with the block's pocket (0.0000 mm3)
+ok   the coupon sits on the practice block and lifts off (0.0000 mm3)
+ok   bore_coupon: the whole insert (3.0) is inside the guide when it rests on the pocket's mouth: 3.26 at the short side
+ok   bore_coupon: the tip (4.6 long) reaches the seat with 0.40 left before its shoulder meets the plate (>= 0.3)
+     bore_coupon: insert can lean at most 7.4 deg in the bore as drawn (10 deg if pressed square to the face)
+ok   slice: bore_coupon.stl: support no (0.00 cm3), 8m 49s, 4.22 cm3, 5.45 g, cost 0.08; warnings none; keep-out clear
+ok   slice: practice_block.stl: support no (0.00 cm3), 8m 50s, 4.48 cm3, 5.78 g, cost 0.08; warnings none; keep-out clear
+cowl insert guide: OK

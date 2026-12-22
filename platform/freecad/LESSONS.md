@@ -1175,3 +1175,15 @@ Slice-check the part before calling a flat hole done.
   bed, it bridged 5.5 mm with no point. Print such a part with the grooves opening upward.
 - An R3 round on a vertical edge becomes a bed edge when the part prints on its side: it overhangs the bed and Orca
   supports it. Leave those corners sharp (the first-layer chamfer does the rest).
+
+## Placing an imported cowl: `transformShape` broke it, `Placement` didn't (2026-12-21, #442)
+
+- `shape.transformShape(matrix, True, False)` on an imported STEP solid (the A4Tv2 cowl) gave a shape whose volume was
+  right but whose booleans were not: `common()` with a part beside it returned 370 to 1160 mm³, in a box that reached
+  8 mm outside both parts. Setting `shape.Placement` instead gave a true zero. Check a boolean's `BoundBox` lies inside
+  both inputs before believing its volume.
+- `Shape.isInside` on that solid took minutes for the few thousand points of a fit check. Ray parity on the
+  tessellation with numpy, points binned in 2 mm columns, took seconds (`inside()` in
+  `cad/parts/cowl_insert_guide_fc.py`). Give such a check a control pose that must collide.
+- `freecadcmd script.py` exits 0 when the script doesn't even parse, and leaves the last run's log in place. A runner
+  must delete the log first and pass only on this run's own last line.
