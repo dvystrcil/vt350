@@ -20,6 +20,13 @@
   "min_floor_layers": 3
  },
  "_wall": "The line widths Orca writes in our g-code (outer_wall_line_width, inner_wall_line_width; classic walls). min_lines: a wall narrower than this many lines fails the print check; min_floor_layers: the same for a floor or roof, in layers. Both minimums are PROPOSED (2026-12-22), not yet the owner's: a wall that carries a load needs more (platform/freecad/PRINT-RULES.md).",
+ "support": {
+  "gap_layers": 1,
+  "foot_layers": 1,
+  "fin_lines": 2,
+  "side_clear": 0.5
+ },
+ "_support": "Built-in break-off supports (platform/freecad/builtin_support.py, PRINT-RULES.md 9). Measured on SilencedFrost's UBBI v91 connector, the owner's example (2026-12-22): a separate body on a one-layer foot, one empty 0.2 layer under the part. Its fins are 0.4, one line; our Orca preset (classic walls, thin-wall detection off) lays nothing at 0.40, only part of it at 0.42 and the same line twice at 0.44, so ours are two lines, 0.80. side_clear: the least room to the part beside a support. Not printed yet.",
  "bed_mm": [
   220,
   220

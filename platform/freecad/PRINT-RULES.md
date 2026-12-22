@@ -5,9 +5,9 @@ model the part, run the check. Every size comes from your printer's own data fil
 
 - **Your printer's numbers** are in one JSON file, the *print profile*. The VT350's is
   [`cad/data/print-profile.json`](../../cad/data/print-profile.json); copy it and put in your own.
-- **The helpers** are FreeCAD Python: [`printchamfer.py`](printchamfer.py), [`teardrop.py`](teardrop.py) and
-  [`floating.py`](floating.py).
-- **The check** is one command, [`printcheck.sh`](printcheck.sh) (rule 9).
+- **The helpers** are FreeCAD Python: [`printchamfer.py`](printchamfer.py), [`teardrop.py`](teardrop.py),
+  [`floating.py`](floating.py) and [`builtin_support.py`](builtin_support.py).
+- **The check** is one command, [`printcheck.sh`](printcheck.sh) (rule 10).
 
 ## 1. Choose the print direction first
 
@@ -123,7 +123,53 @@ writes an empty one.
 - `exceptions`: `rule` is `bed`, `bore` or `wall`; `at` is the place the check printed. It covers 1 mm round it, or
   `"within"`.
 
-## 9. Before you print
+## 9. Overhangs: build up first, break-off support last
+
+Where a piece of the part starts off the bed, take the first of these that works:
+
+1. **Turn the part** (rule 1), if the loads allow it.
+2. **Build up to it.** Add permanent material under the overhang, sloping from the part's own wall out to its edge, 45° or
+   steeper; or a rib standing on the bed; or, over a screw head's recess, a floor that closes in steps, one layer each.
+3. **Draw a break-off support, only where built-up material would interfere with how the part works:** a mating face, a
+   moving part, a screw or a tool, airflow, a clearance. Write down which one.
+
+Never leave it to the slicer. Its automatic support fills every hole it finds and is hard to get out.
+
+To see what really hangs, slice with automatic supports off and `slice-check.py --max-air 5`. It lists every strand with
+nothing under it, by layer. A straight one of about 5 mm, held at both ends, prints. The curved edge of a lip sags sooner, and
+the slicer calls it a wall, not a bridge.
+
+**How one is made** (measured on the UBBI v91 connector by SilencedFrost, Printables, CC BY-NC-SA 4.0; the idea is
+used here, none of its geometry):
+
+- It is a **separate body**. It never touches the part.
+- It stands on a **foot on the bed**, `support.foot_layers` thick and wider than the fins, so it sticks.
+- Its top stops `support.gap_layers` **empty layers** under the part. That gap is what makes it snap off. Count whole layers.
+- Its walls are fins, `support.fin_lines` thick. The UBBI's are one line (0.4). **Slice yours to check:** with classic walls
+  and no thin-wall detection, a one-line fin is left out of the print without a warning.
+- It stays `support.side_clear` or more from the part at the sides, and more where there is room (the UBBI has 1.5 mm).
+- The part has a **flat face** where the support meets it, not a curve or an edge.
+
+**Which shape:**
+
+| What is off the bed | Shape | `kind` |
+|---|---|---|
+| The edge of an arm, a hook or a round | Fins in a U, open to the side you pull from | `fins` |
+| The small end of a finger or a lug | A small hollow cube | `cube` |
+| A ledge or a floor inside a hole that opens on the bed | A tube with a web across it | `tube` |
+
+A single straight fin falls over. Always join two or more.
+
+**How it comes out:** by finger, or with small needle-nose pliers. Leave a straight way out, and something to grip or to
+push on. Push a tube out through the hole above it, with a hex key on its web.
+
+[`builtin_support.py`](builtin_support.py) draws all three on a parameter sheet, so they stay editable. Its `check()`
+measures the empty layers, the room at the sides and the way out.
+
+Export the part twice: alone, for `printcheck.sh`, and together with its supports, to slice with automatic supports **off**.
+`slice-check.py --max-air 5` counts a strand as held where a fin stands one empty layer under it.
+
+## 10. Before you print
 
 1. Run the check: `platform/freecad/printcheck.sh <part.step>`. It fails on a missed bed chamfer, a bore with no point or
    a steep one, a thin wall or floor, and an incomplete note. It warns about edges with no room for the chamfer, and

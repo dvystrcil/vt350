@@ -124,10 +124,49 @@ def is_bridge(t):
     return t in ("Bridge", "Bridge infill")
 
 
+def air_spans(segs, to_stl, step=0.1, near=0.3):
+    """the longest strand laid in air on each layer: walls and bridges alike, with no line of the layer under it, nor of the
+    one below that (a built-in support stops one empty layer short, platform/freecad/builtin_support.py), within `near` mm.
+    A line lying on a wall isn't in air, however long it is; the curved edge of a lip is, and the slicer calls it a wall, not
+    a bridge. -> [(z, x, y, mm, type)], x and y the strand's middle in the STL's coordinates"""
+    kinds = ("Bridge", "Bridge infill", "Overhang wall", "Outer wall", "Inner wall", "Overhang perimeter", "External perimeter", "Perimeter")
+    by = {}
+    for s in segs:
+        if not is_support(s[0]) and s[0] not in ("Brim", "Skirt", "Prime tower", "Custom"): by.setdefault(round(s[5], 2), []).append(s)
+    zs, grids, c = sorted(by), {}, 0.5
+    def grid(z):
+        if z not in grids:
+            g = grids[z] = set()
+            for t, x0, y0, x1, y1, _ in by[z]:
+                n = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+                g.update((round((x0 + (x1 - x0) * i / n) / 0.1), round((y0 + (y1 - y0) * i / n) / 0.1)) for i in range(n + 1))
+        return grids[z]
+    r = int(near / 0.1 + 0.5); disc = [(i, j) for i in range(-r, r + 1) for j in range(-r, r + 1) if i * i + j * j <= r * r]
+    out = []
+    for k, z in enumerate(zs):
+        if k == 0 or not any(is_bridge(s[0]) or s[0].startswith("Overhang") for s in by[z]): continue
+        under = [grid(q) for q in zs[max(0, k - 2):k]]; best = (0.0, None); run, pts, last = 0.0, [], None
+        for t, x0, y0, x1, y1, _ in by[z]:
+            if t not in kinds: last = None; continue
+            L = math.hypot(x1 - x0, y1 - y0); n = max(1, round(L / step))
+            if last is None or math.hypot(x0 - last[0], y0 - last[1]) > 0.02 or is_bridge(t) != last[2]: run, pts = 0.0, []
+            for i in range(n):
+                x, y = x0 + (x1 - x0) * (i + 0.5) / n, y0 + (y1 - y0) * (i + 0.5) / n; p, q = round(x / 0.1), round(y / 0.1)
+                if any((p + i_, q + j_) in g for g in under for i_, j_ in disc): run, pts = 0.0, []
+                else:
+                    run += L / n; pts.append((x, y))
+                    if run > best[0]: best = (run, pts[len(pts) // 2], t)
+            last = (x1, y1, is_bridge(t))
+        if best[0] >= 1.0:
+            x, y, w = to_stl(*best[1], z); out.append((round(w, 2), round(x, 1), round(y, 1), round(best[0], 1), best[2]))
+    return out
+
+
 def bridges(segs, to_stl):
     """exposed bridges, by layer, in the STL's own coordinates: [(z, (x0, x1), (y0, y1), longest line mm)]. A bridge
     is filament laid across air between two supports: the slicer prints it but warns of "unsupported regions"
-    without saying where (dancer wear rig, 2026-12-03: the middle chevrons' peaks)."""
+    without saying where (dancer wear rig, 2026-12-03: the middle chevrons' peaks).
+    The whole line counts, also where it lies on a wall; air_spans() measures what really hangs."""
     by = {}
     for t, x0, y0, x1, y1, z in segs:
         if is_bridge(t): by.setdefault(round(z, 2), []).append((x0, y0, x1, y1))
@@ -191,11 +230,20 @@ def stl_points(path):
     return pts
 
 
+def _overlap(turn, pts, segs, gc, sc_, z0):
+    """how many of the STL's points have a line end within ~1.5 mm, if the part was turned so"""
+    ends = {(round(x - gc[0]), round(y - gc[1]), round(s[5])) for s in segs for x, y in ((s[1], s[2]), (s[3], s[4]))}; n = 0
+    for x, y, z in {(round(p[0], 1), round(p[1], 1), round(p[2], 1)) for p in pts}:
+        u, v = x - sc_[0], y - sc_[1]; u, v = (-v, u) if turn == 90 else (v, -u); w = round(z - z0)
+        n += any((round(u) + i, round(v) + j, w + k) in ends for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (0, 1))
+    return n
+
+
 def to_stl_map(pts, segs):
     """G-code (x, y, z) -> the STL's own (x, y, z), for a slicer that places the part itself. Orca's Arrange turns a
     part 90 degrees on an i3 bed (the Neptune) to put its long side along Y: a swap of the XY spans shows it, and
-    the side it turned to is the one that puts the extrusions' mean (off the box centre for any part that isn't
-    symmetric) where the STL's points' mean is. -> (map, turned degrees)"""
+    the side it turned to is the one that puts most of the STL's corners on an extrusion (the means of the two, used
+    until 2026-12-22, put a nearly symmetric part the wrong way round). -> (map, turned degrees)"""
     lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
     m = [s for s in segs if not is_support(s[0]) and s[0] not in ("Brim", "Skirt", "Prime tower", "Custom")]
     xs = [c for s in m for c in (s[1], s[3])]; ys = [c for s in m for c in (s[2], s[4])]
@@ -203,10 +251,8 @@ def to_stl_map(pts, segs):
     gw, gd, sw, sd = max(xs) - min(xs), max(ys) - min(ys), hi[0] - lo[0], hi[1] - lo[1]
     turn = 0
     if abs(sw - sd) > 2.0 and abs(gw - sd) < abs(gw - sw):
-        gm = (sum(xs) / len(xs) - gc[0], sum(ys) / len(ys) - gc[1])
-        sm = (sum(p[0] for p in pts) / len(pts) - sc_[0], sum(p[1] for p in pts) / len(pts) - sc_[1])
         # +90: (x, y) -> (-y, x); -90: (x, y) -> (y, -x)
-        turn = 90 if (gm[0] + sm[1]) ** 2 + (gm[1] - sm[0]) ** 2 <= (gm[0] - sm[1]) ** 2 + (gm[1] + sm[0]) ** 2 else -90
+        turn = max((90, -90), key=lambda t: _overlap(t, pts, m, gc, sc_, lo[2]))
     def f(x, y, z):
         u, v = x - gc[0], y - gc[1]
         if turn == 90: u, v = v, -u
@@ -422,13 +468,12 @@ def run_orca(args):
     return r.returncode, r.stdout + r.stderr
 
 
-def check_orca(stl, out, manifest_path, boxes):
+def check_orca(stl, out, manifest_path, boxes, air=False):
     name = os.path.splitext(os.path.basename(stl))[0]
     manifest = json.load(open(manifest_path))
     dd = os.path.join(out, ".orca-datadir")
-    if not os.path.isdir(os.path.join(dd, "system")):
-        orca_datadir(dd, manifest, os.path.dirname(os.path.abspath(manifest_path)), orca_profiles_dir())
-    p = {t: os.path.join(dd, "user", "default", t, os.path.basename(manifest[t])) for t in ("machine", "process", "filament")}
+    # written every time: an --out folder used again must slice with the presets asked for now, not its first ones
+    p = orca_datadir(dd, manifest, os.path.dirname(os.path.abspath(manifest_path)), orca_profiles_dir())
     od = os.path.join(out, ".orca-" + name)
     shutil.rmtree(od, ignore_errors=True); os.makedirs(od)
     # --orient 0: slice the part as the STL stands; Orca's arrange places it on the bed (offset_from_gcode).
@@ -465,7 +510,7 @@ def check_orca(stl, out, manifest_path, boxes):
             png = name + ".svg"          # the plot of a big part (the 4.5 h wear rig) can fail to render: keep the SVG
     else: png = name + ".svg"
     return dict(part=os.path.basename(stl), support=est["support_cm3"] > 0 or g["support"], support_cm3=est["support_cm3"],
-                bridges=bridges(g["segments"], to_stl), turned=turn,
+                bridges=bridges(g["segments"], to_stl), air=air_spans(g["segments"], to_stl) if air else [], turned=turn,
                 time=est["time"], filament_cm3=est["filament_cm3"], grams=est["grams"], cost=est["cost"] or 0.0,
                 slowest_layer=est["slowest_layer"], features=est["features"], speeds=g["speeds"],
                 layers_csv=name + ".layers.csv", warnings=orca_warnings(res), keepout=hits, png=png)
@@ -481,6 +526,8 @@ def main():
     ap.add_argument("--orca", default=ORCA_MANIFEST, help="orca.json: the presets, vendors and support_check overrides")
     ap.add_argument("--max-bridge", type=float, default=None, metavar="MM",
                     help="fail if an exposed bridge has a line longer than MM (the slicer's 'unsupported regions', located)")
+    ap.add_argument("--max-air", type=float, default=None, metavar="MM",
+                    help="fail if any strand, wall or bridge, hangs in air for longer than MM (Orca only; air_spans)")
     ap.add_argument("--out", default=os.path.expanduser(
         "~/Documents/VT350/slice/" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")))
     a = ap.parse_args()
@@ -490,7 +537,7 @@ def main():
     rows, fails = [], []
     for stl in a.stl:
         try:
-            if a.slicer == "orca": r = check_orca(stl, a.out, os.path.abspath(a.orca), ko.get(os.path.basename(stl), []))
+            if a.slicer == "orca": r = check_orca(stl, a.out, os.path.abspath(a.orca), ko.get(os.path.basename(stl), []), a.max_air is not None)
             else: r = check(stl, a.out, os.path.abspath(a.profile), ko.get(os.path.basename(stl), []))
         except RuntimeError as e:
             fails.append(str(e)); print(f"ERROR {e}"); continue
@@ -503,6 +550,10 @@ def main():
         for z, xr, yr, ln in r.get("bridges", []):
             print(f"  bridge at Z {z} (STL coordinates), X {xr[0]}..{xr[1]}, Y {yr[0]}..{yr[1]}: longest line {ln} mm")
         long_ = [b for b in r.get("bridges", []) if a.max_bridge is not None and b[3] > a.max_bridge]
+        for z, x, y, ln, t in r.get("air", []):
+            if ln >= 2: print(f"  in air at Z {z} (STL coordinates), X {x}, Y {y}: {ln} mm of {t.lower()}")
+        hang = [q for q in r.get("air", []) if q[3] > a.max_air]
+        if hang: fails.append(f"{r['part']}: {len(hang)} layers with a strand over {a.max_air} mm in air, first at Z {hang[0][0]}")
         if long_: fails.append(f"{r['part']}: {len(long_)} bridge layers with a line over {a.max_bridge} mm, first at Z {long_[0][0]}")
     with open(os.path.join(a.out, "report.md"), "w") as f:
         f.write(report_md(rows, a.orca if a.slicer == "orca" else a.profile, slicer=a.slicer))

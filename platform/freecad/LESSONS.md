@@ -1175,3 +1175,14 @@ Slice-check the part before calling a flat hole done.
   bed, it bridged 5.5 mm with no point. Print such a part with the grooves opening upward.
 - An R3 round on a vertical edge becomes a bed edge when the part prints on its side: it overhangs the bed and Orca
   supports it. Leave those corners sharp (the first-layer chamfer does the rest).
+## Built-in supports, and slicing them (2026-12-22, #59 docks)
+
+- **A one-line fin can vanish from the print without a warning** (2026-12-22). With classic walls and thin-wall detection
+  off, Orca laid nothing for a 0.40 fin, only part of a 0.42 one, and the same line twice at 0.44. Two lines (0.80) print.
+  Built-in supports (`builtin_support.py`, PRINT-RULES.md rule 9) take their fin from the profile for this reason.
+- **`slice-check.py` kept its presets in the `--out` folder** and used the first ones again for a later run with another
+  `--orca` file, so a "supports off" slice had them on. Fixed 2026-12-22. The proof is in the G-code: `; enable_support =`.
+- **"Bridge" lines aren't what hangs.** On the docks the longest bridge line (5.4 mm) lay on a wall, while the lip's curved edge
+  hung 7.9 mm in air as an "overhang wall" that no check looked at. `slice-check.py --max-air` measures every strand.
+- Before a break-off support, ask if a build-up would do (owner 2026-12-22: "breakoff supports should be last choice"; "the
+  line is where it interfers with functionality"). The hanger's M5 recesses already had one, a floor closing in steps.
