@@ -1241,3 +1241,6 @@ Slice-check the part before calling a flat hole done.
 - `teardrop.py` stopped a point where the bore's wall ends. On a face leaning 7 deg out over the bore that left a 0.025 mm skin
   across the point; only `missing()`, run on the finished part, saw it. The point now runs out through open ends. Run
   `missing()` after `teardrop()` on every part, and believe it: a "bore" of length 0 in its list was the real skin.
+- Check the assembly that ships, not just the shapes that went into it: swapping in as-printed parts lost the move to the pivot, and
+  the arm lay 450 mm away while every clearance check passed. Read the finished document back (each part against the
+  next one it joins), and look at a picture of the whole before sending the link.
