@@ -33,6 +33,7 @@ for n in ast.parse(open(os.path.join(REPO, "cad/parts/loop_arm_concept_fc.py")).
     if names & WANT: exec(compile(ast.Module([n], []), "r6", "exec"), R6D)
 d6, ramp_env = R6D["D"], R6D["ramp_env"]
 X0, DX, NX, M5 = R6D["SLOT_X"][SLOT], R6D["DX"][SLOT], R6D["NEXT_DX"][SLOT], R6D["M5_AT"][SLOT]
+if SLOT in (1, 2, 3): M5 = (M5[0], M5[1] + 1.5)                     # r6 left 1.0 between the next tool's channel and this M5's head; now 2.5
 CHEEK = 3.6                                                      # the thinnest wall beside the bundle's channel
 HW = 13.0
 PARAMS = {
@@ -68,7 +69,7 @@ def cam_space(FreeCAD, Part):
     def ring(r, z):
         c = Part.BSplineCurve()
         c.interpolate(Points=[V(r * math.sin(math.radians(a)), 448.0 - r * math.cos(math.radians(a)), z(e)) for a, e in zip(A, env)],
-                      PeriodicFlag=True, Parameters=[a - A[0] for a in A] + [360.0])
+                      PeriodicFlag=True, Parameters=[(a - A[0]) / 40.0 for a in A] + [9.0])      # 9 long, as the face is 1 across: the mesher needs it even
         return c.toShape()
     ramp = lambda r: ring(r, lambda e: e[0] + (e[1] - e[0]) * (r - 8.0) / 5.0)
     c = [ramp(6.0), ramp(13.6), ring(13.6, lambda e: 652.0), ring(6.0, lambda e: 652.0)]
@@ -174,6 +175,7 @@ def main():
     # the ring's bore ends on the ramp, higher at the dock than round the rest: the tool's own point, run out through the peak
     sc = sc.cut(td.point(V(0, 448.0, PARAMS["BORE_Z"][0]), V(0, 0, 1), UP, PARAMS["RING_RI"][0], 14.0, TD["apex"]))
     st, tds = td.teardrop(sc, UP, **TD); st = st.removeSplitter()
+    if info: log(f"info  not chamfered: {info['failed']}")
     if info: log(f"info  chamfers {info['bottom']} bottom, {info['top']} top ({len(info['reduced'])} reduced, {len(info['failed'])} refused); points {[(r['kind'], round(r['r'], 2)) for r in tds if r['action'] != 'none']}")
     check(st.isValid() and len(st.Solids) == 1 and 0.95 * part.Volume < st.Volume < part.Volume, f"print-ready: one valid solid ({part.Volume:.0f} -> {st.Volume:.0f} mm3)")
     miss = td.missing(st, UP, **TD); check(not miss, f"every bore that lies flat has its shallow point ({len(miss)} without) {miss}")
@@ -205,6 +207,9 @@ def main():
         p = [V(q[0] - X0, q[1], q[2]) for q in X if 380 < q[1] < 440 and q[2] > 640]
         if len(p) > 1: e = Part.makePolygon(p); near.append(a7.distToShape(e)[0] - a6.distToShape(e)[0])
     check(near and min(near) > -0.05, f"where the bundle leaves the saddle it comes no nearer than on r6's, in {len(near)} positions (difference {min(near):+.2f} at worst)")
+    if NX is not None:
+        w = min(sum(e.Length for e in st.common(Part.makeLine(V(NX + 4, y, 660), V(max(M5), y, 660))).Edges) for y in (470.9 + 0.2, 472, 474, 474.9))
+        check(w >= 2.4, f"the wall between the next tool's channel and the M5's head: {w:.2f} (r6 on slots 1 to 3: 1.0)")
     for x in M5:
         q = st.common(Part.makeCylinder(4.6, 60, V(x, 474.9, 660), V(0, -1, 0))).Volume
         check(q < 0.01, f"M5 at X {x:+.0f}: its head and a straight key are free from the front ({q:.2f} mm3; r6's shelf stood in one)")
