@@ -154,7 +154,7 @@ so a second one never replaces the first. Give `status`, `smoke` and `stop` the 
   never changed, and the repo is mounted read-only. `FIRMWARE_RESTART` and the restart after a shutdown re-run each
   process (`config_reset`). It replaced simulavr on 2026-12-18 (PR #435 measured both).
 - **What the container adds** in its top `printer.cfg`: each `[mcu]`'s `serial` (its virtual MCU's pty) and
-  `restart_method: command`; the model's thermistor on each simulated heater (Heaters, below); and each probe's pin
+  `restart_method: command`; the model's default thermistor on a heater whose own it has no curve for (none here; Heaters, below); and each probe's pin
   (`[tools_calibrate]` here) inverted, so it reads untriggered (Probes, below).
 - **Homing travels:** each of `stepper_x`, `stepper_y` and `stepper_z` is a simulated axis on the Octopus. The virtual
   MCU counts its step pin's steps (80, 80 and 400 per mm) and reads its endstop triggered at either end of a rail of
@@ -170,8 +170,10 @@ so a second one never replaces the first. Give `status`, `smoke` and `stop` the 
 - **Heaters heat:** for each heater whose heater and sensor pins are on the same board (here `extruder` and
   `extruder1`; the start log lists them), the virtual MCU runs a first-order model of the heater pin's duty: ambient
   25 °C, toward 300 °C at full power with a 40 s time constant (a bed: 130 °C, 370 s). It reads the result through
-  an EPCOS 100K B57560G104F on a 4.7 kΩ pull-up, so the top config sets that `sensor_type` and pull-up on each
-  simulated heater. With the VT350's own ATC Semitec 104GT-2 on 2.2 kΩ, Kalico would read 42 °C at 25 °C. `M104`/`M109`,
+  the heater's own `sensor_type` and `pullup_resistor` (here an ATC Semitec 104GT-2 on 2.2 kΩ), so the heaters'
+  config runs unchanged too. The model has curves for five common thermistors (`MODEL_SENSORS` in `prepare.py`) and no
+  `inline_resistor`; for anything else the top config sets the model's default, an EPCOS 100K B57560G104F on 4.7 kΩ.
+  The smoke test fails if the heater doesn't read 25 °C before it heats. `M104`/`M109`,
   `SET_HEATER_TEMPERATURE` and Fluidd's heater fields heat to the target, hold it under Kalico's own PID, and cool
   when set to 0. On 2026-12-18, T0 reached 197 °C in 46 s and held 197.5 to 200.9 °C. verify_heater runs with the
   printer's own settings. Not modelled: filament, part fans. A board restart starts its heaters again at 25 °C. The

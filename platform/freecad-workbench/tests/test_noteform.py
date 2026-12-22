@@ -12,7 +12,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "../../freecad")]
 import printnote as pn
-from printchain_wb import noteform as nf
+from print_preflight import noteform as nf
 
 EXAMPLE = os.path.join(HERE, "../../chain/example/wall-hook.print.json")
 
@@ -61,6 +61,13 @@ class NoteForm(unittest.TestCase):
     def test_a_result_says_what_was_checked_in_one_line(self):
         r = dict(part="Hook", result="FAILED", fails=[1, 2], warns=[1]); self.assertEqual(nf.headline(r), "Hook: 2 to fix, 1 to look at")
         self.assertEqual(nf.headline(dict(part="Hook", result="OK", fails=[], warns=[])), "Hook: follows the print rules")
+
+    def test_a_direction_is_named_by_the_view_cube(self):
+        self.assertEqual(nf.up_words((1, 0, 0)), "left side on the bed"); self.assertEqual(nf.up_words((0, 1, 0)), "front on the bed"); self.assertIn("0.71", nf.up_words((0.70711, 0.70711, 0)))
+
+    def test_a_weak_direction_is_shown_beside_the_suggested_one(self):
+        m = dict(weakest=96, overhang=0, across=1, stands=True, fits=True); best = dict(m, weakest=504, across=0); t = nf.facts(m, best, [(0, 1, 0)])
+        self.assertIn("96 mm\u00b2 (suggested: 504)", t); self.assertIn("pulls the layers apart", t); self.assertNotIn("suggested", nf.facts(best, best, []))
 
 
 if __name__ == "__main__":

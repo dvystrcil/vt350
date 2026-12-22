@@ -13,9 +13,10 @@ pin names, so the config runs unchanged. It writes:
 - <data>/config/src/...      the printer's config and every file it includes, unchanged, same layout as under
                              --source
 - <data>/config/printer.cfg  [include src/<config>], then each [mcu]'s serial pointed at its virtual MCU's pty, each
-                             simulated heater's sensor set to the model's thermistor, each probe input that isn't an
-                             axis's endstop inverted so it reads untriggered, and homing_retract_dist: 0 for an
-                             endstop with no simulated axis (see top_config)
+                             simulated heater whose sensor the model has no curve for set to the model's default
+                             thermistor, each probe input that isn't an axis's endstop inverted so it reads
+                             untriggered, and homing_retract_dist: 0 for an endstop with no simulated axis (see
+                             top_config)
 - <data>/config/moonraker.conf
 - <home>/<REL>               a copy of SRC for each --home-file (e.g. a save file seeded from its template)
 - the supervisord config:    one virtual MCU per [mcu], with its axes (-E) and heaters (-T), then klippy, Moonraker
@@ -27,11 +28,11 @@ What the virtual MCU simulates, and how the config decides it:
   are on one board. It counts the step pin's steps and reads the endstop triggered at either end of a rail of
   position_max - position_min, starting in the middle, so homing travels and retracts as on a printer. On CoreXY an
   axis is one motor (stepper_x = A = x+y), not the head's X: homing works, the trigger position isn't the head's.
-- Heaters (-T HEATER:SENSOR:hotend|bed): each heater whose heater and sensor pins are on one board and whose
+- Heaters (-T HEATER:SENSOR:hotend|bed[:THERMISTOR:PULLUP]): each heater whose heater and sensor pins are on one board and whose
   sensor_type is a thermistor. The model is a first-order heater (hotend: about 200 C after 40 s, 300 C at full
-  power; bed: 60 C after 150 s, 130 C) read through an EPCOS 100K B57560G104F on a 4.7 kOhm pull-up, so the top
-  config sets that sensor on each simulated heater (the printer's own sensor would read wrong: a Semitec 104GT-2 on
-  2.2 kOhm reads 42 C at 25 C).
+  power; bed: 60 C after 150 s, 130 C) read through the heater's own sensor_type and pullup_resistor, so its config
+  runs unchanged. The model has curves for the thermistors in MODEL_SENSORS and no inline_resistor: a heater with
+  another one reads as the default (EPCOS 100K B57560G104F, 4.7 kOhm), and the top config sets that sensor on it.
 - Any other input reads its pull-up, so a probe reads triggered (hence the inversion), and an analog pin with no
   heater reads 25 C. No TMC driver, accelerometer or Beacon answers: a config with one fails at connect.
 
@@ -63,7 +64,11 @@ NGINX_CONF = "/opt/virtualprinter/nginx.conf"
 SENSORS_CFG = KALICO + "/klippy/extras/temperature_sensors.cfg"
 FIRMWARE = "/opt/virtualprinter/firmware/klipper.elf"
 MOONRAKER_PORT = 7125
-# The virtual MCU's heater model reads as this thermistor (src/virtual/thermal.c)
+# The heater model's thermistors (src/virtual/thermal.c), by sensor_type: the same curves as SENSORS_CFG's
+MODEL_SENSORS = {"EPCOS 100K B57560G104F": "epcos", "ATC Semitec 104GT-2": "104gt2",
+                 "ATC Semitec 104NT-4-R025H42G": "104nt4", "Generic 3950": "3950",
+                 "NTC 100K MGB18-104F39050L32": "mgb18"}
+# What a zone that names no thermistor reads as; the pull-up is Klipper's default too
 MODEL_SENSOR, MODEL_PULLUP = "EPCOS 100K B57560G104F", 4700
 # src/virtual: MAX_AXES (motion.c) and MAX_ZONES (thermal.c)
 MAX_PER_BOARD = 8
@@ -124,6 +129,14 @@ def thermistors(*cfgs):
     return out
 
 
+def model_sensor(opts):
+    """A heater's ":THERMISTOR:PULLUP" for its -T spec, or None when the model can't read as its sensor."""
+    name = MODEL_SENSORS.get(opts.get("sensor_type", "").strip())
+    if not name or _num(opts, "inline_resistor", 0):
+        return None
+    return f":{name}:{_num(opts, 'pullup_resistor', MODEL_PULLUP):g}"
+
+
 def zones(cfg, mcus, sensors):
     """({mcu: [(heater section, -T spec)]}, [skipped heaters and why]). A heater is simulated when its heater_pin and
     sensor_pin are on one board, its heater pin isn't inverted and its sensor_type is a thermistor (in `sensors`)."""
@@ -142,7 +155,7 @@ def zones(cfg, mcus, sensors):
             skipped.append(f"[{name}]: sensor_type {sensor!r} is not a thermistor")
         else:
             preset = "hotend" if name.lower().startswith("extruder") else "bed"
-            out.setdefault(hchip, []).append((name, f"{hpin}:{spin}:{preset}"))
+            out.setdefault(hchip, []).append((name, f"{hpin}:{spin}:{preset}{model_sensor(opts) or ''}"))
     return out, skipped
 
 
@@ -207,7 +220,8 @@ def top_config(include, mcus, run, heaters=(), probes=(), endstops=()):
     for mcu in sorted(mcus):
         lines += [f"[{section(mcu)}]", f"serial: {os.path.join(run, mcu + '.tty')}", "restart_method: command", ""]
     if heaters:
-        lines += [f"# The virtual MCU's heater model reads as an {MODEL_SENSOR} on a {MODEL_PULLUP} ohm pull-up.", ""]
+        lines += ["# The virtual MCU's heater model has no curve for these heaters' own sensors: each reads as an",
+                  f"# {MODEL_SENSOR} on a {MODEL_PULLUP} ohm pull-up.", ""]
         for name in heaters:
             lines += [f"[{name}]", f"sensor_type: {MODEL_SENSOR}", f"pullup_resistor: {MODEL_PULLUP}",
                       "inline_resistor: 0", ""]
@@ -312,7 +326,8 @@ def prepare(source, config, data, run, home, home_files, firmware=FIRMWARE, sens
     shutil.rmtree(tree, ignore_errors=True)
     top = cfgpins.copy_tree(config_src, tree)
     top_cfg = os.path.join(data, "config", "printer.cfg")
-    _write(top_cfg, top_config(os.path.relpath(top, os.path.dirname(top_cfg)), mcus, run, heaters,
+    _write(top_cfg, top_config(os.path.relpath(top, os.path.dirname(top_cfg)), mcus, run,
+                               [h for h in heaters if model_sensor(cfg.sections[h]) is None],
                                probe_pins(cfg, mcus, simulated), unsimulated_endstops(cfg, mcus, simulated)))
     _write(os.path.join(data, "config", "moonraker.conf"), moonraker_conf(data, run))
     for dst, src in seeds.items():

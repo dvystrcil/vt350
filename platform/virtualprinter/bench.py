@@ -11,8 +11,9 @@ heat-up time to target - 3 and the range it then held for --hold seconds, and wh
 (Timer too close, shutdowns, lost communication, the MCU clock warning).
 
 --check then judges it, last line "bench: OK" or "bench: FAILED: <why>" (exit 1): ready with no host restart,
-every G-code without an error (or with one containing an --allow-error text), the heater at target - 3 and held
-within 5 C of target, no Timer too close, shutdown, lost communication or clock warning, and klippy ready at the end.
+every G-code without an error (or with one containing an --allow-error text), the heater within 2 C of the model's
+25 C ambient before it heats (its thermistor and pull-up match the config's), then at target - 3 and held within 5 C
+of target, no Timer too close, shutdown, lost communication or clock warning, and klippy ready at the end.
 It was the simulavr / virtual MCU comparison (vt350#224, PR #435); the virtual MCU passes it, simulavr didn't.
 
 Plain python3, standard library only.
@@ -23,6 +24,9 @@ import re
 import socket
 import sys
 import time
+
+
+AMBIENT = 25.0   # the virtual MCU's heater model starts here (src/virtual/thermal.c)
 
 
 class Klippy:
@@ -123,6 +127,8 @@ def main(argv):
                 break
         else:
             h = a.heater
+            q = k.call("objects/query", {"objects": {h: ["temperature"]}})
+            out["cold"] = q["result"]["status"][h]["temperature"]
             k.call("gcode/script", {"script": f"SET_HEATER_TEMPERATURE HEATER={h} TARGET={a.target:g}"})
             t = time.time()
             try:
@@ -165,6 +171,8 @@ def verdict(out, a):
         why.append(f"heating: {out.get('heat_error') or 'not run'}")
     elif "hold" in out and not (a.target - 5 <= out["hold"]["min"] <= out["hold"]["max"] <= a.target + 5):
         why.append(f"held {out['hold']['min']}..{out['hold']['max']}, not within 5 of {a.target:g}")
+    if "cold" in out and abs(out["cold"] - AMBIENT) > 2:
+        why.append(f"read {out['cold']} before heating, not within 2 of {AMBIENT:g}: wrong thermistor or pull-up")
     log = out.get("log", {})
     for key in ("timer_too_close", "lost_communication"):
         if log.get(key):

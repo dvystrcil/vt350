@@ -135,9 +135,27 @@ class Prepare(unittest.TestCase):
         self.assertNotIn("baud", top)
         self.assertNotIn("verify_heater", top)
 
-    def test_a_simulated_heater_reads_the_models_thermistor(self):
-        self.assertIn("[extruder]\nsensor_type: EPCOS 100K B57560G104F\npullup_resistor: 4700\ninline_resistor: 0\n",
-                      self._top())
+    def test_a_heater_keeps_its_own_thermistor_and_pullup(self):
+        self.assertNotIn("[extruder]", self._top())          # the model reads as it: nothing to override
+
+    def test_a_heater_the_model_has_no_curve_for_reads_the_default_thermistor(self):
+        fallback = "sensor_type: EPCOS 100K B57560G104F\npullup_resistor: 4700\ninline_resistor: 0\n"
+        for old, new in (("sensor_type: ATC Semitec 104GT-2", "sensor_type: Generic Beta"),
+                         ("pullup_resistor: 2200", "pullup_resistor: 2200\ninline_resistor: 100")):
+            with self.subTest(new):
+                _write(os.path.join(self.src, "printer", "printer.cfg"), PRINTER.replace(old, new))
+                self.assertIn("[extruder]\n" + fallback, self._top())
+                with open(os.path.join(self.run_dir, "supervisord.conf")) as f:
+                    self.assertIn("-T PB9:PA1:hotend\n", f.read())
+
+    def test_the_zone_names_the_thermistor_and_pullup(self):
+        for opts, spec in (({"sensor_type": "ATC Semitec 104GT-2", "pullup_resistor": "2200"}, ":104gt2:2200"),
+                           ({"sensor_type": "Generic 3950"}, ":3950:4700"),      # Klipper's default pull-up
+                           ({"sensor_type": "EPCOS 100K B57560G104F", "inline_resistor": "0"}, ":epcos:4700"),
+                           ({"sensor_type": "Generic Beta"}, None),
+                           ({"sensor_type": "Generic 3950", "inline_resistor": "10"}, None)):
+            with self.subTest(**opts):
+                self.assertEqual(prepare.model_sensor(opts), spec)
 
     def test_an_endstop_with_an_axis_homes_with_its_retract_and_one_without_does_not_retract(self):
         top = self._top()
@@ -190,7 +208,7 @@ class Prepare(unittest.TestCase):
         run = self.run_dir
         self.assertEqual(cp["program:vmcu-mcu"]["command"],
                          f"/fw/klipper.elf -I {run}/mcu.tty -E PF13:!PF12:PG6:80:342:171 -T none")
-        self.assertEqual(cp["program:vmcu-tool"]["command"], f"/fw/klipper.elf -I {run}/tool.tty -E none -T PB9:PA1:hotend")
+        self.assertEqual(cp["program:vmcu-tool"]["command"], f"/fw/klipper.elf -I {run}/tool.tty -E none -T PB9:PA1:hotend:104gt2:2200")
         self.assertLess(int(cp["program:vmcu-mcu"]["priority"]), int(cp["program:klippy"]["priority"]))
         self.assertIn(os.path.join(self.data, "comms", "klippy.sock"), cp["program:klippy"]["command"])
         self.assertEqual((out["heaters"], out["unheated"], out["axes"]), (["extruder"], [], {"mcu": ["stepper_x"]}))
