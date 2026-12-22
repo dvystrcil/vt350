@@ -525,7 +525,7 @@ def main():
         for nm, (sw, ti, _) in (("docked", walk[0]), ("sharpest turn", turn), ("furthest swing", swung)):
             if nm == "docked": ti = tilt_of(0)
             o = {f.Label.rsplit(",", 1)[0]: f.Shape for f in doc.Objects if f.TypeId == "Part::Feature" and f.Label.endswith(", " + nm)}
-            A, want = o["Arm r7"], pose(checked, sw, ti); off = (A.CenterOfMass - want.CenterOfMass - V(X0, 0, 0)).Length
+            A, want = o["Arm r7"], pose(checked, sw, ti); off = (A.Solids[0].CenterOfMass - want.Solids[0].CenterOfMass - V(X0, 0, 0)).Length
             gaps = [A.distToShape(o["Yoke (r6)"])[0], A.distToShape(o["Link 1"])[0]] + [o[f"Link {i}"].distToShape(o["End link" if i + 1 == NLINK else f"Link {i + 1}"])[0] for i in range(1, NLINK)]
             check(off < 0.3 and max(gaps) < 0.6, f"in place, {nm}: assembled: the arm is where the checks had it ({off:.2f} off, from its chamfers), and yoke, arm and {NLINK} links each sit within {max(gaps):.2f} of the next")
         one = Part.makeCompound([f.Shape for f in doc.Objects if f.TypeId == "Part::Feature" and (f.Label.endswith(", docked") or f.Label.startswith("Bracket")) and not f.Label.startswith("Bundle")])
