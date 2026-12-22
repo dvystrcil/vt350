@@ -109,9 +109,9 @@ def history(doc):
     pd.boolean(b, [cam], "Cut", "Ramp")
     side(b, "Foot", P.FOOT_X0, P.FOOT_X1, s((P.FOOT_Y, P.BOT_Z), (P.BACK_Y, P.BOT_Z), (P.BACK_Y, P.FOOT_TOP), (P.FOOT_Y, P.FOOT_TOP)))
     W, L, back = P.HALF_W, P.LEFT_W, P.FOOT_Y + 1.0
-    wide = val(L) > val(W) + 0.1                                 # slot 4: a little wider to the left, by a 45 deg shoulder
-    plan(b, "Web", P.BOT_Z, P.WEB_Z, s((W, P.AXIS_Y), (W, back), (L * -1, back), *([(L * -1, P.AXIS_Y + L - W)] if wide else []), (W * -1, P.AXIS_Y)))
+    wide = val(L) > val(W) + 0.1                                 # slot 4: a little wider to the left; its web runs out to that in one straight wall
     nose = P.NOSE_Y - P.NOSE_X
+    plan(b, "Web", P.BOT_Z, P.WEB_Z, s((W, P.AXIS_Y), (W, back), (L * -1, back), *([(L * -1, nose + L)] if wide else []), (W * -1, P.AXIS_Y)))
     plan(b, "Spine", P.BOT_Z, P.HUMP_BOT, s((P.NOSE_X, P.NOSE_Y), (W, nose + W), (W, back), (L * -1, back), (L * -1, nose + L), (P.NOSE_X * -1, P.NOSE_Y)))
     # the hump: the lips' arc, and from it one straight face, tangent, down to the foot at the hump's bottom
     hy, hz, R = (PARAMS[k][0] for k in ("HUMP_Y", "HUMP_Z", "LIP_R")); fy, fz = PARAMS["FOOT_Y"][0] - hy, PARAMS["HUMP_BOT"][0] - hz

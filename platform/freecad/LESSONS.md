@@ -1244,3 +1244,20 @@ Slice-check the part before calling a flat hole done.
 - Check the assembly that ships, not just the shapes that went into it: swapping in as-printed parts lost the move to the pivot, and
   the arm lay 450 mm away while every clearance check passed. Read the finished document back (each part against the
   next one it joins), and look at a picture of the whole before sending the link.
+
+## Designed-in print support, and a cam as one face (2026-12-21, #312)
+
+- **A support has to come out by hand.** The owner's rule: nothing smaller than needle-nose pliers can get at. r6's
+  bracket had three 1.2 ribs in slits, flush with the back face: nothing to hold. r7's is one block with a solid tail
+  outside the part, 5 mm free on both sides of it, and a straight way out. Check all three on the solids: the tail's size,
+  a box either side of it for the jaws, and the block moved out 1 mm at a time against the part.
+- **Look for the volume the moving part really sweeps before leaving a gap.** Walls, ledges and gaps that "clear the arm"
+  were nowhere near it: the arm's mesh turned through every swing and marked in a 1 mm grid takes 20 s and shows what is
+  free.
+- **A cam surface: two interpolated closed curves and `Part.makeRuledSurface`, not a loft with a section every half
+  degree.** r6's ring had 2477 faces; the same ramp as one face gives 43 for the whole bracket and an identical height
+  (checked at 189 points). Give the curves a parameter range about as long as the face is wide.
+- **`Mesh.hasSelfIntersections()` also flags neighbours that only touch.** ~170 pairs on a good mesh, none deeper than
+  0.002. Measure how far each flagged pair reaches through the other before chasing it.
+- **A bore that ends on a wavy face** (the ring's, on the ramp) can need its teardrop run out past the highest spot:
+  `teardrop.point()` with your own length, before `teardrop()`.

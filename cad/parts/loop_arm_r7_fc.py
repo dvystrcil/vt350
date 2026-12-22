@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Daniel Vystrcil
 # SPDX-License-Identifier: GPL-3.0-or-later
-# vt350#312: the loop arm r7: a new ARM and a real, printable CHAIN on r6's bracket and yoke (loop_arm_concept_fc.py, PR
+# vt350#312: the loop arm r7: a new ARM and a real, printable CHAIN on r7's bracket (loop_arm_r7_bracket_fc.py) and r6's yoke (loop_arm_concept_fc.py, PR
 # #430), which stay exactly as they are, so r6 test prints of those two still fit.
 #
 #   ARM=~/Documents/VT350/parts/loop-arm-concept
