@@ -45,6 +45,9 @@ Two or more bodies in one project? Each gets its own note: `--init my-part.FCStd
 | `note` | The print note is incomplete, or a load pulls the layers apart and nothing says why that holds |
 | `bed`, `bore`, `wall` | A first-layer edge, a bore's point, or a wall breaks a rule. The place is in the project's own axes |
 | `air` | A piece starts in mid-air. Build the part up to it. If it has a break-off support, say so under `exceptions` |
+| `wall` as a warning | The wall isn't a whole number of printed lines, so a thin strip of filler goes in. It names the widths that are |
+| `layer` | (A warning) A flat face lies between two layers, so it prints higher or lower than drawn |
+| `air` as a warning | A strand of wall longer than the profile's `air.max_strand` has nothing under it. Build the part up to it |
 | `source` | Its curves are flat facets, or (a warning) it has no sketches, or a sketch isn't fully constrained |
 
 A **warning** doesn't stop the part. Look at each one.

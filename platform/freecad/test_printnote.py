@@ -76,5 +76,10 @@ class Walls(unittest.TestCase):
         p = pn.wall_profile({"layer_height": 0.2, "wall": {"line_outer": 0.42, "line_inner": 0.45, "min_lines": 2, "min_floor_layers": 3}})
         self.assertAlmostEqual(p["min_wall"], 0.797, places=2); self.assertAlmostEqual(p["min_floor"], 0.6)
 
+    def test_sizes_for_a_sketch(self):
+        s = pn.sizes({"layer_height": 0.2, "wall": {"line_outer": 0.42, "line_inner": 0.45}})
+        self.assertEqual(s, {"LAYER": 0.2, "LINE_OUT": 0.42, "LINE_IN": 0.45, "WALL2": 0.8, "WALL3": 1.21, "WALL4": 1.62, "WALL6": 2.43})
+        for n in (2, 3, 4, 6): self.assertTrue(0 <= s[f"WALL{n}"] - pn.lines_width(n, **self.W) < 0.0101)      # never under a whole line
+
 
 if __name__ == "__main__": unittest.main(verbosity=1)

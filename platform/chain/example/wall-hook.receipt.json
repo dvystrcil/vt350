@@ -52,8 +52,12 @@
   "wall": {
    "line_outer": 0.42,
    "line_inner": 0.45,
+   "loops": 3,
    "min_lines": 2,
    "min_floor_layers": 3
+  },
+  "air": {
+   "max_strand": 5.0
   }
  },
  "freecad": "26.3.0",

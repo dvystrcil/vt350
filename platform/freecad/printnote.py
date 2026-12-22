@@ -8,11 +8,11 @@
 #                                              stretch: the direction the load stretches the plastic. Layers are weakest
 #                                              pulled apart, so a stretch near `up` fails unless `accepted` says why it holds
 #    "fits": [{"what": "...", "clearance": 0.2, "why": "..."}],      mm, total (negative: a press fit)
-#    "exceptions": [{"rule": "bed|bore|wall|air", "at": [x, y, z], "why": "...", "within": 1.0}]}
+#    "exceptions": [{"rule": "bed|bore|wall|air|layer", "at": [x, y, z], "why": "...", "within": 1.0}]}
 # loads and fits may be a sentence instead of a list when there are none ("none: a cover, nothing pushes on it").
 import json, math
 
-RULES = ("bed", "bore", "wall", "air")
+RULES = ("bed", "bore", "wall", "air", "layer")
 ACROSS_DEG = 45.0          # a stretch closer than this to `up` pulls the layers apart more than it runs along them
 
 
@@ -88,3 +88,10 @@ def wall_profile(profile):
     w = profile["wall"]; h = float(profile["layer_height"])
     return dict(min_wall=lines_width(int(w["min_lines"]), float(w["line_outer"]), float(w["line_inner"]), h),
                 min_floor=int(w["min_floor_layers"]) * h)
+
+
+def sizes(profile):
+    """{name: mm}: the printer's own sizes, for a sketch to use: a layer, a line, and walls of whole lines"""
+    w, h = profile["wall"], float(profile["layer_height"]); o, i = float(w["line_outer"]), float(w["line_inner"])
+    up = lambda v: math.ceil(v * 100 - 1e-6) / 100              # never under: a hair too thin and the slicer drops a line
+    return {"LAYER": h, "LINE_OUT": o, "LINE_IN": i, **{f"WALL{n}": up(lines_width(n, o, i, h)) for n in (2, 3, 4, 6)}}

@@ -1186,3 +1186,10 @@ Slice-check the part before calling a flat hole done.
   hung 7.9 mm in air as an "overhang wall" that no check looked at. `slice-check.py --max-air` measures every strand.
 - Before a break-off support, ask if a build-up would do (owner 2026-12-22: "breakoff supports should be last choice"; "the
   line is where it interfers with functionality"). The hanger's M5 recesses already had one, a floor closing in steps.
+
+## A slicer's wall lines can be worked out from the solid (2026-12-22)
+
+- `layers.py` cuts the solid at each layer's middle and offsets the outline as classic walls do. On five parts (480 m of wall)
+  98 to 99 % lay within 0.1 mm of Orca's. `platform/parts/layers-vs-gcode.py` measures it: run it for a new print profile.
+- Orca's Arrange turns a part by odd angles (0.45° and 2.9° here), not only by 90. Before comparing its G-code with a model, fit
+  the outer walls to the outer walls: fitted on all walls, it settles exactly one line over and looks half right.

@@ -16,10 +16,15 @@
  "wall": {
   "line_outer": 0.42,
   "line_inner": 0.45,
+  "loops": 3,
   "min_lines": 2,
   "min_floor_layers": 3
  },
  "_wall": "The line widths Orca writes in our g-code (outer_wall_line_width, inner_wall_line_width; classic walls). min_lines: a wall narrower than this many lines fails the print check; min_floor_layers: the same for a floor or roof, in layers. Both minimums are PROPOSED (2026-12-22), not yet the owner's: a wall that carries a load needs more (platform/freecad/PRINT-RULES.md).",
+ "air": {
+  "max_strand": 5.0
+ },
+ "_air": "The longest strand of wall that may hang with nothing under it before layers.py warns, mm. Lying bores aren't counted: their shallow point is the rule there. PROPOSED (2026-12-22): no test print behind it yet.",
  "support": {
   "gap_layers": 1,
   "foot_layers": 1,
