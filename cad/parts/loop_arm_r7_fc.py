@@ -65,7 +65,7 @@ PARAMS = {       # own frame: X across (+ the bar's side), r forward from the pi
     "PIV_R": (2.6, "trunnion slot radius (r6)"),
     "GRV_IN": (7.5, "ramp groove inner radius (r6)"), "GRV_OUT": (14.5, "ramp groove outer radius (r6)"),
     "GRV_Z": (7.6, "ramp groove wall height (r6)"), "GRV_TOP": (12.6, "ramp groove roof peak, 55 deg (r6)"),
-    "GRV_SPLAY": (2.3, "ramp groove splay at the bottom (r6)"),
+    "GRV_SPLAY": (2.3, "ramp groove splay at the bottom, outer wall (r6)"), "LEG_R": (4.0, "legs under the pivot slots: this far forward and back of the pivot"),
     "BRG_AT": (10.5, "roller centre radius (r6)"), "BRG_HL": (1.65, "roller pocket half length"),
     "BRG_HW": (3.5, "roller pocket half width"), "PIN_R": (1.5, "roller pin radius"), "PIN_Z": (10.0, "roller pin height (r6)"),
     "PIN_R1": (14.4, "pin bore's blind front end, radius (3 x 8 pin: r 6.3 to 14.3)"),
@@ -92,6 +92,7 @@ PARAMS = {       # own frame: X across (+ the bar's side), r forward from the pi
     "WIRE_X": (4.1, "wire from the centre plane"), "WIRE_DZ": (5.2, "wire under the axis"), "WIRE_R": (0.5, "wire bore radius (0.4 wire)"),
 }
 D = {k: v for k, (v, _) in PARAMS.items()}
+TILT = 10.3                                                      # the arm's largest tilt (tilt_of past the ramp's drop)
 STOP = math.degrees(2 * math.asin(D["PITCH"] / 80.0))            # R 40 (r6)
 
 
@@ -166,8 +167,17 @@ def history(doc):
     pd.pocket(arm, pd.circles(arm, "Trunnion", rz(), [(0.0, ax)], P.PIV_R), name="Trunnion_cut")
     pd.pocket(arm, pd.polygon(arm, "Trunnion_way", rz(), s((-P.PIV_R, ax - 0.1), (P.PIV_R, ax - 0.1), (P.PIV_R, 20.0), (-P.PIV_R, 20.0))), name="Trunnion_way_cut")
     gm = (P.GRV_IN + P.GRV_OUT) / 2
-    pd.groove(arm, pd.polygon(arm, "Ramp_groove", rz(), s((P.GRV_IN - P.GRV_SPLAY, -1.0), (P.GRV_OUT + P.GRV_SPLAY, -1.0), (P.GRV_OUT, P.GRV_Z),
+    pd.groove(arm, pd.polygon(arm, "Ramp_groove", rz(), s((P.GRV_IN, -1.0), (P.GRV_OUT + P.GRV_SPLAY, -1.0), (P.GRV_OUT, P.GRV_Z),
                                                           (gm, P.GRV_TOP), (P.GRV_IN, P.GRV_Z))), name="Ramp_groove_cut")
+    # the ring again, as the arm sees it when it tilts (it tilts only front to back, so only the legs' rear edges give way:
+    # r6 splayed the groove's inner wall all round for this, which left the legs 0.4 thick at the bottom)
+    c, s_ = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
+    tl = at(pd.polygon(arm, "Ring_tilted", pd.frame(V(), V(0, -c, s_), V(0, s_, c)), s((P.GRV_IN, -13.5), (10.0, -13.5), (10.0, -3.8), (P.GRV_IN, -3.8))), z=P.AXIS_H)
+    pd.groove(arm, tl, name="Ring_tilted_cut")
+    # the legs' ends, blunt instead of running out to an edge: rear sloped (prints without support), front square
+    pd.pocket(arm, pd.polygon(arm, "Leg_rear", rz(), s((-2.0, -1.0), (-2.0, 0.0), (-P.LEG_R, P.LIP_Z), (-P.LEG_R - 2.0, P.LIP_Z + 2.4), (-P.LEG_R - 2.0, -1.0))), name="Leg_rear_cut")
+    lf = pd.polygon(arm, "Leg_front", xy(), s((-P.GRV_IN, -8.0), (P.GRV_IN, -8.0), (P.GRV_IN, -P.LEG_R), (-P.GRV_IN, -P.LEG_R)))
+    pd.pocket(arm, lf, depth=P.LIP_Z, reversed=True, name="Leg_front_cut")
     a, b_ = P.BRG_AT - P.BRG_HL, P.BRG_AT + P.BRG_HL
     pd.pocket(arm, pd.polygon(arm, "Roller_pocket", xy(), s((-P.BRG_HW, -b_), (P.BRG_HW, -b_), (P.BRG_HW, -a), (-P.BRG_HW, -a))), name="Roller_pocket_cut")
     # the pin's bore, from the gap between the cheeks forward to its blind end at PIN_R1
@@ -249,6 +259,10 @@ def main():
         return sum(e.Length for e in A.common(Part.makeLine(V(x, -r0, z), V(x, -r1, z))).Edges)
     wall = min((run(x, z, 11.0, D["ROOT_R1"] + 0.5), x, z) for x in (-7.5, -5, -2.5, 0, 2.5, 5, 7.5) for z in (0.6, 2, 4, 6))
     lip = min((run(x, z, 4.0, 8.9), x, z) for x in (-3, -1, 0, 1, 3) for z in (D["LIP_Z"] + 0.1, 8.0, zp - D["PIN_R"] - 0.05))
+    side = lambda x0, y0, z: sum(e.Length for e in A.common(Part.makeLine(V(x0, -y0, z), V(x0 + math.copysign(4, x0), -y0, z))).Edges)
+    leg = min((side(sx * 4.5, y0, z), y0, z) for sx in (1, -1) for y0 in (-1.5, 0.0, 2.0, 3.5) for z in (0.7, 2, 4, 6, 7.2))
+    mid = min(side(sx * 4.5, 0.0, z) for sx in (1, -1) for z in (0.7, 2, 4, 6, 7.2))
+    check(leg[0] >= 1.2 and mid >= 2.0, f"the legs under the pivot slots: {mid:.2f} thick under the pivot, thinnest anywhere {leg[0]:.2f} at r {leg[1]}, Z {leg[2]} (r7's first version: 0.4, and 0)")
     check(wall[0] >= 2.4, f"the wall in front of the ramp groove is closed and at least 2.4 thick: thinnest {wall[0]:.2f} at X {wall[1]}, Z {wall[2]} (r7's first version: 0)")
     check(lip[0] >= 1.15, f"the lip under the pin's back end is at least 1.15 thick: thinnest {lip[0]:.2f} at X {lip[1]}, Z {lip[2]:.1f} (r7's first version: 0.2)")
     wb = lambda x, r0, r1: parts["arm"].common(Part.makeCylinder(0.45, r1 - r0, V(x, -r0, D["AXIS_H"] - D["WIRE_DZ"]), V(0, -1, 0))).Volume
@@ -352,6 +366,10 @@ def main():
                    for sw in ((-60.0, -20.0, -14.0, 0.0) if half == "swing-" else (8.0, 14.0, 20.0, 60.0)))
         log(f"info  the arm's lip to the yoke's barrel: closest {near[0]:.2f} at swing {near[1]:+.0f}")
         check(lip_.Volume > 50 and near[0] >= 0.3, "the lip clears the yoke's barrel at every tilt")
+        legs = arm.common(Part.makeBox(20, 11, 7.0, V(-10, AXIS_Y - 5.5, BED_Z - 0.1)))
+        g_ = min((pose(legs, sw, tilt_of(sw)).distToShape(r6["bracket"])[0], sw) for sw in ((-60.0, -20.0, -14.0, 0.0) if half == "swing-" else (8.0, 14.0, 20.0, 60.0)))
+        check(legs.Volume > 100 and g_[0] >= 0.3, f"the legs clear the bracket's ring at every tilt: closest {g_[0]:.2f} at swing {g_[1]:+.0f}")
+        check(abs(max(tilt_of(float(q)) for q in range(0, 90)) - TILT) < 0.1, f"the tilted ring is cut at the arm's largest tilt, {TILT}")
     lap("swings")
     if "bundle" in STAGES:
         fr7 = behind(arm, D["MOUTH_R"] - 0.5); g_in, g_out = [], []
