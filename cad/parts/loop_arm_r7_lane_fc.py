@@ -22,4 +22,5 @@ for f in glob.glob(os.path.join(repo, "cad/data/logs/loop_arm_r7_slot*.log")):
     for l in open(f):
         if l.startswith(("FAIL", "Traceback")) or "Error" in l: print(os.path.basename(f), l.rstrip())
 print("loop_arm_r7 lane: " + ("OK" if rc == 0 and len(slots) == 5 else f"FAILED (rc {rc}, slots {sorted(slots)})"))
+shutil.rmtree(tmp)                                                # its r7 is a link: the results in out/ stay
 sys.stdout.flush(); os._exit(rc)
