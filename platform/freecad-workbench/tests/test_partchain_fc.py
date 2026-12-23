@@ -50,6 +50,14 @@ class Chain(unittest.TestCase):
         p = bracket(self.at("b.FCStd")); said = lambda **k: (lambda r: (r["result"], r["stl_sha256"], [f["text"] for f in r["warns"] if f["rule"] == "size"]))(ch.run(p, lambda l, o: NOTE, dict(PROFILE, **k), self.at("out"))[0])
         ok, stl, none = said(); self.assertEqual((ok, none), ("OK", [])); ok, small, one = said(bed_mm=[30, 20]); self.assertEqual((ok, small, len(one)), ("OK", stl, 1)); self.assertIn("the bed is 30 x 20", one[0]); self.assertEqual(said(bed_mm=None)[2], [])
 
+    def test_a_part_that_does_not_fit_says_what_would(self):
+        """the receipt keeps its line and gets the words beside it, so an old receipt still compares as the same part. The height counts only when the profile has one"""
+        p = bracket(self.at("b.FCStd")); run = lambda **k: ch.run(p, lambda l, o: NOTE, dict(PROFILE, **k), self.at("out"))[0]; size = lambda r: [f for f in r["warns"] if f["rule"] == "size"]
+        r = run(bed_mm=[25, 25], height_mm=200); f, = size(r); self.assertEqual(r["result"], "OK"); self.assertIn("this way up. It fits with ", f["say"]); self.assertIn(f["say"], "\n".join(ch.report([r])))
+        old = json.loads(json.dumps(r)); del [f for f in old["warns"] if f["rule"] == "size"][0]["say"]; self.assertEqual(rc.differences(old, r), [])
+        f, = size(run(bed_mm=[5, 5], height_mm=200)); self.assertIn("on every flat side that was tried", f["say"]); self.assertEqual(size(run(bed_mm=[100, 100])), [])
+        f, = size(run(bed_mm=[100, 100], height_mm=5)); self.assertIn("mm high as printed, and the printer prints 5 mm high", f["text"]); self.assertIn("Too high" if "fits" in f["say"] else "too big", f["say"])
+
     def test_a_part_that_fits_only_turned_says_how_far(self):
         """the bracket is 30 x 20 as printed. A warning: the same files come out"""
         p = bracket(self.at("b.FCStd")); said = lambda bed: (lambda r: (r["result"], [(f["rule"], f["text"]) for f in r["warns"] if f["rule"] in ("size", "turn")]))(ch.run(p, lambda l, o: NOTE, dict(PROFILE, bed_mm=bed), self.at("out"))[0])
