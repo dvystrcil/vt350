@@ -10,6 +10,12 @@ path = "**"
 SPDX-FileCopyrightText = "2026 Daniel Vystrcil"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
+# Print Preflight stands on its own (vt350#465), so its folder carries the licence text a plain copy needs.
+[[annotations]]
+path = "platform/freecad-workbench/**"
+SPDX-FileCopyrightText = "2026 Daniel Vystrcil"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
 # Unchanged upstream printed parts (parts/printed/README.md has the pinned commits).
 [[annotations]]
 path = "parts/printed/voron-trident/**"
