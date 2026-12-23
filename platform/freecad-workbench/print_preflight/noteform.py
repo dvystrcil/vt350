@@ -75,7 +75,8 @@ FIELDS = ("which way up", "loads", "fits", "top edges", "exceptions")          #
 RULES = dict(bed=("Edge on the bed", "The first layer spreads. The edge needs a small chamfer there, or room for one."), bore=("Hole", "The top of a hole that lies on its side sags. It needs a small point there."),
              wall=("Wall", "Change it to a whole number of printed lines. The Printed sizes button has the widths."), air=("Hangs in air", "Build the part up to it, or print it another way up."),
              layer=("Height", "It matters only if this height must be exact."), corner=("Inside corner", "A part cracks here first. If a load bends it here, round the corner."),
-             source=("Drawing", "Repair it in the sketches."), rebuild=("Drawing", "Repair the project first: the shape can't be checked until then."), solid=("Drawing", "Make the part one solid piece."), mesh=("STL", "Look for thin or crossing faces in the drawing."))
+             source=("Drawing", "Repair it in the sketches."), rebuild=("Drawing", "Repair the project first: the shape can't be checked until then."), solid=("Drawing", "Make the part one solid piece."), mesh=("STL", "Look for thin or crossing faces in the drawing."),
+             treatment=("Your project", "If you didn't mean that, click Apply to project."))
 
 
 def gap(text):
@@ -130,9 +131,19 @@ def top_choices(profile):
 def top_words(r):
     """what a receipt says about the edges that face up; "" when the part wasn't prepared"""
     if r.get("prepared") is None or r.get("note") is None: return ""
+    if "by_hand" in r["prepared"]: return "The points and chamfers are the ones in your project."
+    if any(re.fullmatch(r"Top chamfer( \(.*\))?", n) for n in r["prepared"].get("off", [])): return "Top edges: switched off in the project."
     bed = r["note"].get("top_chamfer") == "bed"; c = r["profile"]["chamfer"]; n = r["prepared"].get("top_chamfer", {}).get("smaller")
     room = " Less where an edge has no room." if n is None else f" {n} edge{'s have' if n > 1 else ' has'} no room for it and got less." if n else ""
     return f"Top edges: {float(c['first_layer' if bed else 'top']):g} mm chamfer, " + ("the same as the bed side." if bed else "the printer's size.") + room
+
+
+def applied(own):
+    """(where the points and chamfers of a part stand, the button's words, does the button lose a person's work); own: treatment.look()"""
+    if own is None: return "not in the project yet.", "Add them to the project", False
+    off = f" Switched off, and {'they stay' if len(own['off_names']) > 1 else 'it stays'} off: {', '.join(own['off_names'])}." if own["off_names"] else ""; old = f"out of date: {', '.join(own['stale'])}"
+    if own["by_hand"]: return "in the project, with your own changes: " + "; ".join(own["by_hand"]) + "." + (f" They may be {old}." if own["stale"] else "") + " New ones go to the end of the body, and you lose those changes." + off, "Replace my changes", True
+    return (f"in the project, but {old}." if own["stale"] else "in the project, and up to date.") + off, "Renew them" if own["stale"] else "Make them again", False
 
 
 def headline(r):

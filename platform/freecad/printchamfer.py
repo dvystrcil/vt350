@@ -18,7 +18,7 @@
 #
 # - The part's designer can override the rules for a bed or top edge: `force(edge)` -> a size for an edge the rules
 #   would skip or size otherwise (a bearing pocket's lead-in, a thin rim the owner wants chamfered anyway), or None;
-#   `leave(edge)` -> True to keep an edge sharp (a seat something runs on). Both see the edge before any rule but the
+#   `leave(edge)` or `leave(edge, "bottom"/"top")` -> True to keep an edge sharp (a seat something runs on). Both see the edge before any rule but the
 #   convexity test; their edges are listed in info["forced"] / info["left"].
 #
 # - Bores are left sharp (owner: "bores do not need chaphers unless its for a flathead screw"): an edge on a hole's
@@ -112,6 +112,11 @@ def _tries(d, step, exact=True):
     return [x for x in out if x >= step - 1e-9]
 
 
+def _ask(leave, edge, kind):
+    try: return leave(edge, kind) if leave.__code__.co_argcount == 2 else leave(edge)
+    except AttributeError: return leave(edge)
+
+
 def select(shape, up, bottom, top, step, force=None, leave=None):
     """{edge index (0-based): (size, kind)} and the reduced/skipped lists, for `shape` printed with `up` pointing up;
     force / leave: the part's own exceptions (see the header); their edges in select.forced / select.left"""
@@ -131,7 +136,7 @@ def select(shape, up, bottom, top, step, force=None, leave=None):
                 if not convex: continue
                 m = shape.Edges[i].valueAt((shape.Edges[i].FirstParameter + shape.Edges[i].LastParameter) / 2)
                 where = tuple(round(c, 1) for c in m)
-                if leave and leave(shape.Edges[i]):
+                if leave and _ask(leave, shape.Edges[i], kind):
                     left.append((kind, where)); want[i] = None; continue
                 fd = force(shape.Edges[i]) if force else None
                 if fd:
@@ -168,6 +173,7 @@ def chamfer(shape, up, bottom, top, step, force=None, leave=None, exact=False):
         FreeCAD.closeDocument(doc.Name)
     # OCC can drop edges from a big chamfer without an error: finish each edge still where it was, one at a time on
     # the result (at its size, else half), longest first; an edge that takes neither is listed in info["failed"]
+    lost = set()
     for i in sorted(want, key=lambda i: -shape.Edges[i].Length):
         e = shape.Edges[i]; d, kind = want[i]
         cur = _on_line(e, out)
@@ -182,13 +188,14 @@ def chamfer(shape, up, bottom, top, step, force=None, leave=None, exact=False):
             except Exception: continue
             if _good(o, out, shape) and _on_line(e, o) is None:
                 out = o
-                if dd < d: info["reduced"].append((kind, _mid(e), dd))
+                if dd < d: info["reduced"].append((kind, _mid(e), dd)); want[i] = (dd, kind)
                 break
         else:
-            info["failed"].append((kind, _mid(e)))
+            info["failed"].append((kind, _mid(e))); lost.add(i)
     info["bottom"] = sum(1 for i, (d, k) in want.items() if k == "bottom") - sum(1 for k, w in info["failed"] if k == "bottom")
     info["top"] = sum(1 for i, (d, k) in want.items() if k == "top") - sum(1 for k, w in info["failed"] if k == "top")
     info["removed_mm3"] = shape.Volume - out.Volume
+    info["applied"] = [(shape.Edges[i], d, k) for i, (d, k) in sorted(want.items()) if i not in lost]      # what each edge got
     return out, info
 
 

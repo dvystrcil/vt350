@@ -90,6 +90,16 @@ def _solid_at(sh, p, r=0.02):
 
 def classify(sh, up, flank_deg, apex, overhang_deg, exclude=None):
     """[(report, cutter or None)] for every bore of sh, as teardrop() would treat it"""
+    return [(rep, cut) for rep, cut, _ in _classify(sh, up, flank_deg, apex, overhang_deg, exclude)]
+
+
+def exact(sh, up, flank_deg, apex, overhang_deg, exclude=None):
+    """the cutters as numbers, not rounded, to draw them as sketches (platform/chain/treatment.py): [dict(kind "point": start,
+    axis, r, length, apex | kind "cone": start, axis, r, r_in, height; centre: the bore's middle)]"""
+    return [x for _, cut, x in _classify(sh, up, flank_deg, apex, overhang_deg, exclude) if cut is not None]
+
+
+def _classify(sh, up, flank_deg, apex, overhang_deg, exclude=None):
     up = V(up); up.normalize()
     bs = bores(sh); res = []
     for foot, a, r, ivs in bs:
@@ -98,7 +108,7 @@ def classify(sh, up, flank_deg, apex, overhang_deg, exclude=None):
             ax = a if a.dot(up) >= 0 else a * -1                     # along the axis, upward
             mid = foot + a * ((t0 + t1) / 2)
             rep = dict(r=round(r, 3), axis=tuple(round(x, 4) for x in ax), centre=tuple(round(x, 3) for x in mid), length=round(t1 - t0, 3))
-            cut = None
+            cut = None; num = dict(kind="point", start=foot + a * t0, axis=a, r=r, length=t1 - t0, apex=apex, centre=mid)
             if c < TOL:
                 rep["kind"] = "flat"; cut = point(foot + a * t0, a, up, r, t1 - t0, apex)
             elif c > 1 - TOL:
@@ -110,7 +120,7 @@ def classify(sh, up, flank_deg, apex, overhang_deg, exclude=None):
                                 and any(abs((f2 + a2 * s).dot(ax) - e.dot(ax)) < 1e-3 for s0, s1 in iv2 for s in (s0, s1))] or [0.0])
                     rep["r_in"] = round(r_in, 3)
                     h = (r - r_in) * math.tan(math.radians(flank_deg))
-                    cut = Part.makeCone(r, r_in, h, e, ax)
+                    cut = Part.makeCone(r, r_in, h, e, ax); num = dict(kind="cone", start=e, axis=ax, r=r, r_in=r_in, height=h, centre=mid)
                 else:
                     rep["kind"] = "upright"
             else:
@@ -121,7 +131,7 @@ def classify(sh, up, flank_deg, apex, overhang_deg, exclude=None):
                 rep["action"] = "excluded"; cut = None
             else:
                 rep["action"] = {"flat": "teardrop", "tilted": "teardrop", "roof": "cone"}.get(rep["kind"]) if cut is not None else "none"
-            res.append((rep, cut))
+            res.append((rep, cut, num))
     return res
 
 
