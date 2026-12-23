@@ -1,25 +1,25 @@
-# Which overhangs could a small slope under them do away with, so that the part needs no support? (vt350#453, the owner's order of
-# 2026-12-23: alter the shape a little first, then ask who holds up the rest.) A study: numbers and pictures, no treatment yet.
+# What hangs once a part lies in its strongest way up, and what could be done about it? (vt350#453.) The owner's order, 2026-12-23:
+# 1 position the part for strength, with its loads  2 the treatments: points on lying holes, slopes under what still hangs, chamfers
+# 3 look again at what hangs  4 only then ask about supports. A study: numbers and pictures, no treatment yet.
 #
-# From the part's layers (print_preflight/chain/layers.py), so no second way to measure an overhang:
+# From the workbench's own parts, so no second way to measure: the ranking (chain/orient.py) and the layers (chain/layers.py).
 #   hangs   what a layer lays further out than the layer below can hold at 45 degrees (the profile's overhang_deg)
-#   reach   how far it goes out from the wall beside it (mm)
-#   slope   under it, from its far edge back down to that wall, at 45 and at 60 degrees from horizontal
-# A place with no wall beside it, or whose slope comes out on nothing, gets none: "no wall". A slope that runs into the bed: "bed".
-# Held on both sides, the two slopes meet as a roof.
+#   slope   under it, from its far edge back down to the wall beside it, at 60 degrees from horizontal
+#   wide    the same, as wide as the whole feature it holds up, like the owner's chin on the ESP32 stand
+# No slope: a screw head's recess, the ceiling of a closed pocket, a place with no wall beside it.
 #
-#   OUT=<dir> PARTS="name|file|x,y,z;..." $APP freecadcmd $PWD/cad/studies/no_support_slope/slope_fc.py        numbers: slope.txt, slope.json
-# file: .FCStd (its first body), .stl or .step; or "chin", "counterbore": the owner's two examples. CYD_CAD: the
-# folder with cyd_plate.py. SHOTS='[{...}]' in a window: the pictures (see pictures()). ORDER=1: the air check on the owner's two
-# shapes, and the order of the treatments. The findings are in the pull request and on vt350#453.
+#   OUT=<dir> PARTS='[{...}]' $APP freecadcmd $PWD/cad/studies/no_support_slope/slope_fc.py        numbers: slope.txt (see main())
+#   OUT=<dir> SHOTS='[{...}]' $APP $PWD/cad/studies/no_support_slope/slope_fc.py                   pictures (see pictures()); ORDER=1: see order()
+# file: .FCStd (its first body), .stl or .step; or "stand", "counterbore": the owner's two examples. CYD_CAD: the folder with cyd_plate.py.
+# The findings are in the pull request (vt350#476). No geometry of other people's parts is in here.
 import json, math, os, sys, time, traceback
 
 import FreeCAD as App, Mesh, Part
-import shapely
+import shapely, shapely.ops
 from shapely.geometry import Polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../../.."); sys.path.insert(0, os.path.join(ROOT, "platform/freecad-workbench"))
-from print_preflight.chain import layers, receipt as rc
+from print_preflight.chain import layers, orient, receipt as rc
 OUT = os.environ["OUT"]; V = App.Vector; PROFILE = rc.load(os.path.join(ROOT, "cad/data/print-profile.json")); LEAST, SPECK = 0.42, 0.5      # mm: less than a line out lies on something; mm2
 LOG = open(os.path.join(OUT, "slope.txt"), "w")
 
@@ -27,13 +27,14 @@ LOG = open(os.path.join(OUT, "slope.txt"), "w")
 def say(*a): LOG.write(" ".join(map(str, a)) + "\n"); LOG.flush()
 
 
-def chin(own):
-    """the ESP32 stand's leaning plate (cyd-media-remote, cad/cyd_plate.py), without or with the owner's chins"""
+def stand(own):
+    """the ESP32 desk stand before its rounding (cyd-media-remote, cad/stand_fc.py): plate, base and two gussets in one piece, without or with the owner's chins"""
     sys.path.insert(0, os.environ.get("CYD_CAD", os.path.expanduser("~/Code/cyd-media-remote/cad"))); import cyd_plate as cp
-    def lean(s): s = s.copy(); s.rotate(V(0, 0, 0), V(1, 0, 0), -cp.TILT); return s
-    s = lean(cp.plate())
-    if own: s = s.fuse(cp.chins(lean)).removeSplitter()
-    b = s.BoundBox; return s.common(Part.makeBox(b.XLength + 2, b.YLength + 40, b.ZLength, V(b.XMin - 1, b.YMin - 20, 1.1)))      # its foot is on the stand's base: cut level, so it stands on the bed
+    t = math.radians(cp.TILT); B, FRONT, BACK, GT, GU = 4.0, 10.0, 50.0, 3.5, 38.0; W, T = cp.PLATE_W, cp.PLATE_T
+    def lean(s): s = s.copy(); s.rotate(V(0, 0, 0), V(1, 0, 0), -cp.TILT); s.translate(V(0, 0, B)); return s
+    back = lambda u: (T * math.cos(t) + u * math.sin(t), B - T * math.sin(t) + u * math.cos(t)); (ya, _), (yc, zc) = back(0), back(GU)
+    tri = [V(0, ya - 0.5, B - 0.01), V(0, BACK - 6, B - 0.01), V(0, yc - 0.5, zc)]; g = Part.Face(Part.makePolygon(tri + [tri[0]])).extrude(V(GT, 0, 0)); g2 = g.copy(); g2.translate(V(W - GT, 0, 0))
+    return Part.makeBox(W, FRONT + BACK, B, V(0, -FRONT, 0)).fuse([lean(cp.plate()), g, g2] + (cp.chins(lean) if own else [])).removeSplitter()
 
 
 def counterbore(own):
@@ -44,12 +45,12 @@ def counterbore(own):
 
 
 def read(f, own=False):
-    if f in ("chin", "counterbore"): return globals()[f](own)
+    if f in ("stand", "counterbore"): return globals()[f](own)
     f = os.path.expanduser(f)
     if f.endswith(".FCStd"):
         d = App.openDocument(f, True); s = next(o for o in d.Objects if o.isDerivedFrom("PartDesign::Body")).Shape.copy(); App.closeDocument(d.Name); return s
     if f.endswith(".stl"): p, t = Mesh.Mesh(f).Topology; return [tuple(q) for q in p], [tuple(x) for x in t]
-    return Part.read(f)
+    s = Part.read(f); return max(s.Solids, key=lambda x: x.Volume)       # its largest solid: a file can hold a support beside the part
 
 
 def polys(g): return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and p.area > 1e-6]
@@ -60,7 +61,14 @@ def flat(g):
     return shapely.MultiPolygon([q for q in shapely.get_parts(shapely.get_parts(shapely.set_precision(g, 1e-4))) if q.geom_type == "Polygon" and q.area > 1e-6])
 
 
-def join(a, b): return shapely.union(flat(a), flat(b), grid_size=1e-4)
+def union(gs):
+    for grid in (1e-4, 1e-3, 5e-3):       # a coarser grid when the lines are too near each other to sort out
+        try: return shapely.union_all([shapely.make_valid(shapely.set_precision(flat(g), grid)) for g in gs], grid_size=grid)
+        except shapely.errors.GEOSException: continue
+    raise RuntimeError("union failed")
+
+
+def join(a, b): return union([a, b])
 
 
 def reach(g, below, least):
@@ -77,7 +85,7 @@ def sweep(s, deg, skip=lambda x, y, z: False):
     out. -> [place], one per overhang, a leaning one too: dict(top, low, reach, area, volume, how, layers {k: region}, hang {k: region})"""
     step = s.h / math.tan(math.radians(deg)); hold = s.h / math.tan(math.radians(float(PROFILE["teardrop"]["overhang_deg"]))) + 0.02; done = []; live = []      # live: [(place, its slope in this layer)]
     for k in range(s.count - 1, 0, -1):
-        P, below = s.cut(k), s.cut(k - 1); S = shapely.union_all([flat(x) for x in [P] + [E for _, E in live]], grid_size=1e-4); nxt = {}
+        P, below = s.cut(k), s.cut(k - 1); S = union([P] + [E for _, E in live]); nxt = {}
         for g in polys(S.difference(below)):
             mine = [q for q, E in live if E.distance(g) < 0.01]
             if g.area < 1e-3: continue
@@ -105,30 +113,86 @@ def sweep(s, deg, skip=lambda x, y, z: False):
     return sorted((q for q in done if q["area"] > SPECK), key=lambda q: -q["volume"])
 
 
-def table(s, deg, skip, most=14):
-    got = sweep(s, deg, skip); say(f"  {deg} deg: {len(got)} places, {sum(q['volume'] for q in got):.0f} mm3")
-    for q in got[:most]:
-        k = max(q["hang"], key=lambda j: q["hang"][j].area); c = q["hang"][k].representative_point()
-        say("    {:<8} z {:>6.1f} down to {:>6.1f}   reach {:>5.2f}   hangs {:>7.1f} mm2   adds {:>8.1f} mm3   at {}".format(q["how"], q["top"] * s.h, q["low"] * s.h, q["reach"], q["area"], q["volume"], s.back(c.x, c.y, k * s.h)))
-    if len(got) > most: say(f"    and {len(got) - most} smaller ones")
-    return got
+def pocket(q, s):
+    """what the place is the ceiling of: "screw" (a hole open below with a smaller hole going on up: a screw head's seat), "pocket" (closed all round, no hole
+    going on), or None. A slope in a seat fills the head's place (PRINT-RULES.md 9: a floor that closes in steps)"""
+    k = max(q["hang"], key=lambda j: q["hang"][j].area); g = q["hang"][k]
+    for p in polys(s.cut(k - 1)):
+        for ring in map(shapely.Polygon, p.interiors):
+            if ring.buffer(0.05).contains(g): return "screw" if any(ring.contains(shapely.Polygon(u)) for P in polys(s.cut(min(q["top"] + 1, s.count - 1))) for u in P.interiors) else "pocket"
+    return None
 
 
 def in_a_bore(sh, s):
     """(place) -> is it the top of a lying bore? Those get their points (PRINT-RULES.md 4). An STL has no bores to know them by"""
-    if not isinstance(sh, tuple):
-        from print_preflight.chain import teardrop as td
-        for foot, ax, rad, ivs in td.bores(sh): say(f"  bore r {rad:.2f} along {tuple(round(c, 2) for c in ax)} at {tuple(round(c, 1) for c in foot)}, {ivs}")
     return (lambda *_: False) if isinstance(sh, tuple) else (lambda f: lambda x, y, z: f((x, y, z)))(layers._in_a_bore(sh, s))
 
 
+def tris(sh): return [tuple(sh[0][i] for i in t) for t in sh[1]] if isinstance(sh, tuple) else orient.triangles(sh)
+
+
+def ways(sh, loads):
+    """the workbench's own ranking for this part and its loads"""
+    return orient.rank(tris(sh), loads, float(PROFILE["teardrop"]["overhang_deg"]), PROFILE["bed_mm"])
+
+
+def steps(sh, up, deg=60):
+    """the owner's order (2026-12-23) for one part, one way up. -> dict(s, first [places], slopes [places], left [(place, why)], air: how many strands the workbench's check names)"""
+    s = layers.Sliced(sh, up, PROFILE); first = sweep(s, 45); rest = sweep(s, deg, in_a_bore(sh, s)); say_ = {"screw": "a screw head's recess: a stepped floor", "pocket": "the ceiling of a closed pocket"}; left = []
+    for q in rest:
+        w = pocket(q, s)
+        if w or q["how"] == "no wall": left.append((q, say_.get(w, "nothing beside it to build from")))
+    return dict(s=s, first=first, slopes=[q for q in rest if not any(q is o for o, _ in left)], left=left, air=len(layers.hanging(s, float(PROFILE["air"]["max_strand"]))))
+
+
+def wide(q, s, deg=60):
+    """the same slope, as wide as the whole feature it holds up (the owner's chin, 2026-12-23: that also reduces tool head moves). Like the chin: from the
+    feature's front edge back to the wall, up to where the feature is at its widest. -> {layer: region}"""
+    step = s.h / math.tan(math.radians(deg)); k0 = min(q["hang"]); H = union(list(q["hang"].values())); c = H.centroid; n = shapely.ops.nearest_points(c, s.cut(k0 - 1))[1]
+    L = math.hypot(c.x - n.x, c.y - n.y); d = ((c.x - n.x) / L, (c.y - n.y) / L); d = tuple(round(x) if abs(x - round(x)) < 0.05 else x for x in d); w = (-d[1], d[0]); mid = c.x * w[0] + c.y * w[1]; far = 1000.0
+    at = lambda u, v: (u * w[0] + v * d[0], u * w[1] + v * d[1]); depth = lambda G: max(x * d[0] + y * d[1] for x, y in shapely.get_coordinates(G))
+    def front(k):                                                       # how far out the part goes at each place along the wall
+        P = s.cut(k); out = {}
+        for i in range(-80, 81):
+            u = mid + i * 0.1; l = shapely.LineString([at(u, -far), at(u, far)]).intersection(P)
+            if not l.is_empty: out[i] = depth(l)
+        return out
+    def feature(k):                                                     # from its middle outwards, until the front falls back to the wall beside it
+        f = front(k); i = j = 0
+        if 0 not in f: return None
+        while f.get(i - 1, -far) > f[i] - 0.3 and i > -80: i -= 1
+        while f.get(j + 1, -far) > f[j] - 0.3 and j < 80: j += 1
+        if i == -80 or j == 80: return None
+        return i, j, max(f.get(i - 1, -far), f.get(j + 1, -far)), max(f[x] for x in range(i, j + 1))
+    F = {k: f for k in range(k0, min(s.count, q["top"] + int(10 / s.h))) if (f := feature(k))}; most = max(j - i for i, j, *_ in F.values()); kw = next(k for k, f in F.items() if f[1] - f[0] >= most - 1); i, j = F[kw][:2]; out = {}
+    for k in range(kw, 0, -1):
+        f = F.get(k); wall = f[2] if f else front(k).get(0, -far); D = max(g[3] - max(0, n - k) * step for n, g in F.items() if n >= k)
+        if D <= wall or k < q["low"]: break
+        a, b = mid + i * 0.1 - 0.05, mid + j * 0.1 + 0.05; G = flat(Polygon([at(a, wall - 1), at(b, wall - 1), at(b, D), at(a, D)]).difference(s.cut(k)))
+        if G.area > 1e-3: out[k] = G
+    return out
+
+
+# PARTS: [{"name", "file", "loads": [[x, y, z], ...] the ways they stretch the part, "why": where the loads come from, "also": [x, y, z] a way up on record}]
 def main():
-    out = {}
-    for p in os.environ["PARTS"].split(";"):
-        name, f, up = p.split("|"); up = tuple(float(c) for c in up.split(",")); sh = read(f); s = layers.Sliced(sh, up, PROFILE); vol = sum(s.cut(k).area for k in range(s.count)) * s.h; say(f"\n{name}, up {tuple(round(c, 2) for c in up)}: {s.count} layers, {vol / 1000:.1f} cm3")
-        skip = in_a_bore(sh, s); got = {deg: table(s, deg, skip) for deg in (45, 60)}; out[name] = {deg: [{k: v for k, v in q.items() if k not in ("layers", "hang")} for q in g] for deg, g in got.items()}
-        if f in ("chin", "counterbore"): own = layers.Sliced(read(f, True), up, PROFILE); more = sum(own.cut(k).area for k in range(own.count)) * own.h - vol; say(f"  the owner's own shape: {more:+.1f} mm3; what hangs in it still:"); table(own, 45, lambda *_: False)
-    json.dump(out, open(os.path.join(OUT, "slope.json"), "w"), indent=1)
+    for c in json.loads(os.environ["PARTS"]):
+        t0 = time.time(); sh = read(c["file"]); got = ways(sh, c["loads"]); say(f"\n{c['name']}. Loads: {c['why']}")
+        for i, w in enumerate(got[:4]): say("  {} up {}  loads across {}  smallest layer {:.0f} mm2  overhang {:.0f} mm2  stands {} fits {}".format(i + 1, tuple(round(x, 2) for x in w["up"]), w["across"], w["weakest"], w["overhang"], w["stands"], w["fits"]))
+        for label, up in [("strongest", got[0]["up"])] + ([("on record", max((w["up"] for w in got), key=lambda u: sum(a * b for a, b in zip(u, c["also"]))))] if c.get("also") else []):
+            r = steps(sh, up); s = r["s"]; vol = sum(s.cut(k).area for k in range(s.count)) * s.h; m = orient.measure(tris(sh), up, c["loads"])
+            say(f"  {label}, up {tuple(round(x, 2) for x in up)}, loads across {m['across']}, overhang {m['overhang']:.0f} mm2, {vol:.0f} mm3: step 1 {len(r['first'])} places hang ({sum(q['area'] for q in r['first']):.0f} mm2), air check names {r['air']}; step 2 {len(r['slopes'])} slopes add {sum(q['volume'] for q in r['slopes']):.0f} mm3; step 3 {len(r['left'])} left")
+            for q in r["slopes"][:6]: say("      slope   z {:.1f} to {:.1f}, reach {:.2f}, hangs {:.1f} mm2, adds {:.1f} mm3 {}".format(q["top"] * s.h, q["low"] * s.h, q["reach"], q["area"], q["volume"], q["how"]))
+            for q, why in r["left"][:3]: say("      left    z {:.1f}, hangs {:.1f} mm2: {}".format(q["top"] * s.h, q["area"], why))
+        if c["file"] == "stand":        # the full width at 60 degrees, next to the owner's chins
+            r = steps(sh, (0, 0, 1)); s = r["s"]; o = layers.Sliced(read("stand", True), (0, 0, 1), PROFILE); chin = {k: flat(o.cut(k).difference(s.cut(k).buffer(0.01))) for k in range(s.count)}; A = {}
+            for q in r["slopes"]:
+                W = wide(q, s); say(f"      full width: {sum(G.area for G in W.values()) * s.h:.0f} mm3, layers {min(W, default=0)} to {max(W, default=0)}")
+                for k, G in W.items(): A[k] = union([A.get(k, Polygon()), G])
+            v = lambda D: sum(G.area for G in D.values()) * s.h; both = v({k: G.intersection(A.get(k, Polygon())) for k, G in chin.items()})
+            say(f"  full width at 60: {v(A):.0f} mm3; the owner's chins {v(chin):.0f} mm3; the same place {both:.0f} mm3")
+        if "ubbi" in c["file"]:
+            for x in sorted(Part.read(c["file"]).Solids, key=lambda x: -x.Volume): b = x.optimalBoundingBox(); say(f"  solid {x.Volume:.1f} mm3, X {b.XMin:.2f}..{b.XMax:.2f} Y {b.YMin:.2f}..{b.YMax:.2f} Z {b.ZMin:.2f}..{b.ZMax:.2f}, {len(x.Faces)} faces")
+        say(f"  ({time.time() - t0:.0f} s)")
 
 
 def order():
@@ -136,7 +200,7 @@ def order():
     from print_preflight.chain import printchamfer as pc, teardrop as td
     up = (0, 0, 1); most = float(PROFILE["air"]["max_strand"]); c = PROFILE["chamfer"]; t = {k: float(PROFILE["teardrop"][k]) for k in ("flank_deg", "apex", "overhang_deg")}
     air = lambda sh: [f["say"] if "say" in f else f for f in layers.hanging(layers.Sliced(sh, up, PROFILE), most)]
-    for f in ("chin", "counterbore"):
+    for f in ("stand", "counterbore"):
         for own in (False, True): say(f"{f}, {'the owner' + chr(39) + 's' if own else 'as drawn'}: air check:", air(read(f, own)) or "nothing hangs")
     # a wall with a lying hole and a ledge 6 out, 4 above the bed: a 60 degree slope under the ledge reaches the bed
     part = Part.makeBox(30, 14, 30).fuse(Part.makeBox(30, 6, 6, V(0, -6, 4))).cut(Part.makeCylinder(4, 40, V(-5, 7, 20), V(1, 0, 0))).removeSplitter(); x = 6 - 4 / math.tan(math.radians(60))
@@ -156,7 +220,7 @@ def slabs(got, key, h, fine=2.0):
     T = []
     for q in got:
         for k, R in q[key].items():
-            lo, hi = (k * h, (k + 1) * h) if key == "layers" else (k * h - 0.03, k * h - 0.03)
+            lo, hi = (k * h, (k + 1) * h) if key == "layers" else (k * h - 0.55 * h, k * h - 0.55 * h)      # a layer is cut at its middle: just below any face it stands for
             for g in polys(R):
                 g = g.simplify(0.02); wide = g.buffer(1e-3); shapely.prepare(wide); ts = shapely.get_parts(shapely.delaunay_triangles(shapely.segmentize(g, fine)))
                 for t, inside in zip(ts, shapely.contains(wide, shapely.centroid(ts))):
@@ -196,22 +260,29 @@ def sheet(name, title, columns):
 
 
 GREY, RED, GREEN, BLUE = (0.62, 0.65, 0.69), (0.90, 0.15, 0.12), (0.15, 0.65, 0.30), (0.20, 0.45, 0.85)
-# name: (title, file, up, eye, the owner's own shape: its heading and words)
 SHOTS = json.loads(os.environ.get("SHOTS", "[]"))
 
 
 def pictures():
-    """SHOTS: [{"name", "title", "file", "up", "eye", "at" (printed frame), "tall" (mm), "own": [heading, words] or null}]"""
+    """SHOTS: [{"name", "title", "file", "eye", "at" (printed frame; default the part's middle), "tall" (mm; default all of it), "cols": [[what, heading, words, up], ...]}]
+    what: hang (step 1), points (step 2, the points alone), slopes and wide (step 2), left (step 3), support (the file's second solid), own (the owner's shape)"""
     import FreeCADGui as Gui
+    from print_preflight.chain import teardrop as td
     look_ = App.ParamGet("User parameter:BaseApp/Preferences/View"); look_.SetBool("ShowNaviCube", False); look_.SetBool("CornerCoordSystem", False); look_.SetBool("Simple", True); look_.SetBool("Gradient", False); look_.SetUnsigned("BackgroundColor", 0xFFFFFFFF); mw = Gui.getMainWindow(); mw.move(0, 0); mw.resize(1920, 1080)
-    App.newDocument("Pictures"); view = Gui.activeDocument().activeView(); view.setCameraType("Orthographic")
+    App.newDocument("Pictures"); view = Gui.activeDocument().activeView(); view.setCameraType("Orthographic"); t = {k: float(PROFILE["teardrop"][k]) for k in ("flank_deg", "apex", "overhang_deg")}
     for c in SHOTS:
-        t0 = time.time()
-        sh = read(c["file"]); s = layers.Sliced(sh, c["up"], PROFILE); skip = in_a_bore(sh, s); part = s.p[s.t]; got = {d: sweep(s, d, skip) for d in (45, 60)}; cols = []; a = (c["at"], c["tall"], c["eye"])
-        total = lambda d: f"adds {sum(q['volume'] for q in got[d]):.0f} mm\u00b3"
-        cols.append(("As drawn", look(view, [(part, GREY), (slabs(got[45], "hang", s.h, c["tall"] / 13), RED)], *a), "Red hangs in the air."))
-        for d in (45, 60): cols.append((f"Slope of {d}\u00b0", look(view, [(part, GREY), (slabs(got[d], "layers", s.h, c["tall"] / 13), GREEN)], *a), total(d) + c.get("words", "")))
-        if c.get("own"): o = layers.Sliced(read(c["file"], True), c["up"], PROFILE); cols.append((c["own"][0], look(view, [(o.p[o.t], BLUE)], *a), c["own"][1]))
+        t0 = time.time(); sh = read(c["file"]); cols = []; done = {}
+        for what, head, words, up in c["cols"]:
+            if tuple(up) not in done: u = max((w["up"] for w in ways(sh, [])), key=lambda v: sum(a * b for a, b in zip(v, up))); done[tuple(up)] = (u, steps(sh, u))
+            u, r = done[tuple(up)]; s = r["s"]; part = s.p[s.t]; lo, hi = s.p.min(axis=0), s.p.max(axis=0); at = c.get("at") or [float(x) for x in (lo + hi) / 2]; tall = c.get("tall") or float(math.dist(lo, hi)) * 0.95; fine = tall / 13; left = [q for q, _ in r["left"]]; more = []
+            if what == "hang": more = [(slabs(r["first"], "hang", s.h, fine), RED)]
+            elif what == "points": n = layers.Sliced(td.teardrop(sh, App.Vector(*u), **t)[0], u, PROFILE); part = n.p[n.t]
+            elif what == "slopes": more = [(slabs(r["slopes"], "layers", s.h, fine), GREEN)] + ([(slabs(left, "hang", s.h, fine), RED)] if left else [])
+            elif what == "left": more = [(slabs(left, "hang", s.h, fine), RED)]
+            elif what == "wide": more = [(slabs([dict(layers=wide(q, s)) for q in r["slopes"]], "layers", s.h, fine), GREEN)]
+            elif what == "support": x = min(Part.read(os.path.expanduser(c["file"])).Solids, key=lambda x: x.Volume).copy(); x.translate(V(*s.back(0, 0, 0)) * -1); vs, fs = x.tessellate(0.05); more = [([[tuple(vs[i]) for i in f] for f in fs], GREEN)]
+            elif what == "own": o = layers.Sliced(read(c["file"], True), u, PROFILE); part = o.p[o.t]
+            cols.append((head, look(view, [(part, BLUE if what == "own" else GREY)] + more, at, tall, c["eye"]), words))
         sheet(c["name"], c["title"], cols); say("picture", c["name"], f"{time.time() - t0:.0f} s")
 
 
