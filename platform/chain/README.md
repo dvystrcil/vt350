@@ -17,7 +17,8 @@ this repository's settings: the VT350's printer, unless you say otherwise.
 
 You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 
-1. Tell the chain where your FreeCAD is: `export FREECAD_APPIMAGE=/path/to/FreeCAD.AppImage`
+1. The chain looks for your FreeCAD, and says which one it took. If it finds none, or the wrong one:
+   `export FREECAD_APPIMAGE=/path/to/FreeCAD.AppImage`
 2. Run the example, and compare it with the result beside it:
 
    ```bash

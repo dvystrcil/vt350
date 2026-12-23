@@ -1225,5 +1225,6 @@ Slice-check the part before calling a flat hole done.
 - **A chamfer keeps its edges** through a changed size, a save, and other features switched off and on (`Suppressed`). FreeCAD renames
   the edges in `Base` itself, so another list of names doesn't mean that a person picked other edges.
 - `App::DocumentObjectGroup` takes a feature out of its Body. To mark your own features, give them a text property.
-- The sketch solver differs in the last digit from run to run. After an edit the same project can give other STL bytes: compare
+- The sketch solver differs in the last digit from run to run. FreeCAD's PartDesign example gave two different STLs in 10 runs without an edit
+  (5 of each: the same 1074 corners, 63 of 2144 triangles split a flat area the other way). So the same project can give other STL bytes: compare
   volume, area and size (`platform/freecad-workbench/print_preflight/chain/receipt.py`), and moments of inertia against their own scale.
