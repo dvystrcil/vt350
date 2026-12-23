@@ -243,7 +243,8 @@ def to_stl_map(pts, segs):
     """G-code (x, y, z) -> the STL's own (x, y, z), for a slicer that places the part itself. Orca's Arrange turns a
     part 90 degrees on an i3 bed (the Neptune) to put its long side along Y: a swap of the XY spans shows it, and
     the side it turned to is the one that puts most of the STL's corners on an extrusion (the means of the two, used
-    until 2026-12-22, put a nearly symmetric part the wrong way round). -> (map, turned degrees)"""
+    until 2026-12-22, put a nearly symmetric part the wrong way round). Arrange may turn it a few
+    degrees more, which this leaves: places come out up to a few mm off on a long part. -> (map, turned degrees)"""
     lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
     m = [s for s in segs if not is_support(s[0]) and s[0] not in ("Brim", "Skirt", "Prime tower", "Custom")]
     xs = [c for s in m for c in (s[1], s[3])]; ys = [c for s in m for c in (s[2], s[4])]

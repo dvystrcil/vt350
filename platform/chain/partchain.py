@@ -4,7 +4,7 @@
 #   1 rebuild   open the project, rebuild every feature from its sketches; stop at one with an error
 #   2 note      read each part's print note (print direction, loads, fits, exceptions)
 #   3 prepare   add the points on lying bores (teardrop.py) and the print chamfers (printchamfer.py)
-#   4 check     printcheck.py, and pieces that start in mid-air (floating.py)
+#   4 check     printcheck.py, how the printer will lay it down (layers.py), and pieces that start in mid-air (floating.py)
 #   5 write     <part>.step, <part>.stl turned so it lies as printed, and <part>.receipt.json (receipt.py)
 #
 #   import partchain as ch
@@ -18,7 +18,7 @@ import FreeCAD, Part, hashlib, json, os, sys, traceback
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_HERE, os.path.join(_HERE, "../freecad")]
-import floating, meshcheck, printcheck as pk, printchamfer as pc, printnote as pn, receipt as rc, teardrop as td
+import floating, layers, meshcheck, printcheck as pk, printchamfer as pc, printnote as pn, receipt as rc, teardrop as td
 
 V = FreeCAD.Vector
 FACET_DEG, FACET_EDGES = (1.0, 25.0), 12      # flat faces meeting this gently, this many times: a curve cut into facets
@@ -98,6 +98,7 @@ def one(o, history, label, note, profile, out, name):
     except Exception: r["fails"] += [_f("note", p) for p in pn.problems(note)]; return r
     new, r["prepared"] = prepare(sh, up, note, profile)
     got = pk.check(new, note, profile); r["fails"] += got["fails"]; r["warns"] += got["warns"]
+    r["warns"] += [f for f in layers.check(new, up, profile) if not pn.excepted(note, f["rule"], f["at"])]
     pl = as_printed(new, up); done = new.copy(); done.Placement = pl.multiply(done.Placement); b = done.optimalBoundingBox()
     r["measured"] = dict(volume=round(done.Volume, 3), area=round(done.Area, 3), size=[round(x, 3) for x in (b.XLength, b.YLength, b.ZLength)])
     os.makedirs(out, exist_ok=True); stl = os.path.join(out, name + ".stl")

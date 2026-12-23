@@ -14,7 +14,7 @@ SIZE = 0.01                # mm, each side
 def used(profile):
     """the parts of a print profile the chain works with, without its notes"""
     return {k: {a: b for a, b in v.items() if not a.startswith("_")} if isinstance(v, dict) else v
-            for k, v in profile.items() if k in ("layer_height", "chamfer", "teardrop", "wall")}
+            for k, v in profile.items() if k in ("layer_height", "chamfer", "teardrop", "wall", "air")}
 
 
 def load(path):
