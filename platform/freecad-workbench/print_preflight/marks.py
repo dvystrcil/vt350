@@ -4,6 +4,7 @@ import math
 import FreeCAD as App
 import FreeCADGui as Gui
 from pivy import coin
+from PySide import QtCore
 
 from . import where
 
@@ -46,8 +47,9 @@ class Findings(Overlay):
 class Layers(Overlay):
     """the bed under the part, and some of its layers as lines round it"""
     BED, LINE = (0.2, 0.75, 0.35), (1.0, 0.55, 0.0)
-    FILL, ABOVE = 0.5, 30.0          # the view: how much of it the part takes on its tighter side, and from how many degrees above the bed
+    FILL, ABOVE = 0.5, 30.0          # the view: how much of it the part takes on its tighter side (of what is free), and from how many degrees above the bed
     left = None                      # the camera as look() left it
+    form = None                      # the panel, which FreeCAD lays over the view or beside it
 
     @staticmethod
     def axes(up):
@@ -57,16 +59,24 @@ class Layers(Overlay):
     @staticmethod
     def camera(cam): return cam.orientation.getValue().getValue(), cam.position.getValue().getValue(), (cam.height if hasattr(cam, "height") else cam.heightAngle).getValue()
 
+    def free(self):
+        """the strip of the view that the panel leaves free: (from, to), 0 to 1 across. All of it when only a sliver is left"""
+        g = self.view.graphicsView(); w = self.form
+        while w and w.parentWidget() and not w.parentWidget().isAncestorOf(g): w = w.parentWidget()
+        if not w or not w.isVisible(): return 0, 1
+        lo = (w.mapToGlobal(QtCore.QPoint(0, 0)).x() - g.mapToGlobal(QtCore.QPoint(0, 0)).x()) / g.width(); hi = lo + w.width() / g.width(); a, b = (0, min(1, lo)) if lo > 1 - hi else (max(0, hi), 1)
+        return (a, b) if b - a > 0.2 else (0, 1)
+
     def look(self, tris, up):
-        """the part standing on the bed, seen from the bed's front right corner. Not when the person has changed the view since the last time"""
+        """the part standing on the bed, in the middle of what the panel leaves free, seen from the bed's front right corner. Not when the person has changed the view since the last time"""
         cam = self.view.getCameraNode()
         if self.left and self.camera(cam) != self.left: return
         (a, b), e = self.axes(up), math.radians(self.ABOVE); z = (a - b) * (math.cos(e) * math.sqrt(0.5)) + App.Vector(*up) * math.sin(e); x = App.Vector(*up).cross(z).normalize(); y = z.cross(x)
         P = [[App.Vector(*p) * d for d in (x, y, z)] for p in {p for t in tris for p in t}]; m = [(min(c) + max(c)) / 2 for c in zip(*P)]; w, h = self.view.getSize(); flat = hasattr(cam, "height")
-        t = math.tan((math.pi / 4 if flat else cam.heightAngle.getValue()) / 2); tx, ty = (self.FILL * t * max(1, s) for s in (w / h, h / w))      # the camera's angle is the view's narrower side
+        t = math.tan((math.pi / 4 if flat else cam.heightAngle.getValue()) / 2); wide = t * max(1, w / h); f0, f1 = self.free(); tx, ty = self.FILL * wide * (f1 - f0), self.FILL * t * max(1, h / w)      # the camera's angle is the view's narrower side
         far = max(max(abs(p[0] - m[0]) / tx, abs(p[1] - m[1]) / ty) + (0 if flat else p[2] - m[2]) for p in P)
         if flat: cam.height = 2 * t * far
-        cam.orientation.setValue(*App.Rotation(x, y, z).Q); cam.position.setValue(*(x * m[0] + y * m[1] + z * (m[2] + far))); cam.focalDistance = far; self.left = self.camera(cam)
+        cam.orientation.setValue(*App.Rotation(x, y, z).Q); cam.position.setValue(*(x * (m[0] - (f0 + f1 - 1) * wide * far) + y * m[1] + z * (m[2] + far))); cam.focalDistance = far; self.left = self.camera(cam)
 
     def show(self, tris, up, bed=None, n=14):
         orient = where.orient(); h = [sum(a * b for a, b in zip(p, up)) for t in tris for p in t]; lo, hi = min(h), max(h)

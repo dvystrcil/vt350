@@ -33,8 +33,8 @@
  },
  "_support": "Built-in break-off supports (platform/freecad/builtin_support.py, PRINT-RULES.md 9). Measured on SilencedFrost's UBBI v91 connector, the owner's example (2026-12-22): a separate body on a one-layer foot, one empty 0.2 layer under the part. Its fins are 0.4, one line; our Orca preset (classic walls, thin-wall detection off) lays nothing at 0.40, only part of it at 0.42 and the same line twice at 0.44, so ours are two lines, 0.80. side_clear: the least room to the part beside a support. Not printed yet.",
  "bed_mm": [
-  220,
-  220
+  235,
+  235
  ],
- "_bed": "the bed the owner prints these parts on (2026-11-18): long parts print in segments that fit it, with a margin"
+ "_bed": "the real bed of the printer the owner prints these parts on (corrected by the owner 2026-12-23; it said 220 x 220 before). Long parts print in segments that fit it; the passes take their own margin off it"
 }
