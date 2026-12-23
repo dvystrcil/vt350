@@ -10,7 +10,7 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide import QtCore, QtWidgets as W
 
 SHOTS = os.environ["WB_SHOTS"]; OUT = open(os.path.join(SHOTS, "result.txt"), "w")
-from print_preflight import where, checkpanel, notepanel, layerspanel, sizespanel, exportpanel, applypanel, printerpanel, marks, printer as pr
+from print_preflight import where, checkpanel, notepanel, layerspanel, sizespanel, exportpanel, applypanel, printerpanel, marks, noteform, printer as pr
 PROFILE = where.profile()
 EX = os.path.join(os.path.dirname(where.HERE), "example")
 V = App.Vector
@@ -161,10 +161,10 @@ class Window(unittest.TestCase):
         v = Gui.activeDocument().activeView(); v.setCameraType("Orthographic"); p = self.form(); v.fitAll(); spin(80); a = v.getCameraNode().height.getValue(); p.layers.clear(); v.fitAll(); spin(80); self.assertAlmostEqual(v.getCameraNode().height.getValue(), a, delta=0.01 * a)      # with the plate it would be several times as high
 
     def test_every_panel_begins_with_why(self):
-        """the first words of each form say what it is good for, and no sentence is there twice (the list of what is still to fill in is no explanation)"""
+        """the first words of each form say what it is good for, and no sentence is there twice (but for the two lines of what is still to fill in: each can stand alone)"""
         for make, words in ((notepanel.NotePanel, "weak between them"), (checkpanel.CheckPanel, "before you print"), (applypanel.ApplyPanel, "others should get them too"), (exportpanel.ExportPanel, "files for your slicer"),
                             (layerspanel.LayersPanel, "before you print"), (sizespanel.SizesPanel, "come out as whole lines"), (lambda d: printerpanel.PrinterPanel(d, None), "must be your printer's")):
-            p = make(self.doc); Gui.Control.showDialog(p); spin(10); L = [l.text() for l in p.form.findChildren(W.QLabel) if l.text()]; self.assertIn(words, L[0]); S = [s.strip() for t in L for row in t.split("\n") if not row.startswith("•") for s in row.split(". ") if len(s) > 25]; self.assertEqual(sorted(S), sorted(set(S)))
+            p = make(self.doc); Gui.Control.showDialog(p); spin(10); L = [l.text() for l in p.form.findChildren(W.QLabel) if l.text()]; self.assertIn(words, L[0]); S = [s.strip() for t in L for row in t.replace(noteform.LOADS, "").replace(noteform.FITS, "").split("\n") for s in row.split(". ") if len(s) > 25]; self.assertEqual(sorted(S), sorted(set(S)))
             if hasattr(p, "done"): p.done()
             Gui.Control.closeDialog(); spin(5)
 
