@@ -56,6 +56,9 @@ CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
 
 Chamfer them by `chamfer.top`, or less on a narrow face, always in whole layers (`chamfer.top_step`).
 
+A part can have the same chamfer on both sides instead: write `"top_chamfer": "bed"` in its print note, or choose it in the
+**Print note** form. Its top edges then get exactly `chamfer.first_layer`. An edge with no room for that still gets less, in whole layers.
+
 ## 4. Bores: never assume one prints round
 
 The top of a bore lying flat is a bridge, and it sags.
@@ -124,6 +127,7 @@ writes an empty one.
 - `up`: the print direction, in the part file's own axes.
 - `stretch`: the direction from rule 1. A stretch within 45° of `up` fails, unless `"accepted"` says why it holds.
 - `loads` and `fits` can be a sentence when there are none: `"none: a cover, nothing pushes on it"`.
+- `top_chamfer`, if you want it: `"bed"` gives the top edges the bed side's size (rule 3). Without it, they get the printer's.
 - `exceptions`: `rule` is `bed`, `bore`, `wall`, `layer` or `air`; `at` is the place the check printed. It covers 1 mm round it, or
   `"within"`.
 

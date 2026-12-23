@@ -67,6 +67,17 @@ class PrintChamfer(unittest.TestCase):
         self.assertEqual(pc.sharp_edges(new, UP, skip=skip), [])
         self.assertEqual(pc.unchamfered(SHAPE, new, UP, **P, skip=skip), [])
 
+    def test_the_top_can_have_the_beds_own_size(self):
+        """exact=True: the top edges get 0.5 as given, though it is no whole number of layers; a narrow face still steps down in
+        whole layers, so nothing gets a size between two layers but the one that was asked for"""
+        b = Part.makeBox(20, 10, 8); new, info = pc.chamfer(b, UP, bottom=0.5, top=0.5, step=0.2, exact=True); self.assertEqual((info["bottom"], info["top"], info["reduced"], info["failed"]), (4, 4, [], []))
+        top, = [f for f in new.Faces if f.Surface.TypeId == "Part::GeomPlane" and f.normalAt(0, 0).z > 0.99]; bed, = [f for f in new.Faces if f.Surface.TypeId == "Part::GeomPlane" and f.normalAt(0, 0).z < -0.99]
+        self.assertAlmostEqual(top.Area, 19 * 9, 5); self.assertAlmostEqual(bed.Area, top.Area, 5); self.assertEqual(pc.unchamfered(b, new, UP, 0.5, 0.5, 0.2), [])
+        w = Part.makeBox(20, 1.5, 8); new, info = pc.chamfer(w, UP, bottom=0.5, top=0.5, step=0.2, exact=True); self.assertEqual(sorted({d for k, x, d in info["reduced"] if k == "top"}), [0.2, 0.4]); self.assertEqual([x for x in info["skipped"] if x[0] == "top"], [])
+
+    def test_a_refused_edge_steps_down_in_whole_layers(self):
+        self.assertEqual(pc._tries(1.0, 0.2), [1.0, 0.8, 0.6]); self.assertEqual(pc._tries(0.4, 0.2), [0.4, 0.2]); self.assertEqual(pc._tries(0.5, 0.2), [0.5, 0.4, 0.2]); self.assertEqual(pc._tries(0.5, 0.2, exact=False), [0.5, 0.3])
+
     def test_sizes(self):
         """the top is whole layers (0.5 refused); the first-layer size is one tuned value, never stepped: on a 20 x 2.5 x 8
         fin the long top edges (face 2.5 wide: 0.3 x 2.5 = 0.75) get 0.6, the short ones (the 2.5 x 8 end faces:
