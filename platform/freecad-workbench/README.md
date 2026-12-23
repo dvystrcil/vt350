@@ -78,6 +78,7 @@ Until you do, the check uses the VT350's numbers.
 - **Prepare and export** works on the saved project, so the [receipt](../chain/README.md#the-receipt) names the file you have. With unsaved changes, its button saves
   the project first. It never adds the points and chamfers to your sketches.
 - A part with something to fix gets no files, unless you click **Write the files anyway**. Its receipt then says `FAILED`.
-- It writes the same files as [`partchain.sh`](../chain/README.md), which reads the same note.
+- On the same computer it writes the same STL and receipt as [`partchain.sh`](../chain/README.md), which reads the same note. The two
+  STEP files hold the same shape, written a little differently.
 - FreeCAD waits while the check runs: a second or two for a small part, longer for a complex one.
 - Tested on Linux with FreeCAD 26.3. Windows and macOS haven't been tried.
