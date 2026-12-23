@@ -168,10 +168,10 @@ class Window(unittest.TestCase):
         v = Gui.activeDocument().activeView(); v.setCameraType("Orthographic"); p = self.form(); v.fitAll(); spin(80); a = v.getCameraNode().height.getValue(); p.layers.clear(); v.fitAll(); spin(80); self.assertAlmostEqual(v.getCameraNode().height.getValue(), a, delta=0.01 * a)      # with the plate it would be several times as high
 
     def test_every_panel_begins_with_why(self):
-        """the first words of each form say what it is good for, and no sentence is there twice"""
+        """the first words of each form say what it is good for, and no sentence is there twice (the list of what is still to fill in is no explanation)"""
         for make, words in ((notepanel.NotePanel, "weak between them"), (checkpanel.CheckPanel, "before you print"), (applypanel.ApplyPanel, "others should get them too"), (exportpanel.ExportPanel, "files for your slicer"),
                             (layerspanel.LayersPanel, "before you print"), (sizespanel.SizesPanel, "come out as whole lines"), (lambda d: printerpanel.PrinterPanel(d, None), "must be your printer's")):
-            p = make(self.doc); Gui.Control.showDialog(p); spin(10); L = [l.text() for l in p.form.findChildren(W.QLabel) if l.text()]; self.assertIn(words, L[0]); S = [s.strip() for t in L for s in t.replace("\n", ". ").split(". ") if len(s) > 25]; self.assertEqual(sorted(S), sorted(set(S)))
+            p = make(self.doc); Gui.Control.showDialog(p); spin(10); L = [l.text() for l in p.form.findChildren(W.QLabel) if l.text()]; self.assertIn(words, L[0]); S = [s.strip() for t in L for row in t.split("\n") if not row.startswith("•") for s in row.split(". ") if len(s) > 25]; self.assertEqual(sorted(S), sorted(set(S)))
             if hasattr(p, "done"): p.done()
             Gui.Control.closeDialog(); spin(5)
 
