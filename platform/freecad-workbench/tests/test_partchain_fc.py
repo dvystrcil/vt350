@@ -52,11 +52,13 @@ class Chain(unittest.TestCase):
 
     def test_a_part_that_does_not_fit_says_what_would(self):
         """the receipt keeps its line and gets the words beside it, so an old receipt still compares as the same part. The height counts only when the profile has one"""
-        p = bracket(self.at("b.FCStd")); run = lambda **k: ch.run(p, lambda l, o: NOTE, dict(PROFILE, **k), self.at("out"))[0]; size = lambda r: [f for f in r["warns"] if f["rule"] == "size"]
-        r = run(bed_mm=[25, 25], height_mm=200); f, = size(r); self.assertEqual(r["result"], "OK"); self.assertIn("this way up. It fits with ", f["say"]); self.assertIn(f["say"], "\n".join(ch.report([r])))
+        p = bracket(self.at("b.FCStd"))          # 20 x 30 on the bed and 30 high; on its side 30 x 30, and 20 high
+        def run(up=(0, 0, 1), **k): return ch.run(p, lambda l, o: dict(NOTE, up=list(up)), dict(PROFILE, **k), self.at("out"))[0]
+        size = lambda r: [f for f in r["warns"] if f["rule"] == "size"]
+        r = run((1, 0, 0), bed_mm=[35, 25], height_mm=200); f, = size(r); self.assertEqual(r["result"], "OK"); self.assertTrue(f["say"].startswith("Too big for your bed this way up. It fits with the "), f["say"]); self.assertIn(f["say"], "\n".join(ch.report([r])))
         old = json.loads(json.dumps(r)); del [f for f in old["warns"] if f["rule"] == "size"][0]["say"]; self.assertEqual(rc.differences(old, r), [])
-        f, = size(run(bed_mm=[5, 5], height_mm=200)); self.assertIn("on every flat side that was tried", f["say"]); self.assertEqual(size(run(bed_mm=[100, 100])), [])
-        f, = size(run(bed_mm=[100, 100], height_mm=5)); self.assertIn("mm high as printed, and the printer prints 5 mm high", f["text"]); self.assertIn("Too high" if "fits" in f["say"] else "too big", f["say"])
+        f, = size(run(bed_mm=[100, 100], height_mm=25)); self.assertIn("30 mm high as printed, and the printer prints 25 mm high", f["text"]); self.assertTrue(f["say"].startswith("Too high for your printer this way up. It fits with the "), f["say"])
+        f, = size(run(bed_mm=[100, 100], height_mm=5)); self.assertIn("too big for your printer on every flat side", f["say"]); self.assertEqual(size(run(bed_mm=[100, 100])), [])
 
     def test_a_part_that_fits_only_turned_says_how_far(self):
         """the bracket is 30 x 20 as printed. A warning: the same files come out"""

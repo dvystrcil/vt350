@@ -89,7 +89,7 @@ def one(o, history, label, note, profile, out, name, own=None):
     if high and b.ZLength > high + 0.01: big.append(f"{b.ZLength:.0f} mm high as printed, and the printer prints {high:g} mm high")
     if big:      # with what would fit, in the Print note's words
         ways = orient.rank(orient.triangles(new), [l["stretch"] for l in note["loads"] if pn._vec(l.get("stretch"))] if isinstance(note.get("loads"), list) else [], float(profile["teardrop"]["overhang_deg"]), bed, high)
-        r["warns"] += [dict(_f("size", t), say=orient.too_big(ways, dict(up=pn._vec(tuple(up)), fits=False, low=turn is not None), high)) for t in big[:1]] + [_f("size", t) for t in big[1:]]
+        r["warns"] += [dict(_f("size", t), say=orient.too_big(ways, dict(up=pn._vec(tuple(up)), fits=False, low=turn is None), high)) for t in big[:1]] + [_f("size", t) for t in big[1:]]
     os.makedirs(out, exist_ok=True); stl = os.path.join(out, name + ".stl")
     done.exportStep(os.path.join(out, name + ".step")); mesh, _, mr, _ = meshcheck.clean_mesh(done, stl)
     if not mr["ok"]: r["fails"].append(_f("mesh", f"the STL isn't clean: {meshcheck.report_text(mr)}"))
