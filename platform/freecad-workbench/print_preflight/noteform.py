@@ -107,9 +107,16 @@ def verdict(r):
     return dict(shape="The shape: " + shape, missing=missing, gaps=words, problems=[t for k, _, t in gaps if k == "problem"])
 
 
+# the checks' own words (printcheck.py, layers.py) -> a person's. One that matches nothing stays as it is
+PLAIN = ((r"wall (\S+) thick, the profile's least is (\S+)", r"\1 mm thick. The least that prints well is \2 mm."), (r"floor (\S+) thick, the profile's least is (\S+)", r"\1 mm thick. The least that prints well is \2 mm."),
+         (r"about (\S+) thick: (\d+) lines and (\S+) of filler\. Whole lines are (.+)", r"about \1 mm thick, so \2 printed lines leave a strip of \3 mm between them. Widths that fit: \4 mm."),
+         (r"\S+ bore r (\S+): its top bridges and has no point", r"radius \1 mm. Its top hangs in air, and it has no point."))
+
+
 def finding(f, first):
     """one finding for the list; the first of each rule also says what to do"""
-    name, do = RULES.get(f["rule"], (f["rule"], "")); return f"{name}: {f['text']}" + (f"\n{do}" if first and do else "")
+    name, do = RULES.get(f["rule"], (f["rule"], "")); name = "Floor or roof" if f["text"].startswith("floor ") else name
+    text = next((re.sub(a, b, f["text"]) for a, b in PLAIN if re.fullmatch(a, f["text"])), f["text"]); return f"{name}: {text}" + (f"\n{do}" if first and do else "")
 
 
 def headline(r):

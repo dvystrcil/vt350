@@ -13,7 +13,7 @@ Print shops call the check before printing the *preflight*. This is that check f
 | **Check** | Checks the part against [the print rules](../freecad/PRINT-RULES.md). Each problem is marked on the model |
 | **Prepare and export** | Makes the files for your slicer: the STL, the STEP and a receipt. It adds small points and chamfers that help the part print, and checks the part first |
 
-![A wall that is too thin beside a screw hole, marked in red on the model](docs/check.png)
+![Check in the dark and the light theme: a wall that is too thin beside a screw hole, marked in red on the model](docs/check.png)
 
 ## Install
 
@@ -50,6 +50,8 @@ To remove it, delete the link.
 8. Repair the sketches, and click **Check again**.
 9. Click **Prepare and export**, then **Make the files**. They go to `<project>-print` beside your project.
 10. Slice the STL as it lies, and look at the preview.
+
+![Check with an unfinished print note: the shape has no problems, and the loads and fits are still to fill in](docs/check-note.png)
 
 ![The hook with its front on the bed, cut open where its tip starts: the red line is printed in air](docs/layers.png)
 

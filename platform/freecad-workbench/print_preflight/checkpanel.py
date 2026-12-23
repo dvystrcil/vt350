@@ -54,7 +54,9 @@ class CheckPanel:
         what = label(); what.setText(self.WHAT); v.addWidget(what); self.head = label(True); v.addWidget(self.head)
         # one plain column that wraps: no table, because its headings can't be read in every theme and its cells cut the text off
         self.list = W.QListWidget(); self.list.setWordWrap(True); self.list.setTextElideMode(QtCore.Qt.ElideNone); self.list.setResizeMode(W.QListView.Adjust); self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        self.list.setSpacing(2); self.list.setMinimumHeight(220); self.list.currentRowChanged.connect(self.pick); v.addWidget(self.list)
+        self.list.setSpacing(2)
+        self.list.setStyleSheet("QListWidget::item:selected { background: #1f5fa8; color: white; }")      # a theme's own can be white on pale blue
+        self.list.setMinimumHeight(220); self.list.currentRowChanged.connect(self.pick); v.addWidget(self.list)
         self.key = label(); self.key.setText("Click a line to see its place on the model. Red: to fix. Orange: look at it, and decide."); v.addWidget(self.key)
         self.note = W.QGroupBox("Still to fill in"); q = W.QVBoxLayout(self.note); self.gaps = label(); q.addWidget(self.gaps); v.addWidget(self.note)
         self.fill = W.QPushButton("Open the print note"); self.fill.clicked.connect(lambda *_: self.to_note()); q.addWidget(self.fill)
@@ -81,7 +83,7 @@ class CheckPanel:
         for w in (self.list, self.key): w.setVisible(bool(self.found))
         gaps = [(r, v) for r, v in vs if v["gaps"]]; self.part = next((r["part"] for r, v in vs if v["gaps"] or v["problems"]), None); self.note.setVisible(self.part is not None)
         self.note.setTitle("Still to fill in: the print note" if gaps else "A load pulls the layers apart"); self.gaps.setVisible(bool(gaps))
-        self.gaps.setText("\n".join((["This isn't a fault in the part."] if gaps else []) + [name(r, ": ") + g for r, v in gaps for g in v["gaps"]]))
+        self.gaps.setText("\n\n".join((["This isn't a fault in the part."] if gaps else []) + [name(r, ": ") + g for r, v in gaps for g in v["gaps"]]))
 
     def add(self, text, at, colour):
         i = W.QListWidgetItem(text); m = QtGui.QPixmap(12, 12); m.fill(QtGui.QColor.fromRgbF(*colour)); i.setIcon(QtGui.QIcon(m)); self.list.addItem(i); self.found.append((at, colour))

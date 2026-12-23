@@ -106,6 +106,17 @@ class Window(unittest.TestCase):
         for l in p.form.findChildren(W.QLabel):
             if l.isVisible() and l.text(): self.assertTrue(l.wordWrap()); self.assertGreaterEqual(l.height() + 2, l.heightForWidth(l.width()), l.text())
 
+    def contrast(self, p, row):
+        """the WCAG contrast between a list line's background (its commonest colour) and its text; 4.5 is the least that reads well"""
+        from collections import Counter
+        r = p.list.visualItemRect(p.list.item(row)).adjusted(26, 4, -4, -4); i = p.list.viewport().grab(r).toImage(); px = Counter(i.pixelColor(x, y).getRgb()[:3] for x in range(i.width()) for y in range(i.height()))
+        lum = lambda c: sum(w * (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for w, v in zip((0.2126, 0.7152, 0.0722), (x / 255 for x in c))); back = lum(px.most_common(1)[0][0])
+        return max((max(lum(c), back) + 0.05) / (min(lum(c), back) + 0.05) for c in px)
+
+    def test_the_chosen_line_can_be_read(self):
+        shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); p.list.setCurrentRow(0); spin()
+        got = [self.contrast(p, 0), self.contrast(p, 1)]; print("contrast, chosen and not:", got, file=OUT); self.assertGreater(min(got), 4.5); p.reject()
+
     def test_an_unfinished_note_does_not_read_as_a_fault_in_the_part(self):
         """the owner's own part, 2026-12-22: a direction, no loads, no fits. It said "2 to fix" """
         with open(self.note, "w") as f: f.write('{"up": [1, 0, 0], "why_up": "no overhangs", "loads": "", "fits": "", "exceptions": []}')

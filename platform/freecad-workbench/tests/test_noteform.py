@@ -99,6 +99,18 @@ class NoteForm(unittest.TestCase):
         self.assertEqual(nf.finding(dict(rule="wall", text="wall 0.50 thick"), True), "Wall: wall 0.50 thick\n" + nf.RULES["wall"][1]); self.assertNotIn("\n", nf.finding(dict(rule="wall", text="x"), False))
         self.assertEqual(nf.headline(self.receipt()), "Hook: follows the print rules.")
 
+    def test_the_checks_own_words_are_put_plainly(self):
+        say = lambda rule, text: nf.finding(dict(rule=rule, text=text), False)
+        self.assertEqual(say("wall", "wall 0.55 thick, the profile's least is 0.80"), "Wall: 0.55 mm thick. The least that prints well is 0.80 mm.")
+        self.assertEqual(say("wall", "floor 0.40 thick, the profile's least is 0.60"), "Floor or roof: 0.40 mm thick. The least that prints well is 0.60 mm.")
+        self.assertEqual(say("wall", "about 1.11 thick: 2 lines and 0.31 of filler. Whole lines are 0.80 or 1.20 or 1.61"), "Wall: about 1.11 mm thick, so 2 printed lines leave a strip of 0.31 mm between them. Widths that fit: 0.80 or 1.20 or 1.61 mm.")
+        self.assertEqual(say("bore", "cylinder bore r 2.25: its top bridges and has no point"), "Hole: radius 2.25 mm. Its top hangs in air, and it has no point.")
+
+    def test_the_words_match_what_the_checks_really_write(self):
+        """the texts above, against the code that writes them: a new wording there must not quietly bring the jargon back"""
+        code = "".join(open(os.path.join(HERE, "../../freecad", f)).read() for f in ("printcheck.py", "layers.py"))
+        for part in ("thick, the profile's least is", "of filler. Whole lines are", ": its top bridges and has no point"): self.assertIn(part, code)
+
     def test_a_direction_is_named_by_the_view_cube(self):
         self.assertEqual(nf.up_words((1, 0, 0)), "left side on the bed"); self.assertEqual(nf.up_words((0, 1, 0)), "front on the bed"); self.assertIn("0.71", nf.up_words((0.70711, 0.70711, 0)))
 
