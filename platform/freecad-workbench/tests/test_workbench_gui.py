@@ -6,7 +6,7 @@
 #       $PWD/platform/freecad-workbench/tests/test_workbench_gui.py        # result in $D/result.txt, screenshots beside it. Clicks need libXtst
 import ctypes, hashlib, os, shutil, sys, tempfile, time, traceback, unittest
 
-import FreeCAD as App, FreeCADGui as Gui
+import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide import QtCore, QtWidgets as W
 
 SHOTS = os.environ["WB_SHOTS"]; OUT = open(os.path.join(SHOTS, "result.txt"), "w")
@@ -266,6 +266,16 @@ class Window(unittest.TestCase):
         none = {e.placeholderText(): e for e in form[0].findChildren(W.QLineEdit)}; none["No loads? Say why"].setText("nothing pulls on it"); none["No fits? Say why"].setText("nothing goes in it"); spin(5)
         next(b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text().replace("&", "") == "OK").click(); spin(60)
         heads = [l.text() for l in Gui.getMainWindow().findChildren(W.QLabel) if l.isVisible()]; self.assertIn("The shape: no problems found.", heads); self.assertFalse([b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text() == "Open the print note"]); shot("12-back-in-check")
+
+    def test_the_support_question_is_there_only_when_something_hangs(self):
+        shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); c = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(c); spin(); self.assertFalse(c.hold.isVisible()); self.assertEqual(c.choices, {}); c.reject(); spin(5)
+        d = App.newDocument("arm"); path = os.path.join(self.t.name, "arm.FCStd"); note = os.path.join(self.t.name, "arm.print.json"); out = os.path.join(self.t.name, "arm-print"); self.addCleanup(lambda: App.closeDocument(d.Name))
+        s = Part.makeBox(10, 10, 30).fuse(Part.makeBox(10, 10, 5, V(10, 0, 15))).fuse(Part.makeBox(4, 10, 8, V(16, 0, 8))).removeSplitter(); d.addObject("Part::Feature", "Arm").Shape = s; d.recompute(); d.saveAs(path); first = {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"}; noteform.save(note, first)
+        Gui.activeDocument().activeView().viewIsometric(); Gui.SendMsgToActiveView("ViewFit"); c = checkpanel.CheckPanel(d); Gui.Control.showDialog(c); spin(); self.assertTrue(c.hold.isVisible()); self.assertIn("to fix", c.head.text()); lines = c.list.count(); box = c.choices["Arm"]; self.assertEqual([box.itemText(i) for i in range(box.count())], ["Not decided yet", "My slicer adds a support there"])
+        self.assertLessEqual(c.form.minimumSizeHint().width(), 320); shot("30-support-question"); pick = lambda i: (c.choices["Arm"].setCurrentIndex(i), c.choices["Arm"].activated.emit(i), spin(60)); pick(1); self.assertIn("nothing to fix", c.head.text()); self.assertEqual(c.list.count(), lines); self.assertEqual(where.chain().pn.load(note)["support"], "slicer")
+        self.assertEqual(c.choices["Arm"].currentIndex(), 1); shot("31-support-slicer"); pick(0); self.assertEqual(where.chain().pn.load(note), first); self.assertIn("to fix", c.head.text()); pick(1); c.reject(); spin(5)
+        e = exportpanel.ExportPanel(d); Gui.Control.showDialog(e); e.go.click(); spin(); self.assertIn("Turn on supports in your slicer", e.state.text()); self.assertTrue(os.path.isfile(os.path.join(out, "arm.stl"))); shot("32-support-export")
+        d.getObject("Arm").Shape = Part.makeBox(10, 10, 30); d.recompute(); e.go.click(); spin(); self.assertNotIn("Turn on supports", e.state.text()); e.reject()
 
     def test_export_with_an_unfinished_note_offers_the_note_form(self):
         with open(self.note, "w") as f: f.write('{"up": [1, 0, 0], "why_up": "no overhangs", "loads": "", "fits": ""}')

@@ -167,5 +167,25 @@ class NoteForm(unittest.TestCase):
         self.assertEqual([r[0] for r in rows], list(pn.sizes(prof))); self.assertTrue(all(r[2] for r in rows)); self.assertIn("4 lines", dict((r[0], r[2]) for r in rows)["WALL4"])
 
 
+class Support(unittest.TestCase):
+    AIR, WALL = dict(rule="air", text="x", at=[0, 0, 0]), dict(rule="wall", text="x", at=[0, 0, 0])
+
+    def test_the_question_is_there_only_when_something_hangs(self):
+        r = lambda f, w, **n: dict(fails=f, warns=w, note=n)
+        self.assertIsNone(nf.support(r([], []))); self.assertIsNone(nf.support(r([self.WALL], [self.WALL], support="slicer")))
+        self.assertEqual(nf.support(r([self.AIR], [])), ""); self.assertEqual(nf.support(r([], [self.AIR], support="slicer")), "slicer")
+        self.assertIsNone(nf.support(dict(fails=[self.AIR], warns=[])))                            # a part that couldn't be checked has no note in its receipt
+
+    def test_not_decided_leaves_no_line_in_the_note(self):
+        old = dict(up=[0, 0, 1], mine=1); new = nf.with_support(old, "slicer"); self.assertEqual(new, dict(old, support="slicer")); self.assertEqual(nf.with_support(new, ""), old); self.assertNotIn("support", old)
+
+    def test_the_form_keeps_the_choice(self):
+        old = dict(pn.load(EXAMPLE), support="slicer"); self.assertEqual(nf.build(nf.form(old), old)["support"], "slicer")
+
+    def test_the_export_says_to_turn_it_on_only_when_it_is_needed(self):
+        r = dict(fails=[], warns=[self.AIR, self.AIR], note=dict(support="slicer")); self.assertIn("2 lines in Check show where", nf.support_words(r)); self.assertIn("Turn on supports", nf.support_words(r))
+        self.assertEqual(nf.support_words(dict(r, warns=[self.WALL])), ""); self.assertEqual(nf.support_words(dict(r, note={})), "")
+
+
 if __name__ == "__main__":
     unittest.main()

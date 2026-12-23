@@ -46,7 +46,7 @@ def open_note(doc, part, back):
 
 
 class CheckPanel:
-    WHAT = "Look here before you print: it finds the places on your part that won't print well, the way up your print note says. It changes nothing."
+    WHAT = "Look here before you print: it finds the places on your part that won't print well, the way up your print note says. It doesn't change your part."
 
     shown = None
 
@@ -61,6 +61,7 @@ class CheckPanel:
         self.list.setStyleSheet("QListWidget::item:selected { background: #1f5fa8; color: white; }")      # a theme's own can be white on pale blue
         self.list.setMinimumHeight(220); self.list.currentRowChanged.connect(self.pick); v.addWidget(self.list)
         self.key = label(); self.key.setText("Click a line to see its place on the model. Red: to fix. Orange: look at it, and decide."); v.addWidget(self.key)
+        self.hold = W.QGroupBox("Something still hangs in air"); q = W.QVBoxLayout(self.hold); l = label(); l.setText(nf.SUPPORT_WHY); q.addWidget(l); self.asks = W.QVBoxLayout(); q.addLayout(self.asks); v.addWidget(self.hold)
         self.note = W.QGroupBox("Still to fill in"); q = W.QVBoxLayout(self.note); self.gaps = label(); q.addWidget(self.gaps); v.addWidget(self.note)
         self.fill = W.QPushButton("Open the print note"); self.fill.clicked.connect(lambda *_: self.to_note()); q.addWidget(self.fill)
         row = W.QHBoxLayout(); v.addLayout(row); b = W.QPushButton("Check again"); b.clicked.connect(lambda *_: self.run()); row.addWidget(b)
@@ -84,12 +85,28 @@ class CheckPanel:
                 for f in r[key]:
                     if f["rule"] != "note": self.add(name(r, ": ") + nf.finding(f, f["rule"] not in seen), f.get("at"), colour); seen.add(f["rule"])
         for w in (self.list, self.key): w.setVisible(bool(self.found))
+        self.ask([(r["part"], nf.support(r)) for r in self.receipts if nf.support(r) is not None], many)
         gaps = [(r, v) for r, v in vs if v["gaps"]]; self.part = next((r["part"] for r, v in vs if v["gaps"] or v["problems"]), None); self.note.setVisible(self.part is not None)
         self.note.setTitle("Still to fill in: the print note" if gaps else "A load pulls the layers apart"); self.gaps.setVisible(bool(gaps))
         self.gaps.setText("\n\n".join((["This isn't a fault in the part."] if gaps else []) + [name(r, ": ") + g for r, v in gaps for g in v["gaps"]]))
 
     def add(self, text, at, colour):
         i = W.QListWidgetItem(text); m = QtGui.QPixmap(12, 12); m.fill(QtGui.QColor.fromRgbF(*colour)); i.setIcon(QtGui.QIcon(m)); self.list.addItem(i); self.found.append((at, colour))
+
+    def ask(self, parts, many):
+        """one choice for each part where something still hangs; nothing at all when nothing does"""
+        while self.asks.count(): w = self.asks.takeAt(0).widget(); w.hide(); w.deleteLater()
+        self.choices = {}
+        for part, now in parts:
+            if many: l = label(); l.setText(part); self.asks.addWidget(l)
+            c = W.QComboBox(); c.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon); c.setMinimumContentsLength(12); c.addItems([t for _, t in nf.SUPPORTS]); c.setCurrentIndex([k for k, _ in nf.SUPPORTS].index(now))
+            c.activated.connect(lambda i, part=part: QtCore.QTimer.singleShot(0, lambda: self.held(part, nf.SUPPORTS[i][0]))); self.asks.addWidget(c); self.choices[part] = c      # later: the list is made anew, with this choice in it
+        self.hold.setVisible(bool(parts))
+
+    def held(self, part, choice):
+        """write the choice in the part's note, and check again"""
+        ch = where.chain(); p = nf.note_path(self.doc.FileName, part, len(ch.parts(self.doc)) == 1); note = ch.pn.load(p)
+        if (note.get("support") or "") != choice: nf.save(p, nf.with_support(note, choice)); self.run()
 
     def to_note(self): self.marks.clear(); open_note(self.doc, self.part, CheckPanel)
 

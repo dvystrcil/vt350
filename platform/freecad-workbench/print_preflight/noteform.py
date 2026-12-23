@@ -95,6 +95,7 @@ def gap(text):
         if m(": `why`"): return "missing", field, f"{m(': `why`')}: why that much room? Example: \"it slides in\"."
         return "missing", field, "A fit has no name. Write what goes in or on the part." if "no `what`" in rest else FITS
     if field == "top_chamfer": return "missing", FIELDS[3], "Top edges: choose a size in the form."
+    if field == "support": return "missing", FIELDS[4], 'The support choice in the note\'s file isn\'t one I know. Write "slicer", or take the line out.'
     if field == "exceptions": return "missing", field, "An exception in the note's file isn't complete. It needs a rule, a place and a reason."
     return "problem", "", text
 
@@ -124,6 +125,30 @@ def finding(f, first):
     name, do = RULES.get(f["rule"], (f["rule"], "")); do = f.get("say") or do; name = "Floor or roof" if f["text"].startswith("floor ") else name
     if f["rule"] == "treatment" and "switched off" in f["text"]: do = "To have it again, select it in the tree and set Suppressed to false."
     text = next((re.sub(a, b, f["text"]) for a, b in PLAIN if re.fullmatch(a, f["text"])), f["text"]); return f"{name}: {text}" + (f"\n{do}" if do and (first or f.get("say")) else "")
+
+
+SUPPORTS = (("", "Not decided yet"), ("slicer", "My slicer adds a support there"))
+SUPPORT_WHY = ("Change the drawing first, if you can: a slicer's support can be hard to get out, most of all from a hole. If that place must stay as it is, "
+               "let your slicer support it.")
+
+
+def hanging(r): return [f for k in ("fails", "warns") for f in r[k] if f["rule"] == "air"]
+
+
+def support(r):
+    """the choice for what still hangs after the treatments ("" when there is none yet); None when nothing hangs, so there is nothing to ask"""
+    return (r["note"].get("support") or "") if r.get("note") is not None and hanging(r) else None
+
+
+def with_support(note, choice):
+    """the note with that choice; none leaves no line"""
+    return dict({k: v for k, v in note.items() if k != "support"}, **({"support": choice} if choice else {}))
+
+
+def support_words(r):
+    """what the export says when the slicer must do something; "" when nothing hangs"""
+    if support(r) != "slicer": return ""
+    n = len(hanging(r)); return f"Turn on supports in your slicer for what hangs in air: {n} line{'s' if n > 1 else ''} in Check show{'' if n > 1 else 's'} where. Look at the preview, because a slicer can also fill holes that need no support."
 
 
 def top_choices(profile):

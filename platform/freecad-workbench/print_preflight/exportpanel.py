@@ -37,7 +37,7 @@ class ExportPanel:
         self.doc = doc; self.tmp = None; self.form = W.QWidget(); self.form.setWindowTitle("Prepare and export"); v = W.QVBoxLayout(self.form)
         def text(): l = label(); v.addWidget(l); return l
         def button(name, f): b = W.QPushButton(name); b.clicked.connect(lambda *_: f()); v.addWidget(b); return b
-        text().setText("Makes the files for your slicer. It adds small chamfers and points that help the part print, checks the part, and writes an STL turned the way it prints, a STEP, and a receipt that says what was checked. Your sketches stay as they are.")
+        text().setText("Makes the files for your slicer. It adds points, slopes and small chamfers that help the part print, checks the part, and writes an STL turned the way it prints, a STEP, and a receipt that says what was checked. Your sketches stay as they are.")
         self.go = button("", self.run); self.state = text(); self.anyway = button("Write the files anyway", self.write); self.anyway.hide()
         self.note = button("Open the print note", lambda: open_note(doc, self.part, ExportPanel)); self.note.hide(); self.part = None
         self.folder = button("Open the folder", lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(folder(doc)))); self.printer = text(); v.addStretch(); self.look()
@@ -65,7 +65,7 @@ class ExportPanel:
         try: names = keep(self.made, folder(self.doc))
         except OSError as e: self.state.setText(f"The files can't be written: {e}"); return
         self.anyway.hide(); self.note.hide(); self.drop(); size = lambda r: "{:.1f} x {:.1f} x {:.1f} mm as printed".format(*r["measured"]["size"]) if r.get("measured") else ""
-        self.state.setText("\n".join(f"{nf.headline(r)}\n{size(r)}\n{nf.top_words(r)}" + "".join("\n" + nf.finding(f, False) for f in r["warns"] if f["rule"] == "treatment") for r in self.receipts) + f"\n\nWritten to {os.path.basename(folder(self.doc))}:\n" + "\n".join(names) +
+        self.state.setText("\n".join(f"{nf.headline(r)}\n{size(r)}\n{nf.top_words(r)}" + (f"\n\n{nf.support_words(r)}" if nf.support_words(r) else "") + "".join("\n" + nf.finding(f, False) for f in r["warns"] if f["rule"] == "treatment") for r in self.receipts) + f"\n\nWritten to {os.path.basename(folder(self.doc))}:\n" + "\n".join(names) +
                            ("\n\nThis part didn't pass the check, and its receipt says FAILED." if bad else "\n\nSlice the STL as it lies, and look at the preview.")); self.look()
 
     def drop(self):

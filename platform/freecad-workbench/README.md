@@ -93,6 +93,12 @@ wide as the part that hangs. Then no support is needed there. The slope is only 
 - Or add an exception to the print note's file, with the front edge of the overhang as the place:
   `{"rule": "slope", "at": [13, 20, 25], "why": "a lead runs here"}`.
 
+**If something still hangs after that,** **Check** asks one more question below its list. Change the drawing if you can. If that place must
+stay as it is, choose *My slicer adds a support there*. Then a place that starts in mid-air doesn't stop the export any more, and
+**Prepare and export** reminds you to turn on supports in your slicer. If nothing hangs, there is no question, and the choice does nothing.
+
+![The question in Check](docs/support.png)
+
 **How it suggests a direction:** no load may pull the layers apart, and then the fewest overhangs win
 ([rule 1](https://github.com/dvystrcil/vt350/blob/main/platform/freecad/PRINT-RULES.md)). Until you add the loads, it judges the shape alone: it leaves out the directions
 whose smallest layer is under half of the best one's, because a print splits there first. It can't see which face must
