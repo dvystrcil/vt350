@@ -1,0 +1,212 @@
+MadMax's own plate (the control):
+     rear-top: stops 0.26 short of the magnet's axis; pulled out it bites 4.1 mm3 (dia 6.0 head), 2.6 (dia 5.5); a head 0.1 bigger all round slides
+     front-top: stops 1.26 short of the magnet's axis; pulled out it bites 4.1 mm3 (dia 6.0 head), 2.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.26 short of the magnet's axis; pulled out it bites 4.1 mm3 (dia 6.0 head), 2.6 (dia 5.5); a head 0.1 bigger all round slides
+the keyslot test piece:
+     1 dots: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     2 dots: stops 1.34 short of the magnet's axis; pulled out it bites 4.9 mm3 (dia 6.0 head), 3.4 (dia 5.5); a head 0.1 bigger all round slides
+     3 dots: stops 1.24 short of the magnet's axis; pulled out it bites 4.5 mm3 (dia 6.0 head), 3.1 (dia 5.5); a head 0.1 bigger all round slides
+     4 dots: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+== slot1
+ok   slot1: today's part, watertight, its back on the bed (45598 mm3)
+ok   proposal: one closed body, 45598 -> 45878 mm3
+  today:
+     front-top: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-top: stops 0.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-bottom: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+ok   today no hook holds its head: every one pulls straight out
+  proposal, as drawn:
+     front-top: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+ok   as drawn: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out
+  proposal, as printed in 0.2 layers:
+     front-top: stops 1.40 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.48 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.46 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+ok   as printed: the same, on the stack of layers
+ok   layers that press on the magnet: {'front-top': 15, 'rear-top': 16, 'rear-bottom': 16} (today {'front-top': 58, 'rear-top': 19, 'rear-bottom': 57})
+ok   thinnest wall on any layer, 4 lines = 1.611: beside the hooks 1.61, whole part 1.61 at (-452.3, -81.3, 6.5); today 0.83 and 0.83 at (-452.3, -81.3, 10.1)
+ok   ring: a bar 0.25 thicker fits (0.00 mm3 in the way; 28 today)
+ok   both of the ring's inside corners are relieved past the bar's faces (solid today)
+ok   no new overlap with GT2 9mm belt, lower (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with [a]_orbiter-crossbow-adapter_o2_xol (0.00 mm3)
+ok   no new overlap with Crossbow - Lever (0.00 mm3)
+ok   no new overlap with Crossbow - Main Body (0.00 mm3)
+ok   no new overlap with [a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4. (0.00 mm3)
+ok   no new overlap with 2020 dock bar (front; holds the 5 keyslot plates, #19) (0.10 mm3)
+ok   no new overlap with Vindr Berserker 4010B blower L Left Toolhead (modelled from  (0.00 mm3)
+ok   no new overlap with Socket button head screw M3x0.5 x 008 (0.00 mm3)
+ok   no new overlap with Square thin nut grade B M3x0.003 (0.00 mm3)
+ok   no new overlap with Square thin nut grade B M3x0.007 (0.00 mm3)
+ok   no new overlap with VT9-FIA001 (0.00 mm3)
+ok   no new overlap with VT9-FIB001 (0.00 mm3)
+ok   no new overlap with GT2 9mm belt, upper (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with M5x10 SHCS (ISO 4762), dock slot 1 front (0.00 mm3)
+ok   no new overlap with M5 drop-in T-nut, dock slot 1 front (0.00 mm3)
+ok   no new overlap with M5x10 SHCS (ISO 4762), dock slot 1 top (0.00 mm3)
+ok   no new overlap with M5 drop-in T-nut, dock slot 1 top (0.00 mm3)
+     17 closed neighbours tested for overlap, 3 open meshes for distance; the new material above the plate comes no nearer than 2.40 mm ([a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.)
+ok   the new material stays >= 1.0 mm from the parked head (2.40)
+ok   and as the head slides 6 mm out (11 head parts): 1.35 mm at 6 mm ([a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.)
+== slot2
+ok   slot2: today's part, watertight, its back on the bed (45598 mm3)
+ok   proposal: one closed body, 45598 -> 45878 mm3
+  today:
+     front-top: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-top: stops 0.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-bottom: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+ok   today no hook holds its head: every one pulls straight out
+  proposal, as drawn:
+     front-top: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+ok   as drawn: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out
+  proposal, as printed in 0.2 layers:
+     front-top: stops 1.40 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.48 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.46 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+ok   as printed: the same, on the stack of layers
+ok   layers that press on the magnet: {'front-top': 15, 'rear-top': 16, 'rear-bottom': 16} (today {'front-top': 58, 'rear-top': 19, 'rear-bottom': 57})
+ok   thinnest wall on any layer, 4 lines = 1.611: beside the hooks 1.61, whole part 1.61 at (-452.3, -81.3, 6.5); today 0.83 and 0.83 at (-452.3, -81.3, 8.3)
+ok   ring: a bar 0.25 thicker fits (0.00 mm3 in the way; 28 today)
+ok   both of the ring's inside corners are relieved past the bar's faces (solid today)
+ok   no new overlap with GT2 9mm belt, lower (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with 2020 dock bar (front; holds the 5 keyslot plates, #19) (0.10 mm3)
+ok   no new overlap with [a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4. (0.00 mm3)
+ok   no new overlap with [a]_orbiter-crossbow-adapter_o2_xol002 (0.00 mm3)
+ok   no new overlap with Crossbow - Main Body002 (0.00 mm3)
+ok   no new overlap with Crossbow - Lever002 (0.00 mm3)
+ok   no new overlap with Socket button head screw M3x0.5 x 024 (0.00 mm3)
+ok   no new overlap with Square thin nut grade B M3x0.019 (0.00 mm3)
+ok   no new overlap with Square thin nut grade B M3x0.023 (0.00 mm3)
+ok   no new overlap with Vindr Berserker 4010B blower L Toolhead slot 2 (L) (modelled (0.00 mm3)
+ok   no new overlap with GT2 9mm belt, upper (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with Sweep stand-in for Bowden slot 2 (cylinder chain, radius + 0 (0.00 mm3)
+ok   no new overlap with M5x10 SHCS (ISO 4762), dock slot 2 front (0.00 mm3)
+ok   no new overlap with M5 drop-in T-nut, dock slot 2 front (0.00 mm3)
+ok   no new overlap with M5x10 SHCS (ISO 4762), dock slot 2 top (0.00 mm3)
+ok   no new overlap with M5 drop-in T-nut, dock slot 2 top (0.00 mm3)
+     16 closed neighbours tested for overlap, 6 open meshes for distance; the new material above the plate comes no nearer than 2.40 mm ([a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.)
+ok   the new material stays >= 1.0 mm from the parked head (2.40)
+ok   and as the head slides 6 mm out (13 head parts): 1.55 mm at 6 mm ([a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.)
+== slot3
+ok   slot3: today's part, watertight, its back on the bed (14645 mm3)
+ok   proposal: one closed body, 14645 -> 15308 mm3
+  today:
+     front-top: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-top: stops 0.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-bottom: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+ok   today no hook holds its head: every one pulls straight out
+  proposal, as drawn:
+     front-top: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+ok   as drawn: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out
+  proposal, as printed in 0.2 layers:
+     front-top: stops 1.40 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.52 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.46 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+ok   as printed: the same, on the stack of layers
+ok   layers that press on the magnet: {'front-top': 15, 'rear-top': 16, 'rear-bottom': 16} (today {'front-top': 56, 'rear-top': 40, 'rear-bottom': 57})
+ok   thinnest wall on any layer, 4 lines = 1.611: beside the hooks 1.61, whole part 1.61 at (452.3, -81.3, 6.5); today 0.1 and 0.1 at (452.3, -61.4, 0.1)
+ok   pair screw at Y-72.9 Z469.3: clears the plate, its head sinks flush
+ok   pair screw at Y-64.6 Z469.3: clears the plate, its head sinks flush
+ok   pair screw at Y-72.9 Z391.3: clears the plate, its head sinks flush
+ok   pair screw at Y-64.6 Z391.3: clears the plate, its head sinks flush
+ok   pair screw holes: 4 (8 today)
+ok   no new overlap with GT2 9mm belt, lower (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with Dock Asembly, standoff pads left Dock slot 4 (L) (MadMax rem (0.00 mm3)
+ok   no new overlap with 2020 dock bar (front; holds the 5 keyslot plates, #19) (0.00 mm3)
+ok   no new overlap with Dock pair hanger slots 3+4 (tongue between the keyslot plate (0.00 mm3)
+ok   no new overlap with Vindr Berserker 4010B blower R Toolhead slot 3 (R) (modelled (0.00 mm3)
+ok   no new overlap with GT2 9mm belt, upper (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with Sweep stand-in for Bowden slot 3 (cylinder chain, radius + 0 (0.00 mm3)
+ok   no new overlap with Sweep stand-in for Bowden slot 4 (cylinder chain, radius + 0 (0.00 mm3)
+ok   no new overlap with Sweep stand-in for Bowden Right (cylinder chain, radius + 0. (0.00 mm3)
+     9 closed neighbours tested for overlap, 5 open meshes for distance; the new material above the plate comes no nearer than 2.44 mm ([a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4)
+ok   the new material stays >= 1.0 mm from the parked head (2.44)
+ok   and as the head slides 6 mm out (6 head parts): 1.53 mm at 6 mm ([a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4)
+== slot4
+ok   slot4: today's part, watertight, its back on the bed (14121 mm3)
+ok   proposal: one closed body, 14121 -> 14734 mm3
+  today:
+     front-top: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-top: stops 0.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-bottom: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+ok   today no hook holds its head: every one pulls straight out
+  proposal, as drawn:
+     front-top: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+ok   as drawn: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out
+  proposal, as printed in 0.2 layers:
+     front-top: stops 1.40 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.48 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.46 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+ok   as printed: the same, on the stack of layers
+ok   layers that press on the magnet: {'front-top': 15, 'rear-top': 16, 'rear-bottom': 16} (today {'front-top': 56, 'rear-top': 19, 'rear-bottom': 57})
+ok   thinnest wall on any layer, 4 lines = 1.611: beside the hooks 1.61, whole part 1.61 at (-452.3, -81.3, 6.5); today 0.1 and 0.1 at (-452.3, -61.4, 0.1)
+ok   pair screw at Y-72.9 Z469.3: on its insert hole
+ok   pair screw at Y-64.6 Z469.3: on its insert hole
+ok   pair screw at Y-72.9 Z391.3: on its insert hole
+ok   pair screw at Y-64.6 Z391.3: on its insert hole
+ok   pair screw holes: 4 (8 today)
+ok   no new overlap with GT2 9mm belt, lower (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with 2020 dock bar (front; holds the 5 keyslot plates, #19) (0.00 mm3)
+ok   no new overlap with Dock pair hanger slots 3+4 (tongue between the keyslot plate (0.00 mm3)
+ok   no new overlap with [a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4. (0.00 mm3)
+ok   no new overlap with Crossbow - Lever004 (0.00 mm3)
+ok   no new overlap with Vindr Berserker 4010B blower L Toolhead slot 4 (L) (modelled (0.00 mm3)
+ok   no new overlap with GT2 9mm belt, upper (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with Sweep stand-in for Bowden slot 3 (cylinder chain, radius + 0 (0.00 mm3)
+ok   no new overlap with Sweep stand-in for Bowden slot 4 (cylinder chain, radius + 0 (0.00 mm3)
+ok   no new overlap with Sweep stand-in for Bowden Right (cylinder chain, radius + 0. (0.00 mm3)
+ok   no new overlap with Dock Asembly, pair slot 3 (R) (MadMax remix, GPL-3.0) (0.00 mm3)
+     11 closed neighbours tested for overlap, 6 open meshes for distance; the new material above the plate comes no nearer than 2.40 mm ([a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.)
+ok   the new material stays >= 1.0 mm from the parked head (2.40)
+ok   and as the head slides 6 mm out (9 head parts): 1.37 mm at 6 mm ([a]_Duct-4010-left MadMax dock bosses (remix, CC BY-NC-SA 4.)
+== slot5
+ok   slot5: today's part, watertight, its back on the bed (46196 mm3)
+ok   proposal: one closed body, 46196 -> 46476 mm3
+  today:
+     front-top: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-top: stops 0.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+     rear-bottom: stops 1.62 short of the magnet's axis; pulled out it bites 0.0 mm3 (dia 6.0 head), 0.0 (dia 5.5); a head 0.1 bigger all round jams (0.1 mm3)
+ok   today no hook holds its head: every one pulls straight out
+  proposal, as drawn:
+     front-top: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.44 short of the magnet's axis; pulled out it bites 5.3 mm3 (dia 6.0 head), 3.8 (dia 5.5); a head 0.1 bigger all round slides
+ok   as drawn: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out
+  proposal, as printed in 0.2 layers:
+     front-top: stops 1.40 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-top: stops 0.52 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+     rear-bottom: stops 1.46 short of the magnet's axis; pulled out it bites 5.1 mm3 (dia 6.0 head), 3.6 (dia 5.5); a head 0.1 bigger all round slides
+ok   as printed: the same, on the stack of layers
+ok   layers that press on the magnet: {'front-top': 15, 'rear-top': 16, 'rear-bottom': 16} (today {'front-top': 58, 'rear-top': 40, 'rear-bottom': 57})
+ok   thinnest wall on any layer, 4 lines = 1.611: beside the hooks 1.61, whole part 1.61 at (452.3, -81.3, 6.5); today 0.83 and 0.83 at (452.3, -81.3, 11.1)
+ok   ring: a bar 0.25 thicker fits (0.00 mm3 in the way; 28 today)
+ok   both of the ring's inside corners are relieved past the bar's faces (solid today)
+ok   no new overlap with VT9-FIB (0.00 mm3)
+ok   no new overlap with VT9-FIA (0.00 mm3)
+ok   no new overlap with GT2 9mm belt, lower (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with 2020 dock bar (front; holds the 5 keyslot plates, #19) (0.10 mm3)
+ok   no new overlap with KnurledNut (1) (1) (0.00 mm3)
+ok   no new overlap with 92125A138 (1) (1) (0.00 mm3)
+ok   no new overlap with [a]_orbiter-crossbow-adapter_o2_xol001 (0.00 mm3)
+ok   no new overlap with Crossbow - Main Body001 (0.00 mm3)
+ok   no new overlap with Spring v1 (1) (1) (0.00 mm3)
+ok   no new overlap with Socket button head screw M3x0.5 x 015 (0.00 mm3)
+ok   no new overlap with Square thin nut grade B M3x0.010 (0.00 mm3)
+ok   no new overlap with Vindr Berserker 4010B blower R Right Toolhead (modelled from (0.00 mm3)
+ok   no new overlap with Spring v1 (1) (1) stand-in (0.00 mm3)
+ok   no new overlap with GT2 9mm belt, upper (Monolith 2WD) (0.00 mm3)
+ok   no new overlap with M5x10 SHCS (ISO 4762), dock slot 5 front (0.00 mm3)
+ok   no new overlap with M5 drop-in T-nut, dock slot 5 front (0.00 mm3)
+ok   no new overlap with M5x10 SHCS (ISO 4762), dock slot 5 top (0.00 mm3)
+ok   no new overlap with M5 drop-in T-nut, dock slot 5 top (0.00 mm3)
+     18 closed neighbours tested for overlap, 3 open meshes for distance; the new material above the plate comes no nearer than 2.76 mm ([a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4)
+ok   the new material stays >= 1.0 mm from the parked head (2.76)
+ok   and as the head slides 6 mm out (12 head parts): 1.75 mm at 6 mm ([a]_Duct-4010-right MadMax dock bosses (remix, CC BY-NC-SA 4)
+dock print fixes: OK

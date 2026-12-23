@@ -1175,6 +1175,29 @@ Slice-check the part before calling a flat hole done.
   bed, it bridged 5.5 mm with no point. Print such a part with the grooves opening upward.
 - An R3 round on a vertical edge becomes a bed edge when the part prints on its side: it overhangs the bed and Orca
   supports it. Leave those corners sharp (the first-layer chamfer does the rest).
+
+## A slot copied by extruding one section loses its undercut; mesh booleans for checks (2026-12-21, #59 docks)
+
+- lite-68 rebuilt MadMax's keyslot on a pad by extruding the section taken 1 mm down. Upstream's slot is a dovetail, so
+  the copy had straight walls and held nothing, through every later pass. The model's checks looked at outlines and
+  clearances. Test the function: put the screw head in and pull it out, on the original part as well.
+- OCC booleans on these remixed solids left a cut out without an error, or returned a null shape. manifold3d on the
+  exported meshes built and tested five docks in under a minute (`cad/studies/dock_print_fixes.py`). After any cut,
+  measure what is left inside the cutter.
+
+## Size a printed wall in lines, not in round numbers (owner 2026-12-22, #59 docks)
+
+- The owner refused a proposal whose clearances were right and whose walls ignored the printer. With classic walls, 0.42
+  outer, 0.45 inner and 0.2 layers, whole lines come to 0.80 (2), 1.61 (4) and 2.43 mm (6): n lines overlap by 0.2146 x the
+  layer height each. A "thicker" 1.38 was 2 lines and a filler strip. Put the line widths and the layer height on the
+  parameter sheet, derive the walls from them, and count the lines in the G-code afterwards.
+- Heights that matter (a lip, a press fit, a recess) are whole layers. A 0.35 lip can come out as one layer.
+- An inside corner that seats a square part gets a small cylinder (radius 1.0, 0.5 past each face): no bulge in the corner to
+  hold the part off, and no sharp corner for a crack to start.
+- Automatic supports fill a blind magnet hole. Look where the support is, not only how much there is.
+- A round cut exactly through a hexagon's corners is tangent to six edges, and the exported mesh came out self-crossing with a valid
+  solid. Make it 0.05 bigger.
+
 ## Built-in supports, and slicing them (2026-12-22, #59 docks)
 
 - **A one-line fin can vanish from the print without a warning** (2026-12-22). With classic walls and thin-wall detection
