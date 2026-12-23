@@ -23,9 +23,9 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "../freecad"), os.path.join(HERE, "../chain")]
-import printnote  # noqa: E402
-from receipt import used  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, "../freecad-workbench")]
+from print_preflight.chain import printnote  # noqa: E402
+from print_preflight.chain.receipt import used  # noqa: E402
 
 THIS_REPO = "dvystrcil/vt350"
 PRINTED, KNOWN, PROFILE = "parts/printed", "parts/printed/rules-known.json", "cad/data/print-profile.json"

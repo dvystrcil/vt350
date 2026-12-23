@@ -10,15 +10,18 @@ flowchart LR
 
 **Rather click than type?** [Print Preflight](../freecad-workbench/README.md), a FreeCAD workbench, has buttons for the print note, the layers, the check and the export.
 
+The code is in the [workbench's folder](../freecad-workbench/README.md), so a copy of that folder has all of it. `platform/chain/partchain.sh` starts it with
+this repository's settings: the VT350's printer, unless you say otherwise.
+
 ## Try it on the example
 
 You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 
 1. Tell the chain where your FreeCAD is: `export FREECAD_APPIMAGE=/path/to/FreeCAD.AppImage`
-2. Run the example, and compare it with the result in this folder:
+2. Run the example, and compare it with the result beside it:
 
    ```bash
-   platform/chain/partchain.sh platform/chain/example/wall-hook.FCStd --out /tmp/wall-hook --expect platform/chain/example/wall-hook.receipt.json
+   platform/chain/partchain.sh platform/freecad-workbench/example/wall-hook.FCStd --out /tmp/wall-hook --expect platform/freecad-workbench/example/wall-hook.receipt.json
    ```
 
 3. Look for two lines: `same part as the expected receipt` and `partchain: OK`.

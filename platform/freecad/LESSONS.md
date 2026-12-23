@@ -1226,4 +1226,4 @@ Slice-check the part before calling a flat hole done.
   the edges in `Base` itself, so another list of names doesn't mean that a person picked other edges.
 - `App::DocumentObjectGroup` takes a feature out of its Body. To mark your own features, give them a text property.
 - The sketch solver differs in the last digit from run to run. After an edit the same project can give other STL bytes: compare
-  volume, area and size (`platform/chain/receipt.py`), and moments of inertia against their own scale.
+  volume, area and size (`platform/freecad-workbench/print_preflight/chain/receipt.py`), and moments of inertia against their own scale.

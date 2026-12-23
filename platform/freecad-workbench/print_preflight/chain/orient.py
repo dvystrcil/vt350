@@ -7,7 +7,7 @@
 # A person decides: a visible face, a fit or a seam can be a good reason to choose another direction.
 import math
 
-import printnote as pn
+from . import printnote as pn
 
 SLICES = 24               # heights at which a layer is measured
 END = 0.04                # the first and last bit of the height: a rounded or chamfered end isn't a weak place

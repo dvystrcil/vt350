@@ -3,8 +3,8 @@
 #   python3 platform/freecad/test_printnote.py
 import os, sys, unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import printnote as pn
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from print_preflight.chain import printnote as pn
 
 GOOD = {"up": [0, 0, 1], "why_up": "largest flat face down, no supports",
         "loads": [{"what": "the jaw flexes over the edge", "stretch": [1, 0, 0]}],

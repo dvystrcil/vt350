@@ -1,5 +1,5 @@
-# partchain: one FreeCAD project through the print chain (vt350#450). By hand: platform/chain/partchain.sh <project.FCStd>.
-# Generic: any project, any FDM printer; every size comes from the print profile. The rules: ../freecad/PRINT-RULES.md.
+# partchain: one FreeCAD project through the print chain (vt350#450). By hand: partchain.sh <project.FCStd>.
+# Generic: any project, any FDM printer; every size comes from the print profile. The rules: PRINT-RULES.md.
 #
 #   1 rebuild   open the project, rebuild every feature from its sketches; stop at one with an error
 #   2 note      read each part's print note (print direction, loads, fits, exceptions)
@@ -9,18 +9,16 @@
 #   4 check     printcheck.py, how the printer will lay it down (layers.py), and pieces that start in mid-air (floating.py)
 #   5 write     <part>.step, <part>.stl turned so it lies as printed, and <part>.receipt.json (receipt.py)
 #
-#   import partchain as ch
+#   from print_preflight.chain import partchain as ch
 #   receipts = ch.run("bracket.FCStd", notes, profile, "out")      # notes(label, only) -> the note, or None
 #
 # A part is a PartDesign Body. A project without one: each finished solid nothing else uses. Such a solid can't be
 # rebuilt, so it gets a warning; one made of flat facets (an STL turned into a solid) is refused, because its bores aren't
 # round any more and no helper can see them. An STL or STEP has one way in: turn it into a project first.
 # Never saves the project. A part with failures still gets its STEP, STL and receipt, to look at, unless it can't be built.
-import FreeCAD, Part, hashlib, json, os, sys, traceback
+import FreeCAD, Part, hashlib, json, os
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [_HERE, os.path.join(_HERE, "../freecad")]
-import floating, layers, meshcheck, prepare as pr, printcheck as pk, printnote as pn, receipt as rc, treatment as tr
+from . import floating, layers, meshcheck, prepare as pr, printcheck as pk, printnote as pn, receipt as rc, treatment as tr
 
 V = FreeCAD.Vector
 prepare, rebuild = pr.prepare, tr.rebuild
@@ -128,13 +126,3 @@ def report(rs):
             out += [f"  {k} {f['rule']:<8}{f['text']}" + (f"  at {tuple(f['at'])}" if f.get("at") else "") for f in r[key]]
     bad = sum(r["result"] != "OK" for r in rs)
     return out + [f"partchain: {'FAILED' if bad or not rs else 'OK'} {len(rs)} part(s), {bad} with failures"]
-
-
-if os.environ.get("PARTCHAIN_PROJECT"):                           # run by partchain.sh (freecadcmd has no real __main__)
-    E = os.environ; path = E["PARTCHAIN_PROJECT"]
-    def _note(label, only):
-        p = os.path.splitext(path)[0] + ("" if only else f"-{label}") + ".print.json"
-        return pn.load(p) if os.path.isfile(p) else None
-    try: lines = report(run(path, _note, rc.load(E["PARTCHAIN_PROFILE"]), E["PARTCHAIN_OUT"]))
-    except Exception as e: traceback.print_exc(file=sys.stdout); lines = [f"partchain: FAILED: {type(e).__name__}: {e}"]
-    print("\n".join(lines)); sys.stdout.flush(); os._exit(0 if lines[-1].startswith("partchain: OK") else 1)

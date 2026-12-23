@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# layers.py on parts whose answer is known by hand.   $APP freecadcmd $PWD/platform/freecad/test_layers_fc.py   (needs FreeCAD; exit 0/1)
+# layers.py on parts whose answer is known by hand.   $APP freecadcmd $PWD/platform/freecad-workbench/tests/test_layers_fc.py   (needs FreeCAD; exit 0/1)
 import os, sys, unittest
-HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/freecad"); sys.path.insert(0, HERE)
-import FreeCAD, Part, layers, printnote as pn
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/freecad-workbench/tests"); sys.path.insert(0, os.path.join(HERE, ".."))
+import FreeCAD, Part
+from print_preflight.chain import layers, printnote as pn
 V = FreeCAD.Vector; box = lambda x, y, z, *at: Part.makeBox(x, y, z, V(*at))
-P = pn.load(os.path.join(HERE, "../../cad/data/print-profile.json")); UP = (0, 0, 1)
+P = pn.load(os.path.join(HERE, "../../../cad/data/print-profile.json")); UP = (0, 0, 1)
 def rules(sh, up=UP): return [f["rule"] for f in layers.check(sh, up, P)]
 def bridge(gap): return box(gap + 10, 6, 10).cut(box(gap, 6, 6, 5, 0, 0))
 

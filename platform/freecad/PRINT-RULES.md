@@ -88,7 +88,7 @@ A nozzle lays lines of a fixed width. A wall between two whole counts gets gaps 
   sketches to use. It rounds them up to the next 0.01 (1.21, 1.62), so a line is never dropped.
 - `wall.min_lines` is the least that counts as a wall at all. A wall that carries a load needs more: start at 4 lines.
 - Make floors, lips and pocket depths a whole number of layers. `wall.min_floor_layers` is the least.
-- `partchain.sh` and the FreeCAD workbench find these ([`layers.py`](layers.py)). They cut the part into layers, lay the wall
+- `partchain.sh` and the FreeCAD workbench find these ([`layers.py`](../freecad-workbench/print_preflight/chain/layers.py)). They cut the part into layers, lay the wall
   lines as a slicer would, and warn about filler strips, faces between two layers, and strands in air (rule 9).
 - Look for thin places **after** the holes, chamfers and clearances are cut. They are what makes a wall thin.
 - Leave no slivers, ledges or grooves without a purpose: each one breaks up the tool path. If nothing moves through a

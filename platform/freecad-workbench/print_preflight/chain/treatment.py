@@ -13,7 +13,7 @@
 import json, os, tempfile
 
 import FreeCAD, Part, Sketcher
-import prepare as pr, printchamfer as pc, printnote as pn
+from . import prepare as pr, printchamfer as pc, printnote as pn
 
 V = FreeCAD.Vector
 PROP = "PrintPreflight"

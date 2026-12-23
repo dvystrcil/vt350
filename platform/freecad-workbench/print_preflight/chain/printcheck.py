@@ -1,8 +1,8 @@
 # printcheck: the shared print check. One finished part (as printed: teardrops and chamfers on it) against its print note
-# and the printer's profile. By hand, no AI: platform/freecad/printcheck.sh <part.step>. The rules in words: PRINT-RULES.md.
+# and the printer's profile. By hand, no AI: printcheck.sh <part.step>. The rules in words: PRINT-RULES.md.
 # Generic: every size comes from the printer's data (the VT350's: cad/data/print-profile.json).
 #
-#   import printcheck as pk
+#   from print_preflight.chain import printcheck as pk
 #   r = pk.check(shape, note, profile)      # {"fails": [...], "warns": [...]}, each {rule, text, at, ...}; [] fails = pass
 #
 # Fails:
@@ -18,9 +18,9 @@
 # What it can't judge: whether the loads and fits in the note are true, or are all of them. A person reads those.
 # It measures walls straight in from the surface to a face looking the other way, so a wedge's thin edge isn't reported.
 # Never saves anything; the input is untouched.
-import FreeCAD, Part, json, math, os, sys
+import FreeCAD, Part, json, math
 import numpy as np
-import printchamfer as pc, printnote as pn, teardrop as td
+from . import printchamfer as pc, printnote as pn, teardrop as td
 
 V = FreeCAD.Vector
 SAMPLE = 0.8               # mm between the spots where the wall is measured
@@ -159,10 +159,3 @@ def report(name, r):
     row = lambda k, f: f"  {k} {f['rule']:<7}{f['text']}" + (f"  at {f['at']}" if f["at"] else "")
     out = [row("FAIL", f) for f in r["fails"]] + [row("warn", f) for f in r["warns"]]
     return out + [f"printcheck: {'FAILED' if r['fails'] else 'OK'} {name}: {len(r['fails'])} fails, {len(r['warns'])} warnings"]
-
-
-if os.environ.get("PRINTCHECK_PART"):                             # run by printcheck.sh (freecadcmd has no real __main__)
-    part = os.environ["PRINTCHECK_PART"]
-    try: lines = report(os.path.basename(part), check(Part.read(part), pn.load(os.environ["PRINTCHECK_NOTE"]), pn.load(os.environ["PRINTCHECK_PROFILE"])))
-    except Exception as e: lines = [f"printcheck: FAILED {os.path.basename(part)}: {type(e).__name__}: {e}"]
-    print("\n".join(lines)); sys.stdout.flush(); os._exit(0 if lines[-1].startswith("printcheck: OK") else 1)

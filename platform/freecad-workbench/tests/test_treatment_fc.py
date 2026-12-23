@@ -1,24 +1,24 @@
 # Tests for treatment.py (the points and print chamfers as features in the project itself, vt350#453). Needs FreeCAD:
 #
-#   $APP freecadcmd $PWD/platform/chain/test_treatment_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
+#   $APP freecadcmd $PWD/platform/freecad-workbench/tests/test_treatment_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
 #
 # Not in CI (no FreeCAD there). It never loads the workbench: what it opens, a person without it can open.
-import json, os, shutil, sys, tempfile, traceback, unittest
+import json, os, shutil, sys, tempfile, traceback, unittest, zipfile
 
-HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/chain")
-sys.path[:0] = [HERE, os.path.join(HERE, "../freecad")]
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/freecad-workbench/tests")
+sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "../../freecad")]
 import FreeCAD, Part
-import partchain as ch, receipt as rc, treatment as tr
+from print_preflight.chain import partchain as ch, receipt as rc, treatment as tr
 
 V = FreeCAD.Vector
-PROFILE = rc.load(os.path.join(HERE, "../../cad/data/print-profile.json")); NOTE = rc.load(os.path.join(HERE, "example/wall-hook.print.json"))
+PROFILE = rc.load(os.path.join(HERE, "../../../cad/data/print-profile.json")); NOTE = rc.load(os.path.join(HERE, "../example/wall-hook.print.json"))
 PLAIN = {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"}
 NAMES = ["Hole points", "Bed chamfer", "Top chamfer"]
 
 
 class Treat(unittest.TestCase):
     def setUp(self):
-        self.t = tempfile.TemporaryDirectory(); self.p = os.path.join(self.t.name, "hook.FCStd"); shutil.copy(os.path.join(HERE, "example/wall-hook.FCStd"), self.p); self.open()
+        self.t = tempfile.TemporaryDirectory(); self.p = os.path.join(self.t.name, "hook.FCStd"); shutil.copy(os.path.join(HERE, "../example/wall-hook.FCStd"), self.p); self.open()
 
     def tearDown(self):
         for n in list(FreeCAD.listDocuments()): FreeCAD.closeDocument(n)
@@ -54,8 +54,13 @@ class Treat(unittest.TestCase):
         self.apply(); v = self.b.Shape.Volume; self.apply(); self.assertEqual(self.solids()[-3:], NAMES); self.assertEqual(len(self.solids()), 5); self.assertAlmostEqual(self.b.Shape.Volume, v, 6)
         n = dict(NOTE, top_chamfer="bed"); self.apply(n); self.assertEqual(len(self.solids()), 5); self.assertEqual(self.f("Top chamfer").Size.Value, 0.5); self.assertAlmostEqual(self.b.Shape.Volume, self.chain(n)["measured"]["volume"], 3)      # the 1.0 mm ones are gone, not under it
 
+    def plain(self):
+        """the saved file opens in a FreeCAD without this code: only FreeCAD's own object types, and no Python of ours named in it"""
+        self.assertFalse([o.Name for o in self.doc.Objects if "Python" in o.TypeId or hasattr(o, "Proxy")])
+        with zipfile.ZipFile(self.p) as z: self.assertNotRegex(z.read("Document.xml").decode(), r"print_preflight|FeaturePython|<Python")
+
     def test_a_reopened_file_follows_an_edit_and_a_renewal_equals_a_fresh_start(self):
-        self.set("WIDE", 20); self.set("THICK", 7); fresh = self.chain(); self.open(); self.apply(); self.doc.save(); self.open(); self.assertFalse([m for m in sys.modules if m.startswith("print_preflight")])
+        self.set("WIDE", 20); self.set("THICK", 7); fresh = self.chain(); self.open(); self.apply(); self.doc.save(); self.open(); self.plain()
         self.set("WIDE", 20); self.assertFalse([o.Label for o in self.doc.Objects if not o.isValid()]); self.set("THICK", 7); self.assertFalse([o.Label for o in self.doc.Objects if not o.isValid()])
         r = self.chain(); self.assertIn("the shape changed", self.said(r)); self.assertEqual(r["measured"], fresh["measured"]); self.apply(); self.same(fresh, self.chain()); self.assertAlmostEqual(self.b.Shape.Volume, fresh["measured"]["volume"], 3)
 

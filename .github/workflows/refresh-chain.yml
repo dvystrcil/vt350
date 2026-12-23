@@ -38,17 +38,21 @@ jobs:
       - name: Confirm every outcome test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-outcome.log && tail -1 test-outcome.log | grep -qx 'OK'
       - name: Test the print note's rules and the wall arithmetic (printnote.py; the geometry tests need FreeCAD)
-        run: python3 platform/freecad/test_printnote.py 2>&1 | tee test-printnote.log
+        run: python3 platform/freecad-workbench/tests/test_printnote.py 2>&1 | tee test-printnote.log
       - name: Confirm every print note test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-printnote.log && tail -1 test-printnote.log | grep -qx 'OK'
       - name: Test the print chain's receipts and how two compare (receipt.py, #450; the chain itself needs FreeCAD)
-        run: python3 platform/chain/test_receipt.py 2>&1 | tee test-receipt.log
+        run: python3 platform/freecad-workbench/tests/test_receipt.py 2>&1 | tee test-receipt.log
       - name: Confirm every receipt test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-receipt.log && tail -1 test-receipt.log | grep -qx 'OK'
       - name: Test the suggestion for the print direction (#453)
-        run: python3 platform/freecad/test_orient.py 2>&1 | tee test-orient.log
+        run: python3 platform/freecad-workbench/tests/test_orient.py 2>&1 | tee test-orient.log
       - name: Confirm every direction test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-orient.log && tail -1 test-orient.log | grep -qx 'OK'
+      - name: Test that the workbench folder stands on its own, with one home for the shared code (#465; plain python3)
+        run: python3 platform/freecad-workbench/tests/test_standalone.py 2>&1 | tee test-standalone.log
+      - name: Confirm every standalone test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-standalone.log && tail -1 test-standalone.log | grep -qx 'standalone: OK'
       - name: Test the logic behind the workbench's Print note form (#453; the buttons themselves need FreeCAD's window)
         run: python3 platform/freecad-workbench/tests/test_noteform.py 2>&1 | tee test-noteform.log
       - name: Confirm every form test ran
