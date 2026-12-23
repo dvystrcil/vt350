@@ -57,6 +57,10 @@ jobs:
         run: python3 platform/freecad-workbench/tests/test_find_freecad.py 2>&1 | tee test-find.log
       - name: Confirm every search test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-find.log && tail -1 test-find.log | grep -qx 'OK'
+      - name: Test that the chain takes the VT350's own printer file (settings.sh, #465)
+        run: python3 platform/chain/test_settings.py 2>&1 | tee test-settings.log
+      - name: Confirm every settings test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-settings.log && tail -1 test-settings.log | grep -qx 'OK'
       - name: Test the printer's numbers from a few questions (printer.py, #465)
         run: python3 platform/freecad-workbench/tests/test_printer.py 2>&1 | tee test-printer.log
       - name: Confirm every printer test ran
