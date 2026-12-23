@@ -36,5 +36,7 @@
   235,
   235
  ],
- "_bed": "the real bed of the printer the owner prints these parts on (corrected by the owner 2026-12-23; it said 220 x 220 before). Long parts print in segments that fit it; the passes take their own margin off it"
+ "_bed": "the real bed of the printer the owner prints these parts on (corrected by the owner 2026-12-23; it said 220 x 220 before). Long parts print in segments that fit it; the passes take their own margin off it",
+ "height_mm": 265,
+ "_height": "how high that printer (a Neptune 4 Pro) prints; confirmed by the owner 2026-12-23. The check warns about a higher part"
 }
