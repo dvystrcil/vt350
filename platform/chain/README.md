@@ -32,8 +32,8 @@ You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 2. **Leave out the print preparation.** No teardrops and no print chamfers: the chain adds them, in your printer's sizes. To have
    them in the project as well, use the workbench's [Apply to project](../freecad-workbench/README.md): the chain then gives the same files.
    Do draw the shape itself in the project, with its fillets and build-ups. The chain can't know about those.
-3. **Give it your printer's numbers.** Copy [`print-profile.json`](../../cad/data/print-profile.json), change it, and pass it
-   with `--profile`.
+3. **Give it your printer's numbers.** `python3 platform/freecad-workbench/print_preflight/printer.py my-printer.json` makes the file
+   (`--help` shows the numbers it takes). Pass it with `--profile`.
 4. **Make the print note:** `partchain.sh --init my-part.FCStd`. Fill in the file it writes.
    `up` is the direction that points up while it prints, in the project's own axes.
 5. **Run it:** `partchain.sh my-part.FCStd`. Everything goes to `my-part-print/`. Your project is never changed.
@@ -52,6 +52,7 @@ Two or more bodies in one project? Each gets its own note: `--init my-part.FCStd
 | `wall` as a warning | The wall isn't a whole number of printed lines, so a thin strip of filler goes in. It names the widths that are |
 | `layer` | (A warning) A flat face lies between two layers, so it prints higher or lower than drawn |
 | `air` as a warning | A strand of wall longer than the profile's `air.max_strand` has nothing under it. Build the part up to it |
+| `size` | (A warning) The part doesn't fit on your bed, straight or turned |
 | `source` | Its curves are flat facets, or (a warning) it has no sketches, or a sketch isn't fully constrained |
 
 A **warning** doesn't stop the part. Look at each one.
