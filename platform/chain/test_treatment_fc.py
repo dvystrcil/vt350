@@ -52,6 +52,7 @@ class Treat(unittest.TestCase):
 
     def test_again_replaces_it_and_never_stacks(self):
         self.apply(); v = self.b.Shape.Volume; self.apply(); self.assertEqual(self.solids()[-3:], NAMES); self.assertEqual(len(self.solids()), 5); self.assertAlmostEqual(self.b.Shape.Volume, v, 6)
+        n = dict(NOTE, top_chamfer="bed"); self.apply(n); self.assertEqual(len(self.solids()), 5); self.assertEqual(self.f("Top chamfer").Size.Value, 0.5); self.assertAlmostEqual(self.b.Shape.Volume, self.chain(n)["measured"]["volume"], 3)      # the 1.0 mm ones are gone, not under it
 
     def test_a_reopened_file_follows_an_edit_and_a_renewal_equals_a_fresh_start(self):
         self.set("WIDE", 20); self.set("THICK", 7); fresh = self.chain(); self.open(); self.apply(); self.doc.save(); self.open(); self.assertFalse([m for m in sys.modules if m.startswith("print_preflight")])

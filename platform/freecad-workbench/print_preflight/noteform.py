@@ -76,7 +76,7 @@ RULES = dict(bed=("Edge on the bed", "The first layer spreads. The edge needs a 
              wall=("Wall", "Change it to a whole number of printed lines. The Printed sizes button has the widths."), air=("Hangs in air", "Build the part up to it, or print it another way up."),
              layer=("Height", "It matters only if this height must be exact."), corner=("Inside corner", "A part cracks here first. If a load bends it here, round the corner."),
              source=("Drawing", "Repair it in the sketches."), rebuild=("Drawing", "Repair the project first: the shape can't be checked until then."), solid=("Drawing", "Make the part one solid piece."), mesh=("STL", "Look for thin or crossing faces in the drawing."),
-             treatment=("Your project", "If you didn't mean that, click Apply to project."))
+             treatment=("Your project", "Apply to project puts fresh ones in."))
 
 
 def gap(text):
@@ -120,6 +120,7 @@ PLAIN = ((r"wall (\S+) thick, the profile's least is (\S+)", r"\1 mm thick. The 
 def finding(f, first):
     """one finding for the list; the first of each rule also says what to do"""
     name, do = RULES.get(f["rule"], (f["rule"], "")); name = "Floor or roof" if f["text"].startswith("floor ") else name
+    if f["rule"] == "treatment" and "switched off" in f["text"]: do = "To have it again, select it in the tree and set Suppressed to false."
     text = next((re.sub(a, b, f["text"]) for a, b in PLAIN if re.fullmatch(a, f["text"])), f["text"]); return f"{name}: {text}" + (f"\n{do}" if first and do else "")
 
 

@@ -202,10 +202,16 @@ def _run(sh, edges):
 
 
 def _plausible(f, prev, size):
-    """did a chamfer take off no more than its size and its edges say? FreeCAD can call a shape valid that lost, or gained, a piece"""
+    """did a chamfer take off no more than its size and its edges say? FreeCAD can call a shape valid that lost, or gained, a piece.
+    The body is a copy of its last feature, and a borderline shape can come out damaged in the copy only: so both are looked at"""
     if not f.isValid() or f.Shape.isNull() or not f.Shape.isValid() or len(f.Shape.Solids) != 1: return False
     most = size * size / 2 * _run(prev.Shape, f.Base[1]); gone = prev.Shape.Volume - f.Shape.Volume
-    return 0 < gone < 1.5 * most + 1.0
+    return 0 < gone < 1.5 * most + 1.0 and _sound(f.getParentGeoFeatureGroup(), f)
+
+
+def _sound(body, last):
+    """does the body come out as its last feature?"""
+    s, v = body.Shape, last.Shape.Volume; return not s.isNull() and s.isValid() and len(s.Solids) == 1 and abs(s.Volume - v) < 1e-5 * v
 
 
 def _add(body, work, up, sizes):
@@ -301,8 +307,8 @@ def _apply(body, note, profile, replace):
     for f, role, places, lines in made:
         g = [o.Name for o in _steps(body)]; f.addProperty("App::PropertyString", PROP, "Print Preflight", "Made by Print Preflight. Clear this text to make the feature your own.")
         setattr(f, PROP, json.dumps(dict(v=1, role=role, places=places, lines=lines, after=g[:g.index(f.Name)] if f.Name in g else [], input=start, left=_state(f))))
+    if not _sound(body, body.Tip): raise Refused("The part doesn't come out whole with the points and chamfers in it. Nothing was changed.")
     off = [f for f, role, places, _ in made if role != "sketch" and places and all(pr.is_off(old["off"], role, p) for p in places)]
     for f in off: f.Suppressed = True
-    body.touch(); body.Document.recompute(); _show(body); end = body.Tip.Shape.Volume if body.Tip else 0.0
-    if not body.Shape.isValid() or len(body.Shape.Solids) != 1 or abs(body.Shape.Volume - end) > 1e-4 * end: raise Refused("The part doesn't come out whole with the points and chamfers in it. Nothing was changed.")
+    body.touch(); body.Document.recompute(); _show(body)
     return dict(made=[f.Label for f, role, *_ in made if role != "sketch"], off=[f.Label for f in off], dropped=dropped, differs=round(differs, 3))

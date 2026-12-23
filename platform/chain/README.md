@@ -26,7 +26,8 @@ You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 ## Your own part
 
 1. **Draw it.** Use one Body per printed part. Constrain every sketch fully. Draw round bores as plain circles.
-2. **Leave out the print preparation.** No teardrops and no print chamfers: the chain adds them, in your printer's sizes.
+2. **Leave out the print preparation.** No teardrops and no print chamfers: the chain adds them, in your printer's sizes. To have
+   them in the project as well, use the workbench's [Apply to project](../freecad-workbench/README.md): the chain then gives the same files.
    Do draw the shape itself in the project, with its fillets and build-ups. The chain can't know about those.
 3. **Give it your printer's numbers.** Copy [`print-profile.json`](../../cad/data/print-profile.json), change it, and pass it
    with `--profile`.

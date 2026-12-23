@@ -1216,3 +1216,14 @@ Slice-check the part before calling a flat hole done.
   98 to 99 % lay within 0.1 mm of Orca's. `platform/parts/layers-vs-gcode.py` measures it: run it for a new print profile.
 - Orca's Arrange turns a part by odd angles (0.45° and 2.9° here), not only by 90. Before comparing its G-code with a model, fit
   the outer walls to the outer walls: fitted on all walls, it settles exactly one line over and looks half right.
+
+## Adding Part Design features from a script, so that a person can go on with them (2026-12-22)
+
+- **A feature that says it is valid can still be damaged in the Body.** On a real part a 0.6 mm chamfer was valid, with the right
+  volume, and the Body's copy of it crossed itself (2525 mm³ too much). Compare `body.Shape` with `body.Tip.Shape`, not only `isValid()`.
+- **A failed chamfer leaves the Body on its old shape.** After `body.removeObject` + `doc.removeObject`, call `body.touch()` and recompute.
+- **A chamfer keeps its edges** through a changed size, a save, and other features switched off and on (`Suppressed`). FreeCAD renames
+  the edges in `Base` itself, so another list of names doesn't mean that a person picked other edges.
+- `App::DocumentObjectGroup` takes a feature out of its Body. To mark your own features, give them a text property.
+- The sketch solver differs in the last digit from run to run. After an edit the same project can give other STL bytes: compare
+  volume, area and size (`platform/chain/receipt.py`), and moments of inertia against their own scale.
