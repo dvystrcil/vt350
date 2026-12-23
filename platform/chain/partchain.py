@@ -71,9 +71,12 @@ def prepare(sh, up, note, profile):
     def leave(e):
         inf = pc._edge_info(new, e)
         return (inf is not None and inf[5] <= 60) or pn.excepted(ex, "bed", tuple(pc._midv(e)))
-    out, info = pc.chamfer(new, up, float(c["first_layer"]), float(c["top"]), float(c["top_step"]), leave=leave)
-    return out, dict(points=len(need) - sum(pn.excepted(ex, "bore", q) for q, _ in need), bed_chamfers=info["bottom"], top_chamfers=info["top"],
+    choice, top = pn.top_chamfer(note, profile); out, info = pc.chamfer(new, up, float(c["first_layer"]), top, float(c["top_step"]), leave=leave, exact=choice == "bed")
+    did = dict(points=len(need) - sum(pn.excepted(ex, "bore", q) for q, _ in need), bed_chamfers=info["bottom"], top_chamfers=info["top"],
                      left_sharp=len(info["skipped"]), chamfers_refused=len(info.get("failed", [])))
+    # only for a note that makes the choice: a note without one gives the same receipt as before there was a choice
+    if "top_chamfer" in note: did["top_chamfer"] = dict(choice=choice, size=top, smaller=sum(k == "top" for k, *_ in info["reduced"]))
+    return out, did
 
 
 def as_printed(sh, up):
@@ -136,7 +139,9 @@ def report(rs):
     out = []
     for r in rs:
         out.append(f"{r['part']}: {r['result']}")
-        if r.get("prepared"): out.append("  added " + ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in r["prepared"].items()))
+        if r.get("prepared"):
+            t = r["prepared"].get("top_chamfer"); size = f" ({t['size']:g} mm, " + ("the same as the bed side" if t["choice"] == "bed" else "the printer's size") + (f"; {t['smaller']} smaller for lack of room" if t["smaller"] else "") + ")" if t else ""
+            out.append("  added " + ", ".join(f"{v} {k.replace('_', ' ')}" + (size if k == "top_chamfers" else "") for k, v in r["prepared"].items() if k != "top_chamfer"))
         if r.get("measured"): out.append("  size {} x {} x {} mm as printed, {:.1f} cm3".format(*r["measured"]["size"], r["measured"]["volume"] / 1000))
         for k, key in (("FAIL", "fails"), ("warn", "warns")):
             out += [f"  {k} {f['rule']:<8}{f['text']}" + (f"  at {tuple(f['at'])}" if f.get("at") else "") for f in r[key]]

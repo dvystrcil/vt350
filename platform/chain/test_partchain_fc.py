@@ -44,6 +44,12 @@ class Chain(unittest.TestCase):
         m = Mesh.Mesh(self.at("out/b.stl")); self.assertTrue(m.isSolid()); self.assertAlmostEqual(m.BoundBox.ZMin, 0, 3)
         self.assertTrue(os.path.isfile(self.at("out/b.step"))); self.assertEqual(rc.load(self.at("out/b.receipt.json")), r)
 
+    def test_the_top_edges_can_have_the_beds_size(self):
+        p = bracket(self.at("b.FCStd")); a, = self.go(p); self.assertNotIn("top_chamfer", a["prepared"]); b, = self.go(p, lambda l, o: dict(NOTE, top_chamfer="bed")); self.assertEqual(b["result"], "OK", self.text(b))
+        self.assertEqual(b["prepared"]["top_chamfer"], dict(choice="bed", size=0.5, smaller=0)); self.assertEqual(b["prepared"]["top_chamfers"], a["prepared"]["top_chamfers"]); self.assertGreater(b["measured"]["volume"], a["measured"]["volume"])
+        self.assertIn("top chamfers (0.5 mm, the same as the bed side)", "\n".join(ch.report([b]))); self.assertTrue(rc.differences(a, b))
+        c, = self.go(p, lambda l, o: dict(NOTE, top_chamfer="printer")); self.assertEqual((c["stl_sha256"], c["prepared"]["top_chamfer"]["size"]), (a["stl_sha256"], 1.0))
+
     def test_twice_gives_the_same_part(self):
         p = bracket(self.at("b.FCStd")); a, = self.go(p); b, = self.go(p)
         self.assertEqual(rc.differences(a, b), []); self.assertEqual(a["stl_sha256"], b["stl_sha256"])

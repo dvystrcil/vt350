@@ -6,12 +6,14 @@
 #   z offset, tuned per filament, is sent at print start), so it's whatever the printer + filament tuning needs. An edge
 #   whose face is too narrow for it is skipped and reported, not given a size nobody tested.
 # - `top` and its step-downs on narrow faces are whole layers (`step`): the top layers print at their nominal height,
-#   and a 45 deg chamfer rises as much as it is wide.
+#   and a 45 deg chamfer rises as much as it is wide. exact=True takes `top` as given, for a part whose top edges must
+#   match its bed edges (the print note's top_chamfer, vt350#453); an edge with no room for it still steps down in whole layers.
 #
 #   import printchamfer as pc
 #   new, info = pc.chamfer(shape, FreeCAD.Vector(0, 0, 1), bottom=0.5, top=1.0, step=0.2)
 #   new, info = pc.chamfer(shape, up, **pc.profile("cad/data/print-profile.json"))   # the same, from a printer's data
 #   left = pc.unchamfered(shape, new, up, 0.5, 1.0, 0.2)             # [] when every bed/top edge got its chamfer
+#   new, info = pc.chamfer(shape, up, bottom=0.5, top=0.5, step=0.2, exact=True)     # the top edges as the bed's: the size as given
 #   new, info = pc.chamfer(shape, up, ..., force=f, leave=g)        # the part's own exceptions, per edge (below)
 #
 # - The part's designer can override the rules for a bed or top edge: `force(edge)` -> a size for an edge the rules
@@ -102,6 +104,14 @@ def _planar_facing(face, up, sign):
 def _layers(x, step): return math.floor(x / step + 1e-6) * step
 
 
+def _tries(d, step, exact=True):
+    """the sizes a top edge is tried at when OCC refuses d: d itself, then up to two sizes of whole layers under it
+    (exact=False: a layer and two layers less than d, whatever d is, as every part before had it)"""
+    if not exact or abs(_layers(d, step) - d) < 1e-6: out = [round(d - k * step, 3) for k in range(3)]
+    else: out = [d] + [round(_layers(d, step) - k * step, 3) for k in range(2)]
+    return [x for x in out if x >= step - 1e-9]
+
+
 def select(shape, up, bottom, top, step, force=None, leave=None):
     """{edge index (0-based): (size, kind)} and the reduced/skipped lists, for `shape` printed with `up` pointing up;
     force / leave: the part's own exceptions (see the header); their edges in select.forced / select.left"""
@@ -129,7 +139,7 @@ def select(shape, up, bottom, top, step, force=None, leave=None):
                 if ang < SHARP_DEG or is_bore(f1) or is_bore(f2): continue
                 cap = min(NARROW_FRAC * min(_width(f1), _width(f2)), STUB_FRAC * shape.Edges[i].Length)
                 if kind == "bottom": d = size if cap >= size - 1e-9 else 0.0       # one size, or none
-                else: d = round(_layers(min(size, cap), step), 3)
+                else: d = size if cap >= size - 1e-9 else round(_layers(min(size, cap), step), 3)
                 if d < 1e-9 or (kind == "top" and d < step - 1e-9): skipped.append((kind, where, round(cap, 2))); continue
                 if d < size - 1e-9: reduced.append((kind, where, d))
                 want[i] = (d, kind)
@@ -137,9 +147,9 @@ def select(shape, up, bottom, top, step, force=None, leave=None):
     return {i: w for i, w in want.items() if w}, reduced, skipped, bed, tops
 
 
-def chamfer(shape, up, bottom, top, step, force=None, leave=None):
+def chamfer(shape, up, bottom, top, step, force=None, leave=None, exact=False):
     """the chamfered copy of `shape` and info {bottom, top, reduced, skipped, forced, left, removed_mm3}"""
-    if abs(_layers(top, step) - top) > 1e-6: raise ValueError(f"printchamfer: top {top} mm is not a whole number of {step} mm layers")
+    if not exact and abs(_layers(top, step) - top) > 1e-6: raise ValueError(f"printchamfer: top {top} mm is not a whole number of {step} mm layers (exact=True takes it as it is)")
     want, reduced, skipped, bed, tops = select(shape, up, bottom, top, step, force, leave)
     info = dict(forced=select.forced, left=select.left, bottom=sum(1 for d, k in want.values() if k == "bottom"), top=sum(1 for d, k in want.values() if k == "top"),
                 reduced=reduced, skipped=skipped, bed_faces=len(bed), top_faces=len(tops), removed_mm3=0.0)
@@ -162,9 +172,9 @@ def chamfer(shape, up, bottom, top, step, force=None, leave=None):
         e = shape.Edges[i]; d, kind = want[i]
         cur = _on_line(e, out)
         if cur is None: continue
-        tries = [d] if kind == "bottom" else [round(d - k * step, 3) for k in range(3)]   # top: else a layer or two less
+        tries = [d] if kind == "bottom" else _tries(d, step, exact)      # top: else a layer or two less
         for dd in tries:
-            if dd < 1e-9 or (kind == "top" and dd < step - 1e-9): continue
+            if dd < 1e-9: continue
             if dd > STUB_FRAC * cur.Length + 1e-9: continue           # the edge as it is now (a break may have cut it)
             if os.environ.get("CAST_TRACE"):      # a trace file: each try logged before it runs, so an OCC crash names its edge
                 with open(os.environ["CAST_TRACE"], "a") as f_: f_.write(f"printchamfer {dd} {tuple(round(c, 1) for c in cur.valueAt((cur.FirstParameter + cur.LastParameter) / 2))}\n")

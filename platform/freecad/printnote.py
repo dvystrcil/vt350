@@ -8,11 +8,14 @@
 #                                              stretch: the direction the load stretches the plastic. Layers are weakest
 #                                              pulled apart, so a stretch near `up` fails unless `accepted` says why it holds
 #    "fits": [{"what": "...", "clearance": 0.2, "why": "..."}],      mm, total (negative: a press fit)
+#    "top_chamfer": "bed",                     the edges that face up: "bed" gives them the bed side's size, "printer" (or no
+#                                              such line) the printer's own
 #    "exceptions": [{"rule": "bed|bore|wall|air|layer", "at": [x, y, z], "why": "...", "within": 1.0}]}
 # loads and fits may be a sentence instead of a list when there are none ("none: a cover, nothing pushes on it").
 import json, math
 
 RULES = ("bed", "bore", "wall", "air", "layer")
+TOPS = ("printer", "bed")
 ACROSS_DEG = 45.0          # a stretch closer than this to `up` pulls the layers apart more than it runs along them
 
 
@@ -60,6 +63,7 @@ def problems(note):
         if not _said(r.get("what")): out.append("fits: a fit has no `what`")
         if isinstance(r.get("clearance"), bool) or not isinstance(r.get("clearance"), (int, float)): out.append(f"fits: {name}: `clearance` is missing (mm)")
         if not _said(r.get("why")): out.append(f"fits: {name}: `why` is missing")
+    if note.get("top_chamfer", TOPS[0]) not in TOPS: out.append(f"top_chamfer: must be one of {', '.join(TOPS)}, not {note['top_chamfer']!r}")
     for r in note.get("exceptions", []):
         if r.get("rule") not in RULES: out.append(f"exceptions: rule must be one of {', '.join(RULES)}, not {r.get('rule')!r}")
         try: ok = len([float(c) for c in r["at"]]) == 3
@@ -67,6 +71,11 @@ def problems(note):
         if not ok: out.append("exceptions: `at` is missing ([x, y, z], the place the check printed)")
         if not _said(r.get("why")): out.append("exceptions: `why` is missing")
     return out
+
+
+def top_chamfer(note, profile):
+    """(the choice, mm) for the edges that face up. A choice it doesn't know counts as the printer's; problems() names it"""
+    c = profile["chamfer"]; return ("bed", float(c["first_layer"])) if note.get("top_chamfer") == "bed" else ("printer", float(c["top"]))
 
 
 def excepted(note, rule, at):
