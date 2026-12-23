@@ -1,4 +1,6 @@
 """What the panels draw over the model. Nothing is added to the project, and a click goes through to the part."""
+import math
+
 import FreeCAD as App
 import FreeCADGui as Gui
 from pivy import coin
@@ -44,13 +46,36 @@ class Findings(Overlay):
 class Layers(Overlay):
     """the bed under the part, and some of its layers as lines round it"""
     BED, LINE = (0.2, 0.75, 0.35), (1.0, 0.55, 0.0)
+    FILL, ABOVE = 0.5, 30.0          # the view: how much of it the part takes on its tighter side, and from how many degrees above the bed
+    left = None                      # the camera as look() left it
 
-    def show(self, tris, up, n=14):
+    @staticmethod
+    def axes(up):
+        """the bed's X and Y in the project's axes, as the export lays the part down (partchain.as_printed)"""
+        r = App.Rotation(App.Vector(*up), App.Vector(0, 0, 1)).inverted(); return r.multVec(App.Vector(1, 0, 0)), r.multVec(App.Vector(0, 1, 0))
+
+    @staticmethod
+    def camera(cam): return cam.orientation.getValue().getValue(), cam.position.getValue().getValue(), (cam.height if hasattr(cam, "height") else cam.heightAngle).getValue()
+
+    def look(self, tris, up):
+        """the part standing on the bed, seen from the bed's front right corner. Not when the person has changed the view since the last time"""
+        cam = self.view.getCameraNode()
+        if self.left and self.camera(cam) != self.left: return
+        (a, b), e = self.axes(up), math.radians(self.ABOVE); z = (a - b) * (math.cos(e) * math.sqrt(0.5)) + App.Vector(*up) * math.sin(e); x = App.Vector(*up).cross(z).normalize(); y = z.cross(x)
+        P = [[App.Vector(*p) * d for d in (x, y, z)] for p in {p for t in tris for p in t}]; m = [(min(c) + max(c)) / 2 for c in zip(*P)]; w, h = self.view.getSize(); flat = hasattr(cam, "height")
+        t = math.tan((math.pi / 4 if flat else cam.heightAngle.getValue()) / 2); tx, ty = (self.FILL * t * max(1, s) for s in (w / h, h / w))      # the camera's angle is the view's narrower side
+        far = max(max(abs(p[0] - m[0]) / tx, abs(p[1] - m[1]) / ty) + (0 if flat else p[2] - m[2]) for p in P)
+        if flat: cam.height = 2 * t * far
+        cam.orientation.setValue(*App.Rotation(x, y, z).Q); cam.position.setValue(*(x * m[0] + y * m[1] + z * (m[2] + far))); cam.focalDistance = far; self.left = self.camera(cam)
+
+    def show(self, tris, up, bed=None, n=14):
         orient = where.orient(); h = [sum(a * b for a, b in zip(p, up)) for t in tris for p in t]; lo, hi = min(h), max(h)
         root = coin.SoSeparator(); light = coin.SoLightModel(); light.model = coin.SoLightModel.BASE_COLOR; root.addChild(light)
-        a, b = orient._side(up); P = [(sum(x * y for x, y in zip(p, a)), sum(x * y for x, y in zip(p, b))) for t in tris for p in t]
-        x0, x1, y0, y1 = min(p[0] for p in P), max(p[0] for p in P), min(p[1] for p in P), max(p[1] for p in P); m = 0.15 * max(x1 - x0, y1 - y0); z = lo - 0.002 * (hi - lo)
-        c = coin.SoCoordinate3(); c.point.setValues(0, 4, [tuple(a[i] * x + b[i] * y + up[i] * z for i in range(3)) for x, y in ((x0 - m, y0 - m), (x1 + m, y0 - m), (x1 + m, y1 + m), (x0 - m, y1 + m))])
+        a, b = self.axes(up); P = [(sum(x * y for x, y in zip(p, a)), sum(x * y for x, y in zip(p, b))) for t in tris for p in t]
+        x0, x1, y0, y1 = min(p[0] for p in P), max(p[0] for p in P), min(p[1] for p in P), max(p[1] for p in P); m = 0.15 * max(x1 - x0, y1 - y0); z = lo - 0.002 * (hi - lo); corners = [(x0 - m, y0 - m), (x1 + m, y0 - m), (x1 + m, y1 + m), (x0 - m, y1 + m)]
+        if bed:                      # the bed itself, the part in its middle. A part that fits only turned: the bed turns, the part stays
+            t = math.radians(where.chain().pn.bed_turn(x1 - x0, y1 - y0, bed) or 0); k, s = math.cos(t), math.sin(t); corners = [((x0 + x1) / 2 + u * k + v * s, (y0 + y1) / 2 - u * s + v * k) for u, v in ((i * bed[0] / 2, j * bed[1] / 2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)))]
+        c = coin.SoCoordinate3(); c.point.setValues(0, 4, [tuple(a[i] * x + b[i] * y + up[i] * z for i in range(3)) for x, y in corners])
         s = coin.SoSeparator(); hint = coin.SoShapeHints(); hint.vertexOrdering = coin.SoShapeHints.UNKNOWN_ORDERING
         for q in (hint, _colour(self.BED, 0.5), c, coin.SoFaceSet()): s.addChild(q)
         root.addChild(s)

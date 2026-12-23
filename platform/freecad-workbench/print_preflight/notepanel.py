@@ -141,7 +141,7 @@ class NotePanel:
         self.choice.setCurrentIndex(at); m = None
         if up:
             m = dict(self.found[at], across=o.crossing(loads, up)) if at < len(self.found) else o.measure(self.tris, up, **self.how())
-            if up != self.drawn: self.layers.show(self.tris, up); self.drawn = up
+            if up != self.drawn: self.layers.show(self.tris, up, self.profile.get("bed_mm")); self.layers.look(self.tris, up); self.drawn = up
         else: self.layers.clear(); self.drawn = None
         self.facts.setText(nf.facts(m, self.found[0] if self.found else None, loads) if m else "")
         if m and self.why.text() in ("", self.auto_why): self.auto_why = o.why(m, loads); self.why.setText(self.auto_why); self.why.setCursorPosition(0)

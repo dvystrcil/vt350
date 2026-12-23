@@ -116,6 +116,42 @@ class Window(unittest.TestCase):
         p.bed.click(); spin(); self.assertEqual(p.up.text(), "0, 1, 0"); self.assertIn("is on the bed", p.picked.text()); self.assertIn("front on the bed", p.choice.currentText())
         self.assertIn("(suggested:", p.facts.text()); shot("2-front-on-the-bed"); p.choice.setCurrentIndex(0); p.choose(0); self.assertIn(p.up.text(), ("1, 0, 0", "-1, 0, 0"))
 
+    def seen(self, up):
+        """(up as it is on the screen, how much of the view the part takes on its tighter side, how far its middle is from the view's)"""
+        v = Gui.activeDocument().activeView(); q = v.getCameraNode().orientation.getValue().inverse().getValue(); w, h = v.getSize()
+        P = [v.getPointOnScreen(V(*p)) for t in notepanel.where.orient().triangles(self.body.Shape) for p in t]; span = lambda i: max(p[i] for p in P) - min(p[i] for p in P)
+        mid = lambda i: (max(p[i] for p in P) + min(p[i] for p in P)) / 2
+        return App.Rotation(*q).multVec(V(*up).normalize()), max(span(0) / w, span(1) / h), max(abs(mid(0) / w - 0.5), abs(mid(1) / h - 0.5))
+
+    def test_the_view_stands_the_part_on_the_plate(self):
+        """whichever way is up: up on the screen, 30 degrees above the plate, half of the view"""
+        v = Gui.activeDocument().activeView()
+        for kind in ("Orthographic", "Perspective"):
+            v.setCameraType(kind); p = self.form()
+            for up in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (1, 2, 3)):
+                p.set_up(up); spin(5); s, part, off = self.seen(up); self.assertLess(off, 0.01 if kind == "Orthographic" else 0.06, (kind, up)); self.assertAlmostEqual(s.x, 0, 4, (kind, up)); self.assertAlmostEqual(s.y, 0.866, 3, (kind, up)); self.assertAlmostEqual(s.z, 0.5, 3, (kind, up)); self.assertTrue((0.49 if kind == "Orthographic" else 0.4) < part < 0.51, (kind, up, part))      # in perspective the near side reaches its half first, so the whole takes a little less
+            p.reject(); spin(5)
+
+    def test_a_view_the_person_changed_stays(self):
+        v = Gui.activeDocument().activeView(); at = lambda c: (c.orientation.getValue().getValue(), c.position.getValue().getValue(), c.height.getValue()); v.setCameraType("Orthographic")
+        def zoom(c): c.height = c.height.getValue() * 2
+        def move(c): c.position = c.position.getValue() + type(c.position.getValue())(3, 0, 0)
+        def turn(c): v.viewFront()
+        for change in (zoom, move, turn):
+            p = self.form(); change(v.getCameraNode()); spin(80); mine = at(v.getCameraNode()); p.set_up((0, 0, 1)); spin(); self.assertEqual(at(v.getCameraNode()), mine, change.__name__); p.reject(); spin(5); self.assertEqual(at(v.getCameraNode()), mine)
+        p = self.form(); self.assertNotEqual(at(v.getCameraNode()), mine)                 # a new note begins with our view again
+
+    def test_the_plate_is_the_bed_and_lies_as_exported(self):
+        """its corners, moved as the export moves the part, are the bed's, round the middle"""
+        from pivy import coin
+        ch = where.chain(); p = self.form(); x, y = (c / 2 for c in p.profile["bed_mm"]); want = sorted((a, b) for a in (-x, x) for b in (-y, y))
+        for up in ((1, 0, 0), (0, 0, -1), (1, 2, 3)):
+            p.set_up(up); spin(3); find = coin.SoSearchAction(); find.setType(coin.SoCoordinate3.getClassTypeId()); find.apply(p.layers.root); to = ch.as_printed(self.body.Shape, V(*up).normalize())
+            got = sorted((round(c.x, 1) + 0.0, round(c.y, 1) + 0.0) for c in (to.multVec(V(*q.getValue())) for q in find.getPath().getTail().point.getValues()[:4])); self.assertEqual(got, want, up)
+
+    def test_fit_all_leaves_the_plate_out(self):
+        v = Gui.activeDocument().activeView(); v.setCameraType("Orthographic"); p = self.form(); v.fitAll(); spin(80); a = v.getCameraNode().height.getValue(); p.layers.clear(); v.fitAll(); spin(80); self.assertAlmostEqual(v.getCameraNode().height.getValue(), a, delta=0.01 * a)      # with the plate it would be several times as high
+
     def test_a_curved_face_says_so(self):
         p = self.form(); Gui.Selection.clearSelection(); i = next(i for i, f in enumerate(self.body.Shape.Faces, 1) if f.Surface.TypeId == "Part::GeomCylinder"); Gui.Selection.addSelection(self.body.Tip, f"Face{i}"); spin(5)
         self.assertIn("isn't flat", p.picked.text()); self.assertFalse(p.bed.isEnabled())
