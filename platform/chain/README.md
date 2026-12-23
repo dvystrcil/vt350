@@ -8,7 +8,7 @@ flowchart LR
   A[FreeCAD project<br/>sketches] --> B[rebuild] --> C[print note<br/>direction, loads, fits] --> D[add teardrops<br/>and chamfers] --> E[check] --> F[STL, STEP<br/>and a receipt]
 ```
 
-**Rather click than type?** [Print Preflight](../freecad-workbench/README.md), a FreeCAD workbench, has buttons for the print note, the layers and the check.
+**Rather click than type?** [Print Preflight](../freecad-workbench/README.md), a FreeCAD workbench, has buttons for the print note, the layers, the check and the export.
 
 ## Try it on the example
 
