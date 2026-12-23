@@ -1,17 +1,18 @@
 # Tests for partchain.py (a FreeCAD project through the print chain, vt350#450). Needs FreeCAD:
 #
-#   $APP freecadcmd $PWD/platform/chain/test_partchain_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
+#   $APP freecadcmd $PWD/platform/freecad-workbench/tests/test_partchain_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
 #
 # Not in CI (no FreeCAD there); receipt.py and print-rules.py are.
 import os, sys, tempfile, traceback, unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/chain")
-sys.path[:0] = [HERE, os.path.join(HERE, "../freecad")]
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/freecad-workbench/tests")
+sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "../../freecad")]
 import FreeCAD, Mesh, Part
-import paramdoc as pd, partchain as ch, receipt as rc
+import paramdoc as pd
+from print_preflight.chain import partchain as ch, receipt as rc
 
 V = FreeCAD.Vector
-PROFILE = rc.load(os.path.join(HERE, "../../cad/data/print-profile.json"))
+PROFILE = rc.load(os.path.join(HERE, "../../../cad/data/print-profile.json"))
 NOTE = {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"}
 
 

@@ -2,7 +2,7 @@
 """How a part will be laid down, worked out from the part itself: its layers, the wall lines in each, and what hangs in air.
 No slicer. It follows what a slicer with classic walls does (Orca, PrusaSlicer); slice-check.py measures the real G-code.
 
-  import layers
+  from print_preflight.chain import layers
   layers.check(shape, up, profile)          # [{"rule", "text", "at"}], for the print chain and its workbench:
         wall    a wall that isn't a whole number of lines: a thin strip of filler goes in. With the widths that are whole
         layer   a flat face that isn't on a whole layer: it prints higher or lower than drawn
@@ -22,7 +22,7 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Polygon
 from shapely.ops import linemerge
-import printnote as pn
+from . import printnote as pn
 
 NEAR = 0.3                 # mm: a line this near a line of the layer under it lies on it (as slice-check.py's air_spans)
 FLAT = 0.02                # mm: a face this near a whole layer is on it
@@ -178,7 +178,7 @@ def heights(shape, s, least=2.0):
 
 def _in_a_bore(shape, s):
     """whether a place is on the wall of a bore lying in print: teardrop.py's shallow point is the answer there, not a build-up"""
-    import teardrop as td
+    from . import teardrop as td
     lying = [(foot, a, r, ivs) for foot, a, r, ivs in td.bores(shape) if abs(s.up_of(a)) < 0.9]
     def on(at):
         for foot, a, r, ivs in lying:

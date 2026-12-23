@@ -1,6 +1,6 @@
 # Draws the chain's example project, wall-hook.FCStd: a sheet, two constrained sketches, a pad and a pocket. No print
 # preparation in it: the chain adds that. A person would draw the same thing by hand in FreeCAD.
-#   $APP freecadcmd $PWD/platform/chain/example/make_example_fc.py
+#   $APP freecadcmd $PWD/platform/freecad-workbench/example/make_example_fc.py
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../../freecad"))
 import FreeCAD, paramdoc as pd

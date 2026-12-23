@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""How well platform/freecad/layers.py foretells a slicer: its wall lines and hanging strands against a real slice's.
+"""How well the print chain's layers.py foretells a slicer: its wall lines and hanging strands against a real slice's.
 
   python3 platform/parts/layers-vs-gcode.py <part.stl> <part.gcode> [--profile print-profile.json]
 
@@ -10,8 +10,8 @@ import argparse, importlib.util, json, math, os, sys
 import numpy as np, shapely, shapely.affinity
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, MultiLineString
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../freecad"))
-import layers
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../freecad-workbench"))
+from print_preflight.chain import layers
 sp = importlib.util.spec_from_file_location("slice_check", os.path.join(HERE, "slice-check.py")); sc = importlib.util.module_from_spec(sp); sp.loader.exec_module(sc)
 WALLS = ("Outer wall", "Inner wall", "Overhang wall", "External perimeter", "Perimeter", "Overhang perimeter")
 

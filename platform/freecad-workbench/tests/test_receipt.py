@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for receipt.py (vt350#450). Run: python3 platform/chain/test_receipt.py"""
+"""Tests for receipt.py (vt350#450). Run: python3 platform/freecad-workbench/tests/test_receipt.py"""
 import copy
 import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import receipt as rc
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from print_preflight.chain import receipt as rc
 
 A = dict(result="OK", fails=[], warns=[dict(rule="corner", text="sharp", at=[1, 2, 3])], note={"up": [0, 0, 1]}, profile={"layer_height": 0.2},
          measured=dict(volume=1000.0, area=600.0, size=[10.0, 10.0, 10.0]), stl_sha256="a", freecad="26.3")

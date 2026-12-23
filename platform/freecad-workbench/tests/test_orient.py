@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # orient.py: which way up to print a part. Plain python: shapes are triangle lists. python3 platform/freecad/test_orient.py
-import unittest
-import orient
+import os, sys, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from print_preflight.chain import orient
 
 
 def prism(poly, x0, x1):

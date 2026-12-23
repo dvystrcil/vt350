@@ -1,52 +1,6 @@
 #!/usr/bin/env bash
-# The shared print check, by hand: is this part ready to print on this printer? (printcheck.py; the rules: PRINT-RULES.md)
-#
-#   platform/freecad/printcheck.sh <part.step> [--note part.print.json] [--profile print-profile.json]
-#   platform/freecad/printcheck.sh --init <part.step>          write an empty print note beside the part, to fill in
-#
-#   part      the finished part as printed, teardrops and chamfers on it. Only an STL? stl2solid.sh makes the STEP
-#   --note    default: beside the part, <part>.print.json
-#   --profile the printer's data. Default: PRINT_PROFILE, else this checkout's cad/data/print-profile.json
-# Prints each finding with its place in the part's own coordinates. The last line is "printcheck: OK ..." (exit 0) or
-# "printcheck: FAILED ..." (exit 1). Takes about 5 s a part and under 1 GB.
-# FreeCAD: FREECAD_APPIMAGE, else the values file's "freecad_appimage" (batchvalues.py). Runs through the heavy-job queue
-# (HEAVY_RUN, default ~/.claude/scripts/heavy-run.sh) when it exists, else directly.
+# printcheck.sh with this computer's FreeCAD and this checkout's printer (settings.sh). The script itself, and its --help:
+# platform/freecad-workbench/printcheck.sh
 set -euo pipefail
-HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
-PART=""; NOTE=""; INIT=0; PROFILE="${PRINT_PROFILE:-$ROOT/cad/data/print-profile.json}"
-while (( $# )); do
-    case "$1" in
-        --note) NOTE="$2"; shift 2 ;;
-        --profile) PROFILE="$2"; shift 2 ;;
-        --init) INIT=1; shift ;;
-        -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
-        *) [[ -z "$PART" ]] || { echo "printcheck: one part at a time" >&2; exit 2; }; PART="$1"; shift ;;
-    esac
-done
-[[ -n "$PART" ]] || { echo "usage: printcheck.sh [--init] <part.step> [--note F] [--profile F]" >&2; exit 2; }
-[[ -f "$PART" ]] || { echo "printcheck: FAILED: no file $PART" >&2; exit 1; }
-PART="$(realpath "$PART")"; NOTE="${NOTE:-${PART%.*}.print.json}"
-if (( INIT )); then
-    [[ ! -e "$NOTE" ]] || { echo "printcheck: $NOTE is already there" >&2; exit 1; }
-    cat >"$NOTE" <<'J'
-{
-  "up": [0, 0, 1],
-  "why_up": "",
-  "loads": [{"what": "", "stretch": [0, 0, 0]}],
-  "fits": [{"what": "", "clearance": null, "why": ""}],
-  "exceptions": []
-}
-J
-    echo "printcheck: wrote $NOTE; fill it in (PRINT-RULES.md, \"The print note\")"; exit 0
-fi
-[[ -f "$NOTE" ]] || { echo "printcheck: FAILED: no print note $NOTE (make one: printcheck.sh --init \"$PART\")" >&2; exit 1; }
-[[ -f "$PROFILE" ]] || { echo "printcheck: FAILED: no print profile $PROFILE" >&2; exit 1; }
-APP="$(cd "$HERE" && python3 -c 'import batchvalues; print(batchvalues.setting("freecad_appimage", env="FREECAD_APPIMAGE", default="/home/dan/FreeCAD/FreeCAD_26.3-Linux-x86_64.AppImage"))')"
-QUEUE="${HEAVY_RUN:-$HOME/.claude/scripts/heavy-run.sh}"; [[ -x "$QUEUE" ]] || QUEUE=""
-LOG="$(mktemp)"; trap 'rm -f "$LOG"' EXIT
-PRINTCHECK_PART="$PART" PRINTCHECK_NOTE="$(realpath "$NOTE")" PRINTCHECK_PROFILE="$(realpath "$PROFILE")" \
-    $QUEUE "$APP" freecadcmd "$HERE/printcheck.py" >"$LOG" 2>&1 || true
-# FreeCAD exits 0 even when a script fails to load: only the result line counts
-grep -q '^printcheck: ' "$LOG" || { echo "printcheck: FAILED: FreeCAD stopped before a result:" >&2; tail -20 "$LOG" >&2; exit 1; }
-grep -E '^  (FAIL|warn) |^printcheck: ' "$LOG"
-grep -q '^printcheck: OK ' "$LOG"
+HERE="$(cd "$(dirname "$0")" && pwd)"; source "$HERE/../chain/settings.sh"
+exec "$HERE/../freecad-workbench/printcheck.sh" "$@"

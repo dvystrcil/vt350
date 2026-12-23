@@ -1,10 +1,7 @@
 """What the chain adds to a part before it is printed: points on lying bores (teardrop.py), then print chamfers (printchamfer.py).
 Both ways out use this one plan: the files partchain.py writes, and the features treatment.py puts in the project."""
-import os, sys
-
 import FreeCAD
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "../freecad")]
-import printchamfer as pc, printnote as pn, teardrop as td
+from . import printchamfer as pc, printnote as pn, teardrop as td
 
 V = FreeCAD.Vector
 ROLES = {"points": "Hole points", "bottom": "Bed chamfer", "top": "Top chamfer"}

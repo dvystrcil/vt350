@@ -1,24 +1,24 @@
 # Tests for treatment.py (the points and print chamfers as features in the project itself, vt350#453). Needs FreeCAD:
 #
-#   $APP freecadcmd $PWD/platform/chain/test_treatment_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
+#   $APP freecadcmd $PWD/platform/freecad-workbench/tests/test_treatment_fc.py     # prints "Ran N tests" + "OK"/"FAILED", exit 0/1
 #
 # Not in CI (no FreeCAD there). It never loads the workbench: what it opens, a person without it can open.
 import json, os, shutil, sys, tempfile, traceback, unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/chain")
-sys.path[:0] = [HERE, os.path.join(HERE, "../freecad")]
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.environ["VT350_REPO"], "platform/freecad-workbench/tests")
+sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "../../freecad")]
 import FreeCAD, Part
-import partchain as ch, receipt as rc, treatment as tr
+from print_preflight.chain import partchain as ch, receipt as rc, treatment as tr
 
 V = FreeCAD.Vector
-PROFILE = rc.load(os.path.join(HERE, "../../cad/data/print-profile.json")); NOTE = rc.load(os.path.join(HERE, "example/wall-hook.print.json"))
+PROFILE = rc.load(os.path.join(HERE, "../../../cad/data/print-profile.json")); NOTE = rc.load(os.path.join(HERE, "../example/wall-hook.print.json"))
 PLAIN = {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"}
 NAMES = ["Hole points", "Bed chamfer", "Top chamfer"]
 
 
 class Treat(unittest.TestCase):
     def setUp(self):
-        self.t = tempfile.TemporaryDirectory(); self.p = os.path.join(self.t.name, "hook.FCStd"); shutil.copy(os.path.join(HERE, "example/wall-hook.FCStd"), self.p); self.open()
+        self.t = tempfile.TemporaryDirectory(); self.p = os.path.join(self.t.name, "hook.FCStd"); shutil.copy(os.path.join(HERE, "../example/wall-hook.FCStd"), self.p); self.open()
 
     def tearDown(self):
         for n in list(FreeCAD.listDocuments()): FreeCAD.closeDocument(n)
