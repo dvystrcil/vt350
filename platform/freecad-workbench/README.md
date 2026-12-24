@@ -55,7 +55,7 @@ from a package manager, Flatpak or Snap.
 10. Click **Prepare and export**, then **Create the files**. They go to `<project>-print` beside your project.
 11. Slice the STL as it lies, and look at the preview.
 
-![Print check with answers missing in About your part: there are no findings, and the loads and fits are still to fill in](docs/check-note.png)
+![Print check with answers missing in About your part: it names the print position, the loads and the fits](docs/check-note.png)
 
 ![The hook with its front on the bed, cut open where its tip starts: the red line is printed in air](docs/layers.png)
 
@@ -112,7 +112,7 @@ repository are printed, and one of its first three matched 31.
 find each one: the nozzle, the two line widths, the layer height, the bed and the print height. The print height may stay empty:
 then nothing checks whether a part is too high.
 
-![The printer form with its starting values, and where to find each number](docs/printer.png)
+![The Printer settings panel with its starting values, and where to find each number](docs/printer.png)
 
 - The chamfers and points follow from the layer height. Every other size is in the file it saves, for whoever wants to change it.
 - To change the numbers later, click **Print check**, then **Printer settings...**
