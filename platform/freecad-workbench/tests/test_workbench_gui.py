@@ -58,14 +58,16 @@ class Window(unittest.TestCase):
 
     def test_every_panel_shows_its_buttons_name_and_icon(self):
         """so a person sees which button a panel came from. Without an icon of its own, FreeCAD shows its own logo there"""
-        see = lambda icon: icon.pixmap(32, 32).toImage(); self.noted(); acts = {a.text().replace("&", ""): a for b in Gui.getMainWindow().findChildren(W.QToolBar) if b.windowTitle() == "Print Preflight" for a in b.actions() if not a.isSeparator()}
+        from PySide import QtGui
+        see = lambda icon: icon.pixmap(32, 32).toImage(); info = lambda n: Gui.Command.get("PrintPreflight_" + n).getInfo(); own = lambda n: see(QtGui.QIcon(info(n)["pixmap"])); self.noted()
+        self.assertFalse(own("Check").isNull()); self.assertFalse(own("Check") == own("Layers"), "the test can tell two icons apart")
         panels = (sizespanel.SizesPanel, notepanel.NotePanel, layerspanel.LayersPanel, checkpanel.CheckPanel, applypanel.ApplyPanel, exportpanel.ExportPanel)
-        for make, name in zip(panels, ("Printed Sizes", "About Your Part", "Layers", "Print Check", "Apply to Project", "Export for Printing")):
+        for make, name in zip(panels, ("Sizes", "Note", "Layers", "Check", "Apply", "Export")):
             with self.subTest(name):
                 p = make(self.doc); Gui.Control.showDialog(p); spin(); f = p.form
-                try: self.assertEqual(f.windowTitle(), name); self.assertIn(name, acts); self.assertFalse(f.windowIcon().isNull()); self.assertTrue(see(f.windowIcon()) == see(acts[name].icon()))
+                try: self.assertEqual(f.windowTitle(), info(name)["menuText"]); self.assertFalse(f.windowIcon().isNull(), "no icon of its own"); self.assertTrue(see(f.windowIcon()) == own(name))
                 finally: p.reject(); spin(5)
-        p = printerpanel.PrinterPanel(self.doc, None); self.assertEqual(p.form.windowTitle(), "Printer Settings"); self.assertFalse(p.form.windowIcon().isNull()); self.assertTrue(see(p.form.windowIcon()) == see(acts["Print Check"].icon()))      # it opens from Print Check
+        p = printerpanel.PrinterPanel(self.doc, None); self.assertEqual(p.form.windowTitle(), "Printer Settings"); self.assertFalse(p.form.windowIcon().isNull()); self.assertTrue(see(p.form.windowIcon()) == own("Check"))      # it opens from Print Check
 
     def test_the_tooltips_say_what_a_button_does(self):
         """FreeCAD's rule (FEP-0007): 'Creates ...', and no full stop on a short one"""
