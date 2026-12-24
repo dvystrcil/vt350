@@ -126,6 +126,10 @@ class NoteForm(unittest.TestCase):
         self.assertEqual(say(self.CHAIN[1][1], say=no("there is nothing beside it to build from")), t + " The same happens on 2 more layers.\nA slope couldn't be added here because there is no wall next to it. Change the drawing here, or use a support.")
         self.assertIn(" on 1 more layer.\n", say(self.CHAIN[1][1].replace("on 2", "on 1"))); self.assertEqual(say(self.CHAIN[2][1], say="Turn on supports in your slicer for this place."), t + "\nTurn on supports in your slicer for this area.")
 
+    def test_slopes_turned_off_are_not_called_impossible(self):
+        code = open(os.path.join(HERE, "../print_preflight/chain/partchain.py")).read(); off = "Slopes are turned off in the print note. Change the drawing there, or use a support."; self.assertIn(off, code)
+        self.assertTrue(nf.finding(dict(rule="air", text=self.CHAIN[2][1], say=off), False).endswith("\nSlopes are turned off in the Print note panel. Change the drawing here, or use a support."))
+
     def test_every_reason_for_no_slope_has_its_words(self):
         code = open(os.path.join(HERE, "../print_preflight/chain/slope.py")).read(); why = set(re.findall(r'_No\("([^"]+)"\)', code)); self.assertGreater(len(why), 8); self.assertEqual(why, set(nf.NO_SLOPE))
 
@@ -144,6 +148,10 @@ class NoteForm(unittest.TestCase):
         chosen = nf.build(dict(f, top="bed"), old); self.assertEqual(chosen["top_chamfer"], "bed"); self.assertEqual(nf.form(chosen)["top"], "bed"); self.assertEqual(pn.problems(chosen), [])
         self.assertEqual(nf.build(dict(nf.form(chosen), top="printer"), chosen), nf.build(f, old))                                      # back to the default: the same note again
         self.assertEqual(nf.build(f, dict(old, top_chamfer="printer"))["top_chamfer"], "printer")
+
+    def test_the_slopes_can_be_turned_off_and_the_default_leaves_no_line(self):
+        old = pn.load(EXAMPLE); f = nf.form(old); self.assertTrue(f["slopes"]); self.assertNotIn("slopes", nf.build(f, old)); off = nf.build(dict(f, slopes=False), old); self.assertIs(off["slopes"], False); self.assertEqual(pn.problems(off), [])
+        self.assertFalse(nf.form(off)["slopes"]); self.assertEqual(nf.build(dict(nf.form(off), slopes=True), off), nf.build(f, old))
 
     def test_the_top_edges_are_said_with_their_size(self):
         c = dict(first_layer=0.5, top=1.0, top_step=0.2); self.assertEqual(nf.top_choices(dict(chamfer=c)), [("printer", "The printer's size: 1 mm"), ("bed", "The same as the bed side: 0.5 mm")])
