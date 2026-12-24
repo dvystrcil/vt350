@@ -9,6 +9,21 @@ model the part, run the check. Every size comes from your printer's own data fil
   [`floating.py`](floating.py) and [`builtin_support.py`](builtin_support.py).
 - **The check** is one command, [`printcheck.sh`](printcheck.sh) (rule 10).
 
+## The order
+
+Do these in order. Each step can make the next one unnecessary.
+
+1. **Position the part for strength**, with its loads ([rule 1](#1-choose-the-print-direction-first)). Many overhangs go away here.
+2. **Then the treatments, in that position only:** points on lying holes ([rule 4](#4-bores-never-assume-one-prints-round)), slopes under
+   what still hangs ([rule 9](#9-overhangs-build-up-first-break-off-support-last)), then the chamfers
+   ([rule 2](#2-first-layer-edges-one-small-chamfer) and [rule 3](#3-top-edges)). A screw head's recess needs a floor that closes in
+   steps, not a slope.
+3. **Look again at what still hangs**, or was left as it is because the space must stay free. If nothing hangs, you are done.
+4. **Only then think about supports** ([rule 9](#9-overhangs-build-up-first-break-off-support-last)): one you draw, or your slicer's.
+
+[Print Preflight](../freecad-workbench/README.md) suggests the position in step 1, and does the points, slopes and chamfers of step 2 in this
+order. Slopes come before chamfers because a slope makes new edges, and changes old ones.
+
 ## 1. Choose the print direction first
 
 Everything below depends on it. A print is weakest where one layer sits on the next, so a load must not pull the
@@ -128,20 +143,25 @@ writes an empty one.
 - `stretch`: the direction from rule 1. A stretch within 45° of `up` fails, unless `"accepted"` says why it holds.
 - `loads` and `fits` can be a sentence when there are none: `"none: a cover, nothing pushes on it"`.
 - `top_chamfer`, if you want it: `"bed"` gives the top edges the bed side's size (rule 3). Without it, they get the printer's.
-- `exceptions`: `rule` is `bed`, `bore`, `wall`, `layer` or `air`; `at` is the place the check printed. It covers 1 mm round it, or
+- `exceptions`: `rule` is `bed`, `bore`, `slope`, `wall`, `layer` or `air`; `at` is the place the check printed (for `slope`, the
+  middle of the overhang's front edge). It covers 1 mm round it, or
   `"within"`.
 
 ## 9. Overhangs: build up first, break-off support last
 
 Where a piece of the part starts off the bed, take the first of these that works:
 
-1. **Turn the part** (rule 1), if the loads allow it.
-2. **Build up to it.** Add permanent material under the overhang, sloping from the part's own wall out to its edge, 45° or
-   steeper; or a rib standing on the bed; or, over a screw head's recess, a floor that closes in steps, one layer each.
+1. **Turn the part, only if the loads allow it.** Strength chooses the position (rule 1); fewer overhangs only decide between
+   positions that hold equally well.
+2. **Build up to it.** Add permanent material under the overhang: a slope from the part's own wall out to its edge, **60° from
+   horizontal and as wide as the whole feature it holds up**. At 60° a slicer that adds supports below 45° leaves it alone, and the full width
+   saves tool head moves. [`slope.py`](../freecad-workbench/print_preflight/chain/slope.py) adds it. Or draw a rib standing on the bed; or, over a screw
+   head's recess, a floor that closes in steps, one layer each.
 3. **Draw a break-off support, only where built-up material would interfere with how the part works:** a mating face, a
    moving part, a screw or a tool, airflow, a clearance. Write down which one.
 
-Never leave it to the slicer. Its automatic support fills every hole it finds and is hard to get out.
+Don't start with the slicer's automatic support: it fills every hole it finds, and is hard to get out. It is a choice only for what
+still hangs after steps 1 and 2.
 
 To see what really hangs, slice with automatic supports off and `slice-check.py --max-air 5`. It lists every strand with
 nothing under it, by layer. A straight one of about 5 mm, held at both ends, prints. The curved edge of a lip sags sooner, and

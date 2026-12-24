@@ -65,6 +65,10 @@ jobs:
         run: python3 platform/freecad-workbench/tests/test_printer.py 2>&1 | tee test-printer.log
       - name: Confirm every printer test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-printer.log && tail -1 test-printer.log | grep -qx 'OK'
+      - name: Test that the treatments run in the order of the print rules (PRINT-RULES.md, #453)
+        run: python3 platform/freecad/test_order.py 2>&1 | tee test-order.log
+      - name: Confirm every order test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-order.log && tail -1 test-order.log | grep -qx 'OK'
       - name: Test the logic behind the workbench's Print note form (#453; the buttons themselves need FreeCAD's window)
         run: python3 platform/freecad-workbench/tests/test_noteform.py 2>&1 | tee test-noteform.log
       - name: Confirm every form test ran
