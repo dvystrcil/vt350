@@ -79,7 +79,7 @@ FIELDS = ("print position", "loads", "fits", "top edges", "exceptions")         
 
 # What Print Check and Export for Printing say about a finding. The checks (print_preflight/chain) have their own short words, which also
 # stand in receipts; these are the panels'. For each rule: (the check's words, what is wrong, how to fix it). One that matches nothing stays as it is.
-_N = r"(\S+?)"; CUTS = "hole points, slopes and chamfers"
+_N = r"(\S+?)"; CUTS = "pointed reliefs, slopes and chamfers"
 WORDS = dict(
     air=((rf"starts in mid-air, {_N} above the bed(?:: .+)?", r"This area starts in mid-air, \1 mm above the bed.", "Extend the part down to it, or choose another print position in the About Your Part panel."),
          (rf"{_N} mm of wall hangs in air {_N} above the bed(?:, and on (\d+) more layers here)?(?:: .+)?", r"\1 mm of wall will print in mid-air, \2 mm above the bed.", "Change the drawing here, or use a support.")),
@@ -88,8 +88,8 @@ WORDS = dict(
          (rf"first-layer edge: chamfered {_N}, the profile says {_N}", r"The chamfer on this bed edge is \1 mm, and your printer settings ask for \2 mm.", "Change the chamfer to that size."),
          (r"first-layer edge: no flat face on the bed", "Your part has no flat face on the bed.", "Choose another print position in the About Your Part panel."),
          (r"first-layer edge left sharp: too narrow there for the chamfer", "This edge on the bed stays sharp, because it has no room for a chamfer.", "The first layer can bulge out here. If something has to fit against this edge, make more room.")),
-    bore=((rf"\S+ bore r {_N}: its top bridges and has no point", r"This hole lies on its side, with a radius of \1 mm, and its top will print in mid-air.", "Add a hole point, which is a small peak at the top of the hole."),
-          (rf"bore r {_N}: too steep a point; the profile's stands {_N} over the circle", r"The hole point on this hole, with a radius of \1 mm, is too steep.", r"Make it lower, so that it stands \2 mm above the circle.")),
+    bore=((rf"\S+ bore r {_N}: its top bridges and has no point", r"This hole lies on its side, with a radius of \1 mm, and its top will print in mid-air.", "Add a slight pointed relief, which is a small peak at the top of the hole."),
+          (rf"bore r {_N}: too steep a point; the profile's stands {_N} over the circle", r"The pointed relief in this hole, with a radius of \1 mm, is too steep.", r"Make it lower, so that it stands \2 mm above the circle.")),
     wall=((rf"wall {_N} thick, the profile's least is {_N}", r"This wall is \1 mm thick. It needs at least \2 mm to print well.", "Make the wall thicker. The Printed Sizes panel has widths that print well."),
           (rf"floor {_N} thick, the profile's least is {_N}", r"This floor or roof is \1 mm thick. It needs at least \2 mm to print well.", "Make it thicker."),
           (rf"about {_N} thick: (\d+) lines and {_N} of filler\. Whole lines are (.+)", r"This wall is about \1 mm thick, so \2 printed lines leave a strip of \3 mm between them.", r"Change the wall to a width of whole lines: \4 mm.")),
@@ -237,7 +237,7 @@ def applied(own):
 
 def cuts(notes):
     """what the parts get, in words: no slopes when every part has them turned off"""
-    return "hole points and chamfers" if notes and all((n or {}).get("slopes") is False for n in notes) else CUTS
+    return "pointed reliefs and chamfers" if notes and all((n or {}).get("slopes") is False for n in notes) else CUTS
 
 
 def export_words(notes):

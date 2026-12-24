@@ -12,8 +12,8 @@ Print shops call the check before printing the *preflight*. This is that check f
 | **About Your Part** | Asks how your part will be printed and used. It suggests a print position and draws the layers on the model, and you decide. Then you write down the loads and the fits |
 | **Layers** | Cuts the model open at any layer, and draws the printed lines. Lines that will print in mid-air are red |
 | **Print Check** | Finds places on your part that may not print well, by [the print rules](https://github.com/dvystrcil/vt350/blob/main/platform/freecad/PRINT-RULES.md). Each finding is marked on the model |
-| **Export for Printing** | Makes the files for your slicer: the STL, the STEP and a receipt. It adds points, slopes and chamfers that help the part print, and checks the part first |
-| **Apply to Project** | Puts the points, slopes and chamfers into your project as ordinary Part Design features, for when you share the project itself |
+| **Export for Printing** | Makes the files for your slicer: the STL, the STEP and a receipt. It adds pointed reliefs, slopes and chamfers that help the part print, and checks the part first |
+| **Apply to Project** | Puts the pointed reliefs, slopes and chamfers into your project as ordinary Part Design features, for when you share the project itself |
 
 ![Print Check in the dark and the light theme: a wall that is too thin beside a screw hole, marked in red on the model](docs/check.png)
 
@@ -72,11 +72,11 @@ You can also open every panel by itself, from the toolbar. In **Layers**, move t
 The sizes have no unit: write `Printed.WALL4 + 1`, not `+ 1 mm`. If you choose another printer, click **Update Your Project**, and
 the sketches follow. One undo takes the spreadsheet away again.
 
-**Sharing the project itself:** the files from **Export for Printing** have the points, slopes and chamfers, but your project doesn't. If
-others should get them too, click **Apply to Project**. It adds *Hole points*, *Slope*, *Bed chamfer* and *Top chamfer* at the end of
+**Sharing the project itself:** the files from **Export for Printing** have the pointed reliefs, slopes and chamfers, but your project doesn't. If
+others should get them too, click **Apply to Project**. It adds *Pointed relief*, *Slope*, *Bed chamfer* and *Top chamfer* at the end of
 the body, those that the part needs.
 
-![The hook with its points and chamfers as three features in the tree](docs/apply.png)
+![The hook with its pointed relief and chamfers as three features in the tree](docs/apply.png)
 
 - They are plain Part Design features. Your file opens, and can be changed, in a FreeCAD without this workbench.
 - One undo takes them all out. The project isn't saved until you save it. Your own features and sketches stay as they are.
@@ -93,7 +93,7 @@ wide as the part that hangs. Then no support is needed there. The slope is only 
 
 - Some places get none: over or in front of a hole, the recess of a screw's head, a bridge held at both ends, or no whole wall beside
   it. If a line hangs too far there, **Print Check** says why it got no slope.
-- To add none at all, turn off **Add slopes under overhangs** in the **About Your Part** panel. Points and chamfers stay. If the project already
+- To add none at all, turn off **Add slopes under overhangs** in the **About Your Part** panel. Pointed reliefs and chamfers stay. If the project already
   has slopes from **Apply to Project**, they stay there until you click **Renew Them**. The exported files have none either way.
 - It knows holes, but not every space that must stay free: a lead, a finger, a part that moves. Look at the exported part.
 - To leave one out, click **Apply to Project**, and set **Suppressed** to true for that *Slope*. Each place has its own.
@@ -118,7 +118,7 @@ then nothing checks whether a part is too high.
 
 ![The Printer Settings panel with its starting values, and where to find each number](docs/printer.png)
 
-- The chamfers and points follow from the layer height. Every other size is in the file it saves, for whoever wants to change it.
+- The chamfers and pointed reliefs follow from the layer height. Every other size is in the file it saves, for whoever wants to change it.
 - To change the numbers later, click **Print Check**, then **Printer Settings**.
 - **Use a Settings File…** takes a file somebody gave you. If you change its settings, you get your own copy.
 

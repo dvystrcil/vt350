@@ -317,7 +317,7 @@ class Window(unittest.TestCase):
 
     def test_apply_puts_the_features_in_the_tree_and_one_undo_takes_them_out(self):
         self.noted(); raw = open(self.p, "rb").read(); before = self.features(); v = self.body.Shape.Volume; p = self.applying(); self.assertIn("aren't in your project yet", p.state.text()); self.assertFalse(p.out.isEnabled()); self.assertLessEqual(p.form.minimumSizeHint().width(), 320); n = self.doc.UndoCount
-        p.go.click(); spin(); self.assertEqual(self.features(), before + ["Hole points", "Bed chamfer", "Top chamfer"]); self.assertIn("up to date", p.state.text()); self.assertIn("one undo", p.state.text()); self.assertIn("isn't saved", p.state.text()); self.assertEqual(self.doc.UndoCount, n + 1); self.assertEqual(open(self.p, "rb").read(), raw)
+        p.go.click(); spin(); self.assertEqual(self.features(), before + ["Pointed relief", "Bed chamfer", "Top chamfer"]); self.assertIn("up to date", p.state.text()); self.assertIn("one undo", p.state.text()); self.assertIn("isn't saved", p.state.text()); self.assertEqual(self.doc.UndoCount, n + 1); self.assertEqual(open(self.p, "rb").read(), raw)
         self.assertEqual([o.Label for o in self.body.Group if o.ViewObject.Visibility], ["Top chamfer"]); Gui.Selection.clearSelection(); Gui.activeDocument().activeView().viewIsometric(); [i.setExpanded(True) for t in Gui.getMainWindow().findChildren(W.QTreeWidget) for i in t.findItems("Hook", QtCore.Qt.MatchExactly | QtCore.Qt.MatchRecursive)]; spin(); shot("16-applied")
         p.reject(); spin(); Gui.runCommand("Std_Undo"); spin(); self.assertEqual(self.features(), before); self.assertAlmostEqual(self.body.Shape.Volume, v, 6); self.assertTrue(self.body.Tip.ViewObject.Visibility); self.assertTrue(Gui.isCommandActive("PrintPreflight_Check"))
 
@@ -387,7 +387,7 @@ class Window(unittest.TestCase):
     def test_the_slopes_are_a_choice_in_the_note(self):
         shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); first = where.chain().pn.load(self.note); p = notepanel.NotePanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertTrue(p.slopes.isChecked()); self.assertEqual(p.slopes.text(), "Add slopes under overhangs"); self.assertLessEqual(p.form.minimumSizeHint().width(), 320)
         p.slopes.click(); spin(5); shot("33-slopes-off"); p.accept(); spin(60); Gui.Control.closeDialog(); spin(5); self.assertIs(where.chain().pn.load(self.note)["slopes"], False)
-        e = exportpanel.ExportPanel(self.doc); Gui.Control.showDialog(e); spin(5); self.assertIn("adds hole points and chamfers", e.what.text()); e.reject(); spin(5)
+        e = exportpanel.ExportPanel(self.doc); Gui.Control.showDialog(e); spin(5); self.assertIn("adds pointed reliefs and chamfers", e.what.text()); e.reject(); spin(5)
         with open(self.note, "w") as f: f.write("{")
         e = exportpanel.ExportPanel(self.doc); self.assertIn("slopes", e.what.text()); e.reject(); noteform.save(self.note, dict(first, slopes=False))
         p = notepanel.NotePanel(self.doc); Gui.Control.showDialog(p); spin(5); self.assertFalse(p.slopes.isChecked()); p.slopes.click(); p.accept(); spin(60); Gui.Control.closeDialog(); self.assertEqual(where.chain().pn.load(self.note), first)

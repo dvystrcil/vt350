@@ -21,7 +21,7 @@ Do these in order. Each step can make the next one unnecessary.
 3. **Look again at what still hangs**, or was left as it is because the space must stay free. If nothing hangs, you are done.
 4. **Only then think about supports** ([rule 9](#9-overhangs-build-up-first-break-off-support-last)): one you draw, or your slicer's.
 
-[Print Preflight](../freecad-workbench/README.md) suggests the position in step 1, and does the points, slopes and chamfers of step 2 in this
+[Print Preflight](../freecad-workbench/README.md) suggests the position in step 1, and does the pointed reliefs, slopes and chamfers of step 2 in this
 order. Slopes come before chamfers because a slope makes new edges, and changes old ones.
 
 ## 1. Choose the print direction first

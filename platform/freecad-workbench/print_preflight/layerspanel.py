@@ -70,7 +70,7 @@ class LayersPanel:
 
     def show(self, k):
         if self.s is None: return
-        out, bores = self.hangs(k); self.words.setText(nf.layer_words(k, self.s.count, self.s.h, out, self.most) + ("\nRed lines at the top of a hole that lies on its side are normal, because the hole point closes it." if bores else ""))
+        out, bores = self.hangs(k); self.words.setText(nf.layer_words(k, self.s.count, self.s.h, out, self.most) + ("\nRed lines at the top of a hole that lies on its side are normal, because the pointed relief closes it." if bores else ""))
         self.marks.show(self.s, k, self.up)
 
     def go_next(self):
