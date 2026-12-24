@@ -6,7 +6,7 @@ from PySide import QtWidgets
 from . import where
 
 # the toolbar and the menu. The middle ones are what most parts need; each of them leads to the next
-NAMES = ["PrintPreflight_Sizes", "Separator", "PrintPreflight_Note", "PrintPreflight_Layers", "PrintPreflight_Check", "PrintPreflight_Export", "Separator", "PrintPreflight_Apply"]
+NAMES = ["PrintPreflight_Sizes", "Separator", "PrintPreflight_Note", "PrintPreflight_Check", "PrintPreflight_Layers", "PrintPreflight_Export", "Separator", "PrintPreflight_Apply"]
 
 
 def tell(text): QtWidgets.QMessageBox.information(Gui.getMainWindow(), "Print Preflight", text)

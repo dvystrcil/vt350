@@ -197,7 +197,7 @@ class Window(unittest.TestCase):
         self.noted(); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); self.open("PrintPreflight_Note"); self.press("OK"); self.assertEqual(self.now(), "Print Check"); self.assertIn("to fix", checkpanel.CheckPanel.shown.head.text())
 
     def test_the_toolbar_and_the_menu_have_the_three_you_need_together(self):
-        want = ["Printed Sizes", "", "About Your Part", "Layers", "Print Check", "Export for Printing", "", "Add Printing Treatments"]; words = lambda acts: ["" if a.isSeparator() else a.text().replace("&", "") for a in acts]
+        want = ["Printed Sizes", "", "About Your Part", "Print Check", "Layers", "Export for Printing", "", "Add Printing Treatments"]; words = lambda acts: ["" if a.isSeparator() else a.text().replace("&", "") for a in acts]
         bar = next(b for b in Gui.getMainWindow().findChildren(W.QToolBar) if b.windowTitle() == "Print Preflight"); self.assertEqual(words(bar.actions()), want)
         menu = next(a.menu() for a in Gui.getMainWindow().menuBar().actions() if a.text().replace("&", "") == "Print Preflight"); self.assertEqual(words(menu.actions()), want)
 
