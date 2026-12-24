@@ -88,7 +88,7 @@ class NoteForm(unittest.TestCase):
     def test_every_gap_in_a_note_is_said_in_plain_words(self):
         """each message printnote can give, through nf.gap: none of the file's own words may reach the form"""
         bad = [dict(up=None), dict(why_up=""), dict(loads=""), dict(fits=""), dict(loads=[dict(stretch=[0, 1, 0])]), dict(loads=[dict(what="a bag")]), dict(loads=[dict(what="a bag", stretch=[1, 0, 0])]),
-               dict(fits=[dict(clearance=0.5, why="x")]), dict(fits=[dict(what="M4", why="x")]), dict(fits=[dict(what="M4", clearance=0.5)]), dict(exceptions=[dict(rule="nose")]), dict(top_chamfer="big")]
+               dict(fits=[dict(clearance=0.5, why="x")]), dict(fits=[dict(what="M4", why="x")]), dict(fits=[dict(what="M4", clearance=0.5)]), dict(exceptions=[dict(rule="nose")]), dict(top_chamfer="big"), dict(support="magic"), dict(slopes="no")]
         for b in bad:
             got = self.noted(**b); self.assertTrue(got, b)
             for _, t in got:

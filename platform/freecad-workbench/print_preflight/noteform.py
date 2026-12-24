@@ -130,6 +130,7 @@ def gap(text):
         return "missing", field, "A fit has no name. Write what goes in or on the part." if "no `what`" in rest else FITS
     if field == "top_chamfer": return "missing", FIELDS[3], "Top edges: choose a size in the form."
     if field == "support": return "missing", FIELDS[4], 'The support choice in the note\'s file isn\'t one I know. Write "slicer", or take the line out.'
+    if field == "slopes": return "missing", FIELDS[4], 'The slopes line in the note\'s file isn\'t one I know. Write false, or take the line out.'
     if field == "exceptions": return "missing", field, "An exception in the note's file isn't complete. It needs a rule, a place and a reason."
     return "problem", "", text
 
