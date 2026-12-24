@@ -76,7 +76,7 @@ class NotePanel:
         self.bed = W.QPushButton("Put this face on the bed"); self.bed.clicked.connect(lambda *_: self.on_bed()); q.addWidget(self.bed)
         f = W.QFormLayout(); f.setRowWrapPolicy(W.QFormLayout.WrapLongRows); q.addLayout(f); self.up = line("x, y, z", self.changed); self.why = line("so the hook's shape is in every layer", self.changed)
         f.addRow("Up", self.up); f.addRow("Why", self.why)
-        g = W.QGroupBox("Top edges"); q = W.QVBoxLayout(g); v.addWidget(g)
+        g = W.QGroupBox("Top edges: the chamfer on the edges that face up"); q = W.QVBoxLayout(g); v.addWidget(g)
         self.top = W.QComboBox(); self.top.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon); self.top.setMinimumContentsLength(12); self.tops = nf.top_choices(self.profile); self.top.addItems([t for _, t in self.tops]); q.addWidget(self.top)
         say("A chamfer removes the sharp edge. If an edge doesn't have enough room, its chamfer will be smaller.", q)
         g = W.QGroupBox("Overhangs"); q = W.QVBoxLayout(g); v.addWidget(g); self.slopes = W.QCheckBox("Add slopes under overhangs"); q.addWidget(self.slopes)

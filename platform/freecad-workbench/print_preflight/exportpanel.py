@@ -9,7 +9,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets as W
 
 from . import noteform as nf, where
-from .checkpanel import label, notes, open_note
+from .checkpanel import all_notes, label, notes, open_note
 
 
 def folder(doc): return os.path.splitext(doc.FileName)[0] + "-print"
@@ -43,7 +43,7 @@ class ExportPanel:
         self.folder = button("Open the folder", lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(folder(doc)))); self.printer = text(); v.addStretch(); self.look()
 
     def look(self):
-        note = notes(self.doc); ps = where.chain().parts(self.doc); self.what.setText(nf.export_words([note(o.Label, len(ps) == 1) for o, _ in ps]))
+        self.what.setText(nf.export_words(all_notes(self.doc)))
         p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}. To change them, open Print check and click Printer..."); self.printer.setToolTip(p); self.folder.setEnabled(os.path.isdir(folder(self.doc)))
         self.go.setText("Save the project and create the files" if Gui.getDocument(self.doc.Name).Modified else "Create the files")
 

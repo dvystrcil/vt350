@@ -7,6 +7,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets as W
 
 from . import noteform as nf, where
+from .checkpanel import all_notes
 from .marks import OneLayer
 
 
@@ -17,7 +18,7 @@ class LayersPanel:
         self.form = W.QWidget(); self.form.setWindowTitle("Layers"); v = W.QVBoxLayout(self.form)
         self.part = W.QComboBox(); self.part.addItems([o.Label for o, _ in self.parts]); self.part.setVisible(len(self.parts) > 1); v.addWidget(self.part)
         def text(): l = W.QLabel(); l.setWordWrap(True); l.setMinimumWidth(60); v.addWidget(l); return l
-        text().setText("Layers shows the lines your printer will lay down, one layer at a time. Use it to see which lines will print in mid-air. The part is shown with its hole points, slopes and chamfers, and your project doesn't change."); self.way = text(); row = W.QHBoxLayout(); v.addLayout(row)
+        text().setText(nf.layers_words(all_notes(doc))); self.way = text(); row = W.QHBoxLayout(); v.addLayout(row)
         self.slider = W.QSlider(QtCore.Qt.Horizontal); self.slider.setPageStep(10); row.addWidget(self.slider, 1); self.box = W.QSpinBox(); row.addWidget(self.box)
         self.words = text(); self.next = W.QPushButton("Next layer with a line in mid-air"); self.next.clicked.connect(lambda *_: self.go_next()); v.addWidget(self.next)
         self.above = W.QPushButton("Look from above the bed"); self.above.clicked.connect(lambda *_: self.look_down()); v.addWidget(self.above)

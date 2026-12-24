@@ -22,6 +22,12 @@ def notes(doc):
     return note
 
 
+def all_notes(doc):
+    """every part's note, for a panel's first words. A file that can't be read is said where the note is used, so not here"""
+    try: ps = where.chain().parts(doc); note = notes(doc); return [note(o.Label, len(ps) == 1) for o, _ in ps]
+    except Exception: return []
+
+
 def check(doc, profile):
     """[receipt], from a copy: the open project isn't touched, and unsaved changes are checked too"""
     ch = where.chain()

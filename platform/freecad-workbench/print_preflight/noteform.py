@@ -130,9 +130,9 @@ def gap(text):
         if m(": `why`"): return "missing", field, f"{m(': `why`')}: why that much room? Example: \"it slides in\"."
         return "missing", field, "A fit has no name. Write what goes in or on the part." if "no `what`" in rest else FITS
     if field == "top_chamfer": return "missing", FIELDS[3], "Top edges: choose a size in the panel."
-    if field == "support": return "missing", FIELDS[4], 'The support choice in the part\'s file isn\'t a known one. Write "slicer", or take the line out.'
-    if field == "slopes": return "missing", FIELDS[4], 'The slopes line in the part\'s file isn\'t a known one. Write false, or take the line out.'
-    if field == "exceptions": return "missing", field, "An exception in the part's file isn't complete. It needs a rule, a place and a reason."
+    if field == "support": return "missing", FIELDS[4], 'The support choice in your .print.json file isn\'t a known one. Write "slicer", or take the line out.'
+    if field == "slopes": return "missing", FIELDS[4], 'The slopes line in your .print.json file isn\'t a known one. Write false, or take the line out.'
+    if field == "exceptions": return "missing", field, "An exception in your .print.json file isn't complete. It needs a rule, a place and a reason."
     return "problem", "", text
 
 
@@ -233,10 +233,22 @@ def applied(own):
     return (f"are in your project, but they are {old}." if own["stale"] else "are in your project, and up to date.") + off, "Renew them" if own["stale"] else "Make them again", False
 
 
+def cuts(notes):
+    """what the parts get, in words: no slopes when every part has them turned off"""
+    return "hole points and chamfers" if notes and all((n or {}).get("slopes") is False for n in notes) else CUTS
+
+
 def export_words(notes):
-    """what Prepare and export does, for the parts' notes: it doesn't promise slopes when every part has them turned off"""
-    off = bool(notes) and all((n or {}).get("slopes") is False for n in notes)
-    return (f"Prepare and export creates the files for your slicer. It adds {'hole points and chamfers' if off else CUTS} to a copy of your part, checks the result, then saves an STL, a STEP file and a receipt. Your sketches don't change.")
+    """the panels' first words, for the parts' notes"""
+    return (f"Prepare and export creates the files for your slicer. It adds {cuts(notes)} to a copy of your part, checks the result, then saves an STL, a STEP file and a receipt. Your sketches don't change.")
+
+
+def apply_words(notes):
+    return (f"Apply to project adds {cuts(notes)} to your project, as Part Design features at the end of the body. Use it to share the project with them in it, or to change them yourself. Your own features and sketches don't change.")
+
+
+def layers_words(notes):
+    return (f"Layers shows the lines your printer will lay down, one layer at a time. Use it to see which lines will print in mid-air. The part is shown with its {cuts(notes)}, and your project doesn't change.")
 
 
 def headline(r):

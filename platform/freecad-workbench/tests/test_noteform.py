@@ -161,6 +161,7 @@ class NoteForm(unittest.TestCase):
     def test_the_export_promises_slopes_only_when_a_part_gets_them(self):
         off = dict(slopes=False); self.assertIn("It adds hole points, slopes and chamfers to a copy", nf.export_words([{}])); self.assertIn("It adds hole points and chamfers to a copy", nf.export_words([off, off]))
         for n in ([], [None], [off, {}]): self.assertIn("slopes", nf.export_words(n))
+        for w in (nf.apply_words, nf.layers_words): self.assertNotIn("slopes", w([off])); self.assertIn("slopes", w([{}]))
 
     def test_the_slopes_can_be_turned_off_and_the_default_leaves_no_line(self):
         old = pn.load(EXAMPLE); f = nf.form(old); self.assertTrue(f["slopes"]); self.assertNotIn("slopes", nf.build(f, old)); off = nf.build(dict(f, slopes=False), old); self.assertIs(off["slopes"], False); self.assertEqual(pn.problems(off), [])

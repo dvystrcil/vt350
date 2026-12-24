@@ -5,7 +5,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets as W
 
 from . import noteform as nf, where
-from .checkpanel import label, notes, open_note
+from .checkpanel import all_notes, label, notes, open_note
 
 
 class ApplyPanel:
@@ -15,7 +15,7 @@ class ApplyPanel:
         ApplyPanel.shown = self; self.doc = doc; self.parts = [o for o, _ in where.chain().parts(doc)]; self.part = None; self.form = W.QWidget(); self.form.setWindowTitle("Apply to project"); v = W.QVBoxLayout(self.form)
         def text(): l = label(); v.addWidget(l); return l
         def button(name, f): b = W.QPushButton(name); b.clicked.connect(lambda *_: f()); v.addWidget(b); return b
-        text().setText("Apply to project adds hole points, slopes and chamfers to your project, as Part Design features at the end of the body. Use it to share the project with them in it, or to change them yourself. Your own features and sketches don't change.")
+        text().setText(nf.apply_words(all_notes(doc)))
         self.state = text(); self.go = button("", self.run); self.out = button("Take them out", self.remove); self.note = button("Open the About your part panel", lambda: open_note(doc, self.part, ApplyPanel))
         text().setText("Prepare and export doesn't need this step. It adds them to its files anyway, except the ones you switched off in your project."); v.addStretch(); self.look()
 
@@ -29,7 +29,7 @@ class ApplyPanel:
                 n = note(o.Label, one) or {}; name = "" if one else f"{o.Label}: "
                 if not o.isDerivedFrom("PartDesign::Body"): stop = True; lines.append(f"{name}{o.Label} is a finished solid without a Body, so nothing can be added to it. Select it, and make a new Body in Part Design. The Body then starts from your solid."); continue
                 if where.chain().pn._vec(n.get("up")) is None: stop = True; self.part = self.part or o.Label; lines.append(f"{name}First choose a print position in the About your part panel."); continue
-                s, w, ask = nf.applied(tr.look(o, n, profile)); lines.append(f"{name}The {nf.CUTS} {s}"); words.append(w); self.asks |= ask; self.todo.append((o, n))
+                own = tr.look(o, n, profile); s, w, ask = nf.applied(own); lines.append(f"{name}The {nf.CUTS if own else nf.cuts([n])} {s}"); words.append(w); self.asks |= ask; self.todo.append((o, n))
         except Exception as e: stop = True; lines.append(f"FreeCAD can't read your project: {e}"); App.Console.PrintError(f"Print Preflight: {type(e).__name__}: {e}\n")
         finally: W.QApplication.restoreOverrideCursor()
         order = ["Replace my changes", "Renew them", "Add them to your project", "Make them again"]; self.go.setText(min(words, key=order.index) if words else order[2]); self.go.setEnabled(bool(words) and not stop)
