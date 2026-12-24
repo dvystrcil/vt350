@@ -1,4 +1,4 @@
-"""The Prepare and export panel: the whole chain on the saved project. The STL, the STEP and the receipt go to <project>-print/ beside
+"""The Export for Printing panel: the whole chain on the saved project. The STL, the STEP and the receipt go to <project>-print/ beside
 it, the same as partchain.sh writes. A part that breaks a rule gets no files unless the person asks for them."""
 import os
 import shutil
@@ -34,30 +34,30 @@ def keep(src, dst):
 
 class ExportPanel:
     def __init__(self, doc):
-        self.doc = doc; self.tmp = None; self.form = W.QWidget(); self.form.setWindowTitle("Prepare and export"); v = W.QVBoxLayout(self.form)
+        self.doc = doc; self.tmp = None; self.form = W.QWidget(); self.form.setWindowTitle("Export for Printing"); self.form.setWindowIcon(QtGui.QIcon(where.icon("export"))); v = W.QVBoxLayout(self.form)
         def text(): l = label(); v.addWidget(l); return l
         def button(name, f): b = W.QPushButton(name); b.clicked.connect(lambda *_: f()); v.addWidget(b); return b
         self.what = text()
-        self.go = button("", self.run); self.state = text(); self.anyway = button("Save the files anyway", self.write); self.anyway.hide()
-        self.note = button("Open the About your part panel", lambda: open_note(doc, self.part, ExportPanel)); self.note.hide(); self.part = None
-        self.folder = button("Open the folder", lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(folder(doc)))); self.printer = text(); v.addStretch(); self.look()
+        self.go = button("", self.run); self.state = text(); self.anyway = button("Save the Files Anyway", self.write); self.anyway.hide()
+        self.note = button("Open the About Your Part Panel", lambda: open_note(doc, self.part, ExportPanel)); self.note.hide(); self.part = None
+        self.folder = button("Open the Folder", lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(folder(doc)))); self.printer = text(); v.addStretch(); self.look()
 
     def look(self):
         self.what.setText(nf.export_words(all_notes(self.doc)))
-        p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}. To change them, open Print check and click Printer settings..."); self.printer.setToolTip(p); self.folder.setEnabled(os.path.isdir(folder(self.doc)))
-        self.go.setText("Save the project and create the files" if Gui.getDocument(self.doc.Name).Modified else "Create the files")
+        p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}. To change them, open Print Check and click Printer Settings."); self.printer.setToolTip(p); self.folder.setEnabled(os.path.isdir(folder(self.doc)))
+        self.go.setText("Save the Project and Create the Files" if Gui.getDocument(self.doc.Name).Modified else "Create the Files")
 
     def run(self):
         self.drop(); self.anyway.hide(); self.note.hide(); self.receipts = []; W.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
         try:
             if Gui.getDocument(self.doc.Name).Modified: self.doc.save(); Gui.getDocument(self.doc.Name).Modified = False
             self.tmp = tempfile.TemporaryDirectory(prefix="print-preflight-"); self.receipts, self.made = make(self.doc, where.profile(), self.tmp.name)
-        except Exception as e: self.state.setText(f"Prepare and export stopped with an error, so no files were saved: {type(e).__name__}: {e}"); App.Console.PrintError(f"Print Preflight: {type(e).__name__}: {e}\n"); self.look(); return
+        except Exception as e: self.state.setText(f"Export for Printing stopped with an error, so no files were saved: {type(e).__name__}: {e}"); App.Console.PrintError(f"Print Preflight: {type(e).__name__}: {e}\n"); self.look(); return
         finally: W.QApplication.restoreOverrideCursor()
         if all(r["result"] == "OK" for r in self.receipts): self.write(); return
         stl = os.path.isdir(self.made) and any(n.endswith(".stl") for n in os.listdir(self.made)); self.anyway.setVisible(stl)
         vs = [nf.verdict(r) for r in self.receipts]; self.part = next((r["part"] for r, v in zip(self.receipts, vs) if v["missing"] or v["problems"]), None); self.note.setVisible(self.part is not None)
-        look = "\nOpen Print check to see each finding on the model." if any(f["rule"] != "note" for r in self.receipts for f in r["fails"]) else ""
+        look = "\nOpen Print Check to see each finding on the model." if any(f["rule"] != "note" for r in self.receipts for f in r["fails"]) else ""
         old = "\nThe files in the folder are from an earlier export." if os.path.isdir(folder(self.doc)) else ""
         self.state.setText("\n".join(map(nf.headline, self.receipts)) + "\n\nNo files were saved." + look + old); self.look()
 

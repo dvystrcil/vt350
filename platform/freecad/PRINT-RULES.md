@@ -36,7 +36,7 @@ layers apart.
 4. If one load must cross the layers, keep it small. Make the section there thicker, or carry the load with a screw.
 5. Then choose the direction with the fewest overhangs, among those that hold.
 
-The **About your part** button of [Print Preflight](../freecad-workbench/README.md), our FreeCAD workbench, suggests a direction by these steps, and draws its
+The **About Your Part** button of [Print Preflight](../freecad-workbench/README.md), our FreeCAD workbench, suggests a direction by these steps, and draws its
 layers on the model. Check the suggestion: it only knows the loads you gave it.
 
 Example: a clip that snaps over an edge is printed lying on its side. Its profile is then drawn in every layer, and the
@@ -71,8 +71,8 @@ CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
 
 Chamfer them by `chamfer.top`, or less on a narrow face, always in whole layers (`chamfer.top_step`).
 
-A part can have the same chamfer on both sides instead: write `"top_chamfer": "bed"` in its About your part file (rule 8), or choose it in the
-**About your part** panel. Its top edges then get exactly `chamfer.first_layer`. An edge with no room for that still gets less, in whole layers.
+A part can have the same chamfer on both sides instead: write `"top_chamfer": "bed"` in its About Your Part file (rule 8), or choose it in the
+**About Your Part** panel. Its top edges then get exactly `chamfer.first_layer`. An edge with no room for that still gets less, in whole layers.
 
 ## 4. Bores: never assume one prints round
 
@@ -99,7 +99,7 @@ A nozzle lays lines of a fixed width. A wall between two whole counts gets gaps 
   |---|---|---|---|---|
   | Wall, mm | 0.80 | 1.20 | 1.61 | 2.43 |
 
-- In FreeCAD, the **Printed sizes** button of [Print Preflight](../freecad-workbench/README.md) puts these in your project for your
+- In FreeCAD, the **Printed Sizes** button of [Print Preflight](../freecad-workbench/README.md) puts these in your project for your
   sketches to use. It rounds them up to the next 0.01 (1.21, 1.62), so a line is never dropped.
 - `wall.min_lines` is the least that counts as a wall at all. A wall that carries a load needs more: start at 4 lines.
 - Make floors, lips and pocket depths a whole number of layers. `wall.min_floor_layers` is the least.
@@ -124,10 +124,10 @@ A sharp inside corner is where a crack starts.
 - If a square part has to fit, cut a small cylinder down the corner. It relieves the stress and clears the square edge.
 - Then measure the wall behind the relief. Move or shrink the relief if the wall falls under rule 5.
 
-## 8. The About your part file
+## 8. The About Your Part file
 
 It says how the part will be printed and used, because the geometry can't. It is a few lines beside the part, in
-`<part>.print.json`. The **About your part** panel of the workbench writes it, or `printcheck.sh --init <part.step>` writes an empty one.
+`<part>.print.json`. The **About Your Part** panel of the workbench writes it, or `printcheck.sh --init <part.step>` writes an empty one.
 
 ```json
 {
@@ -162,7 +162,7 @@ Where a piece of the part starts off the bed, take the first of these that works
    moving part, a screw or a tool, airflow, a clearance. Write down which one.
 
 Don't start with the slicer's automatic support: it fills every hole it finds, and is hard to get out. It is a choice only for what
-still hangs after steps 1 and 2. Then write `"support": "slicer"` in the About your part file, or choose it in **Print check**, which asks only when something
+still hangs after steps 1 and 2. Then write `"support": "slicer"` in the About Your Part file, or choose it in **Print Check**, which asks only when something
 still hangs. The check lists every such place, as a warning. For a part in this repository it isn't enough: a place that starts in mid-air
 needs an exception that says why it can't be built up to.
 
@@ -203,7 +203,7 @@ Export the part twice: alone, for `printcheck.sh`, and together with its support
 ## 10. Before you print
 
 1. Run the check: `platform/freecad/printcheck.sh <part.step>`. It fails on a missed bed chamfer, a bore with no point or
-   a steep one, a thin wall or floor, and an incomplete About your part file. It warns about edges with no room for the chamfer, and
+   a steep one, a thin wall or floor, and an incomplete About Your Part file. It warns about edges with no room for the chamfer, and
    about sharp inside corners. **It can't tell whether your loads and fits are right, or all there.**
 2. Slice the part in its print direction. [`slice-check.py`](../parts/slice-check.py) reports supports, bridges and time.
 3. Look at the layers through each thin wall, bore and joint.

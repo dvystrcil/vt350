@@ -1,10 +1,10 @@
-"""The About your part panel. It suggests a print direction (platform/freecad/orient.py) and draws the layers on the
+"""The About Your Part panel. It suggests a print direction (platform/freecad/orient.py) and draws the layers on the
 model; the person decides. What it saves is noteform.build(); what is still missing comes from printnote.problems()."""
 import os
 
 import FreeCADGui as Gui
 import Part
-from PySide import QtCore, QtWidgets as W
+from PySide import QtCore, QtGui, QtWidgets as W
 
 from . import noteform as nf, where
 from .marks import Layers
@@ -46,7 +46,7 @@ class Rows(W.QWidget):
         for i, (name, hint) in enumerate(self.fields):
             e = line(hint, self.changed); e.setText(cells[i] if cells else ""); edits.append(e); f.addRow(name, e)
             if self.pick and i == 1:
-                b = W.QPushButton("Use the selected face or edge"); b.clicked.connect(lambda *_, e=e: self.pick(e)); f.addRow(b)
+                b = W.QPushButton("Use the Selected Face or Edge"); b.clicked.connect(lambda *_, e=e: self.pick(e)); f.addRow(b)
         x = W.QPushButton("Remove"); x.clicked.connect(lambda *_: self.remove(card)); f.addRow(x)
         self.cards.append((card, edits)); self.box.insertWidget(self.box.count() - 1, card); self.changed(); return edits
 
@@ -65,30 +65,30 @@ class NotePanel:
     def __init__(self, doc, part=None, back=None):
         """part: the label to begin with. back: what to do when this form closes"""
         self.back = back; self.doc, self.parts, self.old, self.busy, self.auto_why = doc, where.chain().parts(doc), {}, True, ""
-        self.layers = Layers(doc); self.profile = where.chain().rc.load(where.profile()); self.form = W.QWidget(); self.form.setWindowTitle("About your part"); v = W.QVBoxLayout(self.form); self.layers.form = self.form
+        self.layers = Layers(doc); self.profile = where.chain().rc.load(where.profile()); self.form = W.QWidget(); self.form.setWindowTitle("About Your Part"); self.form.setWindowIcon(QtGui.QIcon(where.icon("note"))); v = W.QVBoxLayout(self.form); self.layers.form = self.form
         def say(t, box): l = note_label(); l.setText(t); box.addWidget(l)
-        say("How will your part be printed and used? Print check and Prepare and export use your answers to find problems and prepare the files. This panel will not alter your part.", v)
+        say("How will your part be printed and used? Print Check and Export for Printing use your answers to find problems and prepare the files. This panel will not alter your part.", v)
         self.part = W.QComboBox(); self.part.addItems([o.Label for o, _ in self.parts]); self.part.setVisible(len(self.parts) > 1); v.addWidget(self.part)
         self.state = note_label(); v.addWidget(self.state)
-        g = W.QGroupBox("Print position"); q = W.QVBoxLayout(g); v.addWidget(g); say("The print position sets the direction of the layers and which areas need support. A print is strong along its layers and weak between them.", q)
+        g = W.QGroupBox("Print Position"); q = W.QVBoxLayout(g); v.addWidget(g); say("The print position sets the direction of the layers and which areas need support. A print is strong along its layers and weak between them.", q)
         self.choice = W.QComboBox(); self.choice.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon); self.choice.setMinimumContentsLength(12); self.choice.activated.connect(self.choose); q.addWidget(self.choice)
         self.facts = note_label(); q.addWidget(self.facts); self.picked = note_label(); q.addWidget(self.picked)
-        self.bed = W.QPushButton("Put this face on the bed"); self.bed.clicked.connect(lambda *_: self.on_bed()); q.addWidget(self.bed)
+        self.bed = W.QPushButton("Put This Face on the Bed"); self.bed.clicked.connect(lambda *_: self.on_bed()); q.addWidget(self.bed)
         f = W.QFormLayout(); f.setRowWrapPolicy(W.QFormLayout.WrapLongRows); q.addLayout(f); self.up = line("x, y, z", self.changed); self.why = line("so the hook's shape is in every layer", self.changed)
         f.addRow("Up", self.up); f.addRow("Why", self.why)
-        g = W.QGroupBox("Top edges: the chamfer on the edges that face up"); q = W.QVBoxLayout(g); v.addWidget(g)
+        g = W.QGroupBox("Top Edges"); q = W.QVBoxLayout(g); v.addWidget(g)
         self.top = W.QComboBox(); self.top.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon); self.top.setMinimumContentsLength(12); self.tops = nf.top_choices(self.profile); self.top.addItems([t for _, t in self.tops]); q.addWidget(self.top)
-        say("A chamfer removes the sharp edge. If an edge doesn't have enough room, its chamfer will be smaller.", q)
+        say("This sets the chamfer on the edges that face up. A chamfer removes the sharp edge. If an edge doesn't have enough room, its chamfer will be smaller.", q)
         g = W.QGroupBox("Overhangs"); q = W.QVBoxLayout(g); v.addWidget(g); self.slopes = W.QCheckBox("Add slopes under overhangs"); q.addWidget(self.slopes)
         say("A slope fills in the space under an overhang so it prints without supports. Turn this off if an area has to keep its shape.", q)
         g = W.QGroupBox("Loads"); q = W.QVBoxLayout(g); v.addWidget(g)
         say("A load is anything that pulls, pushes or bends your part when you use it, such as a bag on a hook or a tight screw. A load that pulls the layers apart can split the print.", q)
         say("For the direction, enter the way the plastic stretches. This can differ from the way the load pulls. For example, a bag pulls down on a hook's arm, but the arm stretches along its length.", q)
-        self.loads = Rows([("What", "a bag hangs on the arm"), ("Direction", "x, y, z"), ("It holds because", "only if it crosses the layers")], "Add a load", self.changed, self.pick_load); q.addWidget(self.loads)
+        self.loads = Rows([("What", "a bag hangs on the arm"), ("Direction", "x, y, z"), ("It holds because", "only if it crosses the layers")], "Add a Load", self.changed, self.pick_load); q.addWidget(self.loads)
         self.loads_none = line("No loads? Say why", self.changed); q.addWidget(self.loads_none)
-        g = W.QGroupBox("Fits: what goes in or on your part"); q = W.QVBoxLayout(g); v.addWidget(g)
-        say("Clearance is the extra space around something that goes in or on your part. For example, a screw needs a hole slightly larger than the screw.", q)
-        self.fits = Rows([("What", "M4 screw"), ("Clearance, mm", "0.5"), ("Why", "it slides in")], "Add a fit", self.changed); q.addWidget(self.fits)
+        g = W.QGroupBox("Fits"); q = W.QVBoxLayout(g); v.addWidget(g)
+        say("A fit is anything that goes in or on your part. Clearance is the extra space around it. For example, a screw needs a hole slightly larger than the screw.", q)
+        self.fits = Rows([("What", "M4 screw"), ("Clearance, mm", "0.5"), ("Why", "it slides in")], "Add a Fit", self.changed); q.addWidget(self.fits)
         self.fits_none = line("No fits? Say why", self.changed); q.addWidget(self.fits_none); v.addStretch()
         self.shown = next((i for i, (o, _) in enumerate(self.parts) if o.Label == part), 0); self.part.setCurrentIndex(self.shown); self.part.currentIndexChanged.connect(self.switch); self.load(); Gui.Selection.addObserver(self); self.look()
         QtCore.QTimer.singleShot(0, lambda: self.layers.root and self.layers.look(self.tris, self.drawn))      # again when the form is there: it can cover a part of the view
@@ -102,7 +102,7 @@ class NotePanel:
     def look(self):
         try: d, name = selected(False, self.parts); self.bed.setEnabled(bool(d))
         except (RuntimeError, ReferenceError): Gui.Selection.removeObserver(self); return      # the form or its project was closed from outside
-        self.bed.setText(f"Put {name} on the bed" if d else "Put this face on the bed"); self.picked.setText(f"Selected: {name}." if d else name)
+        self.bed.setText(f"Put {name} on the Bed" if d else "Put This Face on the Bed"); self.picked.setText(f"Selected: {name}." if d else name)
 
     # --- one part's note
     def path(self, i=None): return nf.note_path(self.doc.FileName, self.parts[self.shown if i is None else i][0].Label, len(self.parts) == 1)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for noteform.py, the logic behind the About your part panel (no FreeCAD, no window).
+"""Tests for noteform.py, the logic behind the About Your Part panel (no FreeCAD, no window).
 
 Run: python3 platform/freecad-workbench/tests/test_noteform.py
 """
@@ -69,7 +69,7 @@ class NoteForm(unittest.TestCase):
     def test_an_unfinished_note_is_not_a_fault_in_the_part(self):
         """the owner's own first try, 2026-12-22: it said "2 to fix", and nothing was wrong with the part"""
         v = nf.verdict(self.receipt(self.noted(loads="", fits=""))); self.assertEqual(v["shape"], "Findings: none"); self.assertEqual(v["missing"], ["loads", "fits"])
-        self.assertEqual(v["problems"], []); self.assertNotIn("to fix", nf.headline(self.receipt(self.noted(loads="", fits="")))); self.assertIn("Still missing in the About your part panel: loads, fits.", nf.headline(self.receipt(self.noted(loads="", fits=""))))
+        self.assertEqual(v["problems"], []); self.assertNotIn("to fix", nf.headline(self.receipt(self.noted(loads="", fits="")))); self.assertIn("Still missing in the About Your Part panel: loads, fits.", nf.headline(self.receipt(self.noted(loads="", fits=""))))
 
     def test_a_shape_that_was_not_checked_is_never_called_fine(self):
         for fails in ([("note", "no print note: make one with partchain.sh --init")], self.noted(up=None), [("rebuild", "one valid solid, please: 2 solids, valid True")], [("source", "its curves are flat facets (40 edges), from an STL")]):
@@ -123,10 +123,10 @@ class NoteForm(unittest.TestCase):
     def test_old_and_new_receipts_read_the_same(self):
         """the chain said "print note" until 2026-12-24, and receipts from then stay"""
         note = lambda t: nf.verdict(self.receipt([("note", t)], checked=False))
-        self.assertEqual(note("no print note: make one"), note("no About your part file: make one"))
-        off = "Slopes are turned off in the {}. Change the drawing there, or use a support."; self.assertEqual(nf._said(off.format("print note")), nf._said(off.format("About your part file"))); self.assertNotIn("print note", nf._said(off.format("print note")))
-        self.assertEqual(nf.news("out of date: the print note changed"), nf.news("out of date: the answers in About your part changed"))
-        for t in ("no print note: x", "no About your part file: x"): self.assertEqual(nf.verdict(self.receipt([("note", t)], checked=False))["missing"], ["print position", "loads", "fits"])
+        self.assertEqual(note("no print note: make one"), note("no About Your Part file: make one"))
+        off = "Slopes are turned off in the {}. Change the drawing there, or use a support."; self.assertEqual(nf._said(off.format("print note")), nf._said(off.format("About Your Part file"))); self.assertNotIn("print note", nf._said(off.format("print note")))
+        self.assertEqual(nf.news("out of date: the print note changed"), nf.news("out of date: the answers in About Your Part changed"))
+        for t in ("no print note: x", "no About Your Part file: x"): self.assertEqual(nf.verdict(self.receipt([("note", t)], checked=False))["missing"], ["print position", "loads", "fits"])
 
     def test_the_same_advice_is_given_once_and_every_other_one_is_there(self):
         """two kinds of wall finding have two kinds of advice; a place that hangs always has its own"""
@@ -136,16 +136,16 @@ class NoteForm(unittest.TestCase):
     def test_the_agreed_words(self):
         """the owner chose these, 2026-12-23"""
         self.assertEqual(nf.finding(dict(rule="wall", text=self.CHAIN[10][1]), False), "This wall is 0.55 mm thick. It needs at least 0.80 mm to print well."); self.assertEqual(nf.finding(dict(rule="wall", text=self.CHAIN[11][1]), False), "This floor or roof is 0.40 mm thick. It needs at least 0.60 mm to print well.")
-        old = "the points, slopes and chamfers in the project are out of date: the print note changed and the printer's numbers changed. This check and the exported files use fresh ones"; t = nf.finding(dict(rule="treatment", text=old), True); self.assertIn("your answers in About your part changed and your printer settings changed.", t); self.assertNotIn("numbers", t + nf.finding(dict(rule="bed", text=self.CHAIN[5][1]), True))
+        old = "the points, slopes and chamfers in the project are out of date: the print note changed and the printer's numbers changed. This check and the exported files use fresh ones"; t = nf.finding(dict(rule="treatment", text=old), True); self.assertIn("your answers in About Your Part changed and your printer settings changed.", t); self.assertNotIn("numbers", t + nf.finding(dict(rule="bed", text=self.CHAIN[5][1]), True))
         say = lambda text, **k: nf.finding(dict(rule="air", text=text, **k), False)
-        self.assertEqual(say(self.CHAIN[0][1]), "This area starts in mid-air, 8.0 mm above the bed.\nExtend the part down to it, or choose another print position in the About your part panel.")
+        self.assertEqual(say(self.CHAIN[0][1]), "This area starts in mid-air, 8.0 mm above the bed.\nExtend the part down to it, or choose another print position in the About Your Part panel.")
         no = lambda why: f"It got no slope: {why}. Change the drawing there, or use a support."; t = "26.3 mm of wall will print in mid-air, 8.0 mm above the bed."
         self.assertEqual(say(self.CHAIN[1][1], say=no("there is nothing beside it to build from")), t + " The same happens on 2 more layers.\nA slope couldn't be added here because there is no wall next to it. Change the drawing here, or use a support.")
         self.assertIn(" on 1 more layer.\n", say(self.CHAIN[1][1].replace("on 2", "on 1"))); self.assertEqual(say(self.CHAIN[2][1], say="Turn on supports in your slicer for this place."), t + "\nTurn on supports in your slicer for this area.")
 
     def test_slopes_turned_off_are_not_called_impossible(self):
-        code = open(os.path.join(HERE, "../print_preflight/chain/partchain.py")).read(); off = "Slopes are turned off in the About your part file. Change the drawing there, or use a support."; self.assertIn(off, code)
-        self.assertTrue(nf.finding(dict(rule="air", text=self.CHAIN[2][1], say=off), False).endswith("\nSlopes are turned off in the About your part panel. Change the drawing here, or use a support."))
+        code = open(os.path.join(HERE, "../print_preflight/chain/partchain.py")).read(); off = "Slopes are turned off in the About Your Part file. Change the drawing there, or use a support."; self.assertIn(off, code)
+        self.assertTrue(nf.finding(dict(rule="air", text=self.CHAIN[2][1], say=off), False).endswith("\nSlopes are turned off in the About Your Part panel. Change the drawing here, or use a support."))
 
     def test_every_reason_for_no_slope_has_its_words(self):
         code = open(os.path.join(HERE, "../print_preflight/chain/slope.py")).read(); why = set(re.findall(r'_No\("([^"]+)"\)', code)); self.assertGreater(len(why), 8); self.assertEqual(why, set(nf.NO_SLOPE))
@@ -158,7 +158,7 @@ class NoteForm(unittest.TestCase):
                      "one valid solid, please", "doesn't rebuild: ", "no part in it: ", "the STL isn't clean: ", "are used as they are in the project: ", "in the project are out of date: ", "switched off in the project, so the part doesn't have", "It got no slope: ", "Turn on supports in your slicer for this place."): self.assertIn(part, code)
 
     def test_a_good_part_is_said_in_one_line(self):
-        self.assertEqual(nf.headline(self.receipt()), "Hook follows the print rules."); self.assertEqual(nf.headline(self.receipt(warns=[("corner", "sharp inside corner")])), "Hook follows the print rules. Print check has 1 finding to review.")
+        self.assertEqual(nf.headline(self.receipt()), "Hook follows the print rules."); self.assertEqual(nf.headline(self.receipt(warns=[("corner", "sharp inside corner")])), "Hook follows the print rules. Print Check has 1 finding to review.")
 
     def test_the_top_edges_are_a_choice_and_an_old_note_stays_as_it_is(self):
         old = pn.load(EXAMPLE); f = nf.form(old); self.assertEqual(f["top"], "printer"); self.assertNotIn("top_chamfer", nf.build(f, old))
@@ -184,11 +184,11 @@ class NoteForm(unittest.TestCase):
     def test_what_the_project_carries_is_said_in_words(self):
         c = dict(first_layer=0.5, top=1.0, top_step=0.2); r = dict(note={}, profile=dict(chamfer=c), prepared=dict(off=["Top chamfer"])); self.assertEqual(nf.top_words(r), "The top edges have no chamfer, because it is switched off in your project.")
         self.assertEqual(nf.top_words(dict(r, prepared=dict(by_hand=["x"]))), "The hole points, slopes and chamfers are the ones in your project.")
-        f = dict(rule="treatment", text="Top chamfer is switched off in the project, so the part doesn't have it"); self.assertIn("Suppressed", nf.finding(f, True)); self.assertNotIn("Apply", nf.finding(f, True)); self.assertIn("Apply to project", nf.finding(dict(f, text="the points, slopes and chamfers in the project are out of date: the shape changed. This check and the exported files use fresh ones"), True))
+        f = dict(rule="treatment", text="Top chamfer is switched off in the project, so the part doesn't have it"); self.assertIn("Suppressed", nf.finding(f, True)); self.assertNotIn("Apply", nf.finding(f, True)); self.assertIn("Apply to Project", nf.finding(dict(f, text="the points, slopes and chamfers in the project are out of date: the shape changed. This check and the exported files use fresh ones"), True))
         say = lambda **k: nf.applied(dict(off_names=[], by_hand=[], stale=[], said=[]) | k)
-        self.assertEqual(nf.applied(None), ("aren't in your project yet.", "Add them to your project", False)); self.assertEqual(say(), ("are in your project, and up to date.", "Make them again", False))
-        self.assertEqual(say(stale=["the shape changed"]), ("are in your project, but they are out of date: the shape changed.", "Renew them", False)); self.assertEqual(say(off_names=["Bed chamfer"])[0], "are in your project, and up to date. Switched off, and it stays off: Bed chamfer.")
-        text, button, ask = say(by_hand=["Bed chamfer was changed by hand"]); self.assertTrue(ask); self.assertIn("Bed chamfer was changed by hand", text); self.assertIn("your changes are lost", text); self.assertEqual(button, "Replace my changes")
+        self.assertEqual(nf.applied(None), ("aren't in your project yet.", "Add Them to Your Project", False)); self.assertEqual(say(), ("are in your project, and up to date.", "Make Them Again", False))
+        self.assertEqual(say(stale=["the shape changed"]), ("are in your project, but they are out of date: the shape changed.", "Renew Them", False)); self.assertEqual(say(off_names=["Bed chamfer"])[0], "are in your project, and up to date. Switched off, and it stays off: Bed chamfer.")
+        text, button, ask = say(by_hand=["Bed chamfer was changed by hand"]); self.assertTrue(ask); self.assertIn("Bed chamfer was changed by hand", text); self.assertIn("your changes are lost", text); self.assertEqual(button, "Replace My Changes")
 
     def test_a_part_too_big_says_what_would_fit(self):
         """the check gives the note's words. A receipt from before has none, and keeps the old advice"""
@@ -240,7 +240,7 @@ class Support(unittest.TestCase):
         old = dict(pn.load(EXAMPLE), support="slicer"); self.assertEqual(nf.build(nf.form(old), old)["support"], "slicer")
 
     def test_the_export_says_to_turn_it_on_only_when_it_is_needed(self):
-        r = dict(fails=[], warns=[self.AIR, self.AIR], note=dict(support="slicer")); self.assertIn("Print check has 2 findings that show where they're needed.", nf.support_words(r)); self.assertIn("Turn on supports", nf.support_words(r))
+        r = dict(fails=[], warns=[self.AIR, self.AIR], note=dict(support="slicer")); self.assertIn("Print Check has 2 findings that show where they're needed.", nf.support_words(r)); self.assertIn("Turn on supports", nf.support_words(r))
         self.assertEqual(nf.support_words(dict(r, warns=[self.WALL])), ""); self.assertEqual(nf.support_words(dict(r, note={})), "")
 
 

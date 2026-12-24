@@ -51,7 +51,7 @@ This 50° roof is for **windows and pockets**. A round screw bore keeps the shal
 
 | | |
 |---|---|
-| Print check (`printcheck.sh`) | OK: 0 fails, 12 sharp-inside-corner warnings, all where a standoff or chin meets the plate |
+| The print check (`printcheck.sh`) | OK: 0 fails, 12 sharp-inside-corner warnings, all where a standoff or chin meets the plate |
 | Longest line laid across air | 3.8 mm, in the screw bores |
 | Print | 59 min, 35 g (sliced on 2026-12-03 with automatic supports on, which added 0.3 cm³ the part doesn't need) |
 
