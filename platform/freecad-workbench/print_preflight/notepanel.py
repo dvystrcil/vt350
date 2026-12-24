@@ -63,14 +63,14 @@ class Rows(W.QWidget):
 
 
 class NotePanel:
-    def __init__(self, doc, part=None, back=None):
-        """part: the label to begin with. back: what to do when this form closes; without it, OK goes on to Print Check"""
+    def __init__(self, doc, part=None, back=None, name=None):
+        """part: the label to begin with. back: what to do when this form closes, and name: the panel that opens then; without them, OK goes on to Print Check"""
         self.back = back; self.doc, self.parts, self.old, self.busy, self.auto_why = doc, where.chain().parts(doc), {}, True, ""
         self.layers = Layers(doc); self.profile = where.chain().rc.load(where.profile()); self.form = W.QWidget(); self.form.setWindowTitle("About Your Part"); self.form.setWindowIcon(QtGui.QIcon(where.icon("note"))); v = W.QVBoxLayout(self.form); self.layers.form = self.form
         def say(t, box): l = note_label(); l.setText(t); box.addWidget(l)
         say("How will your part be printed and used? Print Check and Export for Printing use your answers to find problems and prepare the files. This panel will not alter your part.", v)
         self.part = W.QComboBox(); self.part.addItems([o.Label for o, _ in self.parts]); self.part.setVisible(len(self.parts) > 1); v.addWidget(self.part)
-        self.state = note_label(); v.addWidget(self.state)
+        self.state = note_label(); v.addWidget(self.state); say(f"Click OK to save and go back to {name}." if back else "Click OK to save and continue to Print Check.", v)
         g = W.QGroupBox("Print Position"); q = W.QVBoxLayout(g); v.addWidget(g); say("The print position sets the direction of the layers and which areas need support. A print is strong along its layers and weak between them.", q)
         self.choice = W.QComboBox(); self.choice.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon); self.choice.setMinimumContentsLength(12); self.choice.activated.connect(self.choose); q.addWidget(self.choice)
         self.facts = note_label(); q.addWidget(self.facts); self.picked = note_label(); q.addWidget(self.picked)

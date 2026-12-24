@@ -25,11 +25,19 @@ X11 = ctypes.CDLL("libX11.so.6"); XT = ctypes.CDLL("libXtst.so.6"); X11.XOpenDis
 
 def click(point):
     """a real mouse click on a point of the model: the X server's own mouse, so it takes the same way as a hand's"""
-    v = Gui.activeDocument().activeView(); s = v.getPointOnScreen(V(*point)); g = max((w for w in Gui.getMainWindow().findChildren(W.QWidget) if "OpenGLWidget" in w.metaObject().className()), key=lambda w: w.width())
+    v = Gui.activeDocument().activeView(); s = v.getPointOnScreen(V(*point)); g = max((w for w in widgets() if "OpenGLWidget" in w.metaObject().className()), key=lambda w: w.width())
     at = g.mapToGlobal(QtCore.QPoint(s[0], g.height() - s[1]))
     for d in (4, 0): XT.XTestFakeMotionEvent(DISPLAY, -1, at.x() - d, at.y() - d, 0); X11.XFlush(DISPLAY); spin(12)
     for down in (1, 0): XT.XTestFakeButtonEvent(DISPLAY, 1, down, 0); X11.XFlush(DISPLAY); spin(6)
     spin(30)
+
+
+def widgets():
+    """every widget in the window. PySide can still hand out a 3D view whose project is closed; that one is left out"""
+    def alive(w):
+        try: w.isVisible(); return True
+        except RuntimeError: return False
+    return [w for w in Gui.getMainWindow().findChildren(W.QWidget) if alive(w)]
 
 
 def shot(name): spin(); Gui.getMainWindow().grab().save(os.path.join(SHOTS, name + ".png"))
@@ -77,14 +85,14 @@ class Window(unittest.TestCase):
     # --- each panel leads to the next (the owner, 2026-12-24)
     def now(self):
         """the title of the one form that is open, or None"""
-        got = {w.windowTitle() for w in Gui.getMainWindow().findChildren(W.QWidget) if w.isVisible() and w.windowTitle() in ("Printed Sizes", "About Your Part", "Layers", "Print Check", "Apply to Project", "Export for Printing", "Printer Settings")}
+        got = {w.windowTitle() for w in widgets() if w.isVisible() and w.windowTitle() in ("Printed Sizes", "About Your Part", "Layers", "Print Check", "Apply to Project", "Export for Printing", "Printer Settings")}
         self.assertLessEqual(len(got), 1, got); return next(iter(got), None)
 
     def nodes(self): return Gui.activeDocument().activeView().getSceneGraph().getNumChildren()
     def press(self, words): next(b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text().replace("&", "") == words).click(); spin(80)
     def esc(self):
         from PySide import QtGui
-        w = next(x for x in Gui.getMainWindow().findChildren(W.QWidget) if x.isVisible() and x.windowTitle() == self.now()); w.setFocus(); spin(5)
+        w = next(x for x in widgets() if x.isVisible() and x.windowTitle() == self.now()); w.setFocus(); spin(5)
         for kind in (QtCore.QEvent.KeyPress, QtCore.QEvent.KeyRelease):
             try: W.QApplication.sendEvent(w, QtGui.QKeyEvent(kind, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier))
             except RuntimeError: break                        # the form went with the key press
@@ -123,6 +131,26 @@ class Window(unittest.TestCase):
         def broken(*_): raise RuntimeError("a test")
         checkpanel.check = broken; c.run(); self.assertFalse(c.go.isVisible()); checkpanel.check = real; c.reject(); spin(5)
         d, note = self.arm(); noteform.save(note, dict(where.chain().pn.load(note), support="slicer")); c = checkpanel.CheckPanel(d); Gui.Control.showDialog(c); spin(60); self.assertIn("to review", c.head.text()); self.assertTrue(c.go.isVisible(), "findings to review don't hide it"); self.assertLess(c.go.y(), c.list.y(), "above the list, where it can be seen without scrolling"); c.reject()
+
+    def leads(self):
+        """the lines of the open panel that say where OK or Close goes; each must be in sight without scrolling"""
+        f = next(x for x in widgets() if x.isVisible() and x.windowTitle() == self.now()); ls = [l for l in f.findChildren(W.QLabel) if l.isVisible() and l.text().startswith(("Click OK", "Click Close"))]
+        for l in ls: self.assertEqual(l.visibleRegion().boundingRect().size(), l.size(), l.text())
+        return [l.text() for l in ls]
+
+    def test_a_panel_says_where_ok_and_close_go(self):
+        """the owner, 2026-12-24: "I don't think people will expect the next panel" """
+        self.open("PrintPreflight_Note"); self.assertEqual(self.leads(), ["Click OK to save and continue to Print Check."]); self.press("Cancel")
+        self.noted(); self.open("PrintPreflight_Note"); self.assertEqual(self.leads(), ["Click OK to save and continue to Print Check."]); shot("43-note-says-what-ok-does"); self.press("Cancel")
+        self.open("PrintPreflight_Layers"); self.assertEqual((self.now(), self.leads()), ("Layers", [])); self.press("Close")
+        for name, title in (("Check", "Print Check"), ("Apply", "Apply to Project"), ("Export", "Export for Printing")):
+            with self.subTest(title):
+                with open(self.note, "w") as f: f.write('{"up": [], "why_up": "", "loads": "", "fits": "", "exceptions": []}')
+                self.open("PrintPreflight_" + name); spin(40)
+                if name == "Export": self.press("Create the Files") if not Gui.getDocument(self.doc.Name).Modified else self.press("Save the Project and Create the Files")
+                self.press("Open the About Your Part Panel"); self.assertEqual(self.leads(), [f"Click OK to save and go back to {title}."]); self.press("OK"); self.assertEqual(self.now(), title); Gui.Control.closeDialog(); spin(10)
+        d, _ = self.arm(); self.open("PrintPreflight_Check"); spin(40); c = checkpanel.CheckPanel.shown; c.list.setCurrentRow(next(i for i, x in enumerate(c.found) if x.finding and x.finding["rule"] == "air")); spin(5)
+        self.press("Show in Layers"); self.assertEqual((self.now(), self.leads()), ("Layers", ["Click Close to go back to Print Check."])); shot("44-layers-says-what-close-does"); self.press("Close"); self.assertEqual(self.now(), "Print Check"); self.press("Close")
 
     def test_a_finding_in_mid_air_is_shown_in_layers_and_closing_goes_back(self):
         d, _ = self.arm(); n = self.nodes(); self.open("PrintPreflight_Check"); spin(40); c = checkpanel.CheckPanel.shown; self.assertFalse(c.layers.isVisible(), "nothing is chosen"); fs = c.found; self.assertGreater(len(fs), 1); seen = 0
@@ -409,7 +437,7 @@ class Window(unittest.TestCase):
         """the owner's own part, 2026-12-22: a direction, no loads, no fits. It said "2 to fix" """
         with open(self.note, "w") as f: f.write('{"up": [1, 0, 0], "why_up": "no overhangs", "loads": "", "fits": "", "exceptions": []}')
         p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertEqual(p.head.text(), "Findings: none"); self.assertFalse(p.list.isVisible()); self.assertIn("isn't a fault in your part", p.gaps.text()); self.assertIn("a bag hangs on the arm", p.gaps.text())
-        self.all_can_be_read(p); shot("11-check-note-unfinished"); p.fill.click(); spin(); form = [w for w in Gui.getMainWindow().findChildren(W.QWidget) if w.windowTitle() == "About Your Part" and w.isVisible()]; self.assertTrue(form)
+        self.all_can_be_read(p); shot("11-check-note-unfinished"); p.fill.click(); spin(); form = [w for w in widgets() if w.windowTitle() == "About Your Part" and w.isVisible()]; self.assertTrue(form)
         none = {e.placeholderText(): e for e in form[0].findChildren(W.QLineEdit)}; none["No loads? Say why"].setText("nothing pulls on it"); none["No fits? Say why"].setText("nothing goes in it"); spin(5)
         next(b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text().replace("&", "") == "OK").click(); spin(60)
         heads = [l.text() for l in Gui.getMainWindow().findChildren(W.QLabel) if l.isVisible()]; self.assertIn("Findings: none", heads); self.assertFalse([b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text() == "Open the About Your Part Panel"]); shot("12-back-in-check")

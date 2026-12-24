@@ -83,7 +83,7 @@ def swap(make):
 def open_note(doc, part, back):
     """swap this form for the About Your Part panel, and come back when that closes"""
     from .notepanel import NotePanel
-    swap(lambda: NotePanel(doc, part, lambda: swap(lambda: back(doc))))
+    swap(lambda: NotePanel(doc, part, lambda: swap(lambda: back(doc)), back.NAME))
 
 
 class _OnShow(QtCore.QObject):
@@ -110,6 +110,7 @@ class _Room(W.QStyledItemDelegate):
 
 
 class CheckPanel:
+    NAME = "Print Check"
     WHAT = "Print Check finds places on your part that may not print well. It uses the settings you chose in the About Your Part panel. This will not alter your part."
 
     BUSY = "Checking your part…"
@@ -118,7 +119,7 @@ class CheckPanel:
     def __init__(self, doc):
         CheckPanel.shown = self
         self.doc, self.marks, self.found, self.receipts = doc, Findings(doc), [], []
-        self.form = W.QWidget(); self.form.setWindowTitle("Print Check"); self.form.setWindowIcon(QtGui.QIcon(where.icon("check"))); v = W.QVBoxLayout(self.form)
+        self.form = W.QWidget(); self.form.setWindowTitle(self.NAME); self.form.setWindowIcon(QtGui.QIcon(where.icon("check"))); v = W.QVBoxLayout(self.form)
         what = label(); what.setText(self.WHAT); v.addWidget(what); self.head = Said(True); v.addWidget(self.head)
         self.go = W.QPushButton("Export for Printing"); self.go.setToolTip("Opens the Export for Printing panel"); self.go.clicked.connect(lambda *_: self.to_export()); self.go.hide(); v.addWidget(self.go)
         # one plain column that wraps: no table, because its headings can't be read in every theme and its cells cut the text off

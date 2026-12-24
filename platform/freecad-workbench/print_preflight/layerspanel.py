@@ -22,7 +22,9 @@ class LayersPanel:
         self.form = W.QWidget(); self.form.setWindowTitle("Layers"); self.form.setWindowIcon(QtGui.QIcon(where.icon("layers"))); v = W.QVBoxLayout(self.form)
         self.part = W.QComboBox(); self.part.addItems([o.Label for o, _ in self.parts]); self.part.setVisible(len(self.parts) > 1); v.addWidget(self.part)
         def text(): l = W.QLabel(); l.setWordWrap(True); l.setMinimumWidth(60); v.addWidget(l); return l
-        text().setText(nf.layers_words(all_notes(doc))); self.way = text(); row = W.QHBoxLayout(); v.addLayout(row)
+        text().setText(nf.layers_words(all_notes(doc)))
+        if back: text().setText("Click Close to go back to Print Check.")
+        self.way = text(); row = W.QHBoxLayout(); v.addLayout(row)
         self.slider = W.QSlider(QtCore.Qt.Horizontal); self.slider.setPageStep(10); row.addWidget(self.slider, 1); self.box = W.QSpinBox(); row.addWidget(self.box)
         self.words = text(); self.next = W.QPushButton("Next Layer With a Line in Mid-Air"); self.next.clicked.connect(lambda *_: self.go_next()); v.addWidget(self.next)
         self.above = W.QPushButton("Look From Above the Bed"); self.above.clicked.connect(lambda *_: self.look_down()); v.addWidget(self.above)
