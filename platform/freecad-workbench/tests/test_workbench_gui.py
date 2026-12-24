@@ -182,7 +182,7 @@ class Window(unittest.TestCase):
             def eventFilter(self, w, e): self.n += e.type() == QtCore.QEvent.Paint; return False
         eye = Painted()
         def slow(*a): c = checkpanel.CheckPanel.shown; seen.append((self.now(), c.head.text(), eye.n > 0, c.go.isVisible())); return real(*a)
-        checkpanel.check = slow; c = checkpanel.CheckPanel(self.doc); c.head.installEventFilter(eye); Gui.Control.showDialog(c); spin(60); self.assertEqual(seen, [("Print Check", "Checking your part\u2026", True, False)]); self.assertEqual(c.head.text(), "Findings: none")
+        checkpanel.check = slow; c = checkpanel.CheckPanel(self.doc); c.head.installEventFilter(eye); Gui.Control.showDialog(c); spin(60); self.assertEqual(seen, [("Print Check", "Checking your part\u2026", True, False)]); self.assertEqual(c.head.text(), "No findings. Your part is ready to export.")
         eye.n = 0; self.press("Check Again"); self.assertEqual(seen[1:], seen[:1]); c.reject()
 
     def test_a_check_closed_before_it_began_does_nothing(self):
