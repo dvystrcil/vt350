@@ -11,7 +11,7 @@ Print shops call the check before printing the *preflight*. This is that check f
 | **About Your Part** | Asks how your part will be printed and used. It suggests a print position and draws the layers on the model, and you decide. Then you write down the loads and the fits |
 | **Layers** | Cuts the model open at any layer, and draws the printed lines. Lines that will print in mid-air are red |
 | **Print Check** | Finds places on your part that may not print well, by [the print rules](https://github.com/dvystrcil/vt350/blob/main/platform/freecad/PRINT-RULES.md). Each finding is marked on the model |
-| **Apply to Project** | Puts the pointed reliefs, slopes and chamfers into your project as ordinary Part Design features, for when you share the project itself |
+| **Add Printing Treatments** | Adds printing treatments to your project: pointed reliefs, slopes and chamfers, as ordinary Part Design features. Use it when you share the project itself |
 | **Export for Printing** | Makes the files for your slicer: the STL, the STEP and a receipt. It adds pointed reliefs, slopes and chamfers that help the part print, and checks the part first |
 
 ![Print Check in the dark and the light theme: a wall that is too thin beside a screw hole, marked in red on the model](docs/check.png)
@@ -33,7 +33,7 @@ To remove it, delete `Mod/PrintPreflight`.
 follows the checkout. It uses the VT350's numbers and doesn't ask, until you choose others.
 
 **What was tried:** Linux with FreeCAD 26.3 (the AppImage). A copy in an empty FreeCAD user folder ran About Your Part, the check, the export
-and Apply to Project ([`tests/test_copy.sh`](tests/test_copy.sh)). **Not tried:** Windows, macOS, other FreeCAD versions, and FreeCAD
+and Add Printing Treatments ([`tests/test_copy.sh`](tests/test_copy.sh)). **Not tried:** Windows, macOS, other FreeCAD versions, and FreeCAD
 from a package manager, Flatpak or Snap.
 
 ## Use it
@@ -69,7 +69,7 @@ The sizes have no unit: write `Printed.WALL4 + 1`, not `+ 1 mm`. If you choose a
 the sketches follow. One undo takes the spreadsheet away again.
 
 **Sharing the project itself:** the files from **Export for Printing** have the pointed reliefs, slopes and chamfers, but your project doesn't. If
-others should get them too, click **Apply to Project**. It adds *Pointed relief*, *Slope*, *Bed chamfer* and *Top chamfer* at the end of
+others should get them too, click **Add Printing Treatments**. It adds *Pointed relief*, *Slope*, *Bed chamfer* and *Top chamfer* at the end of
 the body, those that the part needs.
 
 ![The hook with its pointed relief and chamfers as three features in the tree](docs/apply.png)
@@ -85,14 +85,14 @@ the body, those that the part needs.
 - A part without a Body has no history to add to. Select the solid, and make a new Body in Part Design first.
 
 **What it does about overhangs:** where a part hangs in air beside a wall, it adds a slope under it: 60 degrees, down to the wall, and as
-wide as the part that hangs. Then no support is needed there. The slope is only in the exported files, until you click **Apply to Project**.
+wide as the part that hangs. Then no support is needed there. The slope is only in the exported files, until you click **Add Printing Treatments**.
 
 - Some places get none: over or in front of a hole, the recess of a screw's head, a bridge held at both ends, or no whole wall beside
   it. If a line hangs too far there, **Print Check** says why it got no slope.
 - To add none at all, turn off **Add slopes under overhangs** in the **About Your Part** panel. Pointed reliefs and chamfers stay. If the project already
-  has slopes from **Apply to Project**, they stay there until you click **Renew Them**. The exported files have none either way.
+  has slopes from **Add Printing Treatments**, they stay there until you click **Renew Them**. The exported files have none either way.
 - It knows holes, but not every space that must stay free: a lead, a finger, a part that moves. Look at the exported part.
-- To leave one out, click **Apply to Project**, and set **Suppressed** to true for that *Slope*. Each place has its own.
+- To leave one out, click **Add Printing Treatments**, and set **Suppressed** to true for that *Slope*. Each place has its own.
 - Or add an exception to the About Your Part file, with the front edge of the overhang as the place:
   `{"rule": "slope", "at": [13, 20, 25], "why": "a lead runs here"}`.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One name for a thing in everything a person reads: "About Your Part" was "Print note" until 2026-12-24, and "Export for Printing"
-was "Prepare and export" (the owner, vt350#453). The names of buttons and panels are in title case, as FreeCAD asks (FEP-0007).
+was "Prepare and export" (the owner, vt350#453). "Add Printing Treatments" was "Apply to Project". The names of buttons and panels are in title case, as FreeCAD asks (FEP-0007).
 An old name came back in new parts through our docs and messages. Plain python3: python3 platform/chain/test_names.py
 
 Reads the docs, the shell scripts (their first comment is their --help) and every string in the python files. Comments, tests
@@ -13,7 +13,7 @@ import re
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../..")
-OLD = re.compile(r"\b(?i:print\s+note)\b|\b(?i:prepare\s+and\s+export)\b|\bAbout\s+your\s+part\b|\bApply\s+to\s+project\b|\bPrint\s+check\b|\bPrinted\s+sizes\b(?!\s+are\b)|\bPrinter\s+settings\.\.\.")
+OLD = re.compile(r"\b(?i:print\s+note)\b|\b(?i:prepare\s+and\s+export)\b|\bAbout\s+your\s+part\b|\bApply\s+to\s+[Pp]roject\b|\bPrint\s+check\b|\bPrinted\s+sizes\b(?!\s+are\b)|\bPrinter\s+settings\.\.\.")
 DOCS = ("*.md", ".claude/skills/**/*.md", "notes/**/*.md", "parts/**/*.md", "platform/**/*.md", "platform/**/*.xml", "platform/**/*.sh")
 
 
@@ -41,7 +41,7 @@ class Names(unittest.TestCase):
 
     def test_it_finds_a_message_and_a_wrapped_line(self):
         self.assertEqual([n for n, s in strings('OLD = ("print note",)\nx = f"no print note {1}"') if OLD.search(s)], [2]); self.assertTrue(OLD.search("the print\nnote")); self.assertFalse(OLD.search("Material / print notes"))
-        for old in ("Click Prepare and\nexport", "the About your part panel", "**Print check**", "Printer settings..."): self.assertTrue(OLD.search(old), old)
+        for old in ("Click Prepare and\nexport", "the About your part panel", "**Print check**", "Printer settings...", "the Apply to Project panel"): self.assertTrue(OLD.search(old), old)
         for fine in ("Export for Printing", "the About Your Part panel", "Printed sizes are the sizes", "the shared print check", "Printer settings: my-printer.json"): self.assertFalse(OLD.search(fine), fine)
 
 

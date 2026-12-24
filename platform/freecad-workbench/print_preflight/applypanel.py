@@ -1,4 +1,4 @@
-"""The Apply to Project panel: the points, slopes and print chamfers as ordinary features in the project (platform/chain/treatment.py), so a
+"""The Add Printing Treatments panel: the points, slopes and print chamfers as ordinary features in the project (platform/chain/treatment.py), so a
 shared file has them for anybody with FreeCAD. One undo takes them out. It never saves the project."""
 import FreeCAD as App
 import FreeCADGui as Gui
@@ -12,7 +12,7 @@ class ApplyPanel:
     shown = None
 
     def __init__(self, doc):
-        ApplyPanel.shown = self; self.doc = doc; self.parts = [o for o, _ in where.chain().parts(doc)]; self.part = None; self.form = W.QWidget(); self.form.setWindowTitle("Apply to Project"); self.form.setWindowIcon(QtGui.QIcon(where.icon("apply"))); v = W.QVBoxLayout(self.form)
+        ApplyPanel.shown = self; self.doc = doc; self.parts = [o for o, _ in where.chain().parts(doc)]; self.part = None; self.form = W.QWidget(); self.form.setWindowTitle("Add Printing Treatments"); self.form.setWindowIcon(QtGui.QIcon(where.icon("apply"))); v = W.QVBoxLayout(self.form)
         def text(): l = label(); v.addWidget(l); return l
         def button(name, f): b = W.QPushButton(name); b.clicked.connect(lambda *_: f()); v.addWidget(b); return b
         text().setText(nf.apply_words(all_notes(doc)))

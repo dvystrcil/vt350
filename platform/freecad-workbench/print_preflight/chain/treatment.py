@@ -303,7 +303,7 @@ def apply(body, note, profile, replace=False):
 
 
 def apply_all(doc, parts, profile, replace=False):
-    return _step(doc, "Apply print preparation", lambda: [_apply(b, n, profile, replace) for b, n in parts])
+    return _step(doc, "Add printing treatments", lambda: [_apply(b, n, profile, replace) for b, n in parts])
 
 
 def _apply(body, note, profile, replace):

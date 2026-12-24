@@ -72,8 +72,8 @@ def save(path, note):
 
 
 POSITION = "Print Position: choose which side of your part lies on the bed. The panel suggests one."
-LOADS = 'Loads: write what pulls, pushes or bends your part. Example: "a bag hangs on the arm". If nothing does, write why.'
-FITS = 'Fits: what goes in or on your part. Example: "M4 screw, 0.5 mm of room, slides in". If nothing does, write why.'
+LOADS = 'Loads: write what pulls, pushes or bends your part. Example: "a bag hangs on the arm". If nothing does, explain why.'
+FITS = 'Fits: what goes in or on your part. Example: "M4 screw, 0.5 mm of room, slides in". If nothing does, explain why.'
 FIELDS = ("print position", "loads", "fits", "top edges", "exceptions")          # what a note holds, in the form's order
 
 # What Print Check and Export for Printing say about a finding. The checks (print_preflight/chain) have their own short words, which also
@@ -103,8 +103,8 @@ WORDS = dict(
     mesh=((r"the STL isn't clean: .+", "The STL has errors, and your slicer may read it wrong.", "Look for very thin or crossing faces in the drawing, and repair them."),),
     rebuild=((r"doesn't rebuild: (.+)", r"FreeCAD can't rebuild your project: \1.", "Repair this first. Your part can't be checked until then."),
              (r"no part in it: .+", "This project has no part to check.", "Draw a Body first.")),
-    treatment=((r"the points, slopes and chamfers are used as they are in the project: (.+)", rf"The {CUTS} in your project are used as they are: \1.", "To replace them with new ones, open the Apply to Project panel."),
-               (r"the points, slopes and chamfers in the project are out of date: (.+)\. This check and the exported files use fresh ones", rf"The {CUTS} in your project are out of date: \1. Print Check and the exported files use new ones.", "To update your project, open the Apply to Project panel."),
+    treatment=((r"the points, slopes and chamfers are used as they are in the project: (.+)", rf"The {CUTS} in your project are used as they are: \1.", "To replace them with new ones, open the Add Printing Treatments panel."),
+               (r"the points, slopes and chamfers in the project are out of date: (.+)\. This check and the exported files use fresh ones", rf"The {CUTS} in your project are out of date: \1. Print Check and the exported files use new ones.", "To update your project, open the Add Printing Treatments panel."),
                (r"(.+ (?:is|are) switched off) in the project, so the part doesn't have (it|them)", r"\1 in your project, so your part doesn't have \2.", r"To have \2 again, select \2 in the tree and set Suppressed to false.")))
 _ONE = ((r"one valid solid, please: 1 solids, valid False", "Your part is one solid, but FreeCAD finds errors in its shape.", "Repair the drawing. Your part can't be checked until then."),
         (r"one valid solid, please: (\d+) solids, .+", r"Your part has to be one solid, and FreeCAD finds \1.", "Join them, or repair the drawing. Your part can't be checked until then."))
@@ -145,7 +145,8 @@ def verdict(r):
     if fails and ("measured" not in r or any(f["rule"] == "solid" for f in fails)): shape = "Your part isn't checked. Repair the drawing first."
     elif not up: shape = "Your part isn't checked yet. First choose a print position in the About Your Part panel."
     elif "measured" not in r: shape = "Your part isn't checked."
-    else: shape = "Findings: " + (", ".join([f"{n} to fix" if n else "nothing to fix"] + ([f"{w} to review"] if w else [])) if n or w else "none")
+    elif n or w: shape = "Findings: " + ", ".join([f"{n} to fix" if n else "nothing to fix"] + ([f"{w} to review"] if w else []))
+    else: shape = "No findings. Your part is ready to export." if r["result"] == "OK" else "No findings so far."
     missing = list(FIELDS[:3]) if none else [f for f in FIELDS if any(k == "missing" and g == f for k, g, _ in gaps)]
     words = [POSITION, LOADS, FITS] if none else [t for k, _, t in gaps if k == "missing"]
     return dict(shape=shape, missing=missing, gaps=words, problems=problems)
@@ -245,7 +246,7 @@ def export_words(notes):
 
 
 def apply_words(notes):
-    return (f"Apply to Project adds {cuts(notes)} to your project, as Part Design features at the end of the body. Use it to share the project with them in it, or to change them yourself. Your own features and sketches don't change.")
+    return (f"Add Printing Treatments adds {cuts(notes)} to your project, as Part Design features at the end of the body. Use it to share the project with them in it, or to change them yourself. Your own features and sketches don't change.")
 
 
 def layers_words(notes):
