@@ -69,7 +69,7 @@ class CheckPanel:
         self.printer = label(); v.addWidget(self.printer); v.addStretch(); self.run()
 
     def run(self):
-        W.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor); p = where.profile(); self.printer.setText(f"Printer's numbers: {os.path.basename(p)}"); self.printer.setToolTip(p)
+        W.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor); p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}"); self.printer.setToolTip(p)
         self.marks.clear(); self.list.clear(); self.found = []; self.receipts = []; self.show()
         try: self.receipts = check(self.doc, p)
         except Exception as e: self.head.setText(f"Print check stopped with an error, so your part isn't checked: {type(e).__name__}: {e}"); App.Console.PrintError(f"Print Preflight: {type(e).__name__}: {e}\n"); return

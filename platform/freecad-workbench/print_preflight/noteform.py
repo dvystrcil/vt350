@@ -82,13 +82,13 @@ WORDS = dict(
          (rf"{_N} mm of wall hangs in air {_N} above the bed(?:, and on (\d+) more layers here)?(?:: .+)?", r"\1 mm of wall will print in mid-air, \2 mm above the bed.", "Change the drawing here, or use a support.")),
     bed=((r"first-layer edge: sharp", "This edge on the bed is sharp, so the first layer can bulge out here.", "Add a small chamfer to the edge."),
          (r"first-layer edge: rounded, not chamfered", "This edge on the bed is rounded, and the first layers print better with a chamfer.", "Replace the round with a small chamfer."),
-         (rf"first-layer edge: chamfered {_N}, the profile says {_N}", r"The chamfer on this bed edge is \1 mm, and your printer's numbers ask for \2 mm.", "Change the chamfer to that size."),
+         (rf"first-layer edge: chamfered {_N}, the profile says {_N}", r"The chamfer on this bed edge is \1 mm, and your printer settings ask for \2 mm.", "Change the chamfer to that size."),
          (r"first-layer edge: no flat face on the bed", "Your part has no flat face on the bed.", "Choose another way up in the Print note panel."),
          (r"first-layer edge left sharp: too narrow there for the chamfer", "This edge on the bed stays sharp, because it has no room for a chamfer.", "The first layer can bulge out here. If something has to fit against this edge, make more room.")),
     bore=((rf"\S+ bore r {_N}: its top bridges and has no point", r"This hole lies on its side, with a radius of \1 mm, and its top will print in mid-air.", "Add a hole point, which is a small peak at the top of the hole."),
           (rf"bore r {_N}: too steep a point; the profile's stands {_N} over the circle", r"The hole point on this hole, with a radius of \1 mm, is too steep.", r"Make it lower, so that it stands \2 mm above the circle.")),
-    wall=((rf"wall {_N} thick, the profile's least is {_N}", r"This wall is \1 mm thick, and the least that prints well is \2 mm.", "Make the wall thicker. The Printed sizes panel has widths that print well."),
-          (rf"floor {_N} thick, the profile's least is {_N}", r"This floor or roof is \1 mm thick, and the least that prints well is \2 mm.", "Make it thicker."),
+    wall=((rf"wall {_N} thick, the profile's least is {_N}", r"This wall is \1 mm thick. It needs at least \2 mm to print well.", "Make the wall thicker. The Printed sizes panel has widths that print well."),
+          (rf"floor {_N} thick, the profile's least is {_N}", r"This floor or roof is \1 mm thick. It needs at least \2 mm to print well.", "Make it thicker."),
           (rf"about {_N} thick: (\d+) lines and {_N} of filler\. Whole lines are (.+)", r"This wall is about \1 mm thick, so \2 printed lines leave a strip of \3 mm between them.", r"Change the wall to a width of whole lines: \4 mm.")),
     layer=((rf"a flat face {_N} above the bed prints at {_N}\. If its height matters, draw it on a whole layer: (.+)", r"This flat face is \1 mm above the bed in your drawing, and will print at \2 mm.", r"If this height has to be exact, change it to \3 mm."),),
     corner=((r"sharp inside corner", "This inside corner is sharp, and a part tends to crack at such a corner first.", "If a load bends the part here, round the corner."),),
@@ -168,7 +168,7 @@ def finding(f, first):
     what, do = f["text"], ""
     for a, b, c in WORDS.get(f["rule"], ()):
         m = re.fullmatch(a, f["text"])
-        if m: what, do = m.expand(b), m.expand(c); break
+        if m: what, do = m.expand(b).replace("the printer's numbers changed", "your printer settings changed"), m.expand(c); break
     if f["rule"] == "air" and m and m.re.groups == 3 and m[3]: what += f" The same happens on {m[3]} more layer{'' if m[3] == '1' else 's'}."
     do = _said(f["say"]) if f.get("say") else do; return what + (f"\n{do}" if do and (first or f.get("say") or f["rule"] == "air") else "")
 

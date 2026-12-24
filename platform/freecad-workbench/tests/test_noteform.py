@@ -120,6 +120,8 @@ class NoteForm(unittest.TestCase):
 
     def test_the_agreed_words(self):
         """the owner chose these, 2026-12-23"""
+        self.assertEqual(nf.finding(dict(rule="wall", text=self.CHAIN[10][1]), False), "This wall is 0.55 mm thick. It needs at least 0.80 mm to print well."); self.assertEqual(nf.finding(dict(rule="wall", text=self.CHAIN[11][1]), False), "This floor or roof is 0.40 mm thick. It needs at least 0.60 mm to print well.")
+        old = "the points, slopes and chamfers in the project are out of date: the print note changed and the printer's numbers changed. This check and the exported files use fresh ones"; t = nf.finding(dict(rule="treatment", text=old), True); self.assertIn("the print note changed and your printer settings changed.", t); self.assertNotIn("numbers", t + nf.finding(dict(rule="bed", text=self.CHAIN[5][1]), True))
         say = lambda text, **k: nf.finding(dict(rule="air", text=text, **k), False)
         self.assertEqual(say(self.CHAIN[0][1]), "This area starts in mid-air, 8.0 mm above the bed.\nExtend the part down to it, or choose another way up in the Print note panel.")
         no = lambda why: f"It got no slope: {why}. Change the drawing there, or use a support."; t = "26.3 mm of wall will print in mid-air, 8.0 mm above the bed."
