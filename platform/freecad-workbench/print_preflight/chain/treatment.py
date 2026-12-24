@@ -271,7 +271,7 @@ def _add(body, work, up, sizes):
 def _take_out(body):
     _drop(body, *reversed(ours(body)))
     bad = [o.Label for o in body.Group if not o.isValid()]
-    if bad: raise Refused(f"{_names(bad)} {'are' if len(bad) > 1 else 'is'} built on {CUTS}, and would break without them. Move {'them' if len(bad) > 1 else 'it'} to edges of your own first. Nothing was changed.")
+    if bad: raise Refused(f"{_names(bad)} {'are' if len(bad) > 1 else 'is'} built on the pointed reliefs, slopes and chamfers, and would break without them. Move {'them' if len(bad) > 1 else 'it'} to edges of your own first. Nothing was changed.")
     _show(body)
 
 
@@ -294,7 +294,7 @@ def _step(doc, name, do):
     doc.commitTransaction(); return r
 
 
-def remove(*bodies): _step(bodies[0].Document, "Take the points, slopes and chamfers out", lambda: [_take_out(b) for b in bodies])
+def remove(*bodies): _step(bodies[0].Document, "Take the pointed reliefs, slopes and chamfers out", lambda: [_take_out(b) for b in bodies])
 
 
 def apply(body, note, profile, replace=False):
@@ -324,7 +324,7 @@ def _apply(body, note, profile, replace):
     for f, role, places, lines in made:
         g = [o.Name for o in _steps(body)]; f.addProperty("App::PropertyString", PROP, "Print Preflight", "Made by Print Preflight. Clear this text to make the feature your own.")
         setattr(f, PROP, json.dumps(dict(v=2, role=role, places=places, lines=lines, after=g[:g.index(f.Name)] if f.Name in g else [], input=start, left=_state(f))))
-    if not _sound(body, body.Tip): raise Refused("The part doesn't come out whole with the points, slopes and chamfers in it. Nothing was changed.")
+    if not _sound(body, body.Tip): raise Refused("The part doesn't come out whole with the pointed reliefs, slopes and chamfers in it. Nothing was changed.")
     off = [f for f, role, places, _ in made if role != "sketch" and places and all(pr.is_off(old["off"], role, p) for p in places)]
     for f in off: f.Suppressed = True
     body.touch(); body.Document.recompute(); _show(body)

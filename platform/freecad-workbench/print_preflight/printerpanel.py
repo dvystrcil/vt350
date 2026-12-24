@@ -15,6 +15,9 @@ def open_printer(doc, back):
     QtCore.QTimer.singleShot(0, go)
 
 
+NEED = "The other panels use these settings to check and prepare your part, so they need to match your printer and your slicer settings."
+
+
 class PrinterPanel:
     shown = None
 
@@ -28,16 +31,17 @@ class PrinterPanel:
             return l
         self.head = text(why + " " if why else ""); self.fields, self.wrong = {}, {}
         self.head.setText(self.head.text() + (self._from() if self.old else
-            "Printer settings tell the other panels what your printer can print. These are the usual values for a 0.4 mm nozzle. Compare them with your slicer, and change what is different."))
+            NEED + " These are the usual values for a 0.4 mm nozzle. Compare them with your slicer, and change what is different."))
         a = pr.answers(self.old) if self.old else pr.START
         for q in pr.QUESTIONS:
             row = W.QHBoxLayout(); l = W.QLabel(q.label); row.addWidget(l, 1); e = self.fields[q.key] = W.QLineEdit(a[q.key]); e.setMaximumWidth(90); e.setToolTip(q.why); l.setBuddy(e); row.addWidget(e); row.addWidget(W.QLabel("mm")); v.addLayout(row)
             text(q.why, True); self.wrong[q.key] = text(); self.wrong[q.key].setStyleSheet("font-weight: bold"); self.wrong[q.key].hide()
         self.fields["nozzle"].textEdited.connect(self.nozzle); self.usual = pr.lines(a["nozzle"])
         b = W.QPushButton("Use a Settings File…"); b.setToolTip("Uses a file with printer settings, for example one that somebody gave you"); b.clicked.connect(lambda *_: self.choose()); v.addWidget(b)
-        text("To come back here later, open Print Check and click Printer Settings.", True); v.addStretch()
+        text("To change these settings later, open Print Check and click Printer Settings.", True); v.addStretch()
 
-    def _from(self): return f"Printer settings tell the other panels what your printer can print, so they have to match your printer. They come from the file {os.path.basename(self.path)}. " + ("" if where.is_own(self.path) else "If you change them, they are saved in a new file, and this one doesn't change.")
+    def _from(self):
+        n = os.path.basename(self.path); return NEED + f" They were loaded from {n}." + ("" if where.is_own(self.path) else f" Your changes are saved in a new file, and {n} stays as it is.")
 
     def answers(self): return {k: e.text() for k, e in self.fields.items()}
 

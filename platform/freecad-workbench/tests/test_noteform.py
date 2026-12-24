@@ -167,7 +167,7 @@ class NoteForm(unittest.TestCase):
         self.assertEqual(nf.build(f, dict(old, top_chamfer="printer"))["top_chamfer"], "printer")
 
     def test_the_export_promises_slopes_only_when_a_part_gets_them(self):
-        off = dict(slopes=False); self.assertIn("It adds hole points, slopes and chamfers to a copy", nf.export_words([{}])); self.assertIn("It adds hole points and chamfers to a copy", nf.export_words([off, off]))
+        off = dict(slopes=False); self.assertIn("It adds pointed reliefs, slopes and chamfers to a copy", nf.export_words([{}])); self.assertIn("It adds pointed reliefs and chamfers to a copy", nf.export_words([off, off]))
         for n in ([], [None], [off, {}]): self.assertIn("slopes", nf.export_words(n))
         for w in (nf.apply_words, nf.layers_words): self.assertNotIn("slopes", w([off])); self.assertIn("slopes", w([{}]))
 
@@ -183,7 +183,7 @@ class NoteForm(unittest.TestCase):
 
     def test_what_the_project_carries_is_said_in_words(self):
         c = dict(first_layer=0.5, top=1.0, top_step=0.2); r = dict(note={}, profile=dict(chamfer=c), prepared=dict(off=["Top chamfer"])); self.assertEqual(nf.top_words(r), "The top edges have no chamfer, because it is switched off in your project.")
-        self.assertEqual(nf.top_words(dict(r, prepared=dict(by_hand=["x"]))), "The hole points, slopes and chamfers are the ones in your project.")
+        self.assertEqual(nf.top_words(dict(r, prepared=dict(by_hand=["x"]))), "The pointed reliefs, slopes and chamfers are the ones in your project.")
         f = dict(rule="treatment", text="Top chamfer is switched off in the project, so the part doesn't have it"); self.assertIn("Suppressed", nf.finding(f, True)); self.assertNotIn("Apply", nf.finding(f, True)); self.assertIn("Apply to Project", nf.finding(dict(f, text="the points, slopes and chamfers in the project are out of date: the shape changed. This check and the exported files use fresh ones"), True))
         say = lambda **k: nf.applied(dict(off_names=[], by_hand=[], stale=[], said=[]) | k)
         self.assertEqual(nf.applied(None), ("aren't in your project yet.", "Add Them to Your Project", False)); self.assertEqual(say(), ("are in your project, and up to date.", "Make Them Again", False))
