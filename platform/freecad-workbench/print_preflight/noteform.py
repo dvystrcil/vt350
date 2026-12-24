@@ -1,4 +1,4 @@
-"""The logic behind the Print note form: a note <-> what the form shows. Plain python3; no FreeCAD, no window.
+"""The logic behind the About your part panel: a note <-> what the form shows. Plain python3; no FreeCAD, no window.
 
 The form keeps text, as typed. A number it can't read becomes None in the note, so printnote.problems() names it.
 """
@@ -7,6 +7,7 @@ import os
 import re
 
 from .chain.orient import side
+from .chain.receipt import today
 
 
 def note_path(project, label, only):
@@ -138,7 +139,7 @@ def gap(text):
 
 def verdict(r):
     """a receipt, with the part and its note kept apart: {shape: the head's words, missing: [field], problems: [words], gaps: [words]}. A load that pulls the layers apart is a finding too"""
-    none = [f for f in r["fails"] if f["rule"] == "note" and f["text"].startswith("no print note")]; gaps = [gap(f["text"]) for f in r["fails"] if f["rule"] == "note" and f not in none]
+    none = [f for f in r["fails"] if f["rule"] == "note" and today(f["text"]).startswith("no About your part file")]; gaps = [gap(f["text"]) for f in r["fails"] if f["rule"] == "note" and f not in none]
     problems = ["The load " + t.replace("or say why it holds", "or say in the About your part panel why it holds") if g == "loads" else t for k, g, t in gaps if k == "problem"]
     fails = [f for f in r["fails"] if f["rule"] != "note"]; n, w = len(fails) + len(problems), len(r["warns"]); up = not none and not any(f["text"].startswith("up:") for f in r["fails"] if f["rule"] == "note")
     if fails and ("measured" not in r or any(f["rule"] == "solid" for f in fails)): shape = "Your part isn't checked. Repair the drawing first."
@@ -152,7 +153,7 @@ def verdict(r):
 
 def news(text):
     """why a treatment is out of date (treatment.changed), in the panels' names"""
-    return text.replace("the printer's numbers changed", "your printer settings changed").replace("the print note changed", "your answers in About your part changed")
+    return today(text).replace("the printer's numbers changed", "your printer settings changed").replace("the answers in About your part changed", "your answers in About your part changed")
 
 
 def position(text):
@@ -162,9 +163,9 @@ def position(text):
 
 def _said(say):
     """what the chain says to do about one finding, in the panel's words"""
-    m = re.fullmatch(r"It got no slope: (.+)\. Change the drawing there, or use a support\.", say)
+    say = today(say); m = re.fullmatch(r"It got no slope: (.+)\. Change the drawing there, or use a support\.", say)
     if m: return f"A slope couldn't be added here because {NO_SLOPE.get(m[1], m[1])}. Change the drawing here, or use a support."
-    if say.startswith("Slopes are turned off in the print note."): return "Slopes are turned off in the About your part panel. Change the drawing here, or use a support."
+    if say.startswith("Slopes are turned off in the About your part file."): return "Slopes are turned off in the About your part panel. Change the drawing here, or use a support."
     return "Turn on supports in your slicer for this area." if say == "Turn on supports in your slicer for this place." else position(say)
 
 

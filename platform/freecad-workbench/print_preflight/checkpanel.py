@@ -44,7 +44,7 @@ def label(bold=False):
 
 
 def open_note(doc, part, back):
-    """swap this form for the Print note form, and come back when that closes. Later, not now: the button that asks is in the form that goes"""
+    """swap this form for the About your part panel, and come back when that closes. Later, not now: the button that asks is in the form that goes"""
     def go():
         from .notepanel import NotePanel
         Gui.Control.closeDialog(); Gui.Control.showDialog(NotePanel(doc, part, lambda: QtCore.QTimer.singleShot(0, lambda: Gui.Control.showDialog(back(doc)))))

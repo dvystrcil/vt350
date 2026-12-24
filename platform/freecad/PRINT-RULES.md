@@ -71,7 +71,7 @@ CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
 
 Chamfer them by `chamfer.top`, or less on a narrow face, always in whole layers (`chamfer.top_step`).
 
-A part can have the same chamfer on both sides instead: write `"top_chamfer": "bed"` in its print note, or choose it in the
+A part can have the same chamfer on both sides instead: write `"top_chamfer": "bed"` in its About your part file (rule 8), or choose it in the
 **About your part** panel. Its top edges then get exactly `chamfer.first_layer`. An edge with no room for that still gets less, in whole layers.
 
 ## 4. Bores: never assume one prints round
@@ -124,10 +124,10 @@ A sharp inside corner is where a crack starts.
 - If a square part has to fit, cut a small cylinder down the corner. It relieves the stress and clears the square edge.
 - Then measure the wall behind the relief. Move or shrink the relief if the wall falls under rule 5.
 
-## 8. The print note
+## 8. The About your part file
 
-A few lines beside the part, in `<part>.print.json`, that say what the geometry can't. `printcheck.sh --init <part.step>`
-writes an empty one.
+It says how the part will be printed and used, because the geometry can't. It is a few lines beside the part, in
+`<part>.print.json`. The **About your part** panel of the workbench writes it, or `printcheck.sh --init <part.step>` writes an empty one.
 
 ```json
 {
@@ -162,7 +162,7 @@ Where a piece of the part starts off the bed, take the first of these that works
    moving part, a screw or a tool, airflow, a clearance. Write down which one.
 
 Don't start with the slicer's automatic support: it fills every hole it finds, and is hard to get out. It is a choice only for what
-still hangs after steps 1 and 2. Then write `"support": "slicer"` in the print note, or choose it in **Print check**, which asks only when something
+still hangs after steps 1 and 2. Then write `"support": "slicer"` in the About your part file, or choose it in **Print check**, which asks only when something
 still hangs. The check lists every such place, as a warning. For a part in this repository it isn't enough: a place that starts in mid-air
 needs an exception that says why it can't be built up to.
 
@@ -203,7 +203,7 @@ Export the part twice: alone, for `printcheck.sh`, and together with its support
 ## 10. Before you print
 
 1. Run the check: `platform/freecad/printcheck.sh <part.step>`. It fails on a missed bed chamfer, a bore with no point or
-   a steep one, a thin wall or floor, and an incomplete note. It warns about edges with no room for the chamfer, and
+   a steep one, a thin wall or floor, and an incomplete About your part file. It warns about edges with no room for the chamfer, and
    about sharp inside corners. **It can't tell whether your loads and fits are right, or all there.**
 2. Slice the part in its print direction. [`slice-check.py`](../parts/slice-check.py) reports supports, bridges and time.
 3. Look at the layers through each thin wall, bore and joint.

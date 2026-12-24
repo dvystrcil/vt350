@@ -7,13 +7,13 @@ parts/printed/<part>.stl -> parts/printed/<part>.receipt.json.
 
 Fails (exit 1) when:
   - a part of ours has no receipt, or one made for another STL, or one with a failure in it;
-  - the print note in the receipt is incomplete (checked again here, printnote.py);
-  - it starts in mid-air somewhere, and its note only says that the slicer adds a support;
+  - the About your part answers in the receipt are incomplete (checked again here, printnote.py);
+  - it starts in mid-air somewhere, and its About your part file only says that the slicer adds a support;
   - parts/printed/rules-known.json lists a part that has a receipt or is gone from the manifest, or (with --base-known)
     lists more than it did before.
 rules-known.json: the parts designed before the rules, each with its STL's sha256. They pass until they change. The list
 may only get shorter. Upstream parts (another repo in the manifest) are left alone.
-What it can't see: whether the note is true, or whether somebody edited the receipt by hand.
+What it can't see: whether those answers are true, or whether somebody edited the receipt by hand.
 
   python3 platform/parts/print-rules.py [--root DIR] [--base-known OLD.json]     # last line "print-rules: OK" / "FAILED"
 """
@@ -45,9 +45,9 @@ def receipt_problem(rec, sha):
         what = "; ".join(f"{f['rule']}: {f['text']}" + (f" at {f['at']}" if f.get("at") else "") for f in rec.get("fails", []))
         return f"its receipt has failures: {what or rec.get('result')}"
     bad = printnote.problems(rec.get("note") or {})
-    if bad: return f"its print note: {'; '.join(bad)}"
+    if bad: return f"its About your part file: {'; '.join(bad)}"
     n = sum(f["rule"] == "air" and f["text"].startswith("starts in mid-air") for f in rec.get("warns", []))      # the note's "support": "slicer" lets it pass on a person's own printer
-    return f"{n} place(s) start in mid-air, and its note leaves them to the slicer: build the part up to them, or write an exception that says why not" if n else None
+    return f"{n} place(s) start in mid-air, and its About your part file leaves them to the slicer: build the part up to them, or write an exception that says why not" if n else None
 
 
 def check(root, repo=THIS_REPO, base_known=None):

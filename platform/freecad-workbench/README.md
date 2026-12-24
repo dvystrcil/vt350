@@ -32,7 +32,7 @@ To remove it, delete `Mod/PrintPreflight`.
 **From a checkout of the VT350's repository:** make `Mod/PrintPreflight` a link to `platform/freecad-workbench`. The workbench then
 follows the checkout. It uses the VT350's numbers and doesn't ask, until you choose others.
 
-**What was tried:** Linux with FreeCAD 26.3 (the AppImage). A copy in an empty FreeCAD user folder ran the note, the check, the export
+**What was tried:** Linux with FreeCAD 26.3 (the AppImage). A copy in an empty FreeCAD user folder ran About your part, the check, the export
 and Apply to project ([`tests/test_copy.sh`](tests/test_copy.sh)). **Not tried:** Windows, macOS, other FreeCAD versions, and FreeCAD
 from a package manager, Flatpak or Snap.
 
@@ -40,7 +40,7 @@ from a package manager, Flatpak or Snap.
 
 ![The About your part panel beside a hook, with everything filled in](docs/note.png)
 
-1. Open your project, and save it. Your answers go in a file beside it (`<project>.print.json`, the print note).
+1. Open your project, and save it. Your answers go in the About your part file beside it (`<project>.print.json`).
 2. Click **About your part**. The green sheet is your printer's bed, and the orange lines are layers.
 3. Keep the suggested print position, or choose another one in the list. To use a face of your own, click it on the model, then
    click **Put ... on the bed**.
@@ -78,7 +78,7 @@ the body, those that the part needs.
 - One undo takes them all out. The project isn't saved until you save it. Your own features and sketches stay as they are.
 - To switch one off, select it in the tree and set **Suppressed** to true. It stays off, also after a renewal. **Print check** and
   **Prepare and export** follow it, and say that it is off.
-- After a change to the shape, the note or the printer, **Print check** says they are out of date. The exported files are right either way.
+- After a change to the shape, your answers or the printer, **Print check** says they are out of date. The exported files are right either way.
   Click **Renew them** to bring the project up to date. The old ones are replaced, never stacked.
 - If you changed or moved one by hand, your version is used, also in the files. **Replace my changes** starts again from fresh ones.
 - An edge that FreeCAD can't chamfer cleanly inside the project stays sharp there, and the panel says how many.
@@ -93,7 +93,7 @@ wide as the part that hangs. Then no support is needed there. The slope is only 
   has slopes from **Apply to project**, they stay there until you click **Renew them**. The exported files have none either way.
 - It knows holes, but not every space that must stay free: a lead, a finger, a part that moves. Look at the exported part.
 - To leave one out, click **Apply to project**, and set **Suppressed** to true for that *Slope*. Each place has its own.
-- Or add an exception to the print note's file, with the front edge of the overhang as the place:
+- Or add an exception to the About your part file, with the front edge of the overhang as the place:
   `{"rule": "slope", "at": [13, 20, 25], "why": "a lead runs here"}`.
 
 **If something still hangs after that,** **Print check** asks one more question below its list. Change the drawing if you can. If that place must
@@ -133,6 +133,6 @@ makes one, and `--help` shows its options. `partchain.sh --help` says the rest.
 - **Prepare and export** works on the saved project, so the [receipt](https://github.com/dvystrcil/vt350/blob/main/platform/chain/README.md#the-receipt) names the file you have. With unsaved changes, its button saves
   the project first. It never changes your features or sketches.
 - A part with something to fix gets no files, unless you click **Save the files anyway**. Its receipt then says `FAILED`.
-- On the same computer it writes the same STL and receipt as [`partchain.sh`](partchain.sh), which reads the same note. The two
+- On the same computer it writes the same STL and receipt as [`partchain.sh`](partchain.sh), which reads the same About your part file. The two
   STEP files hold the same shape, written a little differently.
 - FreeCAD waits while the check runs: a second or two for a small part, longer for a complex one.

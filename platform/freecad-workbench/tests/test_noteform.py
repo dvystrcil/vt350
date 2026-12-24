@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for noteform.py, the logic behind the Print note form (no FreeCAD, no window).
+"""Tests for noteform.py, the logic behind the About your part panel (no FreeCAD, no window).
 
 Run: python3 platform/freecad-workbench/tests/test_noteform.py
 """
@@ -114,11 +114,19 @@ class NoteForm(unittest.TestCase):
         self.assertEqual(nf.finding(dict(rule="wall", text="something new"), True), "something new")
 
     def test_one_name_for_the_panel_and_for_the_position(self):
-        """the file is still a print note, and the chain still says "way up": the panels don't"""
+        """the chain still says "way up": the panels don't"""
         big = dict(rule="size", text="250 x 30 mm on the bed, and the bed is 220 x 220", say="Too big for your bed this way up. It fits with the front on the bed.")
         note = dict(rule="treatment", text="the points, slopes and chamfers in the project are out of date: the print note changed. This check and the exported files use fresh ones")
         shown = [nf.finding(dict(rule=r, text=t), True) for r, t in self.CHAIN] + [nf.finding(big, True), nf.finding(note, True), nf.verdict(self.receipt([("note", "no print note: make one with partchain.sh --init")], checked=False))["shape"], nf.applied(dict(off_names=[], by_hand=[], stale=["the print note changed"], said=[]))[0]]
         for t in shown + [nf.gap(p)[2] for p in pn.problems({})]: self.assertNotRegex(t, r"(?i)print note|way up", t)
+
+    def test_old_and_new_receipts_read_the_same(self):
+        """the chain said "print note" until 2026-12-24, and receipts from then stay"""
+        note = lambda t: nf.verdict(self.receipt([("note", t)], checked=False))
+        self.assertEqual(note("no print note: make one"), note("no About your part file: make one"))
+        off = "Slopes are turned off in the {}. Change the drawing there, or use a support."; self.assertEqual(nf._said(off.format("print note")), nf._said(off.format("About your part file"))); self.assertNotIn("print note", nf._said(off.format("print note")))
+        self.assertEqual(nf.news("out of date: the print note changed"), nf.news("out of date: the answers in About your part changed"))
+        for t in ("no print note: x", "no About your part file: x"): self.assertEqual(nf.verdict(self.receipt([("note", t)], checked=False))["missing"], ["print position", "loads", "fits"])
 
     def test_the_same_advice_is_given_once_and_every_other_one_is_there(self):
         """two kinds of wall finding have two kinds of advice; a place that hangs always has its own"""
@@ -136,7 +144,7 @@ class NoteForm(unittest.TestCase):
         self.assertIn(" on 1 more layer.\n", say(self.CHAIN[1][1].replace("on 2", "on 1"))); self.assertEqual(say(self.CHAIN[2][1], say="Turn on supports in your slicer for this place."), t + "\nTurn on supports in your slicer for this area.")
 
     def test_slopes_turned_off_are_not_called_impossible(self):
-        code = open(os.path.join(HERE, "../print_preflight/chain/partchain.py")).read(); off = "Slopes are turned off in the print note. Change the drawing there, or use a support."; self.assertIn(off, code)
+        code = open(os.path.join(HERE, "../print_preflight/chain/partchain.py")).read(); off = "Slopes are turned off in the About your part file. Change the drawing there, or use a support."; self.assertIn(off, code)
         self.assertTrue(nf.finding(dict(rule="air", text=self.CHAIN[2][1], say=off), False).endswith("\nSlopes are turned off in the About your part panel. Change the drawing here, or use a support."))
 
     def test_every_reason_for_no_slope_has_its_words(self):
