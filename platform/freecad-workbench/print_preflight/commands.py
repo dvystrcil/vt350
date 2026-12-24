@@ -51,7 +51,7 @@ class Check(_Command):
 
 
 class Apply(_Command):
-    def GetResources(self): return dict(MenuText="Apply to Project", Pixmap=where.icon("apply"), ToolTip="Adds Part Design features to your project: a slight pointed relief in holes that lie on their side, slopes and chamfers")
+    def GetResources(self): return dict(MenuText="Add Printing Treatments", Pixmap=where.icon("apply"), ToolTip="Adds printing treatments to your project as Part Design features: a slight pointed relief in holes that lie on their side, slopes and chamfers")
 
     def panel(self, doc):
         from .applypanel import ApplyPanel

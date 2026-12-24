@@ -85,7 +85,7 @@ class Window(unittest.TestCase):
     # --- each panel leads to the next (the owner, 2026-12-24)
     def now(self):
         """the title of the one form that is open, or None"""
-        got = {w.windowTitle() for w in widgets() if w.isVisible() and w.windowTitle() in ("Printed Sizes", "About Your Part", "Layers", "Print Check", "Apply to Project", "Export for Printing", "Printer Settings")}
+        got = {w.windowTitle() for w in widgets() if w.isVisible() and w.windowTitle() in ("Printed Sizes", "About Your Part", "Layers", "Print Check", "Add Printing Treatments", "Export for Printing", "Printer Settings")}
         self.assertLessEqual(len(got), 1, got); return next(iter(got), None)
 
     def nodes(self): return Gui.activeDocument().activeView().getSceneGraph().getNumChildren()
@@ -115,7 +115,7 @@ class Window(unittest.TestCase):
             self.open("PrintPreflight_Note"); leave(); self.assertIsNone(self.now()); self.assertFalse(Gui.Control.activeDialog()); self.assertEqual(self.nodes(), n); self.assertEqual(open(self.note).read(), before)
 
     def test_about_your_part_goes_back_to_the_panel_that_opened_it(self):
-        for name, title in (("Check", "Print Check"), ("Apply", "Apply to Project"), ("Export", "Export for Printing")):
+        for name, title in (("Check", "Print Check"), ("Apply", "Add Printing Treatments"), ("Export", "Export for Printing")):
             for leave in (lambda: self.press("OK"), lambda: self.press("Cancel"), self.esc):
                 with self.subTest(title):
                     with open(self.note, "w") as f: f.write('{"up": [], "why_up": "", "loads": "", "fits": "", "exceptions": []}')
@@ -143,7 +143,7 @@ class Window(unittest.TestCase):
         self.open("PrintPreflight_Note"); self.assertEqual(self.leads(), ["Click OK to save and continue to Print Check."]); self.press("Cancel")
         self.noted(); self.open("PrintPreflight_Note"); self.assertEqual(self.leads(), ["Click OK to save and continue to Print Check."]); shot("43-note-says-what-ok-does"); self.press("Cancel")
         self.open("PrintPreflight_Layers"); self.assertEqual((self.now(), self.leads()), ("Layers", [])); self.press("Close")
-        for name, title in (("Check", "Print Check"), ("Apply", "Apply to Project"), ("Export", "Export for Printing")):
+        for name, title in (("Check", "Print Check"), ("Apply", "Add Printing Treatments"), ("Export", "Export for Printing")):
             with self.subTest(title):
                 with open(self.note, "w") as f: f.write('{"up": [], "why_up": "", "loads": "", "fits": "", "exceptions": []}')
                 self.open("PrintPreflight_" + name); spin(40)
@@ -197,7 +197,7 @@ class Window(unittest.TestCase):
         self.noted(); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); self.open("PrintPreflight_Note"); self.press("OK"); self.assertEqual(self.now(), "Print Check"); self.assertIn("to fix", checkpanel.CheckPanel.shown.head.text())
 
     def test_the_toolbar_and_the_menu_have_the_three_you_need_together(self):
-        want = ["Printed Sizes", "", "About Your Part", "Layers", "Print Check", "Export for Printing", "", "Apply to Project"]; words = lambda acts: ["" if a.isSeparator() else a.text().replace("&", "") for a in acts]
+        want = ["Printed Sizes", "", "About Your Part", "Layers", "Print Check", "Export for Printing", "", "Add Printing Treatments"]; words = lambda acts: ["" if a.isSeparator() else a.text().replace("&", "") for a in acts]
         bar = next(b for b in Gui.getMainWindow().findChildren(W.QToolBar) if b.windowTitle() == "Print Preflight"); self.assertEqual(words(bar.actions()), want)
         menu = next(a.menu() for a in Gui.getMainWindow().menuBar().actions() if a.text().replace("&", "") == "Print Preflight"); self.assertEqual(words(menu.actions()), want)
 
@@ -314,7 +314,7 @@ class Window(unittest.TestCase):
 
     def test_every_panel_begins_with_what_it_is_good_for(self):
         """each panel names itself first, or asks its question (the owner, 2026-12-23). No sentence is there twice (but for the two lines of what is still to fill in: each can stand alone)"""
-        for make, words in ((notepanel.NotePanel, "How will your part be printed and used?"), (checkpanel.CheckPanel, "Print Check finds"), (applypanel.ApplyPanel, "Apply to Project adds"), (exportpanel.ExportPanel, "Export for Printing creates"),
+        for make, words in ((notepanel.NotePanel, "How will your part be printed and used?"), (checkpanel.CheckPanel, "Print Check finds"), (applypanel.ApplyPanel, "Add Printing Treatments adds"), (exportpanel.ExportPanel, "Export for Printing creates"),
                             (layerspanel.LayersPanel, "Layers shows"), (sizespanel.SizesPanel, "Printed sizes are"), (lambda d: printerpanel.PrinterPanel(d, None), "The other panels use these settings")):
             p = make(self.doc); Gui.Control.showDialog(p); spin(10); L = [l.text() for l in p.form.findChildren(W.QLabel) if l.text()]; self.assertIn(words, L[0]); S = [s.strip() for t in L for row in t.replace(noteform.LOADS, "").replace(noteform.FITS, "").split("\n") for s in row.split(". ") if len(s) > 25]; self.assertEqual(sorted(S), sorted(set(S)))
             if hasattr(p, "done"): p.done()
@@ -436,11 +436,20 @@ class Window(unittest.TestCase):
     def test_an_unfinished_note_does_not_read_as_a_fault_in_the_part(self):
         """the owner's own part, 2026-12-22: a direction, no loads, no fits. It said "2 to fix" """
         with open(self.note, "w") as f: f.write('{"up": [1, 0, 0], "why_up": "no overhangs", "loads": "", "fits": "", "exceptions": []}')
-        p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertEqual(p.head.text(), "Findings: none"); self.assertFalse(p.list.isVisible()); self.assertIn("isn't a fault in your part", p.gaps.text()); self.assertIn("a bag hangs on the arm", p.gaps.text())
+        p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertEqual(p.head.text(), "No findings so far."); self.assertFalse(p.list.isVisible()); self.assertIn("isn't a fault in your part", p.gaps.text()); self.assertIn("a bag hangs on the arm", p.gaps.text())
         self.all_can_be_read(p); shot("11-check-note-unfinished"); p.fill.click(); spin(); form = [w for w in widgets() if w.windowTitle() == "About Your Part" and w.isVisible()]; self.assertTrue(form)
-        none = {e.placeholderText(): e for e in form[0].findChildren(W.QLineEdit)}; none["No loads? Say why"].setText("nothing pulls on it"); none["No fits? Say why"].setText("nothing goes in it"); spin(5)
+        none = {e.placeholderText(): e for e in form[0].findChildren(W.QLineEdit)}; none["It's a cover, and nothing pushes on it"].setText("nothing pulls on it"); none["It's a solid block without holes"].setText("nothing goes in it"); spin(5)
         next(b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text().replace("&", "") == "OK").click(); spin(60)
-        heads = [l.text() for l in Gui.getMainWindow().findChildren(W.QLabel) if l.isVisible()]; self.assertIn("Findings: none", heads); self.assertFalse([b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text() == "Open the About Your Part Panel"]); shot("12-back-in-check")
+        heads = [l.text() for l in Gui.getMainWindow().findChildren(W.QLabel) if l.isVisible()]; self.assertIn("No findings. Your part is ready to export.", heads); self.assertFalse([b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text() == "Open the About Your Part Panel"]); shot("12-back-in-check")
+
+    def test_a_reason_for_no_loads_and_no_fits_says_what_it_is(self):
+        """the owner, 2026-12-24: the hint in the field goes away with the first letter. The line above it stays, as long as there are no loads (or fits)"""
+        with open(self.note, "w") as f: f.write('{"up": [1, 0, 0], "why_up": "a test", "loads": "none: a test", "fits": "none: a test", "exceptions": []}')
+        p = notepanel.NotePanel(self.doc); Gui.Control.showDialog(p); spin()
+        for rows, why, field, words in ((p.loads, "loads_why", p.loads_none, "If your part has no loads, explain why:"), (p.fits, "fits_why", p.fits_none, "If nothing goes in or on your part, explain why:")):
+            l = getattr(p, why); self.assertEqual(l.text(), words); self.assertTrue(l.isVisible() and field.isVisible()); self.assertEqual(field.text(), "none: a test"); self.assertLess(l.y(), field.y())
+            rows.b.click(); spin(5); self.assertFalse(l.isVisible() or field.isVisible()); rows.remove(rows.cards[0][0]); spin(5); self.assertTrue(l.isVisible() and field.isVisible()); self.assertEqual(field.text(), "none: a test")
+        self.assertLessEqual(p.form.minimumSizeHint().width(), 320); next(x for x in Gui.getMainWindow().findChildren(W.QScrollArea) if x.isAncestorOf(p.form)).ensureWidgetVisible(p.fits_none); shot("36-no-loads-no-fits"); p.accept(); spin(60); got = where.chain().pn.load(self.note); self.assertEqual((got["loads"], got["fits"]), ("none: a test", "none: a test"))
 
     def test_the_slopes_are_a_choice_in_the_note(self):
         shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); first = where.chain().pn.load(self.note); p = notepanel.NotePanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertTrue(p.slopes.isChecked()); self.assertEqual(p.slopes.text(), "Add slopes under overhangs"); self.assertLessEqual(p.form.minimumSizeHint().width(), 320)
@@ -462,7 +471,7 @@ class Window(unittest.TestCase):
 
     def test_export_with_an_unfinished_note_offers_the_note_form(self):
         with open(self.note, "w") as f: f.write('{"up": [1, 0, 0], "why_up": "no overhangs", "loads": "", "fits": ""}')
-        p = self.export(); p.go.click(); spin(); self.assertIn("Findings: none", p.state.text()); self.assertNotIn("to fix", p.state.text()); self.assertNotIn("Open Print Check", p.state.text()); self.assertTrue(p.note.isVisible()); shot("13-export-note-unfinished"); p.reject()
+        p = self.export(); p.go.click(); spin(); self.assertIn("No findings so far.", p.state.text()); self.assertNotIn("is ready to export", p.state.text()); self.assertNotIn("to fix", p.state.text()); self.assertNotIn("Open Print Check", p.state.text()); self.assertTrue(p.note.isVisible()); shot("13-export-note-unfinished"); p.reject()
 
     def test_no_note_yet_says_which_button_to_use(self):
         p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(5); self.assertIn("isn't checked yet", p.head.text()); self.assertTrue(p.fill.isVisible()); self.assertFalse(p.list.isVisible()); p.reject()
@@ -565,7 +574,7 @@ class Window(unittest.TestCase):
         app.setStyleSheet(had); d = App.newDocument("two"); self.addCleanup(lambda: App.closeDocument(d.Name)); d.addObject("Part::Feature", "Arm").Shape = Part.makeBox(10, 10, 30).fuse(Part.makeBox(10, 10, 5, V(10, 0, 15))).fuse(Part.makeBox(4, 10, 8, V(16, 0, 8))).removeSplitter()
         d.addObject("Part::Feature", "Block").Shape = Part.makeBox(10, 10, 10, V(40, 0, 0)); d.recompute(); d.saveAs(os.path.join(self.t.name, "two.FCStd"))
         for part in ("Arm", "Block"): noteform.save(os.path.join(self.t.name, f"two-{part}.print.json"), {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"})
-        p = checkpanel.CheckPanel(d); Gui.Control.showDialog(p); spin(); got = self.red(p.head)[0]; self.assertEqual(len(got), 1); self.assertRegex(got[0], r"^Arm\. Findings: \d+ to fix"); self.assertIn("Block. Findings: ", p.head.text()); p.reject()
+        p = checkpanel.CheckPanel(d); Gui.Control.showDialog(p); spin(); got = self.red(p.head)[0]; self.assertEqual(len(got), 1); self.assertRegex(got[0], r"^Arm\. Findings: \d+ to fix"); self.assertRegex(re.sub("<[^>]*>", "|", p.head.text()), r"Block\. (No findings\.$|Findings: nothing to fix)"); print("two parts", p.head.text(), file=OUT); p.reject()
 
     def test_the_buttons_open_their_panels(self):
         

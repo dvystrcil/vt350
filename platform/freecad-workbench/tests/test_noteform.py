@@ -68,7 +68,7 @@ class NoteForm(unittest.TestCase):
 
     def test_an_unfinished_note_is_not_a_fault_in_the_part(self):
         """the owner's own first try, 2026-12-22: it said "2 to fix", and nothing was wrong with the part"""
-        v = nf.verdict(self.receipt(self.noted(loads="", fits=""))); self.assertEqual(v["shape"], "Findings: none"); self.assertEqual(v["missing"], ["loads", "fits"])
+        v = nf.verdict(self.receipt(self.noted(loads="", fits=""))); self.assertEqual(v["shape"], "No findings so far."); self.assertEqual(v["missing"], ["loads", "fits"])
         self.assertEqual(v["problems"], []); self.assertNotIn("to fix", nf.headline(self.receipt(self.noted(loads="", fits="")))); self.assertIn("Still missing in the About Your Part panel: loads, fits.", nf.headline(self.receipt(self.noted(loads="", fits=""))))
 
     def test_a_shape_that_was_not_checked_is_never_called_fine(self):
@@ -80,6 +80,8 @@ class NoteForm(unittest.TestCase):
     def test_faults_in_the_shape_are_counted_without_the_note(self):
         v = nf.verdict(self.receipt([("wall", "wall 0.50 thick, the profile's least is 0.80"), *self.noted(loads="")], [("corner", "sharp inside corner")])); self.assertEqual(v["shape"], "Findings: 1 to fix, 1 to review"); self.assertEqual(v["missing"], ["loads"])
         self.assertEqual(nf.verdict(self.receipt(warns=[("corner", "sharp inside corner")]))["shape"], "Findings: nothing to fix, 1 to review")
+        self.assertEqual(nf.verdict(self.receipt())["shape"], "No findings. Your part is ready to export.")
+        w = nf.headline(self.receipt(self.noted(loads=""))); self.assertIn("isn't ready to export. No findings so far.", w); self.assertNotIn("is ready to export", w)
 
     def test_a_load_across_the_layers_is_a_problem_not_a_gap(self):
         v = nf.verdict(self.receipt(self.noted(loads=[dict(what="a bag: heavy", stretch=[1, 0, 0])]))); self.assertEqual(v["missing"], []); self.assertEqual(len(v["problems"]), 1); self.assertIn("a bag: heavy", v["problems"][0]); self.assertIn("pulls the layers apart", v["problems"][0])
@@ -93,7 +95,7 @@ class NoteForm(unittest.TestCase):
             got = self.noted(**b); self.assertTrue(got, b)
             for _, t in got:
                 kind, field, words = nf.gap(t); self.assertNotEqual(words, t); self.assertNotRegex(words, r"`|why_up|top_chamfer|loads:|fits:|list them|a sentence|stretch\b|deg\b", t); self.assertIn(kind, ("missing", "problem"))
-        for key, example in (("loads", "a bag hangs on the arm"), ("fits", "M4 screw")): w = nf.gap(self.noted(**{key: ""})[0][1])[2]; self.assertIn(example, w); self.assertIn("write why", w)
+        for key, example in (("loads", "a bag hangs on the arm"), ("fits", "M4 screw")): w = nf.gap(self.noted(**{key: ""})[0][1])[2]; self.assertIn(example, w); self.assertIn("explain why", w)
         self.assertEqual(nf.gap("something new")[2], "something new")
 
     CHAIN = [("air", "starts in mid-air, 8.0 above the bed: build the part up to it"), ("air", "26.3 mm of wall hangs in air 8.0 above the bed, and on 2 more layers here: build the part up to it"), ("air", "26.3 mm of wall hangs in air 8.0 above the bed"),
@@ -184,7 +186,7 @@ class NoteForm(unittest.TestCase):
     def test_what_the_project_carries_is_said_in_words(self):
         c = dict(first_layer=0.5, top=1.0, top_step=0.2); r = dict(note={}, profile=dict(chamfer=c), prepared=dict(off=["Top chamfer"])); self.assertEqual(nf.top_words(r), "The top edges have no chamfer, because it is switched off in your project.")
         self.assertEqual(nf.top_words(dict(r, prepared=dict(by_hand=["x"]))), "The pointed reliefs, slopes and chamfers are the ones in your project.")
-        f = dict(rule="treatment", text="Top chamfer is switched off in the project, so the part doesn't have it"); self.assertIn("Suppressed", nf.finding(f, True)); self.assertNotIn("Apply", nf.finding(f, True)); self.assertIn("Apply to Project", nf.finding(dict(f, text="the points, slopes and chamfers in the project are out of date: the shape changed. This check and the exported files use fresh ones"), True))
+        f = dict(rule="treatment", text="Top chamfer is switched off in the project, so the part doesn't have it"); self.assertIn("Suppressed", nf.finding(f, True)); self.assertNotIn("Apply", nf.finding(f, True)); self.assertIn("Add Printing Treatments", nf.finding(dict(f, text="the points, slopes and chamfers in the project are out of date: the shape changed. This check and the exported files use fresh ones"), True))
         say = lambda **k: nf.applied(dict(off_names=[], by_hand=[], stale=[], said=[]) | k)
         self.assertEqual(nf.applied(None), ("aren't in your project yet.", "Add Them to Your Project", False)); self.assertEqual(say(), ("are in your project, and up to date.", "Make Them Again", False))
         self.assertEqual(say(stale=["the shape changed"]), ("are in your project, but they are out of date: the shape changed.", "Renew Them", False)); self.assertEqual(say(off_names=["Bed chamfer"])[0], "are in your project, and up to date. Switched off, and it stays off: Bed chamfer.")

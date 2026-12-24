@@ -86,13 +86,17 @@ class NotePanel:
         say("A load is anything that pulls, pushes or bends your part when you use it, such as a bag on a hook or a tight screw. A load that pulls the layers apart can split the print.", q)
         say("For the direction, enter the way the plastic stretches. This can differ from the way the load pulls. For example, a bag pulls down on a hook's arm, but the arm stretches along its length.", q)
         self.loads = Rows([("What", "a bag hangs on the arm"), ("Direction", "x, y, z"), ("It holds because", "only if it crosses the layers")], "Add a Load", self.changed, self.pick_load); q.addWidget(self.loads)
-        self.loads_none = line("No loads? Say why", self.changed); q.addWidget(self.loads_none)
+        self.loads_why, self.loads_none = self.reason(q, "If your part has no loads, explain why:", "It's a cover, and nothing pushes on it")
         g = W.QGroupBox("Fits"); q = W.QVBoxLayout(g); v.addWidget(g)
         say("A fit is anything that goes in or on your part. Clearance is the extra space around it. For example, a screw needs a hole slightly larger than the screw.", q)
         self.fits = Rows([("What", "M4 screw"), ("Clearance, mm", "0.5"), ("Why", "it slides in")], "Add a Fit", self.changed); q.addWidget(self.fits)
-        self.fits_none = line("No fits? Say why", self.changed); q.addWidget(self.fits_none); v.addStretch()
+        self.fits_why, self.fits_none = self.reason(q, "If nothing goes in or on your part, explain why:", "It's a solid block without holes"); v.addStretch()
         self.shown = next((i for i, (o, _) in enumerate(self.parts) if o.Label == part), 0); self.part.setCurrentIndex(self.shown); self.part.currentIndexChanged.connect(self.switch); self.load(); Gui.Selection.addObserver(self); self.look()
         QtCore.QTimer.singleShot(0, lambda: self.layers.root and self.layers.look(self.tris, self.drawn))      # again when the form is there: it can cover a part of the view
+
+    def reason(self, box, words, example):
+        """a line that stays, and the field below it; changed() shows both only while the list above is empty"""
+        l = note_label(); l.setText(words); e = line(example, self.changed); l.setBuddy(e); box.addWidget(l); box.addWidget(e); return l, e
 
     # --- the selection, as it changes (FreeCAD calls these by name)
     def addSelection(self, *_): self.look()
@@ -141,6 +145,8 @@ class NotePanel:
 
     def changed(self):
         if self.busy: return
+        for rows, *none in ((self.loads, self.loads_why, self.loads_none), (self.fits, self.fits_why, self.fits_none)):
+            for w in none: w.setVisible(not rows.cards)
         printnote = where.chain().pn
         self.busy = True; o = where.orient(); up = printnote._vec(nf._vector(self.up.text()) or ()); loads = self.stretches()
         self.found = o.order([dict(m, across=o.crossing(loads, m["up"])) for m in self.found]); same = lambda a, b: sum(x * y for x, y in zip(a, b)) > 0.9999
