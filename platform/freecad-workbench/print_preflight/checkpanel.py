@@ -1,4 +1,5 @@
 """The Print Check panel: run the chain on a copy of the open project, list what it found, and mark each place on the model."""
+import html
 import os
 import tempfile
 
@@ -43,6 +44,34 @@ def label(bold=False):
     return l
 
 
+def _light(c): return sum(w * (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for w, v in zip((0.2126, 0.7152, 0.0722), c.getRgbF()[:3]))
+
+
+class Said(W.QLabel):
+    """a result, with the lines that need a fix in bold red. Print Check and Export for Printing use the same"""
+    REDS = [QtGui.QColor(c) for c in ("#c62828", "#a31212", "#ff6b6b", "#ff9d96", "#ffc2bc", "#ffcfca")]
+
+    def __init__(self, bold=False):
+        super().__init__(); self.setWordWrap(True); self.setMinimumWidth(60); self.what, self.warn = "", (); self.say("")
+        if bold: f = self.font(); f.setBold(True); self.setFont(f)
+
+    def say(self, text, *warn):
+        """warn: the lines of text to draw in red"""
+        self.what, self.warn = text, warn
+        if not warn: self.setTextFormat(QtCore.Qt.PlainText); self.setText(text); return
+        line = lambda t: f'<span style="color: {self.red()}; font-weight: bold">{html.escape(t, False)}</span>' if t in warn else html.escape(t, False)
+        self.setTextFormat(QtCore.Qt.RichText); self.setText("<br>".join(map(line, text.split("\n"))))
+
+    def red(self):
+        """the first red that can be read here: a theme's background is known only from the picture"""
+        w = self.window(); back = _light(w.grab(QtCore.QRect(self.mapTo(w, QtCore.QPoint(0, 0)), QtCore.QSize(1, 1))).toImage().pixelColor(0, 0))
+        far = lambda c: (max(_light(c), back) + 0.05) / (min(_light(c), back) + 0.05); return next((c for c in self.REDS if far(c) >= 5), max(self.REDS, key=far)).name()
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if self.warn: QtCore.QTimer.singleShot(0, self, lambda: self.say(self.what, *self.warn))      # said before it was in the window
+
+
 def open_note(doc, part, back):
     """swap this form for the About Your Part panel, and come back when that closes. Later, not now: the button that asks is in the form that goes"""
     def go():
@@ -73,7 +102,7 @@ class CheckPanel:
         CheckPanel.shown = self
         self.doc, self.marks, self.found = doc, Findings(doc), []
         self.form = W.QWidget(); self.form.setWindowTitle("Print Check"); self.form.setWindowIcon(QtGui.QIcon(where.icon("check"))); v = W.QVBoxLayout(self.form)
-        what = label(); what.setText(self.WHAT); v.addWidget(what); self.head = label(True); v.addWidget(self.head)
+        what = label(); what.setText(self.WHAT); v.addWidget(what); self.head = Said(True); v.addWidget(self.head)
         # one plain column that wraps: no table, because its headings can't be read in every theme and its cells cut the text off
         self.list = W.QListWidget(); self.list.setWordWrap(True); self.list.setTextElideMode(QtCore.Qt.ElideNone); self.list.setResizeMode(W.QListView.Adjust); self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         self.list.setSpacing(2); self.room = _Room(self.list); self.list.setItemDelegate(self.room)
@@ -91,13 +120,13 @@ class CheckPanel:
         W.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor); p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}"); self.printer.setToolTip(p)
         self.marks.clear(); self.list.clear(); self.found = []; self.receipts = []; self.show()
         try: self.receipts = check(self.doc, p)
-        except Exception as e: self.head.setText(f"Print Check stopped with an error, so your part isn't checked: {type(e).__name__}: {e}"); App.Console.PrintError(f"Print Preflight: {type(e).__name__}: {e}\n"); return
+        except Exception as e: bad = f"Print Check stopped with an error, so your part isn't checked: {type(e).__name__}: {e}"; self.head.say(bad, *bad.split("\n")); App.Console.PrintError(f"Print Preflight: {type(e).__name__}: {e}\n"); return
         finally: W.QApplication.restoreOverrideCursor()
         self.show(); self.draw(-1)
 
     def show(self):
         many = len(self.receipts) > 1; vs = [(r, nf.verdict(r)) for r in self.receipts]; name = lambda r, sep: r["part"] + sep if many else ""
-        self.head.setText("\n".join(name(r, ". ") + v["shape"] for r, v in vs))
+        lines = [(name(r, ". ") + v["shape"], v["problems"] or any(f["rule"] != "note" for f in r["fails"])) for r, v in vs]; self.head.say("\n".join(t for t, _ in lines), *(t for t, fix in lines if fix))
         for r, v in vs:
             for text in v["problems"]: self.add(name(r, ": ") + text, None, RED)
             fs = [(f, colour) for key, colour in (("fails", RED), ("warns", ORANGE)) for f in r[key] if f["rule"] != "note"]
