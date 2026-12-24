@@ -71,6 +71,28 @@ overlap a little, so a wall is solid lines only at 0.80 (2 lines), 1.61 (4) or 2
   hooks' pads keep sharp top edges: the standoffs stand there, and the walls are only 4 and 6 lines.
 - lite-88's R3 cast rounds on the one-piece docks' holders are not on the new ones.
 
+## If the first dock jams
+
+Take the three measurements above before you change a size. The names in capitals are cells in the dock's parameter sheet
+([`dock_plates_fc.py`](../parts/dock_plates_fc.py)). The numbers follow from the keyslot's drawn shape; none has been tried on a print.
+
+1. Make sure that the break-off supports and loose strands are out of all the keyslots.
+2. Try **one** screw head in each keyslot by itself: a spare standoff with its M3 screw, held in your fingers.
+3. Find your case in the table.
+
+| What you find | What it means | Change |
+| --- | --- | --- |
+| All three pads are off by the same amount | harmless: the head just sits that much nearer or farther | nothing |
+| One pad is off by 0.15 to 0.3 more than the other two (caliper) | that pad printed too high or too low | that pad's height by one layer, 0.2: `FT_H`, `RB_H` or `RT_H`. Too high: lower it |
+| Pads agree within 0.1, but one standoff has a gap of 0.2 or more | the head's side: the insert or standoff isn't fully seated | **not the dock.** Seat that standoff: 4.0 from the cowl's spot-face to its end (8.0 at the left rear-top) |
+| Each screw head slides by itself, but the three together stop at the round openings | the standoffs' spacing is off by more than 0.25 | **not the dock.** Measure it: front-top to rear-top is 20.0 between centres, front-top to rear-bottom 47.8 |
+| One screw head by itself is stiff in every keyslot; the straight pull moves less than 0.1 | the lip printed too thick or too narrow | `HEAD_CLEAR` from 0 to 0.05: the play goes from 0.21 to 0.27. At most 0.1 (0.33): the wider holes of the test piece were too loose |
+| The straight pull moves 0.4 or more, or a hook comes out | the screw head is too small, or the lip too wide | measure the head first: it must be 5.8 to 6.0 across. If it is, `HEAD_CLEAR` to -0.05: the play goes to 0.15 |
+
+- **Don't change the lip's thickness (`NECK_LAYERS`).** One layer more leaves no play at all (0.01); one layer less doubles it (0.41).
+- `HEAD_CLEAR` leaves the magnet's hole as it is. That hole held the magnet on the test piece.
+- Change one size at a time, on this one dock, and print it again before the others.
+
 ## Edit it
 
 Open `~/Documents/VT350/prints/dock-print-fixes/slot4.FCStd` (or another dock). Change a value in the `Params` sheet, or a sketch.

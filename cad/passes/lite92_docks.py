@@ -15,7 +15,7 @@
 # magnet comes in from the back, is pressed and stops on the lip; no new overlap with the printer; lite-33's dock poses, plus the
 # real parked one: every carried head clears the new parts by 2 mm (its own dock's pads by 1 mm, lite-68's rule) or
 # no less than lite-91's did in the same slide; everything else untouched.
-import FreeCAD, Part, json, math, os, shutil, subprocess, sys, tempfile
+import FreeCAD, Part, json, math, os, subprocess, sys, tempfile
 _REPO = os.environ.get("VT350_REPO") or (os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
                                          if "__file__" in globals() else "/home/dan/Code/vt350")
 sys.path[:0] = [os.path.join(_REPO, d) for d in ("platform/freecad", "cad/passes", "platform/render", "cad/parts", "cad/studies")]
@@ -38,13 +38,18 @@ OWN_CLEAR = 1.0                              # a pad to its own head over the pi
 def build(p):
     """the five docks' shapes, each built by its own headless FreeCAD: in a window every step of a history is drawn again, and one dock
     took 1000 s instead of 30. So the dry run and the saving run place the same shapes"""
-    d = tempfile.mkdtemp(prefix="lite92-"); env = {k: v for k, v in os.environ.items() if k != "DOCK_AS_LIB"}; out = {n: os.path.join(d, f"slot{n}.brep") for n in SLOTS}
+    env = {k: v for k, v in os.environ.items() if k != "DOCK_AS_LIB"}; got = {}
     if RED == "high": env["DOCK_FT_H"] = str(dp.values("slot1")["FT_H"][0] + 0.4)
-    ps = {n: subprocess.Popen(litelib.FREECADCMD + [os.path.join(_REPO, "cad/parts/dock_plates_fc.py")], env=dict(env, DOCK_PART=f"slot{n}", DOCK_BREP=out[n]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for n in SLOTS}
-    try: rc = {n: q.wait(timeout=600) for n, q in ps.items()}
-    finally: [q.kill() for q in ps.values() if q.poll() is None]
-    if any(rc.values()): raise RuntimeError(f"docks not built, exit codes {rc}")
-    p.log("the five docks built, headless"); return out
+    with tempfile.TemporaryDirectory(prefix="lite92-") as d:
+        out = {n: os.path.join(d, f"slot{n}.brep") for n in SLOTS}
+        ps = {n: subprocess.Popen(litelib.FREECADCMD + [os.path.join(_REPO, "cad/parts/dock_plates_fc.py")], env=dict(env, DOCK_PART=f"slot{n}", DOCK_BREP=out[n]), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for n in SLOTS}
+        try: rc = {n: q.wait(timeout=600) for n, q in ps.items()}
+        finally: [q.kill() for q in ps.values() if q.poll() is None]
+        if any(rc.values()): raise RuntimeError(f"docks not built, exit codes {rc}")
+        for n, f in out.items():
+            B = Part.Shape(); B.read(f)
+            with open(f + ".json") as h: got[n] = (B, json.load(h))
+    p.log("the five docks built, headless"); return got
 
 
 def to_model(sh, side, back):
@@ -96,7 +101,7 @@ def main(p):
     new, back = {}, {}; built = build(p)
     for n, (dock, side) in SLOTS.items():
         s = 1 if side == "L" else -1; old = pr.shapes[plates[n].Name]; back[n] = old.BoundBox.XMin if side == "L" else old.BoundBox.XMax
-        B = Part.Shape(); B.read(built[n]); info = json.load(open(built[n] + ".json"))
+        B, info = built[n]
         p.check(abs(B.Volume - info["volume"]) < 1e-3, f"slot {n}: the shape as it was built ({B.Volume:.3f} mm3)")
         p.check(not (info["loose"] or info["no_point"] or info["failed"]), f"slot {n}: every sketch constrained, every lying bore pointed, {info['bottom']} first-layer chamfers ({info['loose']} {info['no_point']} {info['failed']})")
         N = old.copy() if RED == "straight" else to_model(B, side, back[n])
@@ -105,7 +110,6 @@ def main(p):
         p.check(N.isValid() and len(N.Solids) == 1 and N.getTolerance(1) <= 0.05, f"slot {n}: one valid solid in the model, {old.Volume:.0f} -> {N.Volume:.0f} mm3")
         off = [round(v, 2) for v in ((a.XMin - b.XMin) if s == 1 else (a.XMax - b.XMax), a.YMin - b.YMin, a.YMax - b.YMax, a.ZMin - b.ZMin, a.ZMax - b.ZMax)]
         p.check(abs(off[0]) < 0.01 and all(abs(v) < 1.0 for v in off), f"slot {n}: its back in the old one's plane, its outline within 1 mm of the old one's (back, Y, Y, Z, Z: {off})")
-    shutil.rmtree(os.path.dirname(built[1]))
     oh = hang[0]; Hold = pr.shapes[oh.Name]
     df.ERR.clear(); _, H, _ = df.hanger(Hold)
     p.check(not df.ERR and H.isValid() and len(H.Solids) == 1, f"the hanger: four M3 holes, corner relieved, bores pointed, one valid solid {Hold.Volume:.0f} -> {H.Volume:.0f} mm3 {df.ERR}")
