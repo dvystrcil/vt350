@@ -71,7 +71,7 @@ class CheckPanel:
         self.note = W.QGroupBox("About your part isn't finished"); q = W.QVBoxLayout(self.note); self.gaps = label(); q.addWidget(self.gaps); v.addWidget(self.note)
         self.fill = W.QPushButton("Open the About your part panel"); self.fill.clicked.connect(lambda *_: self.to_note()); q.addWidget(self.fill)
         row = W.QHBoxLayout(); v.addLayout(row); b = W.QPushButton("Check again"); b.clicked.connect(lambda *_: self.run()); row.addWidget(b)
-        b = W.QPushButton("Printer..."); b.clicked.connect(lambda *_: self.choose()); row.addWidget(b)
+        b = W.QPushButton("Printer settings..."); b.clicked.connect(lambda *_: self.choose()); row.addWidget(b)
         self.printer = label(); v.addWidget(self.printer); v.addStretch(); self.run()
 
     def run(self):

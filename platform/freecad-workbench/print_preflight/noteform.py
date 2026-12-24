@@ -72,7 +72,7 @@ def save(path, note):
 
 POSITION = "Print position: choose which side of your part lies on the bed. The panel suggests one."
 LOADS = 'Loads: write what pulls, pushes or bends your part. Example: "a bag hangs on the arm". If nothing does, write why.'
-FITS = 'Fits: what goes in or on the part. Example: "M4 screw, 0.5 mm of room, slides in". If nothing does, write why.'
+FITS = 'Fits: what goes in or on your part. Example: "M4 screw, 0.5 mm of room, slides in". If nothing does, write why.'
 FIELDS = ("print position", "loads", "fits", "top edges", "exceptions")          # what a note holds, in the form's order
 
 # What Print check and Prepare and export say about a finding. The checks (print_preflight/chain) have their own short words, which also

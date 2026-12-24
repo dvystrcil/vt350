@@ -44,7 +44,7 @@ class ExportPanel:
 
     def look(self):
         self.what.setText(nf.export_words(all_notes(self.doc)))
-        p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}. To change them, open Print check and click Printer..."); self.printer.setToolTip(p); self.folder.setEnabled(os.path.isdir(folder(self.doc)))
+        p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}. To change them, open Print check and click Printer settings..."); self.printer.setToolTip(p); self.folder.setEnabled(os.path.isdir(folder(self.doc)))
         self.go.setText("Save the project and create the files" if Gui.getDocument(self.doc.Name).Modified else "Create the files")
 
     def run(self):

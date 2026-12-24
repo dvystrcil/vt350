@@ -115,7 +115,7 @@ then nothing checks whether a part is too high.
 ![The printer form with its starting values, and where to find each number](docs/printer.png)
 
 - The chamfers and points follow from the layer height. Every other size is in the file it saves, for whoever wants to change it.
-- To change the numbers later, click **Print check**, then **Printer...**
+- To change the numbers later, click **Print check**, then **Printer settings...**
 - **Use a settings file...** takes a file somebody gave you. If you change its settings, you get your own copy.
 
 ## Without the window
