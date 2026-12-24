@@ -72,6 +72,105 @@ class Window(unittest.TestCase):
         for n in ("Sizes", "Note", "Layers", "Check", "Apply", "Export"):
             t = Gui.Command.get("PrintPreflight_" + n).getInfo()["toolTip"]; self.assertRegex(t, r"^[A-Z][a-z]+s [^.]*[^.]$", n)
 
+    # --- each panel leads to the next (the owner, 2026-12-24)
+    def now(self):
+        """the title of the one form that is open, or None"""
+        got = {w.windowTitle() for w in Gui.getMainWindow().findChildren(W.QWidget) if w.isVisible() and w.windowTitle() in ("Printed Sizes", "About Your Part", "Layers", "Print Check", "Apply to Project", "Export for Printing", "Printer Settings")}
+        self.assertLessEqual(len(got), 1, got); return next(iter(got), None)
+
+    def nodes(self): return Gui.activeDocument().activeView().getSceneGraph().getNumChildren()
+    def press(self, words): next(b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text().replace("&", "") == words).click(); spin(80)
+    def esc(self):
+        from PySide import QtGui
+        w = next(x for x in Gui.getMainWindow().findChildren(W.QWidget) if x.isVisible() and x.windowTitle() == self.now()); w.setFocus(); spin(5)
+        for kind in (QtCore.QEvent.KeyPress, QtCore.QEvent.KeyRelease):
+            try: W.QApplication.sendEvent(w, QtGui.QKeyEvent(kind, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier))
+            except RuntimeError: break                        # the form went with the key press
+        spin(80)
+
+    def arm(self):
+        """a project with a beam that hangs 15 mm above the bed and a lip that starts in mid-air at 8 mm"""
+        d = App.newDocument("arm"); self.addCleanup(lambda: App.closeDocument(d.Name)); note = os.path.join(self.t.name, "arm.print.json")
+        s = Part.makeBox(10, 10, 30).fuse(Part.makeBox(10, 10, 5, V(10, 0, 15))).fuse(Part.makeBox(4, 10, 8, V(16, 0, 8))).removeSplitter(); d.addObject("Part::Feature", "Arm").Shape = s; d.recompute(); d.saveAs(os.path.join(self.t.name, "arm.FCStd"))
+        noteform.save(note, {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"}); Gui.activeDocument().activeView().viewIsometric(); spin(); return d, note
+
+    def test_ok_goes_from_about_your_part_to_the_check_and_on_to_the_export(self):
+        self.noted(); n = self.nodes(); self.open("PrintPreflight_Note"); self.assertGreater(self.nodes(), n); self.press("OK"); self.assertEqual(self.now(), "Print Check"); c = checkpanel.CheckPanel.shown; self.assertEqual([r["result"] for r in c.receipts], ["OK"])
+        self.assertTrue(c.go.isVisible()); self.assertEqual(c.go.text(), "Export for Printing"); self.assertLess(c.go.y(), c.printer.y()); shot("40-check-leads-to-export"); self.press("Export for Printing"); self.assertEqual(self.now(), "Export for Printing"); self.assertEqual(self.nodes(), n)
+        self.assertFalse(os.path.exists(os.path.join(self.t.name, "hook-print"))); self.press("Close"); self.assertIsNone(self.now()); self.assertFalse(Gui.Control.activeDialog())
+
+    def test_cancel_and_esc_in_about_your_part_only_close(self):
+        self.noted(); n = self.nodes(); before = open(self.note).read()
+        for leave in (lambda: self.press("Cancel"), self.esc):
+            self.open("PrintPreflight_Note"); leave(); self.assertIsNone(self.now()); self.assertFalse(Gui.Control.activeDialog()); self.assertEqual(self.nodes(), n); self.assertEqual(open(self.note).read(), before)
+
+    def test_about_your_part_goes_back_to_the_panel_that_opened_it(self):
+        for name, title in (("Check", "Print Check"), ("Apply", "Apply to Project"), ("Export", "Export for Printing")):
+            for leave in (lambda: self.press("OK"), lambda: self.press("Cancel"), self.esc):
+                with self.subTest(title):
+                    with open(self.note, "w") as f: f.write('{"up": [], "why_up": "", "loads": "", "fits": "", "exceptions": []}')
+                    self.open("PrintPreflight_" + name); spin(40)
+                    if name == "Export": self.press("Create the Files") if not Gui.getDocument(self.doc.Name).Modified else self.press("Save the Project and Create the Files")
+                    self.press("Open the About Your Part Panel"); self.assertEqual(self.now(), "About Your Part"); leave(); self.assertEqual(self.now(), title); Gui.Control.closeDialog(); spin(10)
+
+    def test_the_export_button_is_there_only_when_nothing_is_left_to_fix(self):
+        self.noted(); c = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(c); spin(60); self.assertTrue(c.go.isVisible())
+        noteform.save(self.note, dict(where.chain().pn.load(self.note), loads="")); c.run(); self.assertFalse(c.go.isVisible(), "an answer is missing"); self.noted(); c.run(); self.assertTrue(c.go.isVisible())
+        self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); c.run(); self.assertIn("to fix", c.head.text()); self.assertFalse(c.go.isVisible())
+        real = checkpanel.check; self.addCleanup(setattr, checkpanel, "check", real)
+        def broken(*_): raise RuntimeError("a test")
+        checkpanel.check = broken; c.run(); self.assertFalse(c.go.isVisible()); checkpanel.check = real; c.reject(); spin(5)
+        d, note = self.arm(); noteform.save(note, dict(where.chain().pn.load(note), support="slicer")); c = checkpanel.CheckPanel(d); Gui.Control.showDialog(c); spin(60); self.assertIn("to review", c.head.text()); self.assertTrue(c.go.isVisible(), "findings to review don't hide it"); self.assertLess(c.go.y(), c.list.y(), "above the list, where it can be seen without scrolling"); c.reject()
+
+    def test_a_finding_in_mid_air_is_shown_in_layers_and_closing_goes_back(self):
+        d, _ = self.arm(); n = self.nodes(); self.open("PrintPreflight_Check"); spin(40); c = checkpanel.CheckPanel.shown; self.assertFalse(c.layers.isVisible(), "nothing is chosen"); fs = c.found; self.assertGreater(len(fs), 1); seen = 0
+        for i in range(len(fs)):
+            c = checkpanel.CheckPanel.shown; c.list.setCurrentRow(i); spin(5); f = c.found[i].finding; air = bool(f and f["rule"] == "air"); self.assertEqual(c.layers.isVisible(), air, c.list.item(i).text())
+            if not air: continue
+            if not seen: shot("41-check-show-in-layers")
+            high = float(__import__("re").search(r"([\d.]+) above the bed", f["text"])[1]); self.press("Show in Layers"); self.assertEqual(self.now(), "Layers"); p = layerspanel.LayersPanel.shown; k = p.slider.value() - 1
+            self.assertAlmostEqual(k * p.s.h, high, delta=0.06); self.assertTrue(p.s.air(k) or p.s.cut(k).difference(p.s.held(k)).area > 0, "the layer has a line in mid-air"); self.assertEqual(self.nodes(), n + 2)
+            if not seen: shot("42-layers-from-check")
+            self.press("Close") if seen % 2 else self.esc(); self.assertEqual(self.now(), "Print Check"); seen += 1
+        self.assertGreater(seen, 1); self.press("Close"); self.assertIsNone(self.now()); self.assertEqual(self.nodes(), n)
+
+    def test_layers_from_the_toolbar_just_closes(self):
+        self.noted(); n = self.nodes()
+        for leave in (lambda: self.press("Close"), self.esc): self.open("PrintPreflight_Layers"); leave(); self.assertIsNone(self.now()); self.assertFalse(Gui.Control.activeDialog()); self.assertEqual(self.nodes(), n)
+
+    def test_with_two_parts_layers_opens_the_finding_s_own_part(self):
+        d, note = self.arm(); o = d.addObject("Part::Feature", "Block"); o.Shape = Part.makeBox(10, 10, 10, V(40, 0, 0)); d.recompute(); d.save(); first = where.chain().pn.load(note)
+        for part in ("Arm", "Block"): noteform.save(os.path.join(self.t.name, f"arm-{part}.print.json"), first)
+        b = d.addObject("Part::Feature", "Last"); b.Shape = d.getObject("Arm").Shape.translated(V(80, 0, 0)); d.recompute(); d.save(); noteform.save(os.path.join(self.t.name, "arm-Last.print.json"), first)
+        self.open("PrintPreflight_Check"); spin(60); c = checkpanel.CheckPanel.shown; self.assertFalse(c.go.isVisible()); parts = [x.part for x in c.found if x.finding and x.finding["rule"] == "air"]; self.assertEqual(set(parts), {"Arm", "Last"})
+        i = next(i for i, x in enumerate(c.found) if x.finding and x.finding["rule"] == "air" and x.part == "Last"); c.list.setCurrentRow(i); spin(5); self.press("Show in Layers"); p = layerspanel.LayersPanel.shown; self.assertEqual(p.part.currentText(), "Last"); self.assertTrue(p.s.air(p.slider.value() - 1)); self.press("Close"); self.assertEqual(self.now(), "Print Check")
+
+    def test_a_slow_check_says_that_it_is_busy(self):
+        self.noted(); real = checkpanel.check; self.addCleanup(setattr, checkpanel, "check", real); seen = []
+        class Painted(QtCore.QObject):
+            n = 0
+            def eventFilter(self, w, e): self.n += e.type() == QtCore.QEvent.Paint; return False
+        eye = Painted()
+        def slow(*a): c = checkpanel.CheckPanel.shown; seen.append((self.now(), c.head.text(), eye.n > 0, c.go.isVisible())); return real(*a)
+        checkpanel.check = slow; c = checkpanel.CheckPanel(self.doc); c.head.installEventFilter(eye); Gui.Control.showDialog(c); spin(60); self.assertEqual(seen, [("Print Check", "Checking your part\u2026", True, False)]); self.assertEqual(c.head.text(), "Findings: none")
+        eye.n = 0; self.press("Check Again"); self.assertEqual(seen[1:], seen[:1]); c.reject()
+
+    def test_a_check_closed_before_it_began_does_nothing(self):
+        self.noted(); n = self.nodes(); c = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(c); c.reject(); spin(40); self.assertEqual(c.receipts, []); self.assertEqual(self.nodes(), n); self.assertFalse(Gui.Control.activeDialog())
+
+    def test_the_first_use_goes_from_the_printer_to_about_your_part_and_on(self):
+        self.noted(); self.no_printer(); self.open("PrintPreflight_Note"); self.assertEqual(self.now(), "Printer Settings"); self.press("OK"); self.addCleanup(os.remove, where.profile()); self.assertEqual(self.now(), "About Your Part"); self.press("OK"); self.assertEqual(self.now(), "Print Check")
+
+    def test_a_project_that_was_never_saved_is_told_to_save_and_unsaved_changes_are_checked(self):
+        said = []; from print_preflight import commands; real = commands.tell; commands.tell = said.append; self.addCleanup(setattr, commands, "tell", real); d = App.newDocument("new"); self.addCleanup(lambda: App.closeDocument(d.Name)); d.addObject("Part::Feature", "B").Shape = Part.makeBox(9, 9, 9); d.recompute()
+        Gui.runCommand("PrintPreflight_Note"); spin(); self.assertIn("Save your project first", said[0]); self.assertIsNone(self.now()); App.setActiveDocument(self.doc.Name); Gui.activateWorkbench("PrintPreflightWorkbench"); spin(5)
+        self.noted(); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); self.open("PrintPreflight_Note"); self.press("OK"); self.assertEqual(self.now(), "Print Check"); self.assertIn("to fix", checkpanel.CheckPanel.shown.head.text())
+
+    def test_the_toolbar_and_the_menu_have_the_three_you_need_together(self):
+        want = ["Printed Sizes", "", "About Your Part", "Layers", "Print Check", "Export for Printing", "", "Apply to Project"]; words = lambda acts: ["" if a.isSeparator() else a.text().replace("&", "") for a in acts]
+        bar = next(b for b in Gui.getMainWindow().findChildren(W.QToolBar) if b.windowTitle() == "Print Preflight"); self.assertEqual(words(bar.actions()), want)
+        menu = next(a.menu() for a in Gui.getMainWindow().menuBar().actions() if a.text().replace("&", "") == "Print Preflight"); self.assertEqual(words(menu.actions()), want)
+
     def test_all_code_comes_from_the_copy(self):
         """test_copy.sh: with WB_COPY, nothing may be loaded from a checkout"""
         if not os.environ.get("WB_COPY"): return
@@ -202,11 +301,11 @@ class Window(unittest.TestCase):
     def test_the_note_is_saved_and_read_back(self):
         p = self.form(); p.why.setText("on its side: the hook's shape is in every layer"); e = p.loads.add(("a bag hangs on the arm", "", "")); spin(5)
         self.face((0, 1, 0)); p.pick_load(e[1]); self.assertEqual(p.loads.rows()[0][1], "0, 1, 0"); p.fits.add(("M4 screw", "0.5", "slides in")); self.assertEqual(p.state.text(), "Everything is filled in."); shot("3-complete")
-        p.accept(); spin(); self.assertEqual(where.chain().pn.problems(where.chain().pn.load(self.note)), []); q = self.form(); self.assertEqual((q.why.text(), q.loads.rows()[0][1]), ("on its side: the hook's shape is in every layer", "0, 1, 0"))
+        p.accept(); spin(60); Gui.Control.closeDialog(); spin(5); self.assertEqual(where.chain().pn.problems(where.chain().pn.load(self.note)), []); q = self.form(); self.assertEqual((q.why.text(), q.loads.rows()[0][1]), ("on its side: the hook's shape is in every layer", "0, 1, 0"))
 
     def test_the_top_edges_can_be_made_like_the_bed_side(self):
         shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); p = self.form(); self.assertEqual([p.top.itemText(i) for i in range(p.top.count())], ["The printer's size: 1 mm", "The same as the bed side: 0.5 mm"]); self.assertEqual(p.top.currentIndex(), 0)
-        p.top.setCurrentIndex(1); spin(5); shot("14-top-edges"); self.assertLessEqual(p.form.minimumSizeHint().width(), 320); p.accept(); spin(); self.assertEqual(where.chain().pn.load(self.note)["top_chamfer"], "bed")
+        p.top.setCurrentIndex(1); spin(5); shot("14-top-edges"); self.assertLessEqual(p.form.minimumSizeHint().width(), 320); p.accept(); spin(60); Gui.Control.closeDialog(); spin(5); self.assertEqual(where.chain().pn.load(self.note)["top_chamfer"], "bed")
         q = self.form(); self.assertEqual(q.top.currentIndex(), 1); q.reject(); x = self.export(); x.go.click(); spin(); self.assertIn("The top edges have a chamfer of 0.5 mm, the same as the bed side.", x.state.text()); shot("15-export-top-edges")
         r = where.chain().rc.load(os.path.join(self.t.name, "hook-print", "hook.receipt.json")); self.assertEqual((r["result"], r["prepared"]["top_chamfer"]), ("OK", dict(choice="bed", size=0.5, smaller=0))); x.reject()
 
@@ -244,14 +343,14 @@ class Window(unittest.TestCase):
 
     def test_a_good_part_passes_and_the_project_is_left_alone(self):
         shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); sha = lambda: hashlib.sha256(open(self.p, "rb").read()).hexdigest(); before, n = sha(), len(self.doc.Objects)
-        p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); self.assertEqual([r["result"] for r in p.receipts], ["OK"], p.head.text())
+        p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertEqual([r["result"] for r in p.receipts], ["OK"], p.head.text())
         self.assertEqual((sha(), len(self.doc.Objects), App.ActiveDocument.Name, len(App.listDocuments())), (before, n, self.doc.Name, 1)); shot("4-check-ok"); p.reject()
         want = where.chain().rc.load(os.path.join(EX, "wall-hook.receipt.json")); self.assertEqual(where.chain().rc.differences(want, p.receipts[0]), [])
 
     def test_an_unsaved_change_is_checked_and_its_place_is_marked(self):
         shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); Gui.SendMsgToActiveView("ViewFit")
         g = Gui.activeDocument().activeView().getSceneGraph(); before = g.getNumChildren()
-        p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); walls = [f for f in p.receipts[0]["fails"] if f["rule"] == "wall"]; self.assertTrue(walls, p.head.text())
+        p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); walls = [f for f in p.receipts[0]["fails"] if f["rule"] == "wall"]; self.assertTrue(walls, p.head.text())
         self.assertAlmostEqual(walls[0]["at"][2], 49.7, delta=1.0); self.assertEqual(g.getNumChildren(), before + 1)
         self.assertIn("to fix", p.head.text()); self.assertFalse(p.note.isVisible()); p.list.setCurrentRow(0); Gui.SendMsgToActiveView("ViewFit"); shot("5-check-found"); self.all_can_be_read(p); p.reject(); self.assertEqual(g.getNumChildren(), before)
 
@@ -271,7 +370,7 @@ class Window(unittest.TestCase):
         return max((max(lum(c), back) + 0.05) / (min(lum(c), back) + 0.05) for c in px)
 
     def test_the_chosen_line_can_be_read(self):
-        shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); p.list.setCurrentRow(0); spin()
+        shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); p.list.setCurrentRow(0); spin()
         got = [self.contrast(p, 0), self.contrast(p, 1)]; print("contrast, chosen and not:", got, file=OUT); self.assertGreater(min(got), 4.5); p.reject()
 
     def test_an_unfinished_note_does_not_read_as_a_fault_in_the_part(self):
@@ -285,11 +384,11 @@ class Window(unittest.TestCase):
 
     def test_the_slopes_are_a_choice_in_the_note(self):
         shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); first = where.chain().pn.load(self.note); p = notepanel.NotePanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertTrue(p.slopes.isChecked()); self.assertEqual(p.slopes.text(), "Add slopes under overhangs"); self.assertLessEqual(p.form.minimumSizeHint().width(), 320)
-        p.slopes.click(); spin(5); shot("33-slopes-off"); p.accept(); self.assertIs(where.chain().pn.load(self.note)["slopes"], False)
+        p.slopes.click(); spin(5); shot("33-slopes-off"); p.accept(); spin(60); Gui.Control.closeDialog(); spin(5); self.assertIs(where.chain().pn.load(self.note)["slopes"], False)
         e = exportpanel.ExportPanel(self.doc); Gui.Control.showDialog(e); spin(5); self.assertIn("adds hole points and chamfers", e.what.text()); e.reject(); spin(5)
         with open(self.note, "w") as f: f.write("{")
         e = exportpanel.ExportPanel(self.doc); self.assertIn("slopes", e.what.text()); e.reject(); noteform.save(self.note, dict(first, slopes=False))
-        p = notepanel.NotePanel(self.doc); Gui.Control.showDialog(p); spin(5); self.assertFalse(p.slopes.isChecked()); p.slopes.click(); p.accept(); self.assertEqual(where.chain().pn.load(self.note), first)
+        p = notepanel.NotePanel(self.doc); Gui.Control.showDialog(p); spin(5); self.assertFalse(p.slopes.isChecked()); p.slopes.click(); p.accept(); spin(60); Gui.Control.closeDialog(); self.assertEqual(where.chain().pn.load(self.note), first)
 
     def test_the_support_question_is_there_only_when_something_hangs(self):
         shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); c = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(c); spin(); self.assertFalse(c.hold.isVisible()); self.assertEqual(c.choices, {}); c.reject(); spin(5)

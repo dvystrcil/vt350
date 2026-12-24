@@ -7,6 +7,7 @@ import Part
 from PySide import QtCore, QtGui, QtWidgets as W
 
 from . import noteform as nf, where
+from .checkpanel import CheckPanel, swap
 from .marks import Layers
 
 CLICK = "To use a different position, click a flat face on the model, then click the button below."
@@ -63,7 +64,7 @@ class Rows(W.QWidget):
 
 class NotePanel:
     def __init__(self, doc, part=None, back=None):
-        """part: the label to begin with. back: what to do when this form closes"""
+        """part: the label to begin with. back: what to do when this form closes; without it, OK goes on to Print Check"""
         self.back = back; self.doc, self.parts, self.old, self.busy, self.auto_why = doc, where.chain().parts(doc), {}, True, ""
         self.layers = Layers(doc); self.profile = where.chain().rc.load(where.profile()); self.form = W.QWidget(); self.form.setWindowTitle("About Your Part"); self.form.setWindowIcon(QtGui.QIcon(where.icon("note"))); v = W.QVBoxLayout(self.form); self.layers.form = self.form
         def say(t, box): l = note_label(); l.setText(t); box.addWidget(l)
@@ -155,11 +156,11 @@ class NotePanel:
         if m and self.why.text() in ("", self.auto_why): self.auto_why = o.why(m, loads); self.why.setText(self.auto_why); self.why.setCursorPosition(0)
         p = printnote.problems(self.note()); big = o.too_big(self.found, m, self.profile.get("height_mm")) if m else ""; self.state.setText((nf.position(big) + "\n" if big else "") + ("These entries are still missing:\n" + "\n".join("• " + nf.gap(x)[2] for x in p) if p else "Everything is filled in.")); self.busy = False
 
-    def accept(self): nf.save(self.path(), self.note()); return self._close()
-    def reject(self): return self._close()
-    def _close(self):
+    def accept(self): nf.save(self.path(), self.note()); return self._close(self.back or (lambda: swap(lambda: CheckPanel(self.doc))))
+    def reject(self): return self._close(self.back)
+    def _close(self, then):
         self.done(); Gui.Control.closeDialog()
-        if self.back: self.back()
+        if then: then()
         return True
 
     def done(self):

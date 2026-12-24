@@ -12,7 +12,11 @@ from .marks import OneLayer
 
 
 class LayersPanel:
-    def __init__(self, doc):
+    shown = None
+
+    def __init__(self, doc, part=None, at=None, back=None):
+        """part: the label to begin with. at: a place on it, to begin at its layer. back: what to do when this form closes"""
+        LayersPanel.shown = self; self.back = back
         self.doc, self.parts, self.marks, self.s, self.profile = doc, where.chain().parts(doc), OneLayer(doc), None, where.chain().rc.load(where.profile())
         self.most = float(self.profile.get("air", {}).get("max_strand", 5.0))
         self.form = W.QWidget(); self.form.setWindowTitle("Layers"); self.form.setWindowIcon(QtGui.QIcon(where.icon("layers"))); v = W.QVBoxLayout(self.form)
@@ -25,20 +29,21 @@ class LayersPanel:
         text().setText("Orange lines are the walls. Blue is a strip too thin for a whole line. Red lines will print in mid-air. Grey is the inside, which your slicer fills.")
         text().setText("This is a close estimate. Your slicer's preview shows the real lines, with bridges and seams."); v.addStretch()
         self.slider.valueChanged.connect(self.box.setValue); self.box.valueChanged.connect(self.slider.setValue); self.slider.valueChanged.connect(lambda n: self.show(n - 1))
-        self.part.currentIndexChanged.connect(self.load); self.load(0)
+        self.part.currentIndexChanged.connect(self.load); i = next((i for i, (o, _) in enumerate(self.parts) if o.Label == part), 0)
+        self.part.blockSignals(True); self.part.setCurrentIndex(i); self.part.blockSignals(False); self.load(i, at)
 
     def note(self, i):
         p = nf.note_path(self.doc.FileName, self.parts[i][0].Label, len(self.parts) == 1)
         return where.chain().pn.load(p) if os.path.isfile(p) else {}
 
-    def load(self, i):
+    def load(self, i, at=None):
         self.marks.clear(); self.s = None; ok = False; W.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
         try: self.slice(i); ok = True
         except Exception as e: self.way.setText(f"The layers can't be shown: {e}"); self.words.setText(""); App.Console.PrintError(f"Print Preflight: {type(e).__name__}: {e}\n")
         finally: W.QApplication.restoreOverrideCursor()
         for w in (self.slider, self.box, self.next, self.above): w.setEnabled(ok)
         if not ok: return
-        for w in (self.slider, self.box): w.blockSignals(True); w.setRange(1, self.s.count); w.setValue((self.s.count + 1) // 2); w.blockSignals(False)
+        for w in (self.slider, self.box): w.blockSignals(True); w.setRange(1, self.s.count); w.setValue(nf.layer_at(self.s.up_of(at) - self.s.z0, self.s.h, self.s.count) + 1 if at else (self.s.count + 1) // 2); w.blockSignals(False)
         self.show(self.slider.value() - 1); self.face_it()
 
     def slice(self, i):
@@ -81,5 +86,9 @@ class LayersPanel:
         if sum(a * b for a, b in zip(d, self.up)) > -0.3: self.look_down()
 
     def look_down(self): v = Gui.getDocument(self.doc.Name).ActiveView; v.setViewDirection(tuple(-c for c in self.up)); v.fitAll()
-    def reject(self): self.marks.clear(); Gui.Control.closeDialog(); return True
+    def reject(self):
+        self.marks.clear(); Gui.Control.closeDialog()
+        if self.back: self.back()
+        return True
+
     def getStandardButtons(self): return W.QDialogButtonBox.Close
