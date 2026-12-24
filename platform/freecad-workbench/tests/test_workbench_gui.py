@@ -91,7 +91,7 @@ class Window(unittest.TestCase):
     def panel(self): spin(10); return printerpanel.PrinterPanel.shown
 
     def test_the_first_click_asks_for_the_printer_and_goes_on(self):
-        self.no_printer(); self.open("PrintPreflight_Check"); p = self.panel(); self.assertEqual(p.answers(), {q.key: q.start for q in pr.QUESTIONS}); self.assertIn("Printer settings tell", p.head.text()); shot("20-your-printer")
+        self.no_printer(); self.open("PrintPreflight_Check"); p = self.panel(); self.assertEqual(p.answers(), {q.key: q.start for q in pr.QUESTIONS}); self.assertIn("The other panels use these settings", p.head.text()); shot("20-your-printer")
         self.assertLessEqual(p.form.minimumSizeHint().width(), 330); p.fields["layer_height"].setText("0.9"); self.assertFalse(p.accept()); spin(5); self.assertTrue(p.wrong["layer_height"].isVisible()); self.assertFalse(p.wrong["nozzle"].isVisible()); shot("21-your-printer-wrong")
         p.fields["layer_height"].setText("0,16"); p.fields["bed_x"].setText("20"); p.fields["bed_x"].setText("256"); self.assertTrue(p.accept()); spin(60); f = where.profile(); self.addCleanup(os.remove, f)
         self.assertTrue(where.is_own(f)); self.assertTrue(f.startswith(App.getUserAppDataDir())); got = where.chain().rc.load(f); self.assertEqual((got["layer_height"], got["bed_mm"]), (0.16, [256.0, 220.0])); self.assertEqual(checkpanel.CheckPanel.shown.receipts[0]["profile"]["layer_height"], 0.16)
@@ -110,7 +110,7 @@ class Window(unittest.TestCase):
         self.open("PrintPreflight_Check"); self.assertIsNone(self.panel()); self.assertEqual(where.profile(), where.CHECKOUT); kept = where.CHECKOUT; where.CHECKOUT = "/nowhere"; self.assertEqual(where.profile(), kept, "remembered")
 
     def test_changing_the_printer_makes_a_copy_and_comes_back(self):
-        before = open(PROFILE, "rb").read(); self.open("PrintPreflight_Check"); checkpanel.CheckPanel.shown.choose(); spin(20); p = self.panel(); self.assertIn("this one doesn't change", p.head.text()); shot("22-change-printer"); p.reject(); spin(40); self.assertEqual(where.profile(), PROFILE)
+        before = open(PROFILE, "rb").read(); self.open("PrintPreflight_Check"); checkpanel.CheckPanel.shown.choose(); spin(20); p = self.panel(); self.assertIn("stays as it is", p.head.text()); shot("22-change-printer"); p.reject(); spin(40); self.assertEqual(where.profile(), PROFILE)
         checkpanel.CheckPanel.shown.choose(); spin(20); self.panel().accept(); spin(40); self.assertEqual(where.profile(), PROFILE, "OK without a change keeps the file")
         checkpanel.CheckPanel.shown.choose(); spin(20); p = self.panel(); p.fields["bed_x"].setText("52"); p.fields["bed_y"].setText("52"); p.accept(); spin(40); f = where.profile(); self.addCleanup(os.remove, f); self.assertNotEqual(f, PROFILE); self.assertEqual(open(PROFILE, "rb").read(), before)
         self.assertEqual({k: v for k, v in where.chain().rc.load(f).items() if k != "bed_mm"}, {k: v for k, v in where.chain().rc.load(PROFILE).items() if k != "bed_mm"}); self.assertTrue(checkpanel.CheckPanel.shown.receipts)
@@ -188,7 +188,7 @@ class Window(unittest.TestCase):
     def test_every_panel_begins_with_what_it_is_good_for(self):
         """each panel names itself first, or asks its question (the owner, 2026-12-23). No sentence is there twice (but for the two lines of what is still to fill in: each can stand alone)"""
         for make, words in ((notepanel.NotePanel, "How will your part be printed and used?"), (checkpanel.CheckPanel, "Print Check finds"), (applypanel.ApplyPanel, "Apply to Project adds"), (exportpanel.ExportPanel, "Export for Printing creates"),
-                            (layerspanel.LayersPanel, "Layers shows"), (sizespanel.SizesPanel, "Printed sizes are"), (lambda d: printerpanel.PrinterPanel(d, None), "Printer settings tell")):
+                            (layerspanel.LayersPanel, "Layers shows"), (sizespanel.SizesPanel, "Printed sizes are"), (lambda d: printerpanel.PrinterPanel(d, None), "The other panels use these settings")):
             p = make(self.doc); Gui.Control.showDialog(p); spin(10); L = [l.text() for l in p.form.findChildren(W.QLabel) if l.text()]; self.assertIn(words, L[0]); S = [s.strip() for t in L for row in t.replace(noteform.LOADS, "").replace(noteform.FITS, "").split("\n") for s in row.split(". ") if len(s) > 25]; self.assertEqual(sorted(S), sorted(set(S)))
             if hasattr(p, "done"): p.done()
             Gui.Control.closeDialog(); spin(5)
