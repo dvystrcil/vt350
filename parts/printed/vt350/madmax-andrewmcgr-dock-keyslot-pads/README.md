@@ -25,7 +25,9 @@ as on the upstream plate. The lip leaves less than 6 mm open on the pad side, so
 all six in before the pair is screwed to the tongue, which covers the backs.
 Step by step: `docs/assembly/stage-12-toolheads.md`.
 
-> **WARNING: don't print these docks yet (2026-12-21).** Their keyslots are straight-sided and don't hold the hooks' heads.
+> **WARNING: don't print the STLs in this folder (2026-12-23).** Their keyslots are straight-sided and don't hold the hooks' heads.
+> The docks that do are in the model from lite-92. Their print files, with break-off supports, come from
+> `cad/studies/dock_print_fixes_run.sh`. They replace these STLs when the first one has been printed and has held a real head.
 > See `cad/studies/dock-as-printed-review.md`.
 
 **Print:** outer face down, pads up, no supports. Left: 3 (Left Dock, slots 2 and 4); right: 2 (Right Dock, slot 3).

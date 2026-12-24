@@ -54,7 +54,7 @@ What to print and what to buy for this stage only. The tables are generated from
 | M2x10 self-tapping screw, 4010 blowers | 8 per head | to buy |  |
 | Dock bar fixings: M5 screws | 10 | decide |  |
 | M3x10 socket head (SHCS), dock saddles | 4 | to buy |  |
-| Dock keyslot-plate screws: M3 SHCS | 20 | decide |  |
+| Dock keyslot-plate screws: M3 SHCS | 16 | decide |  |
 | M5 drop-in T-nut, 6 mm slot | 10 | to buy | [West3D](https://west3d.com/products/roll-in-drop-in-t-nuts-for-2020-extrusions-m3-3mm-and-m5-5mm-threads) |
 | M3 drop-in T-nut, 6 mm slot | 4 | to buy | [West3D](https://west3d.com/products/roll-in-drop-in-t-nuts-for-2020-extrusions-m3-3mm-and-m5-5mm-threads) |
 | Orbitool O2S toolhead board | 1 per head | to buy | [West3D](https://west3d.com/products/orbitool-toolhead-pcb-board-for-orbiter-2-o2-and-smart-orbiter-3-so3-by-ldo-motors?variant=45224824832212) |
@@ -169,8 +169,8 @@ it; if it's shallower, grind that screw too, to the hole depth + 1.9 mm.
 2. Screw a flat-head (shortened, step 4) into the top of each standoff, snug. Its cone sits on the edge of the standoff's hole: don't countersink the standoff, or the head sinks and the hook drops.
 3. Check each one: from the cowl's spot-face to the top of the standoff is **4.0 mm**, or **8.0 mm** at the left head's
    rear-top, and the screw's flat top stands about 1.7–1.9 mm above that.
-4. On the dock: slide the head in, check it drops into all three keyslots, has a little play, the magnets pull each
-   screw head home, and it lifts off cleanly.
+4. On the dock: slide the head in, check it drops into all three keyslots, has a little play (about 0.2 mm), the magnets pull each
+   screw head home, and it lifts off cleanly. It stops about 1.6 mm before the screws are over the magnets' middles: that's right.
 
 ### 6. Magnets in the dock's keyslot plate
 
@@ -178,12 +178,15 @@ Each keyslot has a hex hole at the parked screw's position that holds a 6×3 mag
 **bottom of the head channel**, right behind the parked screw head, as on the upstream plate. A lip at the
 channel's floor stops it there, and leaves too little open for the magnet to go in from the channel side.
 
-1. Do this before you screw the slot 3 and 4 plates to their tongue: the tongue covers their backs.
-2. Check the polarity: all three magnets face the same way.
-3. Put a drop of CA glue in the hole.
-4. Press the magnet in **from the plate's back** (the outer face) until it stops on the lip.
-5. Look from the channel side: the magnet must be flush with the channel's floor.
+1. Push the break-off support out of the front-top and rear-bottom holes (lite-92). It is a thin tube: push it
+   out with a finger, from the keyslot side.
+2. Do the next steps before you screw the slot 3 and 4 plates to their tongue: the tongue covers their backs.
+3. Check the polarity: all three magnets face the same way.
+4. Put a drop of CA glue in the hole.
+5. Press the magnet in **from the plate's back** (the outer face) until it stops on the lip.
+6. Look from the channel side: the magnet must be flush with the channel's floor.
 
-The way in is up to 11.7 mm long, and the magnet is a tight fit all along it.
+The way in is up to 11.6 mm long. The magnet slides in loosely, and is tight only over the last 3 mm.
+Use one magnet per hole.
 
 Why it's built this way, and the render views: `cad/derived/madmax-andrewmcgr-dock-keyslot-pads/README.md` and PR #240.

@@ -1,7 +1,23 @@
-# The docks as printed: findings (lite-91, 2026-12-21; proposal reworked 2026-12-22)
+# The docks as printed: findings (lite-91, 2026-12-21; reworked 2026-12-22; test piece printed 2026-12-23)
 
-**Don't print a dock yet.** None of the 15 keyslots holds its hook (finding 1). A 12-minute test piece can prove the fix first.
-This is a study: no lite-N model or committed STL was changed.
+**Don't print a dock from the STLs in this repo.** None of lite-91's 15 keyslots holds its hook (finding 1). The fix below was proved on
+a test piece (2026-12-23) and is in the model from lite-92 ([`lite92_docks.py`](../passes/lite92_docks.py)). The repo's STLs
+follow when one whole dock has been printed and has held a real head.
+
+## The test piece, printed (2026-12-23)
+
+| Hole | Drawn as | Screw on its standoff | Magnet | Support |
+| --- | --- | --- | --- | --- |
+| **1** | the proposal | **best fit** | **held** | came out, clean |
+| 2 | 0.1 wider each side (hex +0.2 across flats) | too loose | not held | came out, clean |
+| 3 | 0.2 wider each side (hex +0.4) | too loose | not held | came out, clean |
+| 4 | as 1, but no support | too loose | not held | none; ragged at the bed face |
+
+- **Decided by the owner:** the keyslot, the hex and the supports stay as proposed, with one 6x3 magnet per hole.
+- **The three supports came out with a finger, no pliers.** The first whole dock has to confirm it: its tubes are taller
+  (about 11.5 mm; the test piece is 8 mm thick).
+- Hole 4 is drawn exactly like hole 1, so its loose fit comes from the print. The cause isn't known.
+- A second magnet would fit behind the first at front-top and rear-bottom, but not at rear-top. Nothing was changed for it.
 
 The first proposal (2026-12-21) added clearances and walls as plain numbers. The owner sent it back: it didn't apply "the
 understanding of how the 3d printer will work with them". This one is sized in printed lines and layers, and every dock is an
@@ -25,6 +41,35 @@ overlap a little, so a wall is solid lines only at 0.80 (2 lines), 1.61 (4) or 2
 - In the sliced slot 4, the wall at the magnet's way in is 4 lines at its end and 6 at its side, with nothing between them.
   Where the hole is a hexagon (the press fit), the wall is thicker, and one filler strip fills the difference.
 - The keyslot lip, its depth, the press fit and the screw recesses are given as whole layers.
+
+## In the model: what lite-92 changed
+
+- **The pads end on whole layers.** 13.69 is now 13.60, 13.42 is 13.40, and the right rear-top's 10.16 is 10.20. The slicer
+  printed them at these heights already. The left rear-top stays at 6.00: the owner dropped its 0.16 pad in lite-72.
+- **The standoffs allow it.** A head stands on three standoffs, so what counts is how much the three pads disagree: 0.14 mm at
+  most. A hook has 0.21 mm of play behind its lip, so all three still seat and hold. Raising 13.69 to 13.80 instead would not
+  bring them closer together.
+- **Print slot 4 first** (`slot4-print.stl`, 18 min, 11 g). It is the smallest dock, and it has the same three hooks and magnets as
+  slots 1 and 2. It needs no hanger for the test: hold it in your hand or in a vise, and hang a left head on it.
+- ![The one-piece dock of slot 1 and the slots 3+4 pair, taken apart](../renders/dock-as-printed/8-lite92-docks.jpg)
+- **If one pad or standoff comes out 0.1 to 0.2 mm off, the head should still go in, slightly tilted.** Held perfectly square, it has
+  only 0.07 mm to spare (left; 0.08 right), so an error of 0.1 mm would use that up. But three hooks can always follow three pads by
+  tilting. One pad 0.2 mm off tilts the head by up to 1.0°, and all three off the worst way by up to 1.6°. A hook has room for
+  about 2° in its slot. This is worked out, not tried: **the first printed dock has to show it.**
+
+  | Measure on the first dock | Expect | What it tells |
+  | --- | --- | --- |
+  | Caliper, back to pad face: front-top, rear-bottom, rear-top | 13.6, 13.4, 6.0 (right docks: 10.2), each within 0.1 | the pads' print error |
+  | Head docked: a feeler gauge between each standoff and its pad | 0.1 slides in at one pad at most; 0.2 at none | whether all three hooks seat |
+  | Pull the docked head straight off the dock | it moves about 0.2 and stops at all three hooks | whether the lips hold |
+
+- **A parked head stops 1.6 mm short of where the model draws it** (1.58 left, 1.63 right). The keyslot's round end stops the screw
+  before the magnet's axis. Every head clears its dock there. The model's heads and Klipper's dock positions were not moved.
+- **The two humps on the rear edge are 0.3 mm lower.** With them as they were, slot 1's head passed slot 2's dock at 1.58 mm; now
+  it is 1.64, as in lite-91.
+- **Top edges have a 1.0 mm chamfer** (0.8 on the cap), cut in the history right after each pad (`Edge_*`), so you can edit it. The
+  hooks' pads keep sharp top edges: the standoffs stand there, and the walls are only 4 and 6 lines.
+- lite-88's R3 cast rounds on the one-piece docks' holders are not on the new ones.
 
 ## Edit it
 
@@ -58,8 +103,8 @@ with the closed parts round it.
 
 - **Slice `<part>-print.stl` with supports off.** Each dock has its own two break-off supports, drawn as part of the model
   ([picture](../renders/dock-as-printed/7-built-in-support.png)). The hanger needs none.
-- After printing, push each support out through the back: put a hex key through the keyslot, on the support's middle web.
-  Do it before the magnets go in. Small needle-nose pliers reach them from the back too.
+- After printing, push each support out through the back with a finger, from the keyslot side. Do it before the magnets go in.
+  If one sticks: a hex key on its middle web, or small needle-nose pliers from the back.
 - **Why a support and not a build-up** (the last choice, `platform/freecad/PRINT-RULES.md` rule 9):
 
   | Overhang | Without help | What it gets | Why |
@@ -70,8 +115,7 @@ with the closed parts round it.
   | Flat M5 bores (hanger, one-piece docks) | 5.3 mm | Their shallow point | Rule 4 |
 
 - An earlier version of this page called the lip a 5.4 to 5.7 mm bridge. Those lines lie on a wall. What hangs is the lip's edge.
-- The first layer has its 0.5 chamfer. The 1 mm top chamfers and the cast rounds are not on these parts: lite-86's cast adds them in
-  the model pass. Two small V marks on the plate's rear edge, left from MadMax's outline, are gone.
+- The first layer has its 0.5 chamfer. Two small V marks on the plate's rear edge, left from MadMax's outline, are gone.
 
 ## By design, checked
 

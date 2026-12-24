@@ -14,7 +14,8 @@ OUT = os.environ.get("DOCK_FIX_OUT", os.path.expanduser("~/Documents/VT350/print
 SCREWS = [(y, z) for z in (469.3, 391.3) for y in (-72.936, -64.586)]      # as cad/parts/dock_plates_fc.py's PairScrews
 RELIEF_RAD, RELIEF_CUT, BAR_Y, BAR_TOP = 1.0, 0.5, -95.53, 499.3
 PARTS = {"hanger": ("DockBracket004", None, 0)}
-LOG = open(os.path.join(REPO, f"cad/data/logs/dock_print_fixes_{W}.log"), "w"); ERR = []
+LIB = bool(os.environ.get("DOCK_AS_LIB"))        # cad/passes/lite92_docks.py: hanger(the model's own)
+LOG = open(os.devnull if LIB else os.path.join(REPO, f"cad/data/logs/dock_print_fixes_{W}.log"), "w"); ERR = []
 def say(*a): LOG.write(" ".join(map(str, a)) + "\n"); LOG.flush()
 def check(ok, m):
     say(("ok   " if ok else "FAIL ") + m)
@@ -22,8 +23,8 @@ def check(ok, m):
 def load(n): s = Part.Shape(); s.importBrep(os.path.join(SRC, "breps", n + ".brep")); return s
 
 
-def hanger():
-    S = load(PARTS[W][0]); up = V(0, 1, 0); pr = td.profile(os.path.join(REPO, "cad/data/print-profile.json"))
+def hanger(S=None):
+    S = S or load(PARTS[W][0]); up = V(0, 1, 0); pr = td.profile(os.path.join(REPO, "cad/data/print-profile.json"))
     check(len(td.missing(S, up, **pr)) == 10, "today: 10 bores bridge without a point"); cy = lambda r, x, y, z, l: Part.makeCylinder(r, l, V(x, y, z), V(1, 0, 0))
     old = [(f.Surface.Center.y, f.Surface.Center.z, f.BoundBox.XMin, f.BoundBox.XMax) for f in S.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Radius - 1.7) < 0.01 and abs(f.Surface.Axis.x) > 0.999]
     check(len(old) == 8, f"today: {len(old)} M3 holes through the tongue"); q = S
@@ -43,8 +44,9 @@ def export(s, up, n):
         q.exportStep(os.path.join(OUT, n + ".step")); fl = floating.floating_starts(*floating.stl_triangles(f), tol=0.01); check(not fl, f"{n}: nothing starts in mid air ({fl[:3]})")
 
 
-try:
-    S, N, up = hanger()
-    export(S, up, W + "-now"); export(N, up, W + "-fixed"); N.exportBrep(os.path.join(OUT, W + "-fixed.brep"))
-except Exception: say("ERROR", traceback.format_exc()); ERR.append("x")
-say(f"dock print fixes {W}: " + ("OK" if not ERR else f"FAILED: {len(ERR)} problems") ); LOG.close(); os._exit(1 if ERR else 0)
+if not LIB:
+    try:
+        S, N, up = hanger()
+        export(S, up, W + "-now"); export(N, up, W + "-fixed"); N.exportBrep(os.path.join(OUT, W + "-fixed.brep"))
+    except Exception: say("ERROR", traceback.format_exc()); ERR.append("x")
+    say(f"dock print fixes {W}: " + ("OK" if not ERR else f"FAILED: {len(ERR)} problems") ); LOG.close(); os._exit(1 if ERR else 0)
