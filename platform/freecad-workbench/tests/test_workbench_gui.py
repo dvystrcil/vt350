@@ -4,7 +4,7 @@
 # From a checkout (test_copy.sh runs it in a plain copy instead):
 #   D=$(mktemp -d); FREECAD_USER_HOME=$D WB_SHOTS=$D xvfb-run -a -s "-screen 0 1312x860x24" $APP -M $PWD/platform/freecad-workbench \
 #       $PWD/platform/freecad-workbench/tests/test_workbench_gui.py        # result in $D/result.txt, screenshots beside it. Clicks need libXtst
-import ctypes, hashlib, os, shutil, sys, tempfile, time, traceback, unittest
+import ctypes, hashlib, os, re, shutil, sys, tempfile, time, traceback, unittest
 
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide import QtCore, QtWidgets as W
@@ -364,6 +364,36 @@ class Window(unittest.TestCase):
         for l in p.form.findChildren(W.QLabel):
             if l.isVisible() and l.text(): self.assertTrue(l.wordWrap()); self.assertGreaterEqual(l.height() + 2, l.heightForWidth(l.width()), l.text())
 
+    def test_a_theme_with_space_round_its_lines_cuts_nothing_off(self):
+        """OpenTheme gives every line of a list a margin, a padding and a border, and draws it in a heavier font than Qt measures it in. The texts of the findings ended in "..." there (2026-12-24)"""
+        app = W.QApplication.instance(); had = app.styleSheet(); self.addCleanup(app.setStyleSheet, had); app.setStyleSheet(had + "\nQListView::item { margin: 2px 0px; padding: 1px 2px; border: 1px solid transparent; }\nQListView { font-weight: 700; }")
+        d = App.newDocument("arm"); self.addCleanup(lambda: App.closeDocument(d.Name)); s = Part.makeBox(10, 10, 30).fuse(Part.makeBox(10, 10, 5, V(10, 0, 15))).fuse(Part.makeBox(4, 10, 8, V(16, 0, 8))).removeSplitter()
+        d.addObject("Part::Feature", "Arm").Shape = s; d.recompute(); d.saveAs(os.path.join(self.t.name, "arm.FCStd")); noteform.save(os.path.join(self.t.name, "arm.print.json"), {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"})
+        p = checkpanel.CheckPanel(d); Gui.Control.showDialog(p); spin(); self.assertGreater(p.list.count(), 3); shot("19-check-spaced-theme")
+        cut = []
+        p.list.setFixedHeight(260)
+        for wide in range(270, 431, 4):                        # a line that just fits, or just doesn't: it takes many widths to meet one
+            p.list.setFixedWidth(wide); spin(3)
+            for i in range(p.list.count()):
+                p.list.scrollToItem(p.list.item(i)); spin(1); r = p.list.visualItemRect(p.list.item(i))
+                have = self.lines(p, r); pic = p.list.viewport().grab(r)
+                if have < self.lines_with_room(p, i, r): cut.append((wide, i)); pic.save(os.path.join(SHOTS, f"cut-{wide}-{i}.png"))
+        shot("19-check-spaced-theme-narrow"); self.assertEqual(cut, [], "(width, line of the list)")
+        p.reject()
+
+    def lines(self, p, r):
+        """how many lines of text stand in this part of the list"""
+        i = p.list.viewport().grab(r.adjusted(24, 0, -2, 0)).toImage(); back = i.pixelColor(i.width() - 1, i.height() // 2).lightness(); full = [any(abs(i.pixelColor(x, y).lightness() - back) > 60 for x in range(i.width())) for y in range(i.height())]
+        rows, y = 0, 0
+        while y < len(full):
+            if full[y]: rows += 1; y += p.list.fontMetrics().lineSpacing() - 3
+            y += 1
+        return rows
+
+    def lines_with_room(self, p, i, r):
+        """how many lines the same text takes when its row is higher than it can need"""
+        it = p.list.item(i); it.setSizeHint(QtCore.QSize(r.width(), r.height() + 60)); spin(2); p.list.scrollToItem(it); spin(1); n = self.lines(p, p.list.visualItemRect(it)); it.setData(QtCore.Qt.SizeHintRole, None); spin(2); return n
+
     def contrast(self, p, row):
         """the WCAG contrast between a list line's background (its commonest colour) and its text; 4.5 is the least that reads well"""
         from collections import Counter
@@ -466,6 +496,48 @@ class Window(unittest.TestCase):
         out = os.path.join(self.t.name, "hook-print"); shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); self.doc.getObject("Params").set("SCREW_2", "47.2"); self.doc.recompute(); self.doc.save()
         p = self.export(); self.assertFalse(p.anyway.isVisible()); p.go.click(); spin(); self.assertFalse(os.path.exists(out)); self.assertIn("Open Print Check", p.state.text()); shot("10-export-refused"); self.assertTrue(p.anyway.isVisible()); p.anyway.click(); spin()
         self.assertEqual(where.chain().rc.load(os.path.join(out, "hook.receipt.json"))["result"], "FAILED"); self.assertIn("receipt says FAILED", p.state.text()); p.reject()
+
+    def red(self, l):
+        """(the lines of a result drawn in red, that red's contrast with what is behind it), both measured in the window's own picture"""
+        from collections import Counter
+        spin(5); said = re.findall(r'<span style="color: #(\w{6})[^>]*>(.*?)</span>', l.text())
+        if not said: return [], 0
+        w = l.window(); i = w.grab(QtCore.QRect(l.mapTo(w, QtCore.QPoint(0, 0)), l.size())).toImage(); px = Counter(i.pixelColor(x, y).getRgb()[:3] for x in range(i.width()) for y in range(i.height())); c = tuple(bytes.fromhex(said[0][0]))
+        lum = lambda c: sum(w * (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for w, v in zip((0.2126, 0.7152, 0.0722), (x / 255 for x in c))); back = lum(px.most_common(1)[0][0])
+        self.assertGreater(px[c], 20, "drawn in that colour"); self.assertTrue(c[0] > c[1] + 40 and c[0] > c[2] + 40, c); return [t for _, t in said], (max(lum(c), back) + 0.05) / (min(lum(c), back) + 0.05)
+
+    def test_what_export_could_not_do_is_red_and_can_be_read_in_every_theme(self):
+        """the owner, 2026-12-24: "Can we have the warning "Hook isn't ready to export..." in orange or red text?" Red: it needs a fix"""
+        app = W.QApplication.instance(); had = app.styleSheet(); self.addCleanup(app.setStyleSheet, had); shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); sh = self.doc.getObject("Params"); good = str(sh.get("SCREW_2")); make, keep = exportpanel.make, exportpanel.keep
+        for name, css in (("freecad", ""), ("dark", "\nQWidget { background: #212529; color: #dee2e6; }"), ("light", "\nQWidget { background: #f8f9fa; color: #212529; }")):
+            with self.subTest(theme=name):
+                Gui.Control.closeDialog(); spin(5); app.setStyleSheet(had + css); shutil.rmtree(os.path.join(self.t.name, "hook-print"), ignore_errors=True); sh.set("SCREW_2", "47.2"); self.doc.recompute(); self.doc.save(); p = self.export(); p.go.click(); spin(); got = self.red(p.state); shot("34-export-red-" + name); print("red on", name, got, file=OUT)
+                self.assertEqual(len(got[0]), 1); self.assertIn("Hook isn't ready to export.", got[0][0]); self.assertNotIn("No files were saved", got[0][0]); self.assertIn("No files were saved", p.state.text()); self.assertGreater(got[1], 4.5)
+                p.anyway.click(); spin(); got = self.red(p.state); self.assertEqual(len(got[0]), 1); self.assertIn("Hook isn't ready to export.", got[0][0]); self.assertGreater(got[1], 4.5)
+                sh.set("SCREW_2", good); self.doc.recompute(); self.doc.save(); p.go.click(); spin(); self.assertIn("follows the print rules", p.state.text()); self.assertEqual(self.red(p.state), ([], 0))
+                def fail(*a): raise OSError("a test <b>")
+                try:
+                    exportpanel.keep = fail; p.go.click(); got = self.red(p.state); self.assertIn("The files can't be saved: a test &lt;b&gt;", got[0]); self.assertGreater(got[1], 4.5)
+                    exportpanel.make = fail; p.go.click(); got = self.red(p.state); self.assertEqual(len(got[0]), 1); self.assertIn("Export for Printing stopped with an error", got[0][0]); self.assertGreater(got[1], 4.5)
+                finally: exportpanel.make, exportpanel.keep = make, keep
+                p.go.click(); spin(); self.assertEqual(self.red(p.state), ([], 0)); p.reject()
+
+    def test_something_to_fix_is_red_at_the_top_of_print_check(self):
+        """the owner, 2026-12-24. "nothing to fix" and a missing answer are not red; with more parts, only the part that needs a fix"""
+        app = W.QApplication.instance(); had = app.styleSheet(); self.addCleanup(app.setStyleSheet, had); shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); sh = self.doc.getObject("Params"); good = str(sh.get("SCREW_2")); chain = where.chain
+        for name, css in (("freecad", ""), ("dark", "\nQWidget { background: #212529; color: #dee2e6; }"), ("light", "\nQWidget { background: #f8f9fa; color: #212529; }")):
+            with self.subTest(theme=name):
+                Gui.Control.closeDialog(); spin(5); app.setStyleSheet(had + css); sh.set("SCREW_2", "47.2"); self.doc.recompute(); p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); got = self.red(p.head); shot("35-check-red-" + name); print("red on", name, got, file=OUT)
+                self.assertEqual(len(got[0]), 1); self.assertRegex(got[0][0], r"^Findings: \d+ to fix"); self.assertGreater(got[1], 4.5); p.reject(); spin(5)
+                sh.set("SCREW_2", good); self.doc.recompute(); p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertEqual(self.red(p.head), ([], 0), p.head.text()); p.reject(); spin(5)
+                def fail(): raise OSError("a test")
+                where.chain = fail
+                try: p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); got = self.red(p.head); self.assertIn("Print Check stopped with an error", got[0][0]); self.assertGreater(got[1], 4.5); p.reject(); spin(5)
+                finally: where.chain = chain
+        app.setStyleSheet(had); d = App.newDocument("two"); self.addCleanup(lambda: App.closeDocument(d.Name)); d.addObject("Part::Feature", "Arm").Shape = Part.makeBox(10, 10, 30).fuse(Part.makeBox(10, 10, 5, V(10, 0, 15))).fuse(Part.makeBox(4, 10, 8, V(16, 0, 8))).removeSplitter()
+        d.addObject("Part::Feature", "Block").Shape = Part.makeBox(10, 10, 10, V(40, 0, 0)); d.recompute(); d.saveAs(os.path.join(self.t.name, "two.FCStd"))
+        for part in ("Arm", "Block"): noteform.save(os.path.join(self.t.name, f"two-{part}.print.json"), {"up": [0, 0, 1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"})
+        p = checkpanel.CheckPanel(d); Gui.Control.showDialog(p); spin(); got = self.red(p.head)[0]; self.assertEqual(len(got), 1); self.assertRegex(got[0], r"^Arm\. Findings: \d+ to fix"); self.assertIn("Block. Findings: ", p.head.text()); p.reject()
 
     def test_the_buttons_open_their_panels(self):
         
