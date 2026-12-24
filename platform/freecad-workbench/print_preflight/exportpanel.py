@@ -37,12 +37,13 @@ class ExportPanel:
         self.doc = doc; self.tmp = None; self.form = W.QWidget(); self.form.setWindowTitle("Prepare and export"); v = W.QVBoxLayout(self.form)
         def text(): l = label(); v.addWidget(l); return l
         def button(name, f): b = W.QPushButton(name); b.clicked.connect(lambda *_: f()); v.addWidget(b); return b
-        text().setText("Prepare and export creates the files for your slicer. It adds hole points, slopes and chamfers to a copy of your part, checks the result, then saves an STL, a STEP file and a receipt. Your sketches don't change.")
+        self.what = text()
         self.go = button("", self.run); self.state = text(); self.anyway = button("Save the files anyway", self.write); self.anyway.hide()
-        self.note = button("Open the Print note panel", lambda: open_note(doc, self.part, ExportPanel)); self.note.hide(); self.part = None
+        self.note = button("Open the About your part panel", lambda: open_note(doc, self.part, ExportPanel)); self.note.hide(); self.part = None
         self.folder = button("Open the folder", lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(folder(doc)))); self.printer = text(); v.addStretch(); self.look()
 
     def look(self):
+        note = notes(self.doc); ps = where.chain().parts(self.doc); self.what.setText(nf.export_words([note(o.Label, len(ps) == 1) for o, _ in ps]))
         p = where.profile(); self.printer.setText(f"Printer settings: {os.path.basename(p)}. To change them, open Print check and click Printer..."); self.printer.setToolTip(p); self.folder.setEnabled(os.path.isdir(folder(self.doc)))
         self.go.setText("Save the project and create the files" if Gui.getDocument(self.doc.Name).Modified else "Create the files")
 

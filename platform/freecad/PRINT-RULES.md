@@ -36,7 +36,7 @@ layers apart.
 4. If one load must cross the layers, keep it small. Make the section there thicker, or carry the load with a screw.
 5. Then choose the direction with the fewest overhangs, among those that hold.
 
-The **Print note** button of [Print Preflight](../freecad-workbench/README.md), our FreeCAD workbench, suggests a direction by these steps, and draws its
+The **About your part** button of [Print Preflight](../freecad-workbench/README.md), our FreeCAD workbench, suggests a direction by these steps, and draws its
 layers on the model. Check the suggestion: it only knows the loads you gave it.
 
 Example: a clip that snaps over an edge is printed lying on its side. Its profile is then drawn in every layer, and the
@@ -72,7 +72,7 @@ CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
 Chamfer them by `chamfer.top`, or less on a narrow face, always in whole layers (`chamfer.top_step`).
 
 A part can have the same chamfer on both sides instead: write `"top_chamfer": "bed"` in its print note, or choose it in the
-**Print note** form. Its top edges then get exactly `chamfer.first_layer`. An edge with no room for that still gets less, in whole layers.
+**About your part** panel. Its top edges then get exactly `chamfer.first_layer`. An edge with no room for that still gets less, in whole layers.
 
 ## 4. Bores: never assume one prints round
 

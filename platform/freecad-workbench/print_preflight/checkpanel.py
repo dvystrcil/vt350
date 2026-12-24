@@ -46,7 +46,7 @@ def open_note(doc, part, back):
 
 
 class CheckPanel:
-    WHAT = "Print check finds places on your part that may not print well. It uses the settings you chose in the Print note panel. This will not alter your part."
+    WHAT = "Print check finds places on your part that may not print well. It uses the settings you chose in the About your part panel. This will not alter your part."
 
     shown = None
 
@@ -62,8 +62,8 @@ class CheckPanel:
         self.list.setMinimumHeight(220); self.list.currentRowChanged.connect(self.pick); v.addWidget(self.list)
         self.key = label(); self.key.setText("Click a finding to see it on the model. Red findings need a fix. Orange findings are for you to judge."); v.addWidget(self.key)
         self.hold = W.QGroupBox("Areas that need support"); q = W.QVBoxLayout(self.hold); l = label(); l.setText(nf.SUPPORT_WHY); q.addWidget(l); l = label(); l.setText("How will you support these areas?"); q.addWidget(l); self.asks = W.QVBoxLayout(); q.addLayout(self.asks); v.addWidget(self.hold)
-        self.note = W.QGroupBox("The print note isn't finished"); q = W.QVBoxLayout(self.note); self.gaps = label(); q.addWidget(self.gaps); v.addWidget(self.note)
-        self.fill = W.QPushButton("Open the Print note panel"); self.fill.clicked.connect(lambda *_: self.to_note()); q.addWidget(self.fill)
+        self.note = W.QGroupBox("About your part isn't finished"); q = W.QVBoxLayout(self.note); self.gaps = label(); q.addWidget(self.gaps); v.addWidget(self.note)
+        self.fill = W.QPushButton("Open the About your part panel"); self.fill.clicked.connect(lambda *_: self.to_note()); q.addWidget(self.fill)
         row = W.QHBoxLayout(); v.addLayout(row); b = W.QPushButton("Check again"); b.clicked.connect(lambda *_: self.run()); row.addWidget(b)
         b = W.QPushButton("Printer..."); b.clicked.connect(lambda *_: self.choose()); row.addWidget(b)
         self.printer = label(); v.addWidget(self.printer); v.addStretch(); self.run()
@@ -86,8 +86,8 @@ class CheckPanel:
         for w in (self.list, self.key): w.setVisible(bool(self.found))
         self.ask([(r["part"], nf.support(r)) for r in self.receipts if nf.support(r) is not None], many)
         gaps = [(r, v) for r, v in vs if v["gaps"]]; self.part = next((r["part"] for r, v in vs if v["gaps"] or v["problems"]), None); self.note.setVisible(self.part is not None)
-        self.note.setTitle("The print note isn't finished" if gaps else "A load pulls the layers apart"); self.gaps.setVisible(bool(gaps))
-        self.gaps.setText("\n\n".join((["This isn't a fault in your part. These entries are still missing in the Print note panel:"] if gaps else []) + [name(r, ": ") + g for r, v in gaps for g in v["gaps"]]))
+        self.note.setTitle("About your part isn't finished" if gaps else "A load pulls the layers apart"); self.gaps.setVisible(bool(gaps))
+        self.gaps.setText("\n\n".join((["This isn't a fault in your part. These entries are still missing in the About your part panel:"] if gaps else []) + [name(r, ": ") + g for r, v in gaps for g in v["gaps"]]))
 
     def add(self, text, at, colour):
         i = W.QListWidgetItem(text); m = QtGui.QPixmap(12, 12); m.fill(QtGui.QColor.fromRgbF(*colour)); i.setIcon(QtGui.QIcon(m)); self.list.addItem(i); self.found.append((at, colour))
