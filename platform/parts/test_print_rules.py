@@ -46,6 +46,11 @@ class PrintRules(unittest.TestCase):
 
     def run_(self, base=None): return pr.check(self.root, "me/mine", base_known=base)
 
+    def test_the_slicer_is_no_reason_for_a_part_of_ours_to_start_in_mid_air(self):
+        air = dict(rule="air", text="starts in mid-air, 8.0 above the bed", at=[1, 2, 3]); self.receipt(b"A", note=dict(NOTE, support="slicer"), warns=[air]); bad, _ = self.run_(); self.assertIn("mid-air", " ".join(bad)); self.assertIn("exception", " ".join(bad))
+        self.receipt(b"A", note=dict(NOTE, support="slicer")); self.assertEqual(self.run_()[0], [])                    # nothing hangs: the line does no harm
+        self.receipt(b"A", warns=[dict(air, text="6.8 mm of wall hangs in air 24.6 above the bed")]); self.assertEqual(self.run_()[0], [])      # as before
+
     def test_a_new_part_without_a_receipt_fails_and_says_what_to_run(self):
         bad, _ = self.run_()
         self.assertEqual(len(bad), 1); self.assertIn("ours/a.stl", bad[0]); self.assertIn("partchain.sh", bad[0])

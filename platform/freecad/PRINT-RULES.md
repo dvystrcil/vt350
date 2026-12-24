@@ -161,7 +161,9 @@ Where a piece of the part starts off the bed, take the first of these that works
    moving part, a screw or a tool, airflow, a clearance. Write down which one.
 
 Don't start with the slicer's automatic support: it fills every hole it finds, and is hard to get out. It is a choice only for what
-still hangs after steps 1 and 2.
+still hangs after steps 1 and 2. Then write `"support": "slicer"` in the print note, or choose it in **Print check**, which asks only when something
+still hangs. The check lists every such place, as a warning. For a part in this repository it isn't enough: a place that starts in mid-air
+needs an exception that says why it can't be built up to.
 
 To see what really hangs, slice with automatic supports off and `slice-check.py --max-air 5`. It lists every strand with
 nothing under it, by layer. A straight one of about 5 mm, held at both ends, prints. The curved edge of a lip sags sooner, and
