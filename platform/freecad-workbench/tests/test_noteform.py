@@ -79,8 +79,11 @@ class NoteForm(unittest.TestCase):
 
     def test_faults_in_the_shape_are_counted_without_the_note(self):
         v = nf.verdict(self.receipt([("wall", "wall 0.50 thick, the profile's least is 0.80"), *self.noted(loads="")], [("corner", "sharp inside corner")])); self.assertEqual(v["shape"], "Findings: 1 to fix, 1 to review"); self.assertEqual(v["missing"], ["loads"])
-        self.assertEqual(nf.verdict(self.receipt(warns=[("corner", "sharp inside corner")]))["shape"], "Findings: nothing to fix, 1 to review")
-        self.assertEqual(nf.verdict(self.receipt())["shape"], "No findings. Your part is ready to export.")
+        self.assertEqual(nf.verdict(self.receipt(warns=[("corner", "sharp inside corner")]))["shape"], "Nothing to fix, 1 to review.")
+        both = lambda r: (nf.verdict(r)["shape"] + " " + nf.verdict(r)["go"]).strip(); c = ("corner", "sharp inside corner")
+        self.assertEqual(both(self.receipt()), "No findings. Your part is ready to export."); self.assertEqual(both(self.receipt(warns=[c])), "Nothing to fix, 1 to review. You can export your part when you've looked at it.")
+        self.assertEqual(both(self.receipt(warns=[c] * 5)), "Nothing to fix, 5 to review. You can export your part when you've looked at them."); self.assertEqual(both(self.receipt(self.noted(loads=""), warns=[c] * 5)), "Nothing to fix so far, 5 to review.")
+        self.assertNotIn("can export", nf.headline(self.receipt(self.noted(loads=""), warns=[c] * 5)))
         w = nf.headline(self.receipt(self.noted(loads=""))); self.assertIn("isn't ready to export. No findings so far.", w); self.assertNotIn("is ready to export", w)
 
     def test_a_load_across_the_layers_is_a_problem_not_a_gap(self):

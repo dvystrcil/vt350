@@ -139,18 +139,19 @@ def gap(text):
 
 
 def verdict(r):
-    """a receipt, with the part and its note kept apart: {shape: the head's words, missing: [field], problems: [words], gaps: [words]}. A load that pulls the layers apart is a finding too"""
+    """a receipt, with the part and its note kept apart: {shape: the head's words, go: that it can be exported (only when it can), missing: [field], problems: [words], gaps: [words]}. A load that pulls the layers apart is a finding too"""
     none = [f for f in r["fails"] if f["rule"] == "note" and today(f["text"]).startswith("no About Your Part file")]; gaps = [gap(f["text"]) for f in r["fails"] if f["rule"] == "note" and f not in none]
     problems = ["The load " + t.replace("or say why it holds", "or say in the About Your Part panel why it holds") if g == "loads" else t for k, g, t in gaps if k == "problem"]
-    fails = [f for f in r["fails"] if f["rule"] != "note"]; n, w = len(fails) + len(problems), len(r["warns"]); up = not none and not any(f["text"].startswith("up:") for f in r["fails"] if f["rule"] == "note")
+    ok = r["result"] == "OK"; fails = [f for f in r["fails"] if f["rule"] != "note"]; n, w = len(fails) + len(problems), len(r["warns"]); up = not none and not any(f["text"].startswith("up:") for f in r["fails"] if f["rule"] == "note")
     if fails and ("measured" not in r or any(f["rule"] == "solid" for f in fails)): shape = "Your part isn't checked. Repair the drawing first."
     elif not up: shape = "Your part isn't checked yet. First choose a print position in the About Your Part panel."
     elif "measured" not in r: shape = "Your part isn't checked."
-    elif n or w: shape = "Findings: " + ", ".join([f"{n} to fix" if n else "nothing to fix"] + ([f"{w} to review"] if w else []))
-    else: shape = "No findings. Your part is ready to export." if r["result"] == "OK" else "No findings so far."
+    elif n: shape = f"Findings: {n} to fix" + (f", {w} to review" if w else "")
+    else: shape = ("Nothing to fix" if w else "No findings") + ("" if ok else " so far") + (f", {w} to review." if w else ".")
     missing = list(FIELDS[:3]) if none else [f for f in FIELDS if any(k == "missing" and g == f for k, g, _ in gaps)]
     words = [POSITION, LOADS, FITS] if none else [t for k, _, t in gaps if k == "missing"]
-    return dict(shape=shape, missing=missing, gaps=words, problems=problems)
+    go = "" if not ok else f"You can export your part when you've looked at {'them' if w > 1 else 'it'}." if w else "Your part is ready to export."
+    return dict(shape=shape, go=go, missing=missing, gaps=words, problems=problems)
 
 
 def news(text):

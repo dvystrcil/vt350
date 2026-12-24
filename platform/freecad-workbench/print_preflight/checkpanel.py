@@ -153,8 +153,8 @@ class CheckPanel:
 
     def show(self):
         many = len(self.receipts) > 1; vs = [(r, nf.verdict(r)) for r in self.receipts]; name = lambda r, sep: r["part"] + sep if many else ""
-        if any(r["result"] != "OK" for r in self.receipts): vs = [(r, dict(v, shape=v["shape"].replace(" Your part is ready to export.", ""))) for r, v in vs]      # another part holds the export up
-        lines = [(name(r, ". ") + v["shape"], v["problems"] or any(f["rule"] != "note" for f in r["fails"])) for r, v in vs]; self.head.say("\n".join(t for t, _ in lines), *(t for t, fix in lines if fix))
+        go = all(r["result"] == "OK" for r in self.receipts)      # one part that needs a fix holds the others up too
+        lines = [(name(r, ". ") + v["shape"] + (" " + v["go"] if go else ""), v["problems"] or any(f["rule"] != "note" for f in r["fails"])) for r, v in vs]; self.head.say("\n".join(t for t, _ in lines), *(t for t, fix in lines if fix))
         for r, v in vs:
             for text in v["problems"]: self.add(name(r, ": ") + text, Found(None, RED, None, r["part"]))
             fs = [(f, colour) for key, colour in (("fails", RED), ("warns", ORANGE)) for f in r[key] if f["rule"] != "note"]
