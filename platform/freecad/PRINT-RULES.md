@@ -142,6 +142,7 @@ writes an empty one.
 - `up`: the print direction, in the part file's own axes.
 - `stretch`: the direction from rule 1. A stretch within 45° of `up` fails, unless `"accepted"` says why it holds.
 - `loads` and `fits` can be a sentence when there are none: `"none: a cover, nothing pushes on it"`.
+- `slopes`, only to turn them off: `false` adds no slopes under what hangs (rule 9). Without it, they are added.
 - `top_chamfer`, if you want it: `"bed"` gives the top edges the bed side's size (rule 3). Without it, they get the printer's.
 - `exceptions`: `rule` is `bed`, `bore`, `slope`, `wall`, `layer` or `air`; `at` is the place the check printed (for `slope`, the
   middle of the overhang's front edge). It covers 1 mm round it, or
