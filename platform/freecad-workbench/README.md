@@ -25,7 +25,7 @@ You need FreeCAD 26.3. Everything else is in this folder.
 3. Close FreeCAD.
 4. Copy this folder (`platform/freecad-workbench`) to `Mod/PrintPreflight` in your FreeCAD data folder. Make the `Mod` folder if it isn't there.
 5. Start FreeCAD, and choose **Print Preflight** in the workbench list.
-6. Click any of its buttons. The first time, it asks for your printer's numbers (below).
+6. Click any of its buttons. The first time, it asks for your printer settings (below).
 
 To remove it, delete `Mod/PrintPreflight`.
 
@@ -119,7 +119,7 @@ then nothing checks whether a part is too high.
 
 `partchain.sh` sends a project through the same chain from a terminal, and `printcheck.sh` checks a finished STEP. They find
 your FreeCAD on the `PATH`, or as an AppImage in `~/FreeCAD`, `~/Applications`, `~/Downloads` or `/opt`, and say which one they took. To name
-another, set `FREECAD_APPIMAGE`. Set `PRINT_PROFILE` to the file with your printer's numbers. `python3 print_preflight/printer.py my-printer.json`
+another, set `FREECAD_APPIMAGE`. Set `PRINT_PROFILE` to the file with your printer settings. `python3 print_preflight/printer.py my-printer.json`
 makes one, and `--help` shows its options. `partchain.sh --help` says the rest.
 
 ## Good to know
