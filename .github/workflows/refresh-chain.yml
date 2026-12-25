@@ -49,7 +49,15 @@ jobs:
         run: python3 platform/freecad-workbench/tests/test_orient.py 2>&1 | tee test-orient.log
       - name: Confirm every direction test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-orient.log && tail -1 test-orient.log | grep -qx 'OK'
-      - name: Test that the workbench folder stands on its own, with one home for the shared code (#465; plain python3)
+      - name: Test that the workbench folder is an unchanged release of Print Preflight, with one home for the shared code (#453)
+        run: |
+          python3 platform/chain/test_preflight_release.py 2>&1 | tee test-preflight.log
+          platform/chain/preflight_release.sh --check | tee check-preflight.log
+      - name: Confirm the release tests ran, and that GitHub has the same release
+        run: |
+          grep -qE '^Ran [1-9][0-9]* tests' test-preflight.log && tail -1 test-preflight.log | grep -qx 'OK'
+          tail -1 check-preflight.log | grep -qx 'preflight release: OK'
+      - name: Test that the workbench folder stands on its own (#465; plain python3)
         run: python3 platform/freecad-workbench/tests/test_standalone.py 2>&1 | tee test-standalone.log
       - name: Confirm every standalone test ran
         run: |

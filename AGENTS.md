@@ -19,6 +19,10 @@ it doesn't repeat them, so they can't drift apart.
     the day you learn something, in the same branch.
   - `notes/status.md`: the current state of the build.
 
+- **Never edit `platform/freecad-workbench/`.** It is a copy of a release of
+  [fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight), and CI fails when it differs. Change the code there, make a release, then run
+  `platform/chain/preflight_release.sh <tag>` here. Five files in `platform/freecad/` are links into that folder: the same goes for them.
+
 ## The model
 
 - The FreeCAD models are **not in git** (100+ MB). They live in `~/Documents/VT350/`. The newest `vt350-lite-N.FCStd`

@@ -47,6 +47,13 @@
         "ghcr.io/kalicocrew/kalico"
       ],
       "enabled": false
+    },
+    {
+      "description": "platform/freecad-workbench is a fixed copy of a release of dvystrcil/fc-print-preflight, which has its own Renovate. An update here would make the copy differ from the release, and CI fails on that. platform/chain/preflight_release.sh takes a newer release.",
+      "matchFileNames": [
+        "platform/freecad-workbench/**"
+      ],
+      "enabled": false
     }
   ]
 }
