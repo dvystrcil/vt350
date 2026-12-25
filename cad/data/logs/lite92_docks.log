@@ -1,0 +1,144 @@
+[   77.7s] opened /home/dan/Documents/VT350/vt350-lite-91.FCStd
+[  116.2s] ok   slot 1: one keyslot plate, not a link [('Dock Asembly, one piece with holder, slot 1 (L) (MadMax remix, GPL-3.0)', 'Part::Feature')]
+[  116.2s] ok   slot 2: one keyslot plate, not a link [('Dock Asembly, one piece with holder, slot 2 (L) (MadMax remix, GPL-3.0)', 'Part::Feature')]
+[  116.2s] ok   slot 3: one keyslot plate, not a link [('Dock Asembly, pair slot 3 (R) (MadMax remix, GPL-3.0)', 'Part::Feature')]
+[  116.2s] ok   slot 4: one keyslot plate, not a link [('Dock Asembly, standoff pads left Dock slot 4 (L) (MadMax remix, GPL-3.0)', 'Part::Feature')]
+[  116.2s] ok   slot 5: one keyslot plate, not a link [('Dock Asembly, one piece with holder, slot 5 (R) (MadMax remix, GPL-3.0)', 'Part::Feature')]
+[  116.2s] ok   the pair hanger (1) and its M3x10s (8)
+[  164.0s] the five docks built, headless
+[  164.1s] ok   slot 1: the shape as it was built (45635.740 mm3)
+[  164.1s] ok   slot 1: every sketch constrained, every lying bore pointed, 15 first-layer chamfers ([] [] [])
+[  165.3s] ok   slot 1: one valid solid in the model, 45597 -> 45636 mm3
+[  165.3s] ok   slot 1: its back in the old one's plane, its outline within 1 mm of the old one's (back, Y, Y, Z, Z: [-0.0, -0.0, -0.3, 0.58, -0.66])
+[  165.5s] ok   slot 2: the shape as it was built (45635.740 mm3)
+[  165.5s] ok   slot 2: every sketch constrained, every lying bore pointed, 15 first-layer chamfers ([] [] [])
+[  166.7s] ok   slot 2: one valid solid in the model, 45597 -> 45636 mm3
+[  166.7s] ok   slot 2: its back in the old one's plane, its outline within 1 mm of the old one's (back, Y, Y, Z, Z: [-0.0, -0.0, -0.3, 0.58, -0.66])
+[  166.8s] ok   slot 3: the shape as it was built (15137.179 mm3)
+[  166.8s] ok   slot 3: every sketch constrained, every lying bore pointed, 26 first-layer chamfers ([] [] [])
+[  167.6s] ok   slot 3: one valid solid in the model, 14649 -> 15137 mm3
+[  167.6s] ok   slot 3: its back in the old one's plane, its outline within 1 mm of the old one's (back, Y, Y, Z, Z: [0.0, 0.3, -0.3, 0.0, 0.0])
+[  167.7s] ok   slot 4: the shape as it was built (14556.629 mm3)
+[  167.7s] ok   slot 4: every sketch constrained, every lying bore pointed, 26 first-layer chamfers ([] [] [])
+[  168.5s] ok   slot 4: one valid solid in the model, 14124 -> 14557 mm3
+[  168.5s] ok   slot 4: its back in the old one's plane, its outline within 1 mm of the old one's (back, Y, Y, Z, Z: [-0.0, 0.3, -0.3, 0.0, 0.0])
+[  168.6s] ok   slot 5: the shape as it was built (46239.789 mm3)
+[  168.6s] ok   slot 5: every sketch constrained, every lying bore pointed, 15 first-layer chamfers ([] [] [])
+[  169.9s] ok   slot 5: one valid solid in the model, 46197 -> 46240 mm3
+[  169.9s] ok   slot 5: its back in the old one's plane, its outline within 1 mm of the old one's (back, Y, Y, Z, Z: [0.0, -0.0, -0.3, 0.58, -0.66])
+[  187.8s] ok   the hanger: four M3 holes, corner relieved, bores pointed, one valid solid 57489 -> 57509 mm3 []
+[  188.1s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-72.9 Z469.3: clear of slot 3, the tongue and slot 4 (0.000 0.000 0.000); its tip 5.20 into slot 4's 6.0 for the insert
+[  188.1s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-72.9 Z469.3: its head flush in slot 3
+[  188.3s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-64.6 Z469.3: clear of slot 3, the tongue and slot 4 (0.000 0.000 0.000); its tip 5.20 into slot 4's 6.0 for the insert
+[  188.3s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-64.6 Z469.3: its head flush in slot 3
+[  188.6s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-72.9 Z391.3: clear of slot 3, the tongue and slot 4 (0.000 0.000 0.000); its tip 5.20 into slot 4's 6.0 for the insert
+[  188.6s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-72.9 Z391.3: its head flush in slot 3
+[  188.8s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-64.6 Z391.3: clear of slot 3, the tongue and slot 4 (0.000 0.000 0.000); its tip 5.20 into slot 4's 6.0 for the insert
+[  188.8s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-64.6 Z391.3: its head flush in slot 3
+[  189.0s] ok   slot 1: one cowl with the dock's bosses
+[  192.7s] ok   slot 1 front-top: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  210.2s] ok   slot 1 front-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  211.1s] ok   slot 1 front-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  216.2s] ok   slot 1 rear-top: the hook goes in and slides home (0.0 mm3 in the way), 0.48 short of the magnet's axis
+[  217.3s] ok   slot 1 rear-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  218.1s] ok   slot 1 rear-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (0.55)
+[  221.0s] ok   slot 1 rear-bottom: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  222.0s] ok   slot 1 rear-bottom: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  222.8s] ok   slot 1 rear-bottom: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  228.2s] ok   slot 1: three hooks at once: room at each standoff {'front-top': 0.088, 'rear-top': 0.161, 'rear-bottom': 0.023}, play {'front-top': 0.12, 'rear-top': 0.22, 'rear-bottom': 0.12}: the head can sit -0.02 to +0.03 from its drawn X
+[  228.2s] ok   slot 1: the model parks the head on the magnets' axes; it really stops 1.58 mm short (each hook alone: {'front-top': 1.48, 'rear-top': 0.48, 'rear-bottom': 1.48})
+[  228.4s] ok   slot 2: one cowl with the dock's bosses
+[  231.5s] ok   slot 2 front-top: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  232.6s] ok   slot 2 front-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  233.4s] ok   slot 2 front-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  238.7s] ok   slot 2 rear-top: the hook goes in and slides home (0.0 mm3 in the way), 0.48 short of the magnet's axis
+[  239.9s] ok   slot 2 rear-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  240.7s] ok   slot 2 rear-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (0.55)
+[  243.6s] ok   slot 2 rear-bottom: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  244.6s] ok   slot 2 rear-bottom: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  245.4s] ok   slot 2 rear-bottom: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  250.6s] ok   slot 2: three hooks at once: room at each standoff {'front-top': 0.088, 'rear-top': 0.161, 'rear-bottom': 0.023}, play {'front-top': 0.12, 'rear-top': 0.22, 'rear-bottom': 0.12}: the head can sit -0.02 to +0.03 from its drawn X
+[  250.6s] ok   slot 2: the model parks the head on the magnets' axes; it really stops 1.58 mm short (each hook alone: {'front-top': 1.48, 'rear-top': 0.48, 'rear-bottom': 1.48})
+[  250.8s] ok   slot 3: one cowl with the dock's bosses
+[  253.6s] ok   slot 3 front-top: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  254.5s] ok   slot 3 front-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  255.1s] ok   slot 3 front-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  260.4s] ok   slot 3 rear-top: the hook goes in and slides home (0.0 mm3 in the way), 0.48 short of the magnet's axis
+[  261.5s] ok   slot 3 rear-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  262.1s] ok   slot 3 rear-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (0.55)
+[  264.8s] ok   slot 3 rear-bottom: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  265.7s] ok   slot 3 rear-bottom: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  266.3s] ok   slot 3 rear-bottom: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  274.4s] ok   slot 3: three hooks at once: room at each standoff {'front-top': 0.088, 'rear-top': -0.039, 'rear-bottom': 0.023}, play {'front-top': 0.18, 'rear-top': 0.22, 'rear-bottom': 0.18}: the head can sit +0.04 to +0.09 from its drawn X
+[  274.4s] ok   slot 3: the model parks the head on the magnets' axes; it really stops 1.63 mm short (each hook alone: {'front-top': 1.48, 'rear-top': 0.48, 'rear-bottom': 1.48})
+[  274.6s] ok   slot 4: one cowl with the dock's bosses
+[  277.2s] ok   slot 4 front-top: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  278.1s] ok   slot 4 front-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  278.6s] ok   slot 4 front-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  283.6s] ok   slot 4 rear-top: the hook goes in and slides home (0.0 mm3 in the way), 0.48 short of the magnet's axis
+[  284.7s] ok   slot 4 rear-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  285.2s] ok   slot 4 rear-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (0.55)
+[  287.7s] ok   slot 4 rear-bottom: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  288.6s] ok   slot 4 rear-bottom: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  289.1s] ok   slot 4 rear-bottom: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  294.1s] ok   slot 4: three hooks at once: room at each standoff {'front-top': 0.088, 'rear-top': 0.161, 'rear-bottom': 0.023}, play {'front-top': 0.12, 'rear-top': 0.22, 'rear-bottom': 0.12}: the head can sit -0.02 to +0.03 from its drawn X
+[  294.1s] ok   slot 4: the model parks the head on the magnets' axes; it really stops 1.58 mm short (each hook alone: {'front-top': 1.48, 'rear-top': 0.48, 'rear-bottom': 1.48})
+[  294.3s] ok   slot 5: one cowl with the dock's bosses
+[  297.5s] ok   slot 5 front-top: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  298.5s] ok   slot 5 front-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  299.3s] ok   slot 5 front-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  304.8s] ok   slot 5 rear-top: the hook goes in and slides home (0.0 mm3 in the way), 0.48 short of the magnet's axis
+[  306.0s] ok   slot 5 rear-top: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  306.8s] ok   slot 5 rear-top: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (0.55)
+[  309.6s] ok   slot 5 rear-bottom: the hook goes in and slides home (0.0 mm3 in the way), 1.48 short of the magnet's axis
+[  310.5s] ok   slot 5 rear-bottom: the lip holds it: 0.22 mm of play 1 mm before the end, then 5.1 mm3 in its way (a 5.5 head: 3.7)
+[  311.3s] ok   slot 5 rear-bottom: a 6x3 magnet slides in loose (0.000), is pressed by the six flats (1.58 mm3) and stops on the lip (2.28)
+[  319.6s] ok   slot 5: three hooks at once: room at each standoff {'front-top': 0.088, 'rear-top': -0.039, 'rear-bottom': 0.023}, play {'front-top': 0.18, 'rear-top': 0.22, 'rear-bottom': 0.18}: the head can sit +0.04 to +0.09 from its drawn X
+[  319.6s] ok   slot 5: the model parks the head on the magnets' axes; it really stops 1.63 mm short (each hook alone: {'front-top': 1.48, 'rear-top': 0.48, 'rear-bottom': 1.48})
+[  471.0s]   boolean failed: Null shape
+[  482.4s]   pair hanger and Bowden Right: OCC refused the boolean; solid by solid 0.000 mm3 (499 solids)
+[  507.1s]   boolean failed: Null shape
+[  516.8s]   lite-91's pair hanger and Bowden Right: OCC refused the boolean; solid by solid 0.000 mm3 (499 solids)
+[  516.8s] ok   no new overlap with the printer (89 pairs; new, old mm3): []
+[  518.6s] ok   the new parts clear of each other (14 pairs): []
+[  554.4s]   slot 1: Crossbow - Lever @x+0 y-6.0 is 0.94 from dock slot 1, lite-91 0.94 there, 0.94 at its least
+[  554.4s]   slot 1: Crossbow - Lever @x+0 y-4.0 is 0.94 from dock slot 1, lite-91 0.94 there, 0.94 at its least
+[  554.4s]   slot 1: [a]_Duct-4010-right @x+5 y-6.0 is 1.64 from dock slot 2, lite-91 1.64 there, 1.64 at its least
+[  554.4s]   slot 1: [a]_Duct-4010-right @x+5 y-4.0 is 1.98 from dock slot 2, lite-91 1.98 there, 1.64 at its least
+[  554.4s] slot 1: nearest [(0.94, 'Crossbow - Lever', 0.0, -6.0, 'dock slot 1'), (0.94, 'Crossbow - Lever', 0.0, -4.0, 'dock slot 1'), (1.19, 'Crossbow - Lever', 0.0, -2.0, 'dock slot 1'), (1.37, '[a]_Duct-4010-left MadMax dock bosses (r', 0.0, -6.0, 'dock slot 1')]
+[  554.4s] slot 1: parked where the keyslots really stop it: nearest [(1.41, 'Crossbow - Lever', 'dock slot 1'), (2.14, '[a]_Duct-4010-left MadMax dock bosses (r', 'dock slot 1')]
+[  554.4s] ok   slot 1 (L): the carried head at 39 dock poses clears the new parts (159 pairs; distance, lite-91's): []
+[  586.6s]   slot 2: Crossbow - Lever002 @x+0 y-6.0 is 0.94 from dock slot 2, lite-91 0.94 there, 0.94 at its least
+[  586.6s]   slot 2: Crossbow - Lever002 @x+0 y-4.0 is 0.94 from dock slot 2, lite-91 0.94 there, 0.94 at its least
+[  586.6s] slot 2: nearest [(0.94, 'Crossbow - Lever002', 0.0, -6.0, 'dock slot 2'), (0.94, 'Crossbow - Lever002', 0.0, -4.0, 'dock slot 2'), (1.19, 'Crossbow - Lever002', 0.0, -2.0, 'dock slot 2'), (1.37, '[a]_Duct-4010-left MadMax dock bosses (r', 0.0, -6.0, 'dock slot 2')]
+[  586.6s] slot 2: parked where the keyslots really stop it: nearest [(1.41, 'Crossbow - Lever002', 'dock slot 2'), (2.14, '[a]_Duct-4010-left MadMax dock bosses (r', 'dock slot 2')]
+[  586.6s] ok   slot 2 (L): the carried head at 39 dock poses clears the new parts (140 pairs; distance, lite-91's): []
+[  628.2s] slot 3: nearest [(1.34, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -6.0, 'dock slot 3'), (1.68, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -4.0, 'dock slot 3'), (2.03, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -2.0, 'dock slot 3'), (2.1, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -1.63, 'dock slot 3')]
+[  628.2s] slot 3: parked where the keyslots really stop it: nearest [(2.1, '[a]_Duct-4010-right MadMax dock bosses (', 'dock slot 3'), (6.06, 'Vindr Berserker 4010B blower R Toolhead ', 'dock slot 3')]
+[  628.2s] ok   slot 3 (R): the carried head at 39 dock poses clears the new parts (169 pairs; distance, lite-91's): []
+[  646.7s]   slot 4: Crossbow - Lever004 @x+0 y-6.0 is 0.94 from dock slot 4, lite-91 0.94 there, 0.94 at its least
+[  646.7s]   slot 4: Crossbow - Lever004 @x+0 y-4.0 is 0.94 from dock slot 4, lite-91 0.94 there, 0.94 at its least
+[  646.7s]   slot 4: Crossbow - Lever004 @x+0 y-2.0 is 0.94 from dock slot 4, lite-91 0.95 there, 0.94 at its least
+[  646.7s]   slot 4: Crossbow - Lever004 @x+0 y-1.6 is 0.95 from dock slot 4, lite-91 1.01 there, 0.94 at its least
+[  646.7s] slot 4: nearest [(0.94, 'Crossbow - Lever004', 0.0, -6.0, 'dock slot 4'), (0.94, 'Crossbow - Lever004', 0.0, -4.0, 'dock slot 4'), (0.94, 'Crossbow - Lever004', 0.0, -2.0, 'dock slot 4'), (0.95, 'Crossbow - Lever004', 0.0, -1.58, 'dock slot 4')]
+[  646.7s] slot 4: parked where the keyslots really stop it: nearest [(0.95, 'Crossbow - Lever004', 'dock slot 4'), (2.14, '[a]_Duct-4010-left MadMax dock bosses (r', 'dock slot 4')]
+[  646.7s] ok   slot 4 (L): the carried head at 39 dock poses clears the new parts (200 pairs; distance, lite-91's): []
+[  703.6s] slot 5: nearest [(1.34, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -6.0, 'dock slot 5'), (1.68, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -4.0, 'dock slot 5'), (2.03, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -2.0, 'dock slot 5'), (2.1, '[a]_Duct-4010-right MadMax dock bosses (', 0.0, -1.63, 'dock slot 5')]
+[  703.6s] slot 5: parked where the keyslots really stop it: nearest [(2.1, '[a]_Duct-4010-right MadMax dock bosses (', 'dock slot 5'), (5.63, 'Socket button head screw M3x0.5 x 015', 'dock slot 5')]
+[  703.6s] ok   slot 5 (R): the carried head at 39 dock poses clears the new parts (133 pairs; distance, lite-91's): []
+[  718.1s] ok   slot 1: written in place, valid (0.00000)
+[  718.6s] ok   slot 2: written in place, valid (0.00000)
+[  719.0s] ok   slot 3: written in place, valid (0.00000)
+[  719.4s] ok   slot 4: written in place, valid (0.00000)
+[  719.9s] ok   slot 5: written in place, valid (0.00000)
+[  720.0s] ok   hanger: written in place, valid (0.00000)
+[  720.0s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-72.9 Z469.3: written in place, valid (0.00000)
+[  720.0s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-64.6 Z469.3: written in place, valid (0.00000)
+[  720.0s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-72.9 Z391.3: written in place, valid (0.00000)
+[  720.0s] ok   M3x10 SHCS (ISO 4762), slot 3+4 pair Y-64.6 Z391.3: written in place, valid (0.00000)
+[  720.0s] ok   solids: 1858 less four M3x10 = 1854
+[  744.3s] ok   every other part as it was (1844): []
+[  744.6s] ok   not a red run ('')
+[  744.6s] verify: 0 problems
+[  771.5s] SAVED /home/dan/Documents/VT350/vt350-lite-92.FCStd 46376538
+[  771.5s] after-save: started after-save (pid 3105765), log /home/dan/Code/vt350-docks92/cad/data/logs/lite92_docks.after-save.log

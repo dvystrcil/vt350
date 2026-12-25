@@ -1,0 +1,160 @@
+{
+ "src": "vt350-lite-91.FCStd",
+ "volume_mm3": {
+  "1": 45635.7,
+  "2": 45635.7,
+  "3": 15137.2,
+  "4": 14556.6,
+  "5": 46239.8
+ },
+ "hanger_mm3": 57509.5,
+ "hooks": {
+  "1": {
+   "room": {
+    "front-top": 0.08772844459639373,
+    "rear-top": 0.16118883042696552,
+    "rear-bottom": 0.023237973513346333
+   },
+   "play": {
+    "front-top": 0.12000000000000001,
+    "rear-top": 0.22,
+    "rear-bottom": 0.12000000000000001
+   },
+   "stops_short": {
+    "front-top": 1.48,
+    "rear-top": 0.48,
+    "rear-bottom": 1.48
+   },
+   "parked_short": 1.58,
+   "x_from": -0.023237973513346333,
+   "x_to": 0.03227155540360628
+  },
+  "2": {
+   "room": {
+    "front-top": 0.08772888019433367,
+    "rear-top": 0.16118926602501915,
+    "rear-bottom": 0.023238409111343117
+   },
+   "play": {
+    "front-top": 0.12000000000000001,
+    "rear-top": 0.22,
+    "rear-bottom": 0.12000000000000001
+   },
+   "stops_short": {
+    "front-top": 1.48,
+    "rear-top": 0.48,
+    "rear-bottom": 1.48
+   },
+   "parked_short": 1.58,
+   "x_from": -0.023238409111343117,
+   "x_to": 0.03227111980566634
+  },
+  "3": {
+   "room": {
+    "front-top": 0.08772844437308436,
+    "rear-top": -0.038811169882876584,
+    "rear-bottom": 0.023237973293760206
+   },
+   "play": {
+    "front-top": 0.18,
+    "rear-top": 0.22,
+    "rear-bottom": 0.18
+   },
+   "stops_short": {
+    "front-top": 1.48,
+    "rear-top": 0.48,
+    "rear-bottom": 1.48
+   },
+   "parked_short": 1.63,
+   "x_from": 0.038811169882876584,
+   "x_to": 0.09227155562691564
+  },
+  "4": {
+   "room": {
+    "front-top": 0.08772844456959206,
+    "rear-top": 0.16118883040024912,
+    "rear-bottom": 0.02323797348654466
+   },
+   "play": {
+    "front-top": 0.12000000000000001,
+    "rear-top": 0.22,
+    "rear-bottom": 0.12000000000000001
+   },
+   "stops_short": {
+    "front-top": 1.48,
+    "rear-top": 0.48,
+    "rear-bottom": 1.48
+   },
+   "parked_short": 1.58,
+   "x_from": -0.02323797348654466,
+   "x_to": 0.03227155543040795
+  },
+  "5": {
+   "room": {
+    "front-top": 0.08772844437604022,
+    "rear-top": -0.038811169879920726,
+    "rear-bottom": 0.02323797329673738
+   },
+   "play": {
+    "front-top": 0.18,
+    "rear-top": 0.22,
+    "rear-bottom": 0.18
+   },
+   "stops_short": {
+    "front-top": 1.48,
+    "rear-top": 0.48,
+    "rear-bottom": 1.48
+   },
+   "parked_short": 1.63,
+   "x_from": 0.038811169879920726,
+   "x_to": 0.09227155562395978
+  }
+ },
+ "nearest": {
+  "1": [
+   [
+    0.94,
+    "Crossbow - Lever",
+    0.0,
+    -6.0,
+    "dock slot 1"
+   ]
+  ],
+  "2": [
+   [
+    0.94,
+    "Crossbow - Lever002",
+    0.0,
+    -6.0,
+    "dock slot 2"
+   ]
+  ],
+  "3": [
+   [
+    1.34,
+    "[a]_Duct-4010-right MadMax dock bosses (",
+    0.0,
+    -6.0,
+    "dock slot 3"
+   ]
+  ],
+  "4": [
+   [
+    0.94,
+    "Crossbow - Lever004",
+    0.0,
+    -6.0,
+    "dock slot 4"
+   ]
+  ],
+  "5": [
+   [
+    1.34,
+    "[a]_Duct-4010-right MadMax dock bosses (",
+    0.0,
+    -6.0,
+    "dock slot 5"
+   ]
+  ]
+ }
+}

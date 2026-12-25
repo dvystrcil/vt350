@@ -17,9 +17,9 @@ Upstream parts (Voron, MadMax, A4Tv2, LDO...) aren't here: they stay as their au
 
 | Part | Newest pass | Print direction | Bridging bores without a point | Bed chamfer |
 |---|---|---|---|---|
-| Dock pair hanger, slots 3+4 | lite-87 | settled (+Y up) | **10** | made (lite-86's cast) |
-| Dock plate, pair slot 3 | lite-87 | settled | 0 | not in its script |
-| One-piece docks, slots 1, 2, 5 | lite-88 | settled (outer face down) | 0 | made |
+| Dock pair hanger, slots 3+4 | lite-92 | settled (+Y up) | 0 | made (lite-86's cast) |
+| Dock plates, slots 3 and 4 | lite-92 | settled (outer face down) | 0 | made |
+| One-piece docks, slots 1, 2, 5 | lite-92 | settled (outer face down) | 0 | made |
 | Dock bar end brackets, left and right | lite-88 | settled (on the upright's face) | 0 | made |
 | Dancer stacks, 2 × 3 sections | lite-89 | settled (standing) | 0 | **not in its script** |
 | Dancer sheaves T0–T4, half 1 | lite-81 | settled (outer face down) | **3 each** | made |
@@ -37,7 +37,10 @@ Upstream parts (Voron, MadMax, A4Tv2, LDO...) aren't here: they stay as their au
 | Beacon cord clip block | lite-91 | settled (+Z up) | after the audit | made |
 
 **Being redesigned, so not on the list:** the bowden arms ([#430](https://github.com/dvystrcil/vt350/pull/430),
-[#440](https://github.com/dvystrcil/vt350/pull/440)) and the docks ([#444](https://github.com/dvystrcil/vt350/pull/444)).
+[#440](https://github.com/dvystrcil/vt350/pull/440)).
+
+**The docks and the hanger** are rebuilt in lite-92 with their walls and fits written down
+([the review](../../cad/studies/dock-as-printed-review.md)). Their committed STLs are still the old ones, until a dock has been printed and has held a head.
 They go through the rules in those PRs, not here.
 
 ## How a part gets brought up to the rules

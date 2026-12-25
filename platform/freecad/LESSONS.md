@@ -1228,3 +1228,19 @@ Slice-check the part before calling a flat hole done.
 - The sketch solver differs in the last digit from run to run. FreeCAD's PartDesign example gave two different STLs in 10 runs without an edit
   (5 of each: the same 1074 corners, 63 of 2144 triangles split a flat area the other way). So the same project can give other STL bytes: compare
   volume, area and size (`platform/freecad-workbench/print_preflight/chain/receipt.py`), and moments of inertia against their own scale.
+
+## Top chamfers belong right after the pad they sit on (2026-12-23, lite-92)
+
+- **Added at the end, OCC refused 12 or 13 of the docks' top chamfers; added right after each pad, none.** A dock is several pads
+  joined with rounds. While a pad's outline is still whole, its top edge is one clean loop. `Dock.edge()` in
+  `cad/parts/dock_plates_fc.py` does it, as an ordinary feature you can edit.
+- Recompute before you read a new feature's `Shape`: until then it is empty, and a search over its faces finds nothing.
+
+## A check that measured nothing also says "ok" (2026-12-23, lite-92)
+
+- A comment put in the middle of a line switched off the statement after it. 194 distances were computed and none was compared; the
+  log said `ok ... (194 pairs)`. **Count the results, not the tasks, and fail when there are none.**
+- **A refused boolean came back as infinity in both models,** and "no more than before" was then true. Retry it solid by solid, and fail
+  if it still can't be measured.
+- `Pass.map` keeps shapes from a big model in the parent process, one at a time. Give it copies (`shape.copy()`) to use the workers.
+- For "is it closer than d", send only the faces near the other part (their boxes within d). The answer is the same below d.
