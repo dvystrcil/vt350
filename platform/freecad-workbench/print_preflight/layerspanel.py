@@ -7,8 +7,8 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets as W
 
 from . import noteform as nf, where
-from .checkpanel import all_notes
-from .marks import OneLayer, plate
+from .checkpanel import _OnShow, all_notes
+from .marks import OneLayer, axes, plate
 
 
 class LayersPanel:
@@ -19,7 +19,7 @@ class LayersPanel:
         LayersPanel.shown = self; self.back = back
         self.doc, self.parts, self.marks, self.s, self.profile = doc, where.chain().parts(doc), OneLayer(doc), None, where.chain().rc.load(where.profile())
         self.most = float(self.profile.get("air", {}).get("max_strand", 5.0))
-        self.form = W.QWidget(); self.form.setWindowTitle("Layers"); self.form.setWindowIcon(QtGui.QIcon(where.icon("layers"))); v = W.QVBoxLayout(self.form)
+        self.form = W.QWidget(); self.form.setWindowTitle("Layers"); self.marks.form = self.form; self.form.setWindowIcon(QtGui.QIcon(where.icon("layers"))); v = W.QVBoxLayout(self.form)
         self.part = W.QComboBox(); self.part.addItems([o.Label for o, _ in self.parts]); self.part.setVisible(len(self.parts) > 1); v.addWidget(self.part)
         def text(): l = W.QLabel(); l.setWordWrap(True); l.setMinimumWidth(60); v.addWidget(l); return l
         text().setText(nf.layers_words(all_notes(doc)))
@@ -33,6 +33,7 @@ class LayersPanel:
         self.slider.valueChanged.connect(self.box.setValue); self.box.valueChanged.connect(self.slider.setValue); self.slider.valueChanged.connect(lambda n: self.show(n - 1))
         self.part.currentIndexChanged.connect(self.load); i = next((i for i, (o, _) in enumerate(self.parts) if o.Label == part), 0)
         self.part.blockSignals(True); self.part.setCurrentIndex(i); self.part.blockSignals(False); self.load(i, at)
+        self.first = _OnShow(self.form, lambda: self.marks.left and self.marks.mine() and self.look_down())      # load() turned the view: once more now, when the panel covers a part of it
 
     def note(self, i):
         p = nf.note_path(self.doc.FileName, self.parts[i][0].Label, len(self.parts) == 1)
@@ -59,7 +60,7 @@ class LayersPanel:
         self.up = tuple(up)
         try: new = sh.Solids[0] if own and own["by_hand"] else ch.prepare(sh.Solids[0], App.Vector(*self.up), note, self.profile, own and own["off"])[0]
         finally: App.setActiveDocument(self.doc.Name)          # the chamfers are cut in a project of their own, which closes after: without this no button works
-        self.marks.bed = plate(where.orient().triangles(sh), self.up, self.profile.get("bed_mm"))
+        self.tris = where.orient().triangles(sh); self.marks.bed = plate(self.tris, self.up, self.profile.get("bed_mm"))
         self.s = layers.Sliced(new, self.up, self.profile); self.bore = layers._in_a_bore(new, self.s); self.way.setText(f"{nf.prints(self.up)} {said}")
 
     def hangs(self, k):
@@ -88,7 +89,7 @@ class LayersPanel:
         d = Gui.getDocument(self.doc.Name).ActiveView.getViewDirection()
         if sum(a * b for a, b in zip(d, self.up)) > -0.3: self.look_down()
 
-    def look_down(self): v = Gui.getDocument(self.doc.Name).ActiveView; v.setViewDirection(tuple(-c for c in self.up)); v.fitAll()
+    def look_down(self): self.marks.aim(self.tris, axes(self.up)[0], App.Vector(*self.up).normalize(), 0.85)
     def reject(self):
         self.marks.clear(); Gui.Control.closeDialog()
         if self.back: self.back()

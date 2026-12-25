@@ -572,6 +572,27 @@ class Window(unittest.TestCase):
                 p = layerspanel.LayersPanel(self.doc); p.profile = dict(p.profile, bed_mm=bed); p.load(0); self.assertEqual(self.corners(p.marks.root), want, (up, bed)); p.marks.clear(); seen.append(tuple(want))
         self.assertTrue(seen[1] == seen[2] or seen[5] == seen[6], "one of 30 x 90 and 90 x 30 is turned, so they lie the same"); self.assertGreater(len(set(seen)), 5)
 
+    def strip(self, p, tris):
+        """(is all of the part in what the panel leaves free, how much of that it takes on its tighter side)"""
+        v = Gui.activeDocument().activeView(); w, h = v.getSize(); f0, f1 = p.marks.free(); P = [v.getPointOnScreen(V(*q)) for q in {tuple(round(c, 3) for c in q) for t in tris for q in t}]; x, y = [q[0] for q in P], [q[1] for q in P]
+        return min(x) >= f0 * w - 2 and max(x) <= f1 * w + 2 and min(y) >= -2 and max(y) <= h + 2, max((max(x) - min(x)) / ((f1 - f0) * w), (max(y) - min(y)) / h)
+
+    def test_from_above_the_part_is_beside_the_panel(self):
+        """2026-12-24: half of the part was behind the panel, which FreeCAD lays over the view"""
+        self.noted(); v = Gui.activeDocument().activeView(); tris = where.orient().triangles(self.body.Shape); mw = Gui.getMainWindow(); g = v.graphicsView(); x0 = g.mapTo(mw, QtCore.QPoint(0, 0)).x(); n = g.width()
+        for camera in ("Orthographic", "Perspective"):
+            v.setCameraType(camera); p = self.layers(); self.assertLess(p.marks.free()[1], 0.9, "the panel is over the view"); p.above.click(); spin(80); ok, much = self.strip(p, tris); shot("47-beside-the-panel-" + camera); self.assertTrue(ok, camera); self.assertGreater(much, 0.75)
+            real = p.marks.form; p.marks.form = w = W.QWidget(mw); self.addCleanup(w.deleteLater)
+            for x, wide in ((0.75 * n, 0.25 * n), (0.45 * n, 0.55 * n), (0, 0.4 * n), (-200, 200)):
+                w.setGeometry(round(x0 + x), 200, round(wide), 300); w.show(); spin(2); p.above.click(); spin(40); ok, much = self.strip(p, tris); self.assertTrue(ok, (camera, x, wide)); self.assertGreater(much, 0.75, (camera, x, wide))
+            w.hide(); p.marks.form = real; p.reject(); spin(5)
+
+    def test_layers_that_turn_the_view_put_the_part_beside_the_panel(self):
+        """opened from below. Then a view that the person chose stays, as the slider moves"""
+        self.noted(); v = Gui.activeDocument().activeView(); v.setCameraType("Orthographic"); v.setViewDirection((1, 0, 0)); v.fitAll(); spin(80)
+        p = self.layers(); spin(60); self.assertLess(sum(a * b for a, b in zip(v.getViewDirection(), p.up)), -0.9); ok, much = self.strip(p, where.orient().triangles(self.body.Shape)); self.assertTrue(ok); self.assertGreater(much, 0.75)
+        c = v.getCameraNode(); c.height = c.height.getValue() * 2; mine = marks.Overlay.camera(c); p.slider.setValue(5); p.slider.setValue(p.s.count); spin(20); self.assertEqual(marks.Overlay.camera(c), mine)
+
     def test_from_below_the_bed_does_not_hide_the_part(self):
         """a red line behind the bed is still red. From above, the bed is as green as ever"""
         from PySide import QtGui
