@@ -10,7 +10,8 @@ flowchart LR
 
 **Rather click than type?** [Print Preflight](../freecad-workbench/README.md), a FreeCAD workbench, has buttons for About Your Part, the layers, the check and the export.
 
-The code is in the [workbench's folder](../freecad-workbench/README.md), so a copy of that folder has all of it. `platform/chain/partchain.sh` starts it with
+The code is in the [workbench's folder](../freecad-workbench/README.md). That folder is a copy of a release of
+[fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight), where the code is changed. To take a newer release: `platform/chain/preflight_release.sh <tag>`. `platform/chain/partchain.sh` starts it with
 this repository's settings: the VT350's printer, unless you say otherwise.
 
 ## Try it on the example
