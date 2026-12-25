@@ -69,10 +69,31 @@ CalculiX), and [`platform/fem/solid.py`](../fem/solid.py) runs them.
 
 ## 3. Top edges
 
-Chamfer them by `chamfer.top`, or less on a narrow face, always in whole layers (`chamfer.top_step`).
+**Leave them as drawn.** A top edge prints well without a chamfer: a chamfer there only makes the part less sharp to hold. On a face where
+something is located or pushed in, it takes away the edge you need.
 
-A part can have the same chamfer on both sides instead: write `"top_chamfer": "bed"` in its About Your Part file (rule 8), or choose it in the
-**About Your Part** panel. Its top edges then get exactly `chamfer.first_layer`. An edge with no room for that still gets less, in whole layers.
+If a part should be less sharp, turn it on for the whole part. Choose it in the **About Your Part** panel, or write `top_chamfer` in its About
+Your Part file (rule 8):
+
+- `"printer"`: `chamfer.top`, or less on a narrow face, always in whole layers (`chamfer.top_step`).
+- `"bed"`: exactly `chamfer.first_layer`, the same as the bed side. A face with no room for that gets less, in whole layers.
+
+**One flat face gets one size all the way round:** the largest that every edge has room for. If one edge has no room at all, the whole face
+stays sharp. A mix of sizes round one face looks like a mistake.
+
+The VT350's own parts have them on, at `chamfer.top`. Their scripts ask for it, and give each edge its own size.
+
+### What each treatment is for
+
+| Treatment | For | Without it |
+| --- | --- | --- |
+| Bed chamfer (rule 2) | printing | the squeezed first layer spreads past the edge |
+| Pointed relief on a bore lying flat (rule 4) | printing | the top of the bore sags |
+| Cone over an upright bore's roof (rule 4) | printing | the roof prints as a bridge, which a small one can take |
+| Slope under an overhang (rule 9) | printing | the overhang starts in mid-air |
+| Top chamfer (this rule) | the hand | the edge is sharp, and prints well |
+
+Only what is for printing is added without asking. A treatment with no room for it is left out, and Print Check says so.
 
 ## 4. Bores: never assume one prints round
 
@@ -85,6 +106,8 @@ The top of a bore lying flat is a bridge, and it sags.
   point leaves a tall notch over the hole. Look at how wide the gap is in that layer instead.
 - A tilted bore gets the same point once its upper wall is flatter than `teardrop.overhang_deg`.
 - An upright bore that ends in a roof gets a cone over it, at `teardrop.flank_deg`. That angle is for these cones only.
+  The cone needs `wall.min_floor_layers` of plastic above its tip. Without that room the roof stays flat, and Print Check warns you. A small
+  flat roof prints well. Make the part thicker above a large one.
 - Keep a bore round where its roundness locates something: a magnet, a bearing, a press fit. Write it down as an
   exception.
 
@@ -135,6 +158,7 @@ It says how the part will be printed and used, because the geometry can't. It is
   "why_up": "on its side: the jaw's profile is in every layer",
   "loads": [{"what": "the jaw flexes over the edge", "stretch": [0, 1, 0]}],
   "fits": [{"what": "M3 screw in its bore", "clearance": 0.4, "why": "free fit; the nut pulls it tight"}],
+  "top_chamfer": "none",
   "exceptions": [{"rule": "bore", "at": [12, 0, 4], "why": "a magnet is pressed in: it must stay round"}]
 }
 ```
@@ -143,7 +167,8 @@ It says how the part will be printed and used, because the geometry can't. It is
 - `stretch`: the direction from rule 1. A stretch within 45° of `up` fails, unless `"accepted"` says why it holds.
 - `loads` and `fits` can be a sentence when there are none: `"none: a cover, nothing pushes on it"`.
 - `slopes`, only to turn them off: `false` adds no slopes under what hangs (rule 9). Without it, they are added.
-- `top_chamfer`, if you want it: `"bed"` gives the top edges the bed side's size (rule 3). Without it, they get the printer's.
+- `top_chamfer`: `"none"`, or `"printer"` or `"bed"` for a chamfer on the top edges (rule 3). Without it, they get none. Files made before
+  Print Preflight 0.2.0 meant `"printer"` when they left it out, so Print Check mentions it until you choose.
 - `exceptions`: `rule` is `bed`, `bore`, `slope`, `wall`, `layer` or `air`; `at` is the place the check printed (for `slope`, the
   middle of the overhang's front edge). It covers 1 mm round it, or
   `"within"`.

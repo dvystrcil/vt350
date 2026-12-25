@@ -42,7 +42,7 @@ def gaps(part, sup):
 
 def run():
     d = App.openDocument(os.environ["TREE_HOLDER"], True); h = next(o for o in d.Objects if o.isDerivedFrom("PartDesign::Body")).Shape.copy().Solids[0]
-    top = max((f for f in h.Faces if isinstance(f.Surface, Part.Plane) and f.normalAt(0, 0).z > 0.9), key=lambda f: f.Area); up = top.normalAt(0, 0) * -1; note = dict(up=list(up), why_up="as the owner prints it", loads="none: a study", fits="none: a study")
+    top = max((f for f in h.Faces if isinstance(f.Surface, Part.Plane) and f.normalAt(0, 0).z > 0.9), key=lambda f: f.Area); up = top.normalAt(0, 0) * -1; note = dict(up=list(up), why_up="as the owner prints it", loads="none: a study", fits="none: a study", top_chamfer="printer")
     lay = ch.as_printed(h, up); put = lambda s: (lambda c: (setattr(c, "Placement", lay.multiply(c.Placement)), c)[1])(s.copy())
     slopes, did, work = pr.plan(h, up, note, P, None); say("Print Preflight today:", {k: did.get(k, 0) for k in ("slopes", "bed_chamfers", "top_chamfers")}); before = put(h)
     drawn, did, _ = pr.plan(h, up, dict(note, exceptions=[dict(rule="slope", at=[0, 0, 0], within=1e4, why="as drawn")]), P, None); say("as drawn:", did); drawn, slopes = put(drawn), put(slopes)
