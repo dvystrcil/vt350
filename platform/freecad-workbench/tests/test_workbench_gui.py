@@ -544,6 +544,48 @@ class Window(unittest.TestCase):
         print(f"layers: open {first:.2f} s, a step {(time.time() - t) / len(steps):.3f} s", file=OUT); self.assertEqual(g.getNumChildren(), before + 2)
         self.assertLessEqual(p.form.minimumSizeHint().width(), 320); p.reject(); self.assertEqual((g.getNumChildren(), len(self.doc.Objects)), (before, n))
 
+    def corners(self, root):
+        """the bed's corners in what a panel draws: the first thing in it"""
+        from pivy import coin
+        find = coin.SoSearchAction(); find.setType(coin.SoCoordinate3.getClassTypeId()); find.apply(root); return sorted(tuple(round(c, 2) + 0.0 for c in q.getValue()) for q in find.getPath().getTail().point.getValues())
+
+    def green(self):
+        """how much of the view is the bed"""
+        spin(30); i = Gui.activeDocument().activeView().graphicsView().grab().toImage(); return sum(1 for x in range(0, i.width(), 4) for y in range(0, i.height(), 4) if (lambda c: c.green() > c.red() + 15 and c.green() > c.blue() + 8)(i.pixelColor(x, y)))
+
+    def test_the_bed_is_there_at_every_layer_and_goes_with_the_panel(self):
+        """the owner, 2026-12-24: "for layers we should probably add the green print plate" """
+        self.noted(); f = self.form(); want = self.corners(f.layers.root); f.reject(); spin(5); Gui.activeDocument().activeView().viewIsometric(); none = self.green(); back = []
+        for leave_to in (None, lambda: back.append(1)):
+            p = layerspanel.LayersPanel(self.doc, back=leave_to); Gui.Control.showDialog(p); spin()
+            for k in (1, p.s.count // 2, p.s.count): p.slider.setValue(k); self.assertEqual(self.corners(p.marks.root), want, k); self.assertGreater(self.green(), none + 200, k); shot(f"45-bed-at-layer-{k}")
+            p.reject(); spin(5); self.assertLess(self.green(), none + 20)
+        self.assertEqual(back, [1])
+
+    def test_the_bed_in_layers_is_the_bed_of_about_your_part(self):
+        """as big, and turned the same when the part fits only turned"""
+        seen = []
+        for up in ((1, 0, 0), (0, 0, 1)):
+            noteform.save(self.note, dict(up=list(up), why_up="a test", loads="none: a test", fits="none: a test"))
+            for bed in ([235, 235], [30, 90], [90, 30], [66, 40]):
+                f = notepanel.NotePanel(self.doc); f.profile = dict(f.profile, bed_mm=bed); f.load(); f.layers.show(f.tris, up, bed); want = self.corners(f.layers.root); f.done()
+                p = layerspanel.LayersPanel(self.doc); p.profile = dict(p.profile, bed_mm=bed); p.load(0); self.assertEqual(self.corners(p.marks.root), want, (up, bed)); p.marks.clear(); seen.append(tuple(want))
+        self.assertTrue(seen[1] == seen[2] or seen[5] == seen[6], "one of 30 x 90 and 90 x 30 is turned, so they lie the same"); self.assertGreater(len(set(seen)), 5)
+
+    def test_from_below_the_bed_does_not_hide_the_part(self):
+        """a red line behind the bed is still red. From above, the bed is as green as ever"""
+        from PySide import QtGui
+        with open(self.note, "w") as f: f.write('{"up": [0, 0, -1], "why_up": "a test", "loads": "none: a test", "fits": "none: a test"}')
+        v = Gui.activeDocument().activeView(); p = self.layers(); hang = next(k for k in range(p.s.count) if max(p.hangs(k)[0], default=0) > 5); p.slider.setValue(hang + 1); tint = {}
+        for name, way in (("above", (0, 0, 1)), ("below", (0.2, 0.3, -1))):                      # printed upside down: its bed is at the top of the project
+            v.setViewDirection(way); v.fitAll(); spin(120); shot(f"46-bed-from-{name}"); with_bed = v.graphicsView().grab().toImage(); bed = p.marks.bed; p.marks.root.removeChild(bed); v.redraw(); spin(20); without = v.graphicsView().grab().toImage(); p.marks.root.addChild(bed); spin(5)
+            x, y = 30, with_bed.height() // 2; a, b = with_bed.pixelColor(x, y), without.pixelColor(x, y); tint[name] = sum(abs(q) for q in (a.red() - b.red(), a.green() - b.green(), a.blue() - b.blue()))
+        print("tint of the bed:", tint, file=OUT); self.assertGreater(tint["above"], 40); self.assertGreater(tint["below"], 5); self.assertLess(tint["below"], 0.45 * tint["above"])
+
+    def test_look_from_above_the_bed_fits_the_part_and_not_the_bed(self):
+        v = Gui.activeDocument().activeView(); v.setCameraType("Orthographic"); self.noted(); p = self.layers(); p.above.click(); spin(80); high = v.getCameraNode().height.getValue(); self.assertGreater(max(abs(a - b) for a, b in zip(*self.corners(p.marks.root)[::3])), 200)
+        p.marks.clear(); p.look_down(); spin(80); self.assertAlmostEqual(v.getCameraNode().height.getValue(), high, delta=0.01 * high)
+
     def test_the_cut_hides_what_is_above_the_layer(self):
         """pixels, not nodes: a cut that doesn't cut would pass every other test"""
         def orange(): spin(20); i = Gui.getMainWindow().grab().toImage(); return sum(1 for x in range(400, i.width(), 3) for y in range(120, i.height() - 60, 3) if (lambda c: c.red() > 230 and 110 < c.green() < 170 and c.blue() < 60)(i.pixelColor(x, y)))

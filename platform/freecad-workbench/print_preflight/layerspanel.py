@@ -8,7 +8,7 @@ from PySide import QtCore, QtGui, QtWidgets as W
 
 from . import noteform as nf, where
 from .checkpanel import all_notes
-from .marks import OneLayer
+from .marks import OneLayer, plate
 
 
 class LayersPanel:
@@ -28,7 +28,7 @@ class LayersPanel:
         self.slider = W.QSlider(QtCore.Qt.Horizontal); self.slider.setPageStep(10); row.addWidget(self.slider, 1); self.box = W.QSpinBox(); row.addWidget(self.box)
         self.words = text(); self.next = W.QPushButton("Next Layer With a Line in Mid-Air"); self.next.clicked.connect(lambda *_: self.go_next()); v.addWidget(self.next)
         self.above = W.QPushButton("Look From Above the Bed"); self.above.clicked.connect(lambda *_: self.look_down()); v.addWidget(self.above)
-        text().setText("Orange lines are the walls. Blue is a strip too thin for a whole line. Red lines will print in mid-air. Grey is the inside, which your slicer fills.")
+        text().setText("Orange lines are the walls. Blue is a strip too thin for a whole line. Red lines will print in mid-air. Grey is the inside, which your slicer fills. Green is the bed.")
         text().setText("This is a close estimate. Your slicer's preview shows the real lines, with bridges and seams."); v.addStretch()
         self.slider.valueChanged.connect(self.box.setValue); self.box.valueChanged.connect(self.slider.setValue); self.slider.valueChanged.connect(lambda n: self.show(n - 1))
         self.part.currentIndexChanged.connect(self.load); i = next((i for i, (o, _) in enumerate(self.parts) if o.Label == part), 0)
@@ -59,6 +59,7 @@ class LayersPanel:
         self.up = tuple(up)
         try: new = sh.Solids[0] if own and own["by_hand"] else ch.prepare(sh.Solids[0], App.Vector(*self.up), note, self.profile, own and own["off"])[0]
         finally: App.setActiveDocument(self.doc.Name)          # the chamfers are cut in a project of their own, which closes after: without this no button works
+        self.marks.bed = plate(where.orient().triangles(sh), self.up, self.profile.get("bed_mm"))
         self.s = layers.Sliced(new, self.up, self.profile); self.bore = layers._in_a_bore(new, self.s); self.way.setText(f"{nf.prints(self.up)} {said}")
 
     def hangs(self, k):
