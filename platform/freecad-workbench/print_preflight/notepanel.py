@@ -1,6 +1,8 @@
 """The About Your Part panel. It suggests a print direction (platform/freecad/orient.py) and draws the layers on the
 model; the person decides. What it saves is noteform.build(); what is still missing comes from printnote.problems()."""
+import math
 import os
+import re
 
 import FreeCADGui as Gui
 import Part
@@ -28,7 +30,43 @@ def selected(edge_ok, parts):
 
 
 def line(hint, changed):
-    e = W.QLineEdit(); e.setPlaceholderText(hint); e.setMinimumWidth(60); e.textChanged.connect(lambda t: (e.setToolTip(t), changed())); return e
+    """a field for a number or a direction. A sentence goes in a Sentence"""
+    e = W.QLineEdit(); e.setPlaceholderText(hint); e.setMinimumWidth(60)
+    def new(t): e.setToolTip(t); e.hasFocus() or e.setCursorPosition(0); changed()      # filled in by a button: show its start
+    e.textChanged.connect(new); return e
+
+
+class Sentence(W.QTextEdit):
+    """a field that wraps, and is as high as its text (the owner, 2026-12-24: in one line, a long answer hid its start). To the
+    rest of the panel it is a QLineEdit: text(), setText(), and never a line break"""
+
+    def __init__(self, hint, changed):
+        super().__init__(); self.setPlaceholderText(hint); self.setAcceptRichText(False); self.setTabChangesFocus(True); self.setMinimumWidth(160)      # with less room than this, a form puts the name above the field
+        self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff); self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff); self.setWordWrapMode(QtGui.QTextOption.WrapAtWordBoundaryOrAnywhere)
+        self.textChanged.connect(lambda: (self.fit(), self.setToolTip(self.text()), changed()))
+
+    @staticmethod
+    def one_line(t): return re.sub(r"\s*[\r\n\u2028\u2029]+\s*", " ", t.strip("\r\n\u2028\u2029"))
+    def text(self): return self.one_line(self.document().toRawText())
+    def setText(self, t): self.setPlainText(self.one_line(t))
+
+    def fit(self):
+        d = self.document(); hint = 0 if self.text() else self.fontMetrics().boundingRect(QtCore.QRect(0, 0, max(self.viewport().width() - 2 * int(d.documentMargin()), 1), 9999), QtCore.Qt.TextWordWrap, self.placeholderText()).height() + 2 * d.documentMargin()
+        h = math.ceil(max(d.size().height(), hint)) + self.height() - self.contentsRect().height()
+        if h == self.height(): return
+        self.setFixedHeight(h)
+        if self.hasFocus(): QtCore.QTimer.singleShot(0, self, self.follow)
+
+    def follow(self):
+        """the panel scrolls along when the text grows past its edge"""
+        a = self.parentWidget()
+        while a and not isinstance(a, W.QScrollArea): a = a.parentWidget()
+        if a and a.widget(): p = self.viewport().mapTo(a.widget(), self.cursorRect().center()); a.ensureVisible(p.x(), p.y(), 0, 30)
+
+    def resizeEvent(self, e): super().resizeEvent(e); self.fit()
+    def wheelEvent(self, e): e.ignore()                     # the panel scrolls, not the field
+    def insertFromMimeData(self, m): self.textCursor().insertText(self.one_line(m.text()))
+    def keyPressEvent(self, e): e.ignore() if e.key() in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter) else super().keyPressEvent(e)
 
 
 def note_label():
@@ -45,7 +83,7 @@ class Rows(W.QWidget):
     def add(self, cells=None):
         card = W.QFrame(); card.setFrameShape(W.QFrame.StyledPanel); f = W.QFormLayout(card); f.setContentsMargins(6, 6, 6, 6); f.setRowWrapPolicy(W.QFormLayout.WrapLongRows); edits = []
         for i, (name, hint) in enumerate(self.fields):
-            e = line(hint, self.changed); e.setText(cells[i] if cells else ""); edits.append(e); f.addRow(name, e)
+            e = (line if i == 1 else Sentence)(hint, self.changed); e.setText(cells[i] if cells else ""); edits.append(e); f.addRow(name, e)
             if self.pick and i == 1:
                 b = W.QPushButton("Use the Selected Face or Edge"); b.clicked.connect(lambda *_, e=e: self.pick(e)); f.addRow(b)
         x = W.QPushButton("Remove"); x.clicked.connect(lambda *_: self.remove(card)); f.addRow(x)
@@ -75,7 +113,7 @@ class NotePanel:
         self.choice = W.QComboBox(); self.choice.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon); self.choice.setMinimumContentsLength(12); self.choice.activated.connect(self.choose); q.addWidget(self.choice)
         self.facts = note_label(); q.addWidget(self.facts); self.picked = note_label(); q.addWidget(self.picked)
         self.bed = W.QPushButton("Put This Face on the Bed"); self.bed.clicked.connect(lambda *_: self.on_bed()); q.addWidget(self.bed)
-        f = W.QFormLayout(); f.setRowWrapPolicy(W.QFormLayout.WrapLongRows); q.addLayout(f); self.up = line("x, y, z", self.changed); self.why = line("so the hook's shape is in every layer", self.changed)
+        f = W.QFormLayout(); f.setRowWrapPolicy(W.QFormLayout.WrapLongRows); q.addLayout(f); self.up = line("x, y, z", self.changed); self.why = Sentence("so the hook's shape is in every layer", self.changed)
         f.addRow("Up", self.up); f.addRow("Why", self.why)
         g = W.QGroupBox("Top Edges"); q = W.QVBoxLayout(g); v.addWidget(g)
         self.top = W.QComboBox(); self.top.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon); self.top.setMinimumContentsLength(12); self.tops = nf.top_choices(self.profile); self.top.addItems([t for _, t in self.tops]); q.addWidget(self.top)
@@ -96,7 +134,7 @@ class NotePanel:
 
     def reason(self, box, words, example):
         """a line that stays, and the field below it; changed() shows both only while the list above is empty"""
-        l = note_label(); l.setText(words); e = line(example, self.changed); l.setBuddy(e); box.addWidget(l); box.addWidget(e); return l, e
+        l = note_label(); l.setText(words); e = Sentence(example, self.changed); l.setBuddy(e); box.addWidget(l); box.addWidget(e); return l, e
 
     # --- the selection, as it changes (FreeCAD calls these by name)
     def addSelection(self, *_): self.look()
@@ -159,7 +197,7 @@ class NotePanel:
             if up != self.drawn: self.layers.show(self.tris, up, self.profile.get("bed_mm")); self.layers.look(self.tris, up); self.drawn = up
         else: self.layers.clear(); self.drawn = None
         self.facts.setText(nf.facts(m, self.found[0] if self.found else None, loads) if m else "")
-        if m and self.why.text() in ("", self.auto_why): self.auto_why = o.why(m, loads); self.why.setText(self.auto_why); self.why.setCursorPosition(0)
+        if m and self.why.text() in ("", self.auto_why): self.auto_why = o.why(m, loads); self.why.setText(self.auto_why);
         p = printnote.problems(self.note()); big = o.too_big(self.found, m, self.profile.get("height_mm")) if m else ""; self.state.setText((nf.position(big) + "\n" if big else "") + ("These entries are still missing:\n" + "\n".join("• " + nf.gap(x)[2] for x in p) if p else "Everything is filled in.")); self.busy = False
 
     def accept(self): nf.save(self.path(), self.note()); return self._close(self.back or (lambda: swap(lambda: CheckPanel(self.doc))))

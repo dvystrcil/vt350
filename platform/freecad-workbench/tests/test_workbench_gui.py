@@ -4,7 +4,7 @@
 # From a checkout (test_copy.sh runs it in a plain copy instead):
 #   D=$(mktemp -d); FREECAD_USER_HOME=$D WB_SHOTS=$D xvfb-run -a -s "-screen 0 1312x860x24" $APP -M $PWD/platform/freecad-workbench \
 #       $PWD/platform/freecad-workbench/tests/test_workbench_gui.py        # result in $D/result.txt, screenshots beside it. Clicks need libXtst
-import ctypes, hashlib, os, re, shutil, sys, tempfile, time, traceback, unittest
+import ctypes, hashlib, json, os, re, shutil, sys, tempfile, time, traceback, unittest
 
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide import QtCore, QtWidgets as W
@@ -38,6 +38,16 @@ def widgets():
         try: w.isVisible(); return True
         except RuntimeError: return False
     return [w for w in Gui.getMainWindow().findChildren(W.QWidget) if alive(w)]
+
+
+def key(w, code, more=QtCore.Qt.NoModifier, text=""):
+    """press a key in a field, and let go. True: the field used it"""
+    from PySide import QtGui
+    k = QtGui.QKeyEvent(QtCore.QEvent.KeyPress, code, more, text); w.event(k); W.QApplication.sendEvent(w, QtGui.QKeyEvent(QtCore.QEvent.KeyRelease, code, more, text)); return k.isAccepted()
+
+
+def keys(w, words):
+    for c in words: key(w, QtCore.Qt.Key(ord(c.upper())), text=c)
 
 
 def shot(name): spin(); Gui.getMainWindow().grab().save(os.path.join(SHOTS, name + ".png"))
@@ -90,9 +100,9 @@ class Window(unittest.TestCase):
 
     def nodes(self): return Gui.activeDocument().activeView().getSceneGraph().getNumChildren()
     def press(self, words): next(b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text().replace("&", "") == words).click(); spin(80)
-    def esc(self):
+    def esc(self, w=None):
         from PySide import QtGui
-        w = next(x for x in widgets() if x.isVisible() and x.windowTitle() == self.now()); w.setFocus(); spin(5)
+        w = w or next(x for x in widgets() if x.isVisible() and x.windowTitle() == self.now()); w.setFocus(); spin(5)
         for kind in (QtCore.QEvent.KeyPress, QtCore.QEvent.KeyRelease):
             try: W.QApplication.sendEvent(w, QtGui.QKeyEvent(kind, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier))
             except RuntimeError: break                        # the form went with the key press
@@ -111,7 +121,8 @@ class Window(unittest.TestCase):
 
     def test_cancel_and_esc_in_about_your_part_only_close(self):
         self.noted(); n = self.nodes(); before = open(self.note).read()
-        for leave in (lambda: self.press("Cancel"), self.esc):
+        def from_a_sentence(): self.esc(next(e for e in widgets() if isinstance(e, notepanel.Sentence) and e.isVisible()))
+        for leave in (lambda: self.press("Cancel"), self.esc, from_a_sentence):
             self.open("PrintPreflight_Note"); leave(); self.assertIsNone(self.now()); self.assertFalse(Gui.Control.activeDialog()); self.assertEqual(self.nodes(), n); self.assertEqual(open(self.note).read(), before)
 
     def test_about_your_part_goes_back_to_the_panel_that_opened_it(self):
@@ -438,9 +449,55 @@ class Window(unittest.TestCase):
         with open(self.note, "w") as f: f.write('{"up": [1, 0, 0], "why_up": "no overhangs", "loads": "", "fits": "", "exceptions": []}')
         p = checkpanel.CheckPanel(self.doc); Gui.Control.showDialog(p); spin(); self.assertEqual(p.head.text(), "No findings so far."); self.assertFalse(p.list.isVisible()); self.assertIn("isn't a fault in your part", p.gaps.text()); self.assertIn("a bag hangs on the arm", p.gaps.text())
         self.all_can_be_read(p); shot("11-check-note-unfinished"); p.fill.click(); spin(); form = [w for w in widgets() if w.windowTitle() == "About Your Part" and w.isVisible()]; self.assertTrue(form)
-        none = {e.placeholderText(): e for e in form[0].findChildren(W.QLineEdit)}; none["It's a cover, and nothing pushes on it"].setText("nothing pulls on it"); none["It's a solid block without holes"].setText("nothing goes in it"); spin(5)
+        none = {e.placeholderText(): e for e in form[0].findChildren(W.QTextEdit)}; none["It's a cover, and nothing pushes on it"].setText("nothing pulls on it"); none["It's a solid block without holes"].setText("nothing goes in it"); spin(5)
         next(b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text().replace("&", "") == "OK").click(); spin(60)
         heads = [l.text() for l in Gui.getMainWindow().findChildren(W.QLabel) if l.isVisible()]; self.assertIn("No findings. Your part is ready to export.", heads); self.assertFalse([b for b in Gui.getMainWindow().findChildren(W.QPushButton) if b.isVisible() and b.text() == "Open the About Your Part Panel"]); shot("12-back-in-check")
+
+    LONG = "it shows an overhang, and screw holes that lie on their side, so that a person who tries the panels gets a finding in Print Check and a red line in Layers"
+
+    def whole(self, e):
+        """is the first and the last letter of a field in sight? One line or more"""
+        at = []; one = isinstance(e, W.QLineEdit); keep = e.cursorPosition() if one else e.textCursor()
+        if one: return e.cursorPosition() == 0 or e.fontMetrics().horizontalAdvance(e.text()) < e.width() - 12, e.fontMetrics().horizontalAdvance(e.text()) < e.width() - 12
+        for end in (0, len(e.toPlainText())):
+            c = e.textCursor(); c.setPosition(end); r = e.cursorRect(c); v = e.viewport().rect(); at.append(v.top() <= r.top() and r.bottom() <= v.bottom() and v.left() <= r.left() and r.right() <= v.right() + 2)
+        return tuple(at)
+
+    def sentences(self, p): return [p.why, p.loads_none, p.fits_none] + [e for rows in (p.loads, p.fits) for _, edits in rows.cards for i, e in enumerate(edits) if i != 1]
+
+    def in_a_box(self, p, width):
+        """the form at a width of its own: FreeCAD's task view keeps the width that its other boxes need"""
+        a = W.QScrollArea(); a.setWidgetResizable(True); a.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff); a.setWidget(p.form); a.resize(width, 600); a.show(); spin(10); return a
+
+    def test_a_long_answer_is_whole(self):
+        """the owner, 2026-12-24: "the text starts scrolled to the right, we need to rethink that it doesn't work" """
+        with open(self.note, "w") as f: json.dump(dict(up=[0, 0, -1], why_up=self.LONG, loads=[dict(what=self.LONG, stretch=[0, 0, 1], accepted=self.LONG)], fits=[dict(what=self.LONG, clearance=0.5, why=self.LONG)], exceptions=[]), f)
+        p = self.form(); self.assertEqual({self.whole(e) for e in self.sentences(p) if e.isVisible()}, {(True, True)}); self.assertEqual(self.whole(p.up)[0], True); self.assertEqual(len([e for e in self.sentences(p) if e.isVisible()]), 5); shot("37-long-answers"); p.accept(); spin(10)
+        got = where.chain().pn.load(self.note); self.assertEqual((got["why_up"], got["loads"][0]["what"], got["loads"][0]["accepted"], got["fits"][0]["why"]), (self.LONG,) * 4)
+        p = notepanel.NotePanel(self.doc); self.addCleanup(p.done); a = self.in_a_box(p, 260); high = {}
+        for width in (260, 700, 260):
+            a.resize(width, 600); spin(10); self.assertEqual({self.whole(e) for e in self.sentences(p) if e.isVisible()}, {(True, True)}, width); high.setdefault(width, []).append(p.why.height()); self.assertLessEqual(p.form.width(), width); self.assertGreaterEqual(min(e.width() for e in self.sentences(p) if e.isVisible()), 150); a.verticalScrollBar().setValue(a.verticalScrollBar().maximum()); a.grab().save(os.path.join(SHOTS, f"38-long-answers-{width}.png"))
+        self.assertLess(high[700][0], high[260][0]); self.assertEqual(*high[260])
+
+    def test_another_part_shows_its_whole_answer(self):
+        d = App.newDocument("two"); self.addCleanup(App.closeDocument, d.Name)
+        for n, x, why in (("Arm", 0, "a test"), ("Block", 40, self.LONG)): d.addObject("Part::Feature", n).Shape = Part.makeBox(20, 20, 10, V(x, 0, 0)); noteform.save(os.path.join(self.t.name, f"two-{n}.print.json"), dict(up=[0, 0, 1], why_up=why, loads="none: " + why, fits="none: " + why))
+        d.recompute(); d.saveAs(os.path.join(self.t.name, "two.FCStd")); p = notepanel.NotePanel(d); self.addCleanup(p.done); self.assertEqual(p.path(1), os.path.join(self.t.name, "two-Block.print.json")); Gui.Control.showDialog(p); spin(); low = p.why.height(); self.assertEqual(p.why.text(), "a test")
+        p.part.setCurrentIndex(1); spin(5); self.assertEqual(p.why.text(), self.LONG); self.assertGreater(p.why.height(), low + 20); self.assertEqual({self.whole(e) for e in self.sentences(p)}, {(True, True)})
+        p.part.setCurrentIndex(0); spin(5); self.assertEqual((p.why.text(), p.why.height()), ("a test", low)); Gui.Control.closeDialog(); spin(5)
+
+    def test_a_field_is_as_high_as_its_text(self):
+        p = self.form(); e = p.why; one = p.up.height(); e.setText("short"); spin(5); low = e.height(); self.assertLess(abs(low - one), 8); e.setText(self.LONG); spin(5); high = e.height(); self.assertGreater(high, low + 20); e.setText("short"); spin(5); self.assertEqual(e.height(), low)
+        e.setText(""); p.loads.add(); p.changed(); spin(5); what = p.loads.cards[0][1][0]; self.assertLess(abs(what.height() - one), 8); what.setFocus(); spin(5)
+        for _ in range(4): keys(what, "a bag hangs on the arm and "); spin(3); self.assertEqual(self.whole(what), (True, True))
+        self.assertGreater(what.height(), low + 20); self.assertTrue(what.visibleRegion().contains(what.cursorRect().center()), "the panel follows the typing")
+        key(what, QtCore.Qt.Key_Tab); spin(3); self.assertTrue(p.loads.cards[0][1][1].hasFocus(), "Tab goes to the next field"); self.assertNotIn("\t", what.text())
+
+    def test_an_answer_stays_one_line_in_the_file(self):
+        p = self.form(); p.loads.add(); e = p.loads.cards[0][1][0]; e.setFocus(); spin(5); keys(e, "a bag"); W.QApplication.clipboard().setText("  that\n hangs\r\non it\n"); key(e, QtCore.Qt.Key_V, QtCore.Qt.ControlModifier); spin(3); self.assertEqual(e.text(), "a bag  that hangs on it")
+        for more in (QtCore.Qt.NoModifier, QtCore.Qt.ShiftModifier):       # Enter does what it does in a field of one line
+            self.assertTrue(Gui.Control.activeDialog()); self.assertFalse(key(e, QtCore.Qt.Key_Return, more, "\r")); self.assertEqual(e.text(), "a bag  that hangs on it")
+        e.setText("two\nlines"); self.assertEqual(e.text(), "two lines"); e.setText("1\u00a0kg <b>bag</b>"); self.assertEqual(e.text(), "1\u00a0kg <b>bag</b>"); self.assertEqual(e.toolTip(), e.text())
 
     def test_a_reason_for_no_loads_and_no_fits_says_what_it_is(self):
         """the owner, 2026-12-24: the hint in the field goes away with the first letter. The line above it stays, as long as there are no loads (or fits)"""
