@@ -20,7 +20,7 @@ class Note(unittest.TestCase):
 
     def test_the_top_edges_take_the_printers_size_unless_the_note_says_the_beds(self):
         p = {"chamfer": {"first_layer": 0.5, "top": 1.0, "top_step": 0.2}}
-        self.assertEqual(pn.top_chamfer(GOOD, p), ("printer", 1.0)); self.assertEqual(pn.top_chamfer(note(top_chamfer="printer"), p), ("printer", 1.0)); self.assertEqual(pn.top_chamfer(note(top_chamfer="bed"), p), ("bed", 0.5))
+        self.assertEqual(pn.top_chamfer(GOOD, p), ("none", 0.0)); self.assertEqual(pn.top_chamfer(note(top_chamfer="none"), p), ("none", 0.0)); self.assertEqual(pn.problems(note(top_chamfer="none")), []); self.assertEqual(pn.top_chamfer(note(top_chamfer="printer"), p), ("printer", 1.0)); self.assertEqual(pn.top_chamfer(note(top_chamfer="bed"), p), ("bed", 0.5))
         self.assertEqual(pn.problems(note(top_chamfer="bed")), []); bad = pn.problems(note(top_chamfer=0.5)); self.assertEqual(len(bad), 1); self.assertIn("top_chamfer", bad[0])
 
     def test_an_empty_note_names_everything_missing(self):
@@ -34,6 +34,12 @@ class Note(unittest.TestCase):
     def test_a_load_that_pulls_the_layers_apart_fails(self):
         p = pn.problems(note(loads=[{"what": "the hook's pull", "stretch": [0, 0, 1]}]))
         self.assertEqual(len(p), 1); self.assertIn("across the layers", p[0]); self.assertIn("the hook's pull", p[0])
+
+    def test_a_direction_in_words_is_named_and_not_called_missing(self):
+        """the panel keeps what it can't read (vt350#453). "123" is three characters, not a direction"""
+        for t in ("sideways", "123"):
+            (p,) = pn.problems(note(loads=[{"what": "a push", "stretch": t}])); self.assertIn(f"`stretch` isn't a direction: {t}", p); self.assertNotIn("missing", p)
+            (p,) = pn.problems(note(up=t, loads="none: x")); self.assertIn(f"up: not a direction: {t}", p)
 
     def test_the_sign_and_length_of_the_stretch_do_not_matter(self):
         self.assertTrue(pn.problems(note(loads=[{"what": "x", "stretch": [0, 0, -7]}])))

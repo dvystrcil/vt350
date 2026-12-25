@@ -17,6 +17,7 @@ from print_preflight.chain import printnote as pn
 from print_preflight import noteform as nf
 
 EXAMPLE = os.path.join(HERE, "../example/wall-hook.print.json")
+GOOD = dict(up=[0, 0, 1], why_up="no overhangs", loads="none: a cover", fits="none: a cover")
 
 
 class NoteForm(unittest.TestCase):
@@ -160,16 +161,31 @@ class NoteForm(unittest.TestCase):
         code = "".join(open(os.path.join(HERE, "../print_preflight/chain", f)).read() for f in ("printcheck.py", "layers.py", "partchain.py", "treatment.py"))
         for part in ("thick, the profile's least is", "of filler. Whole lines are", ": its top bridges and has no point", "too steep a point; the profile's stands", "first-layer edge left sharp: too narrow there for the chamfer", '"rounded, not chamfered"', '"no flat face on the bed"', ", the profile says ", "sharp inside corner",
                      "starts in mid-air, ", "mm of wall hangs in air ", "more layers here", "If its height matters, draw it on a whole layer", "bed only when turned about", "mm on the bed, and the bed is", "mm high as printed, and the printer prints", "a finished solid, no sketches", "not fully constrained, so", "its curves are flat facets",
-                     "one valid solid, please", "doesn't rebuild: ", "no part in it: ", "the STL isn't clean: ", "are used as they are in the project: ", "in the project are out of date: ", "switched off in the project, so the part doesn't have", "It got no slope: ", "Turn on supports in your slicer for this place."): self.assertIn(part, code)
+                     "one valid solid, please", "doesn't rebuild: ", "no part in it: ", "the STL isn't clean: ", "are used as they are in the project: ", "in the project are out of date: ", "switched off in the project, so the part doesn't have", "It got no slope: ", "Turn on supports in your slicer for this place.", "its roof stays flat, because a cone over it would leave less than", "says nothing about top chamfers, so the part gets none"): self.assertIn(part, code)
 
     def test_a_good_part_is_said_in_one_line(self):
         self.assertEqual(nf.headline(self.receipt()), "Hook follows the print rules."); self.assertEqual(nf.headline(self.receipt(warns=[("corner", "sharp inside corner")])), "Hook follows the print rules. Print Check has 1 finding to review.")
 
-    def test_the_top_edges_are_a_choice_and_an_old_note_stays_as_it_is(self):
-        old = pn.load(EXAMPLE); f = nf.form(old); self.assertEqual(f["top"], "printer"); self.assertNotIn("top_chamfer", nf.build(f, old))
-        chosen = nf.build(dict(f, top="bed"), old); self.assertEqual(chosen["top_chamfer"], "bed"); self.assertEqual(nf.form(chosen)["top"], "bed"); self.assertEqual(pn.problems(chosen), [])
-        self.assertEqual(nf.build(dict(nf.form(chosen), top="printer"), chosen), nf.build(f, old))                                      # back to the default: the same note again
-        self.assertEqual(nf.build(f, dict(old, top_chamfer="printer"))["top_chamfer"], "printer")
+    def test_a_direction_can_be_an_axis_by_its_letter(self):
+        for t, v in (("Z", [0, 0, 1]), ("z", [0, 0, 1]), (" -Z ", [0, 0, -1]), ("+x", [1, 0, 0]), ("- y", [0, -1, 0]), ("0, 0, 1", [0, 0, 1])): self.assertEqual(nf._vector(t), v, t)
+        for t in ("", "W", "ZZ", "up", "1, 2", "0 0 z"): self.assertIsNone(nf._vector(t), t)
+        push = dict(nf.form(GOOD), loads=[("pressure is applied from the top", "Z", "it presses the layers together")]); n = nf.build(push, {}); self.assertEqual(n["loads"][0]["stretch"], [0, 0, 1]); self.assertEqual(pn.problems(n), [])
+
+    def test_what_cannot_be_read_as_a_direction_stays_and_is_said(self):
+        f = dict(nf.form(GOOD), loads=[("a push", "sideways", "it's small")]); n = nf.build(f, {}); self.assertEqual(nf.form(n)["loads"][0], ("a push", "sideways", "it's small")); self.assertEqual(nf.build(nf.form(n), n), n)
+        (p,) = pn.problems(n); kind, field, words = nf.gap(p); self.assertEqual((kind, field), ("missing", "loads")); self.assertIn("'sideways'", words); self.assertIn("a push", words); self.assertIn("Z", words)
+        n = nf.build(dict(nf.form(GOOD), up="flat"), {}); self.assertEqual(nf.form(n)["up"], "flat"); (p,) = pn.problems(n); self.assertIn("'flat'", nf.gap(p)[2])
+
+    def test_the_export_names_the_load_that_has_no_direction(self):
+        """not "missing: loads", when a load is there"""
+        say = lambda **k: nf.headline(self.receipt(self.noted(**k))); one = say(loads=[dict(what="a push", stretch=None)]); self.assertNotIn("panel: loads", one); self.assertIn("The load 'a push' has no direction", one)
+        both = say(loads=[dict(what="a push", stretch="sideways")], fits=""); self.assertIn("Still missing in the About Your Part panel: fits.", both); self.assertIn("'sideways'", both)
+        self.assertIn("room", say(fits=[dict(what="M4 screw", why="it slides in")]))
+
+    def test_the_top_edges_start_without_a_chamfer_and_the_choice_is_written_down(self):
+        """a file without the line is older than this choice, or written by hand: it gets none, and the check says so until it is saved here"""
+        old = {k: v for k, v in pn.load(EXAMPLE).items() if k != "top_chamfer"}; f = nf.form(old); self.assertEqual(f["top"], "none"); self.assertEqual(nf.build(f, old)["top_chamfer"], "none")
+        for c in ("bed", "printer", "none"): n = nf.build(dict(f, top=c), old); self.assertEqual(n["top_chamfer"], c); self.assertEqual(nf.form(n)["top"], c); self.assertEqual(pn.problems(n), []); self.assertEqual(nf.build(nf.form(n), n), n)
 
     def test_the_export_promises_slopes_only_when_a_part_gets_them(self):
         off = dict(slopes=False); self.assertIn("It adds pointed reliefs, slopes and chamfers to a copy", nf.export_words([{}])); self.assertIn("It adds pointed reliefs and chamfers to a copy", nf.export_words([off, off]))
@@ -181,10 +197,12 @@ class NoteForm(unittest.TestCase):
         self.assertFalse(nf.form(off)["slopes"]); self.assertEqual(nf.build(dict(nf.form(off), slopes=True), off), nf.build(f, old))
 
     def test_the_top_edges_are_said_with_their_size(self):
-        c = dict(first_layer=0.5, top=1.0, top_step=0.2); self.assertEqual(nf.top_choices(dict(chamfer=c)), [("printer", "The printer's size: 1 mm"), ("bed", "The same as the bed side: 0.5 mm")])
-        r = dict(note={}, profile=dict(chamfer=c), prepared={}); self.assertEqual(nf.top_words(r), "The top edges have a chamfer of 1 mm, the printer's size. An edge without enough room gets less.")
-        r = dict(note=dict(top_chamfer="bed"), profile=dict(chamfer=c), prepared=dict(top_chamfer=dict(choice="bed", size=0.5, smaller=0))); self.assertEqual(nf.top_words(r), "The top edges have a chamfer of 0.5 mm, the same as the bed side.")
+        c = dict(first_layer=0.5, top=1.0, top_step=0.2); self.assertEqual(nf.top_choices(dict(chamfer=c)), [("none", "No chamfer"), ("printer", "The printer's size: 1 mm"), ("bed", "The same as the bed side: 0.5 mm")])
+        got = lambda **k: dict(note={}, profile=dict(chamfer=c), prepared=k); self.assertEqual(nf.top_words(got(top_chamfer=dict(choice="none", size=0.0, smaller=0), top_chamfers=0)), "The top edges have no chamfer. You can add one in the About Your Part panel.")
+        self.assertEqual(nf.top_words(got(top_chamfer=dict(choice="printer", size=1.0, smaller=0))), "The top edges have a chamfer of 1 mm, the printer's size.")
+        r = got(top_chamfer=dict(choice="bed", size=0.5, smaller=0)); self.assertEqual(nf.top_words(r), "The top edges have a chamfer of 0.5 mm, the same as the bed side.")
         r["prepared"]["top_chamfer"]["smaller"] = 2; self.assertIn("2 edges have no room for it and got less", nf.top_words(r)); self.assertEqual(nf.top_words(dict(note=None, profile=dict(chamfer=c))), "")
+        self.assertEqual(nf.top_words(got(top_chamfers=4)), "The top edges have a chamfer of 1 mm, the printer's size. An edge without enough room gets less.")      # a receipt from before 0.2.0
 
     def test_what_the_project_carries_is_said_in_words(self):
         c = dict(first_layer=0.5, top=1.0, top_step=0.2); r = dict(note={}, profile=dict(chamfer=c), prepared=dict(off=["Top chamfer"])); self.assertEqual(nf.top_words(r), "The top edges have no chamfer, because it is switched off in your project.")
