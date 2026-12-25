@@ -8,6 +8,7 @@ import os
 import re
 
 from .chain.orient import side
+from .chain.printnote import TOPS
 from .chain.receipt import today
 
 
@@ -25,13 +26,21 @@ def up_from_face(normal):
 
 
 def vector_text(v):
-    return ", ".join(f"{c:g}" for c in v) if isinstance(v, (list, tuple)) else ""
+    return v if isinstance(v, str) else ", ".join(f"{c:g}" for c in v) if isinstance(v, (list, tuple)) else ""
 
 
 def _vector(text):
+    """a direction as a person writes it: an axis (Z, -X) or three numbers; None when it is neither"""
+    m = re.fullmatch(r"\s*([+-]?)\s*([xyz])\s*", text, re.I)
+    if m: return [(-1.0 if m[1] == "-" else 1.0) if a == m[2].lower() else 0.0 for a in "xyz"]
     try: v = [float(c) for c in re.split(r"[,;\s]+", text.strip()) if c]
     except ValueError: return None
     return v if len(v) == 3 else None
+
+
+def _direction(text):
+    """what the note holds for a direction: the numbers, or the words as they are when they can't be read, so that nobody's entry is lost"""
+    v = _vector(text); return v if v is not None else text.strip() or None
 
 
 def _number(text):
@@ -44,7 +53,7 @@ def form(note):
     rows = lambda key, f: [f(r) for r in note[key]] if isinstance(note.get(key), list) else []
     none = lambda key: note[key] if isinstance(note.get(key), str) else ""
     num = lambda x: f"{x:g}" if isinstance(x, (int, float)) else ""
-    return dict(top="bed" if note.get("top_chamfer") == "bed" else "printer", slopes=note.get("slopes") is not False, up=vector_text(note.get("up")), why_up=note.get("why_up", ""),
+    return dict(top=note.get("top_chamfer") if note.get("top_chamfer") in TOPS else "none", slopes=note.get("slopes") is not False, up=vector_text(note.get("up")), why_up=note.get("why_up", ""),
                 loads=rows("loads", lambda r: (r.get("what", ""), vector_text(r.get("stretch")), r.get("accepted", ""))), loads_none=none("loads"),
                 fits=rows("fits", lambda r: (r.get("what", ""), num(r.get("clearance")), r.get("why", ""))), fits_none=none("fits"))
 
@@ -54,14 +63,14 @@ def build(f, old):
     loads = []
     for what, stretch, accepted in f["loads"]:
         if not (what.strip() or stretch.strip() or accepted.strip()): continue
-        r = dict(what=what.strip(), stretch=_vector(stretch))
+        r = dict(what=what.strip(), stretch=_direction(stretch))
         if accepted.strip(): r["accepted"] = accepted.strip()
         loads.append(r)
     fits = [dict(what=w.strip(), clearance=_number(c), why=y.strip()) for w, c, y in f["fits"] if w.strip() or c.strip() or y.strip()]
-    old = {k: v for k, v in old.items() if k != "slopes" and (k != "top_chamfer" or v == "printer")}           # the printer's size and slopes are the default: they need no line
+    old = {k: v for k, v in old.items() if k != "slopes"}           # slopes are the default: they need no line
     if not f.get("slopes", True): old["slopes"] = False
-    if f.get("top") == "bed": old["top_chamfer"] = "bed"
-    return dict(old, up=_vector(f["up"]), why_up=f["why_up"].strip(), loads=loads or f["loads_none"].strip(), fits=fits or f["fits_none"].strip(),
+    old["top_chamfer"] = f.get("top", "none")           # always written: a file without it is older than 0.2.0, where it meant the printer's size
+    return dict(old, up=_direction(f["up"]), why_up=f["why_up"].strip(), loads=loads or f["loads_none"].strip(), fits=fits or f["fits_none"].strip(),
                 exceptions=old.get("exceptions", []))
 
 
@@ -88,7 +97,8 @@ WORDS = dict(
          (rf"first-layer edge: chamfered {_N}, the profile says {_N}", r"The chamfer on this bed edge is \1 mm, and your printer settings ask for \2 mm.", "Change the chamfer to that size."),
          (r"first-layer edge: no flat face on the bed", "Your part has no flat face on the bed.", "Choose another print position in the About Your Part panel."),
          (r"first-layer edge left sharp: too narrow there for the chamfer", "This edge on the bed stays sharp, because it has no room for a chamfer.", "The first layer can bulge out here. If something has to fit against this edge, make more room.")),
-    bore=((rf"\S+ bore r {_N}: its top bridges and has no point", r"This hole lies on its side, with a radius of \1 mm, and its top will print in mid-air.", "Add a slight pointed relief, which is a small peak at the top of the hole."),
+    bore=((rf"upright bore r {_N}: its roof stays flat, because a cone over it would leave less than {_N} above it", r"This hole, with a radius of \1 mm, ends in a flat roof that prints as a bridge. A cone over it would leave less than \2 mm of plastic above it, so none was added.", "A small flat roof prints well. If it is large, make the part thicker above the hole."),
+          (rf"\S+ bore r {_N}: its top bridges and has no point", r"This hole lies on its side, with a radius of \1 mm, and its top will print in mid-air.", "Add a slight pointed relief, which is a small peak at the top of the hole."),
           (rf"bore r {_N}: too steep a point; the profile's stands {_N} over the circle", r"The pointed relief in this hole, with a radius of \1 mm, is too steep.", r"Make it lower, so that it stands \2 mm above the circle.")),
     wall=((rf"wall {_N} thick, the profile's least is {_N}", r"This wall is \1 mm thick. It needs at least \2 mm to print well.", "Make the wall thicker. The Printed Sizes panel has widths that print well."),
           (rf"floor {_N} thick, the profile's least is {_N}", r"This floor or roof is \1 mm thick. It needs at least \2 mm to print well.", "Make it thicker."),
@@ -104,7 +114,8 @@ WORDS = dict(
     mesh=((r"the STL isn't clean: .+", "The STL has errors, and your slicer may read it wrong.", "Look for very thin or crossing faces in the drawing, and repair them."),),
     rebuild=((r"doesn't rebuild: (.+)", r"FreeCAD can't rebuild your project: \1.", "Repair this first. Your part can't be checked until then."),
              (r"no part in it: .+", "This project has no part to check.", "Draw a Body first.")),
-    treatment=((r"the points, slopes and chamfers are used as they are in the project: (.+)", rf"The {CUTS} in your project are used as they are: \1.", "To replace them with new ones, open the Add Printing Treatments panel."),
+    treatment=((r"the About Your Part file says nothing about top chamfers, .+", "The answers for this part are from an older version, and say nothing about top chamfers. Your part gets none now. Before, it got your printer's size.", "Open the About Your Part panel, choose a chamfer for the top edges or none, and click OK."),
+               (r"the points, slopes and chamfers are used as they are in the project: (.+)", rf"The {CUTS} in your project are used as they are: \1.", "To replace them with new ones, open the Add Printing Treatments panel."),
                (r"the points, slopes and chamfers in the project are out of date: (.+)\. This check and the exported files use fresh ones", rf"The {CUTS} in your project are out of date: \1. Print Check and the exported files use new ones.", "To update your project, open the Add Printing Treatments panel."),
                (r"(.+ (?:is|are) switched off) in the project, so the part doesn't have (it|them)", r"\1 in your project, so your part doesn't have \2.", r"To have \2 again, select \2 in the tree and set Suppressed to false.")))
 _ONE = ((r"one valid solid, please: 1 solids, valid False", "Your part is one solid, but FreeCAD finds errors in its shape.", "Repair the drawing. Your part can't be checked until then."),
@@ -121,11 +132,14 @@ NO_SLOPE = {"there is nothing beside it to build from": "there is no wall next t
 def gap(text):
     """one line of printnote.problems() for a person: ("missing" or "problem", which field, the words). A line it doesn't know stays as it is"""
     field, _, rest = text.partition(": "); m = lambda end: rest[:rest.index(end)] if end in rest else None
+    unread = lambda name, t: f"{name}: '{t}' isn't a direction that can be read. Write X, Y, Z or -Z, or three numbers such as 0, 0, 1."
+    if field == "up" and rest.startswith("not a direction: "): return "missing", FIELDS[0], unread("Print Position", rest.partition(": ")[2])
     if field == "up": return "missing", FIELDS[0], POSITION
     if field == "why_up": return "missing", FIELDS[0], 'Print Position: write why you chose it. Example: "no overhangs".'
     if field == "loads":
         if m(": pulls across the layers"): return "problem", field, f"'{m(': pulls across the layers')}' pulls the layers apart in this print position. Choose another print position, or say why it holds."
-        if m(": `stretch`"): return "missing", field, f"{m(': `stretch`')}: which way does it pull? Click a face or an edge on the model, then Use the Selected Face or Edge."
+        if m(": `stretch` isn't"): return "missing", field, unread(f"The load '{m(': `stretch`')}'", rest.partition(": `stretch` isn't a direction: ")[2])
+        if m(": `stretch`"): return "missing", field, f"The load '{m(': `stretch`')}' has no direction. Write X, Y or Z, or click a face or an edge on the model, then Use the Selected Face or Edge."
         return "missing", field, "A load has no name. Write what pulls or bends the part." if "no `what`" in rest else LOADS
     if field == "fits":
         if m(": `clearance`"): return "missing", field, f"{m(': `clearance`')}: how much room does it have, in mm? A press fit is below 0."
@@ -150,8 +164,10 @@ def verdict(r):
     else: shape = ("Nothing to fix" if w else "No findings") + ("" if ok else " so far") + (f", {w} to review." if w else ".")
     missing = list(FIELDS[:3]) if none else [f for f in FIELDS if any(k == "missing" and g == f for k, g, _ in gaps)]
     words = [POSITION, LOADS, FITS] if none else [t for k, _, t in gaps if k == "missing"]
+    named = [] if none else [t for k, g, t in gaps if k == "missing" and g in FIELDS[1:3] and t not in (LOADS, FITS)]      # an entry that is there, but not complete
+    whole = missing if none else [f for f in missing if any(k == "missing" and g == f and t not in named for k, g, t in gaps)]
     go = "" if not ok else f"You can export your part when you've looked at {'them' if w > 1 else 'it'}." if w else "Your part is ready to export."
-    return dict(shape=shape, go=go, missing=missing, gaps=words, problems=problems)
+    return dict(shape=shape, go=go, missing=missing, gaps=words, problems=problems, named=named, whole=whole)
 
 
 def news(text):
@@ -216,7 +232,7 @@ def support_words(r):
 
 def top_choices(profile):
     """[(what the note holds, the words)] for the chamfer on the edges that face up"""
-    c = profile["chamfer"]; return [("printer", f"The printer's size: {float(c['top']):g} mm"), ("bed", f"The same as the bed side: {float(c['first_layer']):g} mm")]
+    c = profile["chamfer"]; return [("none", "No chamfer"), ("printer", f"The printer's size: {float(c['top']):g} mm"), ("bed", f"The same as the bed side: {float(c['first_layer']):g} mm")]
 
 
 def top_words(r):
@@ -224,7 +240,8 @@ def top_words(r):
     if r.get("prepared") is None or r.get("note") is None: return ""
     if "by_hand" in r["prepared"]: return f"The {CUTS} are the ones in your project."
     if any(re.fullmatch(r"Top chamfer( \(.*\))?", n) for n in r["prepared"].get("off", [])): return "The top edges have no chamfer, because it is switched off in your project."
-    bed = r["note"].get("top_chamfer") == "bed"; c = r["profile"]["chamfer"]; n = r["prepared"].get("top_chamfer", {}).get("smaller")
+    t = r["prepared"].get("top_chamfer", {}); bed = t.get("choice") == "bed"; c = r["profile"]["chamfer"]; n = t.get("smaller")      # no choice in it: a receipt from before 0.2.0
+    if t.get("choice") == "none": return "The top edges have no chamfer. You can add one in the About Your Part panel."
     room = " An edge without enough room gets less." if n is None else f" {n} edge{'s have' if n > 1 else ' has'} no room for it and got less." if n else ""
     return f"The top edges have a chamfer of {float(c['first_layer' if bed else 'top']):g} mm, " + ("the same as the bed side." if bed else "the printer's size.") + room
 
@@ -259,7 +276,7 @@ def headline(r):
     """one part's result for Export for Printing: the findings and the note each on their own line"""
     v = verdict(r); w = len(r["warns"])
     if r["result"] == "OK": return f"{r['part']} follows the print rules." + (f" Print Check has {w} finding{'s' if w > 1 else ''} to review." if w else "")
-    return "\n".join([f"{r['part']} isn't ready to export. {v['shape'].rstrip('.')}.", *v["problems"], *(["Still missing in the About Your Part panel: " + ", ".join(v["missing"]) + "."] if v["missing"] else [])])
+    return "\n".join([f"{r['part']} isn't ready to export. {v['shape'].rstrip('.')}.", *v["problems"], *(["Still missing in the About Your Part panel: " + ", ".join(v["whole"]) + "."] if v["whole"] else []), *v["named"]])
 
 
 def up_words(up):

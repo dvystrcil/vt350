@@ -344,10 +344,16 @@ class Window(unittest.TestCase):
         self.face((0, 1, 0)); p.pick_load(e[1]); self.assertEqual(p.loads.rows()[0][1], "0, 1, 0"); p.fits.add(("M4 screw", "0.5", "slides in")); self.assertEqual(p.state.text(), "Everything is filled in."); shot("3-complete")
         p.accept(); spin(60); Gui.Control.closeDialog(); spin(5); self.assertEqual(where.chain().pn.problems(where.chain().pn.load(self.note)), []); q = self.form(); self.assertEqual((q.why.text(), q.loads.rows()[0][1]), ("on its side: the hook's shape is in every layer", "0, 1, 0"))
 
+    def test_a_direction_is_an_axis_by_its_letter_and_what_cannot_be_read_stays(self):
+        """the owner typed Z, and the panel threw it away without a word (vt350#453)"""
+        shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); p = self.form(); p.loads.fill([("a push from the top", "sideways", "it presses the layers together")]); spin(5); self.assertIn("'sideways' isn't a direction", p.state.text()); p.accept(); spin(60); Gui.Control.closeDialog(); spin(5)
+        q = self.form(); self.assertEqual(q.loads.rows()[0][1], "sideways"); q.loads.cards[0][1][1].setText("X"); spin(5); self.assertEqual(q.state.text(), "Everything is filled in."); shot("23-direction"); self.assertLessEqual(q.form.minimumSizeHint().width(), 320); q.accept(); spin(60); Gui.Control.closeDialog(); spin(5)
+        self.assertEqual(where.chain().pn.load(self.note)["loads"], [dict(what="a push from the top", stretch=[1, 0, 0], accepted="it presses the layers together")])
+
     def test_the_top_edges_can_be_made_like_the_bed_side(self):
-        shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); p = self.form(); self.assertEqual([p.top.itemText(i) for i in range(p.top.count())], ["The printer's size: 1 mm", "The same as the bed side: 0.5 mm"]); self.assertEqual(p.top.currentIndex(), 0)
-        p.top.setCurrentIndex(1); spin(5); shot("14-top-edges"); self.assertLessEqual(p.form.minimumSizeHint().width(), 320); p.accept(); spin(60); Gui.Control.closeDialog(); spin(5); self.assertEqual(where.chain().pn.load(self.note)["top_chamfer"], "bed")
-        q = self.form(); self.assertEqual(q.top.currentIndex(), 1); q.reject(); x = self.export(); x.go.click(); spin(); self.assertIn("The top edges have a chamfer of 0.5 mm, the same as the bed side.", x.state.text()); shot("15-export-top-edges")
+        shutil.copy(os.path.join(EX, "wall-hook.print.json"), self.note); p = self.form(); self.assertEqual([p.top.itemText(i) for i in range(p.top.count())], ["No chamfer", "The printer's size: 1 mm", "The same as the bed side: 0.5 mm"]); self.assertEqual(p.top.currentIndex(), 1)
+        p.top.setCurrentIndex(2); spin(5); shot("14-top-edges"); self.assertLessEqual(p.form.minimumSizeHint().width(), 320); p.accept(); spin(60); Gui.Control.closeDialog(); spin(5); self.assertEqual(where.chain().pn.load(self.note)["top_chamfer"], "bed")
+        q = self.form(); self.assertEqual(q.top.currentIndex(), 2); q.reject(); x = self.export(); x.go.click(); spin(); self.assertIn("The top edges have a chamfer of 0.5 mm, the same as the bed side.", x.state.text()); shot("15-export-top-edges")
         r = where.chain().rc.load(os.path.join(self.t.name, "hook-print", "hook.receipt.json")); self.assertEqual((r["result"], r["prepared"]["top_chamfer"]), ("OK", dict(choice="bed", size=0.5, smaller=0))); x.reject()
 
     def features(self): return [o.Label for o in self.body.Group if o.isDerivedFrom("PartDesign::Feature")]
