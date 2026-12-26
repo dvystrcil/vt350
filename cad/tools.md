@@ -74,3 +74,4 @@ The cluster batch lane (`homelab/bin/gpu-batch-submit.py`) runs FreeCAD and Blen
 ## Not part of the platform
 
 - freecad-mcp: the repo is archived and nothing deploys it (checked 2026-11-10).
+- SolidCraft: tried 2026-12-26 (CLI 0.73.0) and not adopted; why, and when to look again: `cad/studies/solidcraft-trial.md`.
