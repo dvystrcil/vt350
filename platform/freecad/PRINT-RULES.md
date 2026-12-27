@@ -108,6 +108,8 @@ The top of a bore lying flat is a bridge, and it sags.
 - An upright bore that ends in a roof gets a cone over it, at `teardrop.flank_deg`. That angle is for these cones only.
   The cone needs `wall.min_floor_layers` of plastic above its tip. Without that room the roof stays flat, and Print Check warns you. A small
   flat roof prints well. Make the part thicker above a large one.
+- **No dimples for stick-on feet or labels in the face on the bed.** The roof of a dimple is a bridge as wide as the foot, and the foot
+  sticks just as well to the flat face.
 - Keep a bore round where its roundness locates something: a magnet, a bearing, a press fit. Write it down as an
   exception.
 
