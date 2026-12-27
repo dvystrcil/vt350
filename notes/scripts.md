@@ -379,6 +379,8 @@ VT350_REUSE_EXPORT=<run>/export cad/render/render_full.sh   # changed only a rol
 
 - **What happens:** a FreeCAD window opens and closes by itself (click **Wait** if GNOME asks), then Blender renders on the RTX 2070.
 - **Output:** the last lines are the full image paths, then `render_full: OK`. Each run gets `~/Documents/VT350/renders/<model>-<UTC>/` with `out/` (each view as a PNG master plus the quality-85 JPEG that `cad/renders/` and the README use), `export/` (meshes, `export.log`) and the raw logs.
+- **Space:** a mesh that equals another run's is stored once (hard links; the `share:` line in `export.log` says how much
+  that saved). Deleting a run folder is safe for the other runs. A shared mesh is read-only: copy it before you edit it.
 - **Colours** live in `cad/render/colours.json`: role colours plus ordered rules on label, group and material.
   - Changed only a role's hex? Re-run with `VT350_REUSE_EXPORT`.
   - Added or changed a rule? Run a full export.
@@ -504,7 +506,7 @@ $APP freecadcmd $PWD/cad/passes/liteNN_<what>.py   # headless = dry run: all che
 | `print-area` | `cad/studies/test_print_area.py` | `print-area.svg` is stale against the sweep log |
 | `slice-check` | `platform/parts/test_slice_check.py`, `keepout.json` validity, `orca/orca.json` naming real presets | the G-code parser (absolute or relative E, arcs), Orca's statistics, keep-out or report logic breaks |
 | `refresh-chain` | `cad/scripts/test_refresh.py`, `cad/scripts/test_derive_stls.py`, `test_litepool.py`, `test_prove_parallel.py`, `test_part_index.py` | the chain's sync, step runner or markers break, `derive_stls` stops honouring `VT350_MODELS`, or the part index's schema/staleness check breaks |
-| `render-colours` | `platform/render/test_colours.py`, `cad/render/test_render_full.py` | the colour rules break, or `render_full.sh` misjudges the export (a real `FAILED` passes, or the index hook's `index: FAILED` fails it) |
+| `render-colours` | `platform/render/test_colours.py`, `platform/render/test_sharemesh.py`, `cad/render/test_render_full.py` | the colour rules break, equal meshes of two runs are stored twice or different ones are shared, or `render_full.sh` misjudges the export (a real `FAILED` passes, or the index hook's `index: FAILED` fails it) |
 | `secret-scan` | gitleaks | a secret in the diff |
 | `viewer` (credits steps) | `platform/pages/test_credits.py`, `platform/pages/credits.py --check` | `CREDITS.md` is stale against `REUSE.toml` or `cad/viewer/licences.json`, a licence rule has no `credit`, or a REUSE holder has no project in `cad/credits.json` |
 
