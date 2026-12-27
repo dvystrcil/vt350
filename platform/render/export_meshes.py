@@ -21,6 +21,9 @@
 # Part selection (vt350#220, the 3D viewer): RENDER_SELECT = a selection file (platform/viewer/rules.py): only the parts
 # it includes are exported, each moved by its rule's "move" if any (a parked head onto the gantry carriage), and
 # scene.json gets "parts", every exported part's label, group path and bucket, for the licence check. Unset: as before.
+# Meshes that equal another run's, under the same "renders" folder, are stored once (hard links, sharemesh.py,
+# homelab#3258). So a mesh already in OUT is removed before the new one is written: Mesh.write truncates the file it
+# finds, which through a hard link would rewrite the other run too.
 # Never saves the model.
 import FreeCAD, Part, Mesh, MeshPart, os, json, time, traceback, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # colours.py sits next to this script (laptop or a gpu-batch pod)
@@ -132,7 +135,9 @@ try:
             pl = linkgeo.gplace(o); d = pl.Rotation.multVec(FreeCAD.Vector(0, 0, 1))
             scene["camera"] = {"pos": [pl.Base.x, pl.Base.y, pl.Base.z], "dir": [d.x, d.y, d.z], "fov_diag_deg": 96.0, "aspect": 16 / 9}
     for k, b in buckets.items():
-        b["mesh"].write(os.path.join(OUT, k + ".stl"))
+        stl = os.path.join(OUT, k + ".stl")
+        if os.path.lexists(stl): os.remove(stl)    # never write through a hard link into another run (sharemesh.py)
+        b["mesh"].write(stl)
         scene["buckets"][k] = {"color": b["color"], "material": b["material"], "transparency": b["transparency"], "role": b["role"],
                                **({"group": b["group"]} if b.get("group") else {}),
                                **({"vis": b["vis"]} if b.get("vis") else {}),
@@ -147,6 +152,11 @@ try:
             doc = next(d for d in FreeCAD.listDocuments().values() if os.path.realpath(d.FileName) == os.path.realpath(path_))
             log(f"index: {part_index.refresh(doc, path_)} {part_index.sidecar(path_)}")
         except Exception as e: log(f"index: FAILED for {path_}: {type(e).__name__}: {e}")
+    try:                                           # the batch lane ships no sharemesh.py; never fails the export
+        import sharemesh
+        n_same, saved = sharemesh.share(OUT)
+        log(f"share: {n_same} of {len(buckets)} meshes equal another run's, {saved / 1e6:.0f} MB not stored again")
+    except Exception as e: log(f"share: skipped, every mesh is a file of its own: {type(e).__name__}: {e}")
     audit = colours.audit_text(colours.audit(CMAP, seen) if CMAP else None, len(seen))
     open(os.path.join(OUT, "colour-audit.txt"), "w").write(audit)
     log(f"visibility flags: {n_vis or 'none'}")

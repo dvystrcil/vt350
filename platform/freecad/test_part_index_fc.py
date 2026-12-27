@@ -277,6 +277,33 @@ class Artifacts(Base):
         self.assertNotIn("base (fixture)", audit)
         self.assertIn("unmatched: 4 of 4 parts", [l for l in log.splitlines() if "colour map:" in l][0], log)
 
+    def export_run(self, renders, run):
+        out = os.path.join(renders, run, "export"); os.makedirs(out, exist_ok=True)
+        self.freecadcmd(EXPORT, VT350_MODEL=self.fixture, VT350_RENDER_OUT=out, VT350_COLOURS="none")
+        log = open(os.path.join(out, "export.log")).read(); self.assertIn("] done: ", log, log)
+        return {f: os.path.join(out, f) for f in sorted(os.listdir(out)) if f.endswith(".stl")}, log
+
+    def test_export_meshes_stores_a_second_runs_identical_meshes_once(self):
+        # homelab#3258 AC3: two exports of one unchanged model; render/sharemesh.py's rules are test_sharemesh.py's
+        renders = os.path.join(tempfile.mkdtemp(dir=self.tmp), "renders")
+        a, _ = self.export_run(renders, "run1"); b, log = self.export_run(renders, "run2")
+        self.assertTrue(a); self.assertEqual(list(a), list(b))
+        for f in a: self.assertTrue(os.path.samefile(a[f], b[f]), f + "\n" + log)
+
+    def test_export_meshes_again_into_a_shared_folder_leaves_the_other_run_alone(self):
+        # FreeCAD's Mesh.write truncates the file it finds: through a hard link that would rewrite the other run too
+        renders = os.path.join(tempfile.mkdtemp(dir=self.tmp), "renders")
+        a, _ = self.export_run(renders, "run1"); before = {f: sha(p) for f, p in a.items()}
+        b = {f: os.path.join(renders, "run2", "export", f) for f in a}; os.makedirs(os.path.join(renders, "run2", "export"))
+        for f in a: os.link(a[f], b[f])
+        doc = FreeCAD.openDocument(self.fixture)
+        for o in doc.Objects:
+            if o.TypeId == "Part::Feature": o.Shape = litelib.box(0, 7, 0, 7, 0, 7)
+        doc.recompute(); doc.save(); close_all()
+        self.export_run(renders, "run2")
+        self.assertEqual({f: sha(p) for f, p in a.items()}, before)
+        self.assertNotEqual({f: sha(p) for f, p in b.items() if os.path.exists(p)}, before)
+
     def test_export_meshes_colour_map_off(self):
         out = tempfile.mkdtemp(dir=self.tmp)
         self.freecadcmd(EXPORT, VT350_MODEL=self.fixture, VT350_RENDER_OUT=out, VT350_COLOURS="none")
