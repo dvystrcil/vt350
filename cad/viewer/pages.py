@@ -20,6 +20,7 @@
 # parts from its scene.json, a whole-model export's (the printer) from the part indexes of the model and its extras.
 # The release it uploads to is the settings' "release" for the run's lite-N (a new lite-N, a new release; old ones
 # stay for old pages).
+# export ends with the clean-up of old runs' meshes (cad/render/prune_renders.sh); the newest run of each page keeps its own.
 # Writes to git only in publish (notes/reference/). Never saves a model.
 import glob, json, os, re, shlex, shutil, subprocess, sys, time
 
@@ -61,6 +62,14 @@ def find_run(name, opts):
     runs = sorted(glob.glob(os.path.join(DOCS, "renders", f"vt350-lite-*-{name}-pages-*")), key=os.path.getmtime)
     if not runs: die(f"no run for {name}; start with: cad/viewer/pages.py release {name} --model N")
     return runs[-1]
+
+
+def mesh_run(name, opts):
+    """find_run, for the steps that read the export's meshes: an old run may have lost them (cad/render/prune_renders.sh)."""
+    run = find_run(name, opts)
+    if not glob.glob(os.path.join(glob.escape(run), "export", "*.stl")):
+        die(f"{run} has no meshes (they are removed after 14 days); export again: cad/viewer/pages.py release {name} --model N")
+    return run
 
 
 def prefix(run):
@@ -126,12 +135,13 @@ def export(name, s, opts):
     if "] done: " not in log or any("FAILED" in l and "] index: " not in l for l in log.splitlines()):
         die(f"export FAILED: see {exp}/export.log and {run}/freecad.out")
     licence_check(run, must_pass=False)
+    sh([os.path.join(ROOT, "cad", "render", "prune_renders.sh"), "--auto"])   # old runs' meshes; never fails the export
     print(run); print("export: OK")
     return run
 
 
 def views(name, s, opts):
-    run = find_run(name, opts); exp = os.path.join(run, "export"); fv = os.path.join(VIEWER, "frame_view.py")
+    run = mesh_run(name, opts); exp = os.path.join(run, "export"); fv = os.path.join(VIEWER, "frame_view.py")
     hide = ["--hide", ",".join(s["hide"])] if s.get("hide") else []
     if "turntable" in s:
         t = s["turntable"]
@@ -148,7 +158,7 @@ def views(name, s, opts):
 
 def glb(name, s, opts):
     if "viewer" not in s: print(f"{name} has no viewer; nothing to do"); print("glb: OK"); return
-    run = find_run(name, opts); out = os.path.join(run, f"{prefix(run)}-{name}.glb")
+    run = mesh_run(name, opts); out = os.path.join(run, f"{prefix(run)}-{name}.glb")
     say(f"Blender: GLB -> {out}")
     if sh(["blender", "-b", "-P", os.path.join(VIEWER, "glb.py"), "--", os.path.join(run, "export"), out,
            "--decimate", str(s["viewer"]["decimate"]), "--json", "1"], log=os.path.join(run, "glb.out")):
@@ -163,7 +173,7 @@ def render_args(s):
 
 
 def render(name, s, opts):
-    run = find_run(name, opts); r = s["render"]; n = n_frames(s) + (1 if "viewer" in s else 0)
+    run = mesh_run(name, opts); r = s["render"]; n = n_frames(s) + (1 if "viewer" in s else 0)
     if "--lane" in opts:
         cmd = [SUBMIT, "blender", "--input", os.path.join(run, "export"), "--script",
                os.path.join(PLATFORM, "render", "render.py"), "--with", os.path.join(PLATFORM, "render", "colours.py"),
