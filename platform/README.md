@@ -66,7 +66,7 @@ python3 platform/viewer/turntable_page.py stage <frames> <page.json> <out>    # 
 python3 platform/viewer/viewer_page.py stage <model> <compare.jpg> <page.json> <out>   # a 3D viewer preview ("viewer-page: OK")
 cad/viewer/pages.py release <name> --model N                  # the VT350's public pages from a lite-N (notes/scripts.md)
 platform/freecad/printcheck.sh --init <part.step>               # an empty About Your Part file: print direction, loads, fits
-platform/freecad/printcheck.sh <part.step>                      # is it ready to print? The rules in freecad/PRINT-RULES.md ("printcheck: OK")
+platform/freecad/printcheck.sh <part.step>                      # is it ready to print? The rules in fc-print-preflight, PRINT-RULES.md ("printcheck: OK")
 $APP freecadcmd $PWD/platform/freecad/part_index.py             # the per-part box index ($VT350_INDEX_MODELS)
 TESS_COST_MODEL=<model> $APP freecadcmd $PWD/platform/freecad/tess_cost.py   # which parts make a model slow to open (freecad/LESSONS.md)
 DUPES_MODEL=<model> $APP freecadcmd $PWD/platform/freecad/dupes.py          # which parts are copies, and what linking them saves in the file

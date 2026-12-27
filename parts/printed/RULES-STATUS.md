@@ -1,7 +1,7 @@
 # Which of our parts meet the print rules
 
 The list for bringing the parts we designed before the rules up to them ([#364](https://github.com/dvystrcil/vt350/issues/364)).
-The rules: [`PRINT-RULES.md`](../../platform/freecad/PRINT-RULES.md) and [the VT350's own](README.md#design-rules-for-the-parts-we-design).
+The rules: [`PRINT-RULES.md`](https://github.com/dvystrcil/fc-print-preflight/blob/main/PRINT-RULES.md) and [the VT350's own](README.md#design-rules-for-the-parts-we-design).
 Upstream parts (Voron, MadMax, A4Tv2, LDO...) aren't here: they stay as their authors made them.
 
 **Where the columns come from** (2026-12-22). Nothing here was measured on a new print.

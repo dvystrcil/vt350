@@ -1,6 +1,6 @@
 # The print chain: a FreeCAD project in, a checked part out
 
-You draw a part in FreeCAD. The chain gets it ready to print, checks it against the [print rules](../freecad/PRINT-RULES.md),
+You draw a part in FreeCAD. The chain gets it ready to print, checks it against the [print rules](https://github.com/dvystrcil/fc-print-preflight/blob/main/PRINT-RULES.md),
 and writes the STL. It works for any part and any FDM printer, on your own computer, and needs no AI.
 
 ```mermaid

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does every part of ours that is new or changed follow the print rules? (vt350#450; the rules: platform/freecad/PRINT-RULES.md)
+"""Does every part of ours that is new or changed follow the print rules? (vt350#450; the rules: fc-print-preflight, PRINT-RULES.md)
 
 Reads receipts; it doesn't open a model, so it needs no FreeCAD and runs in CI and in the refresh chain. A receipt is
 what platform/chain/partchain.sh writes when it takes a part through the chain. It sits beside the STL:
