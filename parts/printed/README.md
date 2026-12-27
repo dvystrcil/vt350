@@ -58,7 +58,7 @@ numbers are in [`cad/data/print-profile.json`](../../cad/data/print-profile.json
   top are left as they are. A pass makes and checks them with `platform/freecad/teardrop.py` (`teardrop()`, then
   `missing()`), the sizes from `cad/data/print-profile.json` (`teardrop`). Bores that locate by their roundness (magnet
   pockets, press fits, upstream's parts) are excluded by name in the pass and go to the owner.
-- **The rest, for any printer,** is in [`platform/freecad/PRINT-RULES.md`](../../platform/freecad/PRINT-RULES.md): print
+- **The rest, for any printer,** is in [the print rules](https://github.com/dvystrcil/fc-print-preflight/blob/main/PRINT-RULES.md): print
   direction and load, walls in whole lines, fits, inside corners. Which of our parts meet which rule:
   [`RULES-STATUS.md`](RULES-STATUS.md).
 - **Exceptions:** a part's own go in as `force=` (a size for an edge the rules skip: a bearing pocket's lead-in, a thin rim
