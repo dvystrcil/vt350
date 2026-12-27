@@ -11,6 +11,7 @@
 #    A model with the e-box also gets "ebox_side" and two glamour shots, "glamour" (all of it, EMU included) and
 #    "glamour_ebox" (turned to look in through the e-box door); see platform/render/render.py.
 # Output: ~/Documents/VT350/renders/<model>-<UTC>/{export,out}. Never saves a model, writes nothing to git.
+# At the end, the meshes of runs older than 14 days are removed (prune_renders.sh); their pictures stay.
 # Colours: edit colours.json and re-run. Changed only a role's hex/finish? VT350_REUSE_EXPORT=<run>/export skips the
 # slow export. Changed or added a RULE? Run a full export: roles are assigned when parts are exported.
 set -euo pipefail
@@ -45,6 +46,9 @@ RUN="$DOCS/renders/$(basename "$MODEL" .FCStd)-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$RUN"
 if [[ -n "${VT350_REUSE_EXPORT:-}" ]]; then
     EXP="$VT350_REUSE_EXPORT"; echo "reusing export $EXP"
+    compgen -G "$EXP/*.stl" >/dev/null || { echo "render_full: $EXP has no meshes (they are removed after 14 days," \
+        "prune_renders.sh): run again without VT350_REUSE_EXPORT" >&2; exit 1; }
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) reused for $(basename "$RUN")" >>"$EXP/reused.log" || true   # keeps it young
 else
     EXP="$RUN/export"; mkdir -p "$EXP"
     echo "[$(date +%T)] FreeCAD export: $(basename "$MODEL") ${EXTRA:++ $(for x in ${EXTRA//:/ }; do printf '%s ' "$(basename "$x")"; done)} -> $EXP"
@@ -66,4 +70,5 @@ grep -m1 "^GPU:" "$RUN/blender.out" || echo "  (no GPU line: rendered on CPU)"
 shopt -s nullglob; imgs=("$RUN"/out/*.png "$RUN"/out/*.jpg)
 (( ${#imgs[@]} )) || { echo "render_full: blender wrote no images; see $RUN/blender.out" >&2; exit 1; }
 printf '  %s\n' "${imgs[@]}"
+"$HERE/prune_renders.sh" --auto
 echo "render_full: OK"
