@@ -11,6 +11,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Get Print Preflight, the release that platform/chain/preflight-release.json expects (fc-print-preflight#16)
+        run: |
+          pp="$(python3 platform/freecad/preflight.py --get "$RUNNER_TEMP/fc-print-preflight")"
+          echo "PRINT_PREFLIGHT=$pp" >> "$GITHUB_ENV"
+      - name: Test how the scripts find Print Preflight (preflight.py; stand-ins, no FreeCAD)
+        run: python3 platform/freecad/test_preflight.py 2>&1 | tee test-find-preflight.log
+      - name: Confirm every test of that ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-find-preflight.log && tail -1 test-find-preflight.log | grep -qx 'OK'
       - name: Test the after-a-model-change chain (sync, step runner, summary)
         run: python3 cad/scripts/test_refresh.py 2>&1 | tee test.log
       - name: Confirm every test ran

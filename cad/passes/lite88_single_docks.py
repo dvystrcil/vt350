@@ -35,6 +35,7 @@ from litelib import MODELS
 os.environ["LITE86_AS_LIB"] = "1"; os.environ["LITE78_AS_LIB"] = "1"; os.environ["LITE87_AS_LIB"] = "1"
 import lite86_dock_cast as l86
 import lite87_dock_hanger as l87
+import preflight
 import teardrop as td
 
 V = FreeCAD.Vector
@@ -134,8 +135,8 @@ def measure(p, sh, raw, g, nb):
 # measurements, keyed on everything they come from: the raw one piece itself (its BREP), the source model, and the
 # code from the cast on. A raw part that changes for any reason (onepiece_fc, sections_fc, the plates) misses.
 CACHE = os.environ.get("LITE88_CACHE", os.path.expanduser("~/.cache/vt350/lite88"))
-CACHE_CODE = [os.path.join(_REPO, f) for f in ("cad/passes/lite86_dock_cast.py", "platform/freecad/printchamfer.py",
-              "platform/freecad/teardrop.py", "cad/data/print-profile.json")]
+CACHE_CODE = [os.path.join(_REPO, "cad/passes/lite86_dock_cast.py"), preflight.file("printchamfer"), preflight.file("teardrop"),
+              os.path.join(_REPO, "cad/data/print-profile.json")]
 CACHE_FNS = ("cast_piece", "cap_chamfer", "measure", "_grown", "_bed_recesses", "_hex_walls")
 
 

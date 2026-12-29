@@ -10,7 +10,7 @@ set -euo pipefail
 fail() { echo "preflight release: FAILED: $1"; exit 1; }
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"; PIN="$HERE/preflight-release.json"; COPY=platform/freecad-workbench
 get() { python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$PIN" "$1"; }
-REPO="$(get repository)"; FROM="${PREFLIGHT_FROM:-$REPO}"; cd "$ROOT"
+REPO="$(get repository)"; EXPECTS="$(get expects)"; FROM="${PREFLIGHT_FROM:-$REPO}"; cd "$ROOT"
 case "${1:-}" in --check) TAG="$(get release)" ;; v[0-9]*) TAG="$1" ;; *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;; esac
 git fetch -q --depth 1 --no-tags "$FROM" "refs/tags/$TAG" || fail "$FROM has no release $TAG"
 TREE="$(git rev-parse 'FETCH_HEAD^{tree}')"
@@ -22,5 +22,5 @@ fi
 [[ -z "$(git status --porcelain -- "$COPY")" ]] || fail "$COPY has changes that aren't committed"
 git rm -rq --cached -- "$COPY"; git read-tree --prefix="$COPY/" "$TREE"
 git clean -fdq -- "$COPY"; git ls-files -z -- "$COPY" | git checkout-index -fqz --stdin
-printf '{\n  "repository": "%s",\n  "release": "%s",\n  "tree": "%s"\n}\n' "$REPO" "$TAG" "$TREE" >"$PIN"; git add -- "$PIN"
+printf '{\n  "repository": "%s",\n  "release": "%s",\n  "tree": "%s",\n  "expects": "%s"\n}\n' "$REPO" "$TAG" "$TREE" "$EXPECTS" >"$PIN"; git add -- "$PIN"
 echo "preflight release: $TAG is in $COPY. Look at it with: git diff --cached --stat"

@@ -10,7 +10,8 @@ import argparse, importlib.util, json, math, os, sys
 import numpy as np, shapely, shapely.affinity
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, MultiLineString
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../freecad-workbench"))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../freecad"))
+import preflight
 from print_preflight.chain import layers
 sp = importlib.util.spec_from_file_location("slice_check", os.path.join(HERE, "slice-check.py")); sc = importlib.util.module_from_spec(sp); sp.loader.exec_module(sc)
 WALLS = ("Outer wall", "Inner wall", "Overhang wall", "External perimeter", "Perimeter", "Overhang perimeter")

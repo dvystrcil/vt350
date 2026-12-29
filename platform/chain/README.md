@@ -8,10 +8,10 @@ flowchart LR
   A[FreeCAD project<br/>sketches] --> B[rebuild] --> C[About Your Part<br/>direction, loads, fits] --> D[add teardrops<br/>and chamfers] --> E[check] --> F[STL, STEP<br/>and a receipt]
 ```
 
-**Rather click than type?** [Print Preflight](../freecad-workbench/README.md), a FreeCAD workbench, has buttons for About Your Part, the layers, the check and the export.
+**Rather click than type?** [Print Preflight](https://github.com/dvystrcil/fc-print-preflight#readme), a FreeCAD workbench, has buttons for About Your Part, the layers, the check and the export.
 
-The code is in the [workbench's folder](../freecad-workbench/README.md). That folder is a copy of a release of
-[fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight), where the code is changed. To take a newer release: `platform/chain/preflight_release.sh <tag>`. `platform/chain/partchain.sh` starts it with
+The code is in [fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight). Clone it beside this repository: `git clone https://github.com/dvystrcil/fc-print-preflight`. Somewhere else works too: name
+the folder in `PRINT_PREFLIGHT`. `platform/chain/preflight-release.json` says which release this repository expects. `platform/chain/partchain.sh` starts it with
 this repository's settings: the VT350's printer, unless you say otherwise.
 
 ## Try it on the example
@@ -23,7 +23,7 @@ You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 2. Run the example, and compare it with the result beside it:
 
    ```bash
-   platform/chain/partchain.sh platform/freecad-workbench/example/wall-hook.FCStd --out /tmp/wall-hook --expect platform/freecad-workbench/example/wall-hook.receipt.json
+   platform/chain/partchain.sh ../fc-print-preflight/example/wall-hook.FCStd --out /tmp/wall-hook --expect ../fc-print-preflight/example/wall-hook.receipt.json
    ```
 
 3. Look for two lines: `same part as the expected receipt` and `partchain: OK`.
@@ -32,9 +32,9 @@ You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 
 1. **Draw it.** Use one Body per printed part. Constrain every sketch fully. Draw round bores as plain circles.
 2. **Leave out the print preparation.** No teardrops and no print chamfers: the chain adds them, in your printer's sizes. To have
-   them in the project as well, use the workbench's [Add Printing Treatments](../freecad-workbench/README.md): the chain then gives the same files.
+   them in the project as well, use the workbench's [Add Printing Treatments](https://github.com/dvystrcil/fc-print-preflight#readme): the chain then gives the same files.
    Do draw the shape itself in the project, with its fillets and build-ups. The chain can't know about those.
-3. **Give it your printer's numbers.** `python3 platform/freecad-workbench/print_preflight/printer.py my-printer.json` makes the file
+3. **Give it your printer's numbers.** `python3 ../fc-print-preflight/print_preflight/printer.py my-printer.json` makes the file
    (`--help` shows the numbers it takes). Pass it with `--profile`.
 4. **Make the About Your Part file:** `partchain.sh --init my-part.FCStd` writes `my-part.print.json`. Fill it in. It says how your
    part will be printed and used, and the chain checks the part against it.

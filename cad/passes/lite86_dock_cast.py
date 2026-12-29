@@ -28,6 +28,7 @@ import FreeCAD, Part, math, os, sys
 _REPO = os.environ.get("VT350_REPO") or (os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
                                          if "__file__" in globals() else "/home/dan/Code/vt350")
 sys.path.insert(0, os.path.join(_REPO, "platform/freecad"))
+import preflight
 import litelib, printchamfer as pc
 from litelib import MODELS
 

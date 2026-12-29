@@ -47,6 +47,7 @@ def main():
     sys.path.insert(0, os.path.join(REPO, "cad", "passes"))
     import FreeCAD, Part
     import lite81_arms_dancers as L
+    import preflight
     import printchamfer
     V = FreeCAD.Vector
     os.makedirs(OUT, exist_ok=True)
@@ -107,6 +108,7 @@ def main():
     dims = rig.BoundBox
     # nothing hung in mid air between two supports (owner 2026-12-03: the middle chevrons' lower ends, at the post)
     sys.path.insert(0, os.path.join(REPO, "platform", "freecad"))
+    import preflight
     import floating
     hang = floating.hanging_edges(rig, dims.ZMin)
     check(not hang, f"no edge of the rig prints in mid air, held only at its ends (x, y, z, length): {hang}")

@@ -19,7 +19,10 @@ it doesn't repeat them, so they can't drift apart.
     the day you learn something, in the same branch.
   - `notes/status.md`: the current state of the build.
 
-- **Never edit `platform/freecad-workbench/`.** It is a copy of a release of
+- **The print chain is in [fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight), checked out beside this repository.** A script puts
+  `platform/freecad` on its path and says `import preflight` before the first module of the chain (`teardrop`, `meshcheck`, `print_preflight.chain`...).
+  `platform/chain/preflight-release.json` names the release we expect (`expects`). Need a newer one? Change it there.
+- **Never edit `platform/freecad-workbench/`,** and don't use it in anything new: it goes away (fc-print-preflight#16). It is a copy of a release of
   [fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight), and CI fails when it differs. Change the code there, make a release, then run
   `platform/chain/preflight_release.sh <tag>` here. Five files in `platform/freecad/` are links into that folder: the same goes for them.
 
