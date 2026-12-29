@@ -1,5 +1,6 @@
 {
   "repository": "https://github.com/dvystrcil/fc-print-preflight",
   "release": "v0.2.0",
-  "tree": "a695d4f4132cf983b5baf87169af0496800cc9cf"
+  "tree": "a695d4f4132cf983b5baf87169af0496800cc9cf",
+  "expects": "v0.8.0"
 }

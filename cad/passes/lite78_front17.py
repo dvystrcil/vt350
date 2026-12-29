@@ -33,6 +33,7 @@
 import FreeCAD, Part, os, sys, math, json
 _REPO = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
 sys.path[:0] = [os.path.join(_REPO, "platform/freecad"), os.path.join(_REPO, "platform/render")]
+import preflight
 import litelib, linkgeo, printchamfer, colours
 from litelib import MODELS, BED_LOWEST_DZ, BED_Z
 V = FreeCAD.Vector

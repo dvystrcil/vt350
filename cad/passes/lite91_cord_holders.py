@@ -29,6 +29,7 @@ import FreeCAD, Part, Mesh, MeshPart, math, os, sys
 _REPO = os.environ.get("VT350_REPO") or (os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
                                          if "__file__" in globals() else "/home/dan/Code/vt350")
 sys.path.insert(0, os.path.join(_REPO, "platform/freecad"))
+import preflight
 import litelib, linkgeo, floating, printchamfer
 import teardrop as td
 from meshcheck import clean_mesh, report_text

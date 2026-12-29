@@ -24,7 +24,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "../freecad-workbench")]
+sys.path[:0] = [os.path.join(HERE, "../freecad")]
+import preflight  # noqa: E402
 from print_preflight.chain import printnote  # noqa: E402
 from print_preflight.chain.receipt import used  # noqa: E402
 

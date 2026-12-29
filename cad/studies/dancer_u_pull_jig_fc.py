@@ -70,6 +70,7 @@ BRIDGE_MAX = 5.0
 def main():
     import FreeCAD, Part
     sys.path.insert(0, os.path.join(REPO, "platform", "freecad"))
+    import preflight
     import paramdoc as pd, printchamfer, floating
     V = FreeCAD.Vector
     os.makedirs(OUT, exist_ok=True)

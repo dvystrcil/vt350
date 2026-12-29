@@ -36,6 +36,7 @@ up = V(s, 0, 0)              # away from the bed, in print
 
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "platform/freecad"))
+import preflight
 import teardrop as td
 TD = td.profile(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "cad/data/print-profile.json"))
 

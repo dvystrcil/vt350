@@ -8,7 +8,8 @@
 import json, math, os, sys, traceback
 
 import FreeCAD as App, Part
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../../.."); sys.path[:0] = [os.path.join(ROOT, "platform/freecad-workbench"), os.path.join(ROOT, "platform/freecad")]
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../../.."); sys.path[:0] = [os.path.join(ROOT, "platform/freecad")]
+import preflight
 import builtin_support as bs, paramdoc as pd
 from print_preflight.chain import meshcheck, partchain as ch, prepare as pr, receipt as rc
 V = App.Vector; OUT = os.environ["OUT"]; PROFILE = os.path.join(ROOT, "cad/data/print-profile.json"); P = rc.load(PROFILE); prof = bs.profile(PROFILE); H = prof["layer"]; LOG = open(os.path.join(OUT, "leg.txt"), "w")
@@ -53,11 +54,11 @@ def run():
         w = [q for q in slopes.Faces if q.isInside(f.CenterOfMass, 0.05, True)]; say(f"  this face with today's slopes: {'still there' if w else 'gone: the slope fills the space under it down to the bed'}")
     t = App.newDocument("ours"); S = pd.params(t, bs.rows(prof)); fb, tb = foot.optimalBoundingBox(), tongue.optimalBoundingBox(); side = prof["side_clear"]
     # the foot: two U's side by side, so that no strand runs over 5 mm free; open to the outside
-    x1 = fb.XMax - side - 0.2; x0 = fb.XMin; w = 6.0; o = [bs.support(t, S, f"Foot{k}", "fins", (x0 + x1) / 2, y, under=fb.ZMax, w=w, d=x1 - x0, turn=270) for k, y in ((1, -3.4), (2, 3.4))]
+    x1 = fb.XMax - side - 0.2; x0 = fb.XMin; w = 6.0; o = [bs.support(t, S, f"Foot{k}", "fins", (x0 + x1) / 2, y, under=fb.ZMax, w=w, d=x1 - x0, turn=270, closed=False) for k, y in ((1, -3.4), (2, 3.4))]
     x1b = tb.XMax; x0b = drawn.common(Part.makeBox(40, 20, 0.2, V(80, -10, 0.6))).BoundBox.XMax + side + S.SUP_FOOT_W.value;      # the beam's end leans out towards the bed
-    o.append(bs.support(t, S, "Tongue", "fins", (x0b + x1b) / 2, 0.0, under=tb.ZMax, w=2.6, d=x1b - x0b, turn=90)); t.recompute()
+    o.append(bs.support(t, S, "Tongue", "fins", (x0b + x1b) / 2, 0.0, under=tb.ZMax, w=2.6, d=x1b - x0b, turn=90, closed=False)); t.recompute()
     sup = [cut(o[0].Shape, foot), cut(o[1].Shape, foot), cut(o[2].Shape, tongue)]; names = ["foot 1", "foot 2", "tongue"]; outs = [V(-1, 0, 0), V(-1, 0, 0), V(1, 0, 0)]
-    say("builtin_support.check() on them:", bs.check(drawn, sup, prof, out=[tuple(v) for v in outs], names=names) or "no problems"); ok = True
+    say("builtin_support.check() on them:", bs.check(drawn, sup, prof, out=[tuple(v) for v in outs], names=names, closed=False) or "no problems"); ok = True
     for n, s, v in zip(names, sup, outs):
         g = gaps(drawn, s); hit = 0.0
         for k in range(1, 25): m = s.copy(); m.translate(v * k); hit = max(hit, m.common(drawn).Volume)

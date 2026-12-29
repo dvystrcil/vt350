@@ -21,6 +21,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0          # docs age needs history
+      - name: Get Print Preflight, the release that platform/chain/preflight-release.json expects (fc-print-preflight#16)
+        run: |
+          pp="$(python3 platform/freecad/preflight.py --get "$RUNNER_TEMP/fc-print-preflight")"
+          echo "PRINT_PREFLIGHT=$pp" >> "$GITHUB_ENV"
       # what check_test_tmp.sh's tests need (as test-tmp.yml)
       - name: Install ffmpeg, numpy, scipy
         run: |

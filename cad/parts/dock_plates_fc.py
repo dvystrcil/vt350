@@ -14,6 +14,7 @@
 # and up on a right one (its mirror); Y as the model's.
 import FreeCAD, Part, Sketcher, math, os, sys, time, traceback
 _REPO = os.environ.get("VT350_REPO") or os.getcwd(); sys.path.insert(0, os.path.join(_REPO, "platform/freecad"))
+import preflight
 import builtin_support as bs, paramdoc as pd, printchamfer, floating, teardrop as td
 from meshcheck import clean_mesh, report_text
 V = FreeCAD.Vector
@@ -127,7 +128,7 @@ class Dock:
 def support(d, n, x, y, h):
     """a break-off tube under the lip over a magnet hole (platform/freecad/builtin_support.py), pushed out through the keyslot. A
     build-up won't do here (PRINT-RULES.md 9): the magnet seats flat against that lip, and any slope under it would hold it off"""
-    return bs.support(d.doc, d.P, n, "tube", d.x(x), y, under=h - d.P.LAYER * d.P.SLOT_LAYERS, w=d.P.SUP_DIA)
+    return bs.support(d.doc, d.P, n, "tube", d.x(x), y, under=h - d.P.LAYER * d.P.SLOT_LAYERS, w=d.P.SUP_DIA, closed=False)
 
 
 def dock(doc, part, vals):
@@ -207,7 +208,7 @@ def main():
     fl = floating.floating_starts(*floating.stl_triangles(stl), tol=0.01); check(not fl, f"{PART}: nothing starts in mid air ({fl[:3]})")
     pr.exportStep(stl[:-4] + ".step")
     sup = [o for o in doc.Objects if o.Name.startswith("Support_")]; bad = [k.Label for o in sup for k in o.Group if (k.isDerivedFrom("Sketcher::SketchObject") and not k.FullyConstrained) or "Invalid" in k.State]
-    q = bs.check(B, [o.Shape for o in sup], BS, names=[o.Name for o in sup]); say(f"     supports: {bs.boxes(sup)}")
+    q = bs.check(B, [o.Shape for o in sup], BS, names=[o.Name for o in sup], closed=False); say(f"     supports: {bs.boxes(sup)}")
     check(sup and not bad and not q, f"{PART}: {len(sup)} built-in supports: on the bed, one empty layer under the part, clear at the sides, and they come out of the back ({bad + q})")
     al = Part.makeCompound([B] + [o.Shape for o in sup]); al.translate(V(-ORIGIN_Z * d.m, ORIGIN_Y, 0) if kind != "test" else V())
     f_ = stl.replace("-fixed.stl", "-print.stl"); _, _, rpt, _ = clean_mesh(al, f_); check(rpt["ok"], f"{os.path.basename(f_)}: {report_text(rpt)}")

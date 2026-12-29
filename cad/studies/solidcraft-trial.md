@@ -30,7 +30,7 @@ Switching would also mean porting or replacing about 230 Python files here that 
 
 ## Results
 
-### Wall hook (`platform/freecad-workbench/example/wall-hook.FCStd`)
+### Wall hook (`example/wall-hook.FCStd` in fc-print-preflight)
 
 | Test | Result |
 | --- | --- |

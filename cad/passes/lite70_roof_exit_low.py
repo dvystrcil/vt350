@@ -32,6 +32,7 @@
 import FreeCAD, Part, os, re, sys, math
 _REPO = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
 sys.path[:0] = [os.path.join(_REPO, "platform/freecad"), os.path.join(_REPO, "cad/scripts"), os.path.join(_REPO, "platform/render")]
+import preflight
 import litelib, linkgeo, bezier, colours, printchamfer
 sys.path.insert(0, os.path.join(_REPO, "cad/passes"))
 import emu_bowden as eb

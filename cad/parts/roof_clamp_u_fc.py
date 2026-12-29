@@ -73,6 +73,7 @@ CUT = re.compile(r"^Roof panel \(3 mm\)|^Roof felt strip")
 
 def history(doc):
     """the sheet and the two bodies (paramdoc), each in its own frame; -> (Params, Base, Cap)"""
+    import preflight
     import FreeCAD, paramdoc as pd
     V = FreeCAD.Vector
     P = pd.params(doc, PARAMS)
@@ -113,6 +114,7 @@ def history(doc):
 
 
 def main():
+    import preflight
     import FreeCAD, Part, printchamfer, teardrop as td, floating
     V = FreeCAD.Vector
     fails = []
