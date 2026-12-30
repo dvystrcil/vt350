@@ -49,13 +49,13 @@ numbers are in [`cad/data/print-profile.json`](../../cad/data/print-profile.json
     rounding goes on the other side.
 - "First layer" and "top" follow the part's **print orientation**, so settle that first and write it in the pass and
   the part's README. A pass that builds a printed part makes and checks the chamfers with
-  `platform/freecad/printchamfer.py` (`chamfer()`, then `unchamfered()`; reduced and skipped edges are logged).
+  `fc-print-preflight/print_preflight/chain/printchamfer.py` (`chamfer()`, then `unchamfered()`; reduced and skipped edges are logged).
 - **Bores get a slight teardrop** (owner, 2026-12-01 and 12-02, vt350#364): no bore is assumed round in print. A bore
   lying flat (or tilted past 45°) has a bridged apex: it gets a **shallow point** toward the top, its tip 0.2 above the
   circle, the flanks straight and tangent to the circle, **no flat on top** (a flat is itself a short bridge). Never draw
   one by hand or make it steeper: the owner turned down 50° to 55° points on 12-11 and again on 12-21. An upright bore
   that ends in a roof (blind from below, a counterbore's step) gets a 50° cone over the roof. Upright bores open at the
-  top are left as they are. A pass makes and checks them with `platform/freecad/teardrop.py` (`teardrop()`, then
+  top are left as they are. A pass makes and checks them with `fc-print-preflight/print_preflight/chain/teardrop.py` (`teardrop()`, then
   `missing()`), the sizes from `cad/data/print-profile.json` (`teardrop`). Bores that locate by their roundness (magnet
   pockets, press fits, upstream's parts) are excluded by name in the pass and go to the owner.
 - **The rest, for any printer,** is in [the print rules](https://github.com/dvystrcil/fc-print-preflight/blob/main/PRINT-RULES.md): print

@@ -126,7 +126,7 @@ def is_bridge(t):
 
 def air_spans(segs, to_stl, step=0.1, near=0.3):
     """the longest strand laid in air on each layer: walls and bridges alike, with no line of the layer under it, nor of the
-    one below that (a built-in support stops one empty layer short, platform/freecad/builtin_support.py), within `near` mm.
+    one below that (a built-in support stops one empty layer short, fc-print-preflight/print_preflight/chain/builtin_support.py), within `near` mm.
     A line lying on a wall isn't in air, however long it is; the curved edge of a lip is, and the slicer calls it a wall, not
     a bridge. -> [(z, x, y, mm, type)], x and y the strand's middle in the STL's coordinates"""
     kinds = ("Bridge", "Bridge infill", "Overhang wall", "Outer wall", "Inner wall", "Overhang perimeter", "External perimeter", "Perimeter")

@@ -126,7 +126,7 @@ class Dock:
 
 
 def support(d, n, x, y, h):
-    """a break-off tube under the lip over a magnet hole (platform/freecad/builtin_support.py), pushed out through the keyslot. A
+    """a break-off tube under the lip over a magnet hole (fc-print-preflight/print_preflight/chain/builtin_support.py), pushed out through the keyslot. A
     build-up won't do here (PRINT-RULES.md 9): the magnet seats flat against that lip, and any slope under it would hold it off"""
     return bs.support(d.doc, d.P, n, "tube", d.x(x), y, under=h - d.P.LAYER * d.P.SLOT_LAYERS, w=d.P.SUP_DIA, closed=False)
 

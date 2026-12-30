@@ -1,5 +1,5 @@
 {
- "_doc": "How the VT350's printed parts are printed, for the passes that design them (platform/freecad/printchamfer.py). Owner, 2026-11-18. Layers are the slicer's nominal heights. The first layer prints thinner than nominal: the z offset is tuned per filament from how the first layer came out and sent at print start, not in the sliced g-code, so the slicer never sees it; the lost height spreads sideways (elephant's foot). The first-layer chamfer is sized for that squish by experience: 0.5 covers the first two nominal layers (0.25 + 0.2), the squished first layer comes out near 0.2, and the third layer's outer wall starts just inside with a slight under-pressure. The top chamfer and its step-downs on narrow faces are whole layers. A filament study may change these numbers.",
+ "_doc": "How the VT350's printed parts are printed, for the passes that design them (fc-print-preflight/print_preflight/chain/printchamfer.py). Owner, 2026-11-18. Layers are the slicer's nominal heights. The first layer prints thinner than nominal: the z offset is tuned per filament from how the first layer came out and sent at print start, not in the sliced g-code, so the slicer never sees it; the lost height spreads sideways (elephant's foot). The first-layer chamfer is sized for that squish by experience: 0.5 covers the first two nominal layers (0.25 + 0.2), the squished first layer comes out near 0.2, and the third layer's outer wall starts just inside with a slight under-pressure. The top chamfer and its step-downs on narrow faces are whole layers. A filament study may change these numbers.",
  "first_layer_nominal": 0.25,
  "layer_height": 0.2,
  "chamfer": {
@@ -12,7 +12,7 @@
   "apex": 0.2,
   "overhang_deg": 45
  },
- "_teardrop": "A bore is modelled as a perfect circle; the slicer turns the top of a flat one into a bridge and puts a seam on it (owner 2026-12-02, #367). So every bore whose top prints as a bridge gets a shallow point (platform/freecad/teardrop.py, vt350#364): apex: its tip this far above the circle, the flanks straight and tangent to the circle, NO flat on top (a flat is itself a short bridge, which #366 first drew). The point only has to give the seam a place and stop the bridge after slicing; it need not be large. flank_deg: the cone over an upright bore's roof (steep: a shallow cone would still span it). overhang_deg: a tilted bore whose upper wall is flatter than this from horizontal gets the point too.",
+ "_teardrop": "A bore is modelled as a perfect circle; the slicer turns the top of a flat one into a bridge and puts a seam on it (owner 2026-12-02, #367). So every bore whose top prints as a bridge gets a shallow point (fc-print-preflight/print_preflight/chain/teardrop.py, vt350#364): apex: its tip this far above the circle, the flanks straight and tangent to the circle, NO flat on top (a flat is itself a short bridge, which #366 first drew). The point only has to give the seam a place and stop the bridge after slicing; it need not be large. flank_deg: the cone over an upright bore's roof (steep: a shallow cone would still span it). overhang_deg: a tilted bore whose upper wall is flatter than this from horizontal gets the point too.",
  "wall": {
   "line_outer": 0.42,
   "line_inner": 0.45,
@@ -31,7 +31,7 @@
   "fin_lines": 2,
   "side_clear": 0.5
  },
- "_support": "Built-in break-off supports (platform/freecad/builtin_support.py, PRINT-RULES.md 9). Measured on SilencedFrost's UBBI v91 connector, the owner's example (2026-12-22): a separate body on a one-layer foot, one empty 0.2 layer under the part. Its fins are 0.4, one line; our Orca preset (classic walls, thin-wall detection off) lays nothing at 0.40, only part of it at 0.42 and the same line twice at 0.44, so ours are two lines, 0.80. side_clear: the least room to the part beside a support. Not printed yet.",
+ "_support": "Built-in break-off supports (fc-print-preflight/print_preflight/chain/builtin_support.py, PRINT-RULES.md 9). Measured on SilencedFrost's UBBI v91 connector, the owner's example (2026-12-22): a separate body on a one-layer foot, one empty 0.2 layer under the part. Its fins are 0.4, one line; our Orca preset (classic walls, thin-wall detection off) lays nothing at 0.40, only part of it at 0.42 and the same line twice at 0.44, so ours are two lines, 0.80. side_clear: the least room to the part beside a support. Not printed yet.",
  "bed_mm": [
   235,
   235

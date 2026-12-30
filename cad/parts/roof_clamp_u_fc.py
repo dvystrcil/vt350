@@ -33,7 +33,7 @@
 # in the slot (clear of the 4040's solid), 5 mm into it; the M3s through their inserts; the insert walls; nothing of
 # lite-91 hit (but the roof and felt it cuts, the old 45-deg clamps and the old bundle routes, which go); the bundle
 # clear of the cut roof by the hole's clearance; neighbours apart; print chamfers and teardrops none missed.
-# The owner accepted the shape (2026-12-10: "looks good"), so it is built as a history (platform/freecad/paramdoc.py):
+# The owner accepted the shape (2026-12-10: "looks good"), so it is built as a history (fc-print-preflight/print_preflight/chain/paramdoc.py):
 # outlines, bores and holes are sketches on the sheet; the cast rounds of the outline are in the sketches; the blend
 # where the block meets the flange, the print chamfers and the teardrops are baked onto the result, outside the tree.
 import math, os, re, sys, traceback
