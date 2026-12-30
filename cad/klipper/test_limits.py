@@ -214,10 +214,10 @@ class Committed(unittest.TestCase):
                          "regenerate: python3 cad/klipper/limits.py --cfg > cad/klipper/cad_values.cfg")
 
     def test_printer_cfg_includes_cad_values_cfg(self):
-        self.assertIn(os.path.join(HERE, "cad_values.cfg"), limits.pinmap.load(os.path.join(HERE, "printer.cfg")).files)
+        self.assertIn(os.path.join(HERE, "cad_values.cfg"), limits.cfgpins.load(os.path.join(HERE, "printer.cfg")).files)
 
     def test_no_other_file_sets_a_cad_limit(self):        # one place for every CAD number (vt350#294)
-        for f in limits.pinmap.load(os.path.join(HERE, "printer.cfg")).files:
+        for f in limits.cfgpins.load(os.path.join(HERE, "printer.cfg")).files:
             if os.path.basename(f) == "cad_values.cfg":
                 continue
             c = limits.parse_cfg(read(f)) if f.startswith(HERE) else {}

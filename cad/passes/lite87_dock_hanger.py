@@ -4,7 +4,7 @@
 # a way to afix the parts together. also I cannot see a way to add the magnets". The agreed design is the rev F
 # drawing (notes/reference/dock-hanger-concept.html, cad/studies/dock_hanger_concept/):
 #  - the two back-to-back keyslot plates (slot 3 R, slot 4 L) print SEPARATELY again, like the other docks (outer face
-#    down, pads up, no supports), and take their magnets from the pad side as upstream;
+#    down, pads up, no supports), and take their magnets from the back as upstream (corrected 2026-12-21; this said pad side);
 #  - lite-32's 2 mm filler and its hanger go. A new hanger's 2 mm TONGUE fills the gap between the plates' outer
 #    faces; the plates' 8 M3 holes line up through both plates, so 8 x M3x10 SHCS go from slot 3's inner (pad) side,
 #    heads flush in a D5.8 x 3.2 counterbore, through slot 3 (D3.4, its heat-set holes filled and re-drilled: a pair

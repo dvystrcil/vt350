@@ -40,10 +40,10 @@ flowchart TD
 | Changed `parts/printed/manifest.csv` or `bom/bom.csv`, or added an assembly page | `python3 platform/docs/step_parts.py`: rewrites each `docs/assembly/stage-N-*.md` page's Print and Buy tables; CI runs `--check` | instant |
 | What has the build cost, and what's left to buy? (or after editing `bom/bom.csv`) | `python3 bom/totals.py [--heads N]`: spent / still to spend / grand total per currency for N toolheads (default 2; `per head` rows list one head's parts and are multiplied by N), unpriced and `decide` (undecided, not counted) rows listed; `--check` only validates the CSV (rules in the script's docstring) | instant |
 | What do I buy first, if not everything at once? (or after editing `bom/bom.csv` / `bom/rounds.json`) | `python3 bom/totals.py --rounds --write-page [--heads N]`: rewrites `bom/buying-rounds.md`, the still-to-buy rows split into buying rounds in build order (`bom/rounds.json` puts each stage #7–#15 in one round), with each round's priced cost, unpriced count and the `decide` rows to settle first; `--rounds` alone prints it, `--check-page` fails if the page is stale (CI) | instant |
-| Changed a pin in `cad/klipper/printer.cfg` (or a file it includes) | `python3 platform/klipper/pinmap.py generate --config cad/klipper/printer.cfg --map cad/klipper/pinmap.json`, then `... check ...` ("pinmap: OK"; CI runs the check) | instant |
+| Changed a pin or a heater in `cad/klipper/printer.cfg` (or a file it includes) | Nothing to regenerate: the virtual printer takes the config's own pins. `python3 platform/virtualprinter/prepare.py --check --source . --config cad/klipper/printer.cfg --sensors <Kalico's temperature_sensors.cfg>` ("virtual-printer: check OK"; CI runs it) says whether it still simulates every heater | instant |
 | A CAD log changed the axis limits (a refresh's sweep or z_sweep) | `python3 cad/klipper/limits.py --cfg > cad/klipper/cad_values.cfg`, `python3 cad/klipper/limits.py --gcode > cad/klipper/envelope.gcode`, then `python3 cad/klipper/limits.py --check` ("limits: OK") | instant |
-| Click through the Kalico macros in Fluidd, before the hardware exists (#224) | `bash cad/klipper/virtual-printer.sh start` ("virtual-printer: ready", Fluidd at http://127.0.0.1:8080/), `... stop` ("virtual-printer: stopped"); below | ~30 s cached, ~5 min first build |
-| Repin the virtual printer's build (new Debian snapshot, apt versions, Moonraker's packages, hashes, `cad/tools.md`); CI does it monthly and on Renovate's PRs (#224) | `bash cad/klipper/repin.sh monthly` ("repin: monthly OK"); one step: `snapshot`, `moonraker`, `pip-lock`, `simulavr-tree`, `tools-page <ref>`, `build`; see `cad/klipper/README.md`, "Keeping pins current" | minutes (two image builds) |
+| Click through the Kalico macros in Fluidd, before the hardware exists (#224) | `bash cad/klipper/virtual-printer.sh start` ("virtual-printer: ready", Fluidd at http://127.0.0.1:8080/), `... smoke` ("bench: OK"; CI runs it), `... stop` ("virtual-printer: stopped"); below | ~20 s cached, ~2 min first build; smoke ~3 min |
+| Repin the virtual printer's build (new Debian snapshot, apt versions, Moonraker's packages, hashes, `cad/tools.md`); CI does it monthly and on Renovate's PRs (#224) | `bash cad/klipper/repin.sh monthly` ("repin: monthly OK"); one step: `snapshot`, `moonraker`, `pip-lock`, `vmcu-tree`, `tools-page <ref>`, `build`; see `cad/klipper/README.md`, "Keeping pins current" | minutes (two image builds) |
 | Checking pinned upstream STLs haven't drifted | `python3 platform/parts/check-printed.py --upstream` (network; CI doesn't run it) | ~1 min |
 | See what refresh *would* do, writing nothing | `python3 cad/scripts/refresh.py N --dry-run` | seconds |
 | `--local`: rerun a step even though its inputs are unchanged (#324) | `python3 cad/scripts/refresh.py N --local --fresh` (every step) or `--fresh STEP [STEP ...]` (those and everything after them); without it, `sweep`, `z_sweep`, `print_area` and `test_print_area` are reused when their code, config and the model's part boxes match their last successful run (`cad/data/logs/refresh_inputs.json`); `--dry-run` lists each step as run / reused / forced / always | seconds to decide |
@@ -51,6 +51,7 @@ flowchart TD
 | Where is part X? What sits below/above Z? (no FreeCAD) | `jq` on `~/Documents/VT350/<model>.parts.json` (below; `part_index.py --check` first) | instant |
 | A GLB of part of the printer for the 3D viewer (licence-checked) | `cad/viewer/export_glb.sh [N] [selection.json]` (below) | a few minutes; prints the GLB path, `glb-export: OK` |
 | Show a quick edit or how parts mount, as one STEP | `platform/freecad/step_export.py` (a named set from `cad/data/step-sets.json` as a coloured STEP with its assembly tree; below) | ~2 min; open it in any STEP viewer or slicer |
+| Turn an STL (a download, an old print file) into a solid you can measure, cut or send as STEP | `platform/freecad/stl2solid.sh part.stl [--push NAME]` (checked FCStd + STEP; below) | ~5 s for a few thousand triangles |
 | A render of a sweep pose (clash in red) | `export_pose.py`, then `gpu-batch-submit.py` (below) | ~5 min, result posted to the issue |
 | A new model change (lite-N) | a GUI pass script: Claude writes it, you click **Wait**; at the end a box says SAVED or NOT SAVED (#280; `PASS_GUI_NOTICE=report` for unattended runs) | 5–40 min |
 
@@ -64,7 +65,7 @@ python3 cad/scripts/refresh.py 26 --from sweep   # start part-way
 python3 cad/scripts/refresh.py 26 --dry-run      # plan + which parts/printed copies would change
 ```
 
-- **What it runs, in order:** `part_index` (the model's box index and its companions', below; skipped if fresh) → `derive_stls` → `sync_printed` → `check_printed` → `orca_projects` (regenerates the print projects whose STLs changed, #217) → `sweep` → `print_area` → `test_print_area` → `frame_fem` (the frame FEM on the model's part index, ~15 s, #322; needs ccx, below; `--no-fem` leaves it out). On the lane, `frame_fem` runs here in `--collect`, after the chain's part index is adopted. Like the other links it's reused when its inputs (the index's labels and boxes, its code, sections, masses, panels and printer.cfg) are unchanged.
+- **What it runs, in order:** `part_index` (the model's box index and its companions', below; skipped if fresh) → `derive_stls` → `sync_printed` → `check_printed` → `print_rules` (every new or changed part of ours has a passing receipt from [the print chain](../platform/chain/README.md), #450) → `orca_projects` (regenerates the print projects whose STLs changed, #217) → `sweep` → `print_area` → `test_print_area` → `frame_fem` (the frame FEM on the model's part index, ~15 s, #322; needs ccx, below; `--no-fem` leaves it out). On the lane, `frame_fem` runs here in `--collect`, after the chain's part index is adopted. Like the other links it's reused when its inputs (the index's labels and boxes, its code, sections, masses, panels and printer.cfg) are unchanged.
 - **When a step fails:** it stops and prints `refresh: FAILED: step X …`, naming the log to read. A missing completion line also counts as a failure.
 - **On success:** it prints `refresh: OK` and a summary: STLs re-copied, reach vs the committed sweep, print area, and the frame FEM's Y-rail movement and first frequency vs the committed `frame_fem.json`. The summary is also saved to `cad/data/logs/refresh.log`.
 - **On the batch lane (the default):** the chain runs the Z sweep first (~8 min), and its `z-guard` stops the chain when
@@ -287,6 +288,39 @@ STEP_EXPORT_SRC=~/Documents/VT350/vt350-lite-87.FCStd STEP_EXPORT_SETS=cad/data/
   printer. The whole printer is the 3D viewer's job (above).
 - **Private:** some sets hold parts we may not share (`cad/viewer/licences.json`); never publish these STEPs.
 
+### `platform/freecad/stl2solid.sh`: an STL as a checked solid (FCStd + STEP)
+
+```bash
+platform/freecad/stl2solid.sh part.stl                     # part.FCStd + part.step next to it
+platform/freecad/stl2solid.sh part.stl -o ~/Documents/VT350/step/part.step --repair
+platform/freecad/stl2solid.sh part.stl --scale 1000 --fix     # written in metres; broken mesh: MeshFix first
+FC_VIEWER_URL=https://fc-viewer.sirddail.net \
+  platform/freecad/stl2solid.sh part.stl --push part-name -m "why"   # + the fc-viewer link
+```
+
+- **What happens:** FreeCAD (headless, through the heavy-job queue) reads the STL and refuses it unless it is a
+  closed, manifold mesh that doesn't cross itself (`meshcheck.py`). Each triangle becomes a face, the faces are
+  sewn into one solid, and coplanar triangles merge into one flat face each. The solid must be valid and match the
+  mesh's volume to 0.1 %, and the file must read back the same, or nothing is written.
+- **What you get:** flat sides you can pick and measure, booleans and overlap checks that work. Curved sides stay
+  faceted: it does not rebuild real cylinders.
+- **Several bodies in one STL** (an exporter that didn't join them, so the bodies overlap and the mesh crosses
+  itself): each clean body becomes a solid and they are fused with a CAD boolean. Slivers (< 4 facets) are dropped.
+  Nothing to set: it happens when the whole mesh fails and it has several pieces.
+- **Units:** STL has none; numbers are read as mm. A part under 1 mm across is refused: it was almost surely
+  written in metres. `--scale 1000` (metres) or `--scale 25.4` (inches); also `STL2SOLID_SCALE`.
+- **`--repair`** (or `STL2SOLID_REPAIR=1`): FreeCAD's mesh repair, on each body alone: duplicate and crossing
+  facets, inverted normals, holes of up to 10 edges. A body with many crossings (a fold in the CAD surface, #357)
+  usually stays refused: fix the source, not the mesh.
+- **`--fix`:** MeshFix first (`platform/mesh/stl_fix.sh`, its own pinned venv in `~/.cache/platform-mesh/`, made
+  on first use). It joins open shells, removes self-crossings and fills holes, but it can also "close" a part by
+  dropping a body or filling space that should be empty, so its result is **refused** if the surface area moves over
+  10 %, a side of the box over 1 %, or (closed input) the volume over 5 %. The fixed STL is kept as
+  `<out>.fixed.stl`. Look at the result before trusting it for fit.
+- **`--push NAME`:** sends the STEP to fc-viewer as NAME's next revision. fc-viewer also takes a raw STL, but then
+  it measures point to point only.
+- **Licence:** check a downloaded part's licence before it goes into a model or a public page.
+
 ### The public toolhead / printer pages: rebuilt from a new lite-N (#220)
 
 The reference site's turntable (36 angles × 7 heights of Cycles renders) and live 3D viewer (a GLB beside a Cycles
@@ -345,6 +379,15 @@ VT350_REUSE_EXPORT=<run>/export cad/render/render_full.sh   # changed only a rol
 
 - **What happens:** a FreeCAD window opens and closes by itself (click **Wait** if GNOME asks), then Blender renders on the RTX 2070.
 - **Output:** the last lines are the full image paths, then `render_full: OK`. Each run gets `~/Documents/VT350/renders/<model>-<UTC>/` with `out/` (each view as a PNG master plus the quality-85 JPEG that `cad/renders/` and the README use), `export/` (meshes, `export.log`) and the raw logs.
+- **Space:** a mesh that equals another run's is stored once (hard links; the `share:` line in `export.log` says how much
+  that saved). Deleting a run folder is safe for the other runs. A shared mesh is read-only: copy it before you edit it.
+- **Clean-up:** after a good run, `render_full.sh`, `export_glb.sh` and `pages.py export` remove the meshes of runs older
+  than 14 days (`cad/render/prune_renders.sh`). Pictures, `scene.json`, logs and GLBs stay.
+  - `cad/render/prune_renders.sh` only looks: it says what would go and how much space that frees. `--names` lists the runs.
+  - Meshes stay when the model was saved again or is gone, for the newest run of each public page, and for exploded
+    views, poses and studies. A run whose export you reuse stays for 14 more days.
+  - To get the meshes of an old run back, export its model again.
+  - `WARNING: the clean-up of old meshes failed` never fails the render. Run the script by hand to see why.
 - **Colours** live in `cad/render/colours.json`: role colours plus ordered rules on label, group and material.
   - Changed only a role's hex? Re-run with `VT350_REUSE_EXPORT`.
   - Added or changed a rule? Run a full export.
@@ -362,15 +405,17 @@ VT350_REUSE_EXPORT=<run>/export cad/render/render_full.sh   # changed only a rol
 bash cad/klipper/virtual-printer.sh start    # builds the kalisim and virtual-printer images, starts, waits for klippy
                                              # "virtual-printer: ready"; Fluidd at http://127.0.0.1:8080/
 bash cad/klipper/virtual-printer.sh status   # "virtual-printer: ready" (exit 1 otherwise)
+bash cad/klipper/virtual-printer.sh smoke    # home, pick up T0, probe over the Zero, heat T0: "bench: OK" (exit 1 otherwise)
 bash cad/klipper/virtual-printer.sh stop     # "virtual-printer: stopped"
 ```
 
-- **What it is:** live Kalico with `printer.cfg`, each MCU a simulavr board, plus Moonraker and Fluidd, in one
-  container on this laptop. No registry, no cluster. Details and limits: `cad/klipper/README.md`, "The virtual printer".
+- **What it is:** live Kalico with `printer.cfg`, each MCU a virtual MCU (Kalico's MCU code as a Linux process with
+  simulated pins, in real time), plus Moonraker and Fluidd, in one container on this laptop or in CI. No registry, no
+  cluster. Details and limits: `cad/klipper/README.md`, "The virtual printer".
 - **What it writes:** nothing outside the container (repo mounted read-only, `docker run --rm`, no volume). Config
   edits made in Fluidd are lost on stop.
 - **When it fails:** `start` prints the end of `klippy.log`. `docker logs virtual-printer` has every process's output.
-- **Who can run it:** anyone with Docker. The first build compiles simulavr (a few minutes).
+- **Who can run it:** anyone with Docker. The first build compiles the virtual MCU (under a minute).
 
 ### `platform/freecad/part_index.py`: layout questions with `jq`, not FreeCAD (#90)
 
@@ -468,7 +513,7 @@ $APP freecadcmd $PWD/cad/passes/liteNN_<what>.py   # headless = dry run: all che
 | `print-area` | `cad/studies/test_print_area.py` | `print-area.svg` is stale against the sweep log |
 | `slice-check` | `platform/parts/test_slice_check.py`, `keepout.json` validity, `orca/orca.json` naming real presets | the G-code parser (absolute or relative E, arcs), Orca's statistics, keep-out or report logic breaks |
 | `refresh-chain` | `cad/scripts/test_refresh.py`, `cad/scripts/test_derive_stls.py`, `test_litepool.py`, `test_prove_parallel.py`, `test_part_index.py` | the chain's sync, step runner or markers break, `derive_stls` stops honouring `VT350_MODELS`, or the part index's schema/staleness check breaks |
-| `render-colours` | `platform/render/test_colours.py`, `cad/render/test_render_full.py` | the colour rules break, or `render_full.sh` misjudges the export (a real `FAILED` passes, or the index hook's `index: FAILED` fails it) |
+| `render-colours` | `platform/render/test_colours.py`, `platform/render/test_sharemesh.py`, `platform/render/test_prune_meshes.py`, `cad/render/test_render_full.py` | the colour rules break, equal meshes of two runs are stored twice or different ones are shared, the clean-up removes more than old meshes, or `render_full.sh` misjudges the export (a real `FAILED` passes, or the index hook's `index: FAILED` fails it) |
 | `secret-scan` | gitleaks | a secret in the diff |
 | `viewer` (credits steps) | `platform/pages/test_credits.py`, `platform/pages/credits.py --check` | `CREDITS.md` is stale against `REUSE.toml` or `cad/viewer/licences.json`, a licence rule has no `credit`, or a REUSE holder has no project in `cad/credits.json` |
 

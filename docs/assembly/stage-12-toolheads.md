@@ -175,9 +175,15 @@ it; if it's shallower, grind that screw too, to the hole depth + 1.9 mm.
 ### 6. Magnets in the dock's keyslot plate
 
 Each keyslot has a hex hole at the parked screw's position that holds a 6×3 magnet. The magnet must sit at the
-**bottom of the head channel**, right behind the parked screw head, as on the upstream plate. Our pads make that hole
-about 11.5 mm long, so **press the magnet in from the pad side** (the channel side), flush with the channel's floor.
-Don't push it in from the plate's back face: it would stop about 8 mm short of the screw, and the hold would be a small
-fraction of what it should be. A drop of CA glue holds it. Mind the polarity: all three the same way.
+**bottom of the head channel**, right behind the parked screw head, as on the upstream plate. A lip at the
+channel's floor stops it there, and leaves too little open for the magnet to go in from the channel side.
+
+1. Do this before you screw the slot 3 and 4 plates to their tongue: the tongue covers their backs.
+2. Check the polarity: all three magnets face the same way.
+3. Put a drop of CA glue in the hole.
+4. Press the magnet in **from the plate's back** (the outer face) until it stops on the lip.
+5. Look from the channel side: the magnet must be flush with the channel's floor.
+
+The way in is up to 11.7 mm long, and the magnet is a tight fit all along it.
 
 Why it's built this way, and the render views: `cad/derived/madmax-andrewmcgr-dock-keyslot-pads/README.md` and PR #240.

@@ -12,7 +12,7 @@
 #   moonraker          Moonraker's python packages re-resolved within Moonraker's own ranges (at MOONRAKER_SHA) in
 #                      the kalisim image, then hashed (needs the kalisim image: snapshot or build first)
 #   pip-lock           every platform/virtualprinter/*-requirements.txt re-hashed (pip_lock.py)
-#   simulavr-tree      SIMULAVR_TREE_SHA256 recomputed for SIMULAVR_SHA (platform/virtualprinter/tree_sha.sh)
+#   vmcu-tree          VMCU_TREE_SHA256 recomputed for VMCU_SHA (platform/virtualprinter/tree_sha.sh)
 #   tools-page <base>  cad/tools.md updated for every pin that differs from git ref <base> (cad/sync-tools-page.py)
 #   build              both images: kalisim:local, then virtual-printer:local FROM it (the build is the test)
 #
@@ -30,7 +30,7 @@ build_kalisim() {
     echo "  built $kalisim_tag"
 }
 build_vp() {
-    docker build -q --build-arg KALISIM_IMAGE="$kalisim_tag" --build-context pinmap="$root/platform/klipper" \
+    docker build -q --build-arg KALISIM_IMAGE="$kalisim_tag" --build-context cfgpins="$root/platform/klipper" \
         -t virtual-printer:local "$vp" >/dev/null
     echo "  built virtual-printer:local"
 }
@@ -67,21 +67,21 @@ pip_lock() {
     for f in "$vp"/*-requirements.txt; do python3 "$vp/pip_lock.py" "$f"; done
 }
 
-simulavr_tree() {
+vmcu_tree() {
     local sha url tree
-    sha=$(arg SIMULAVR_SHA "$vp/Dockerfile"); url=$(arg SIMULAVR_URL "$vp/Dockerfile")
+    sha=$(arg VMCU_SHA "$vp/Dockerfile"); url=$(arg VMCU_URL "$vp/Dockerfile")
     tree=$(bash "$vp/tree_sha.sh" "$url" "$sha")
-    sed -i "s/^ARG SIMULAVR_TREE_SHA256=.*/ARG SIMULAVR_TREE_SHA256=$tree/" "$vp/Dockerfile"
-    echo "  simulavr ${sha:0:12}: tree $tree"
+    sed -i "s/^ARG VMCU_TREE_SHA256=.*/ARG VMCU_TREE_SHA256=$tree/" "$vp/Dockerfile"
+    echo "  virtual MCU ${sha:0:12}: tree $tree"
 }
 
 tools_page() { python3 "$root/cad/sync-tools-page.py" "${1:?tools-page needs a base git ref}"; }
 
 fixup() {
     local base=${1:?fixup needs a base git ref, e.g. origin/main}
-    if [[ "$(git -C "$root" show "$base:platform/virtualprinter/Dockerfile" | arg SIMULAVR_SHA /dev/stdin)" \
-          != "$(arg SIMULAVR_SHA "$vp/Dockerfile")" ]]; then
-        simulavr_tree
+    if [[ "$(git -C "$root" show "$base:platform/virtualprinter/Dockerfile" | arg VMCU_SHA /dev/stdin)" \
+          != "$(arg VMCU_SHA "$vp/Dockerfile")" ]]; then
+        vmcu_tree
     fi
     if ! git -C "$root" diff --quiet "$base" -- 'platform/virtualprinter/*-requirements.txt'; then pip_lock; fi
     tools_page "$base"
@@ -92,7 +92,7 @@ case $step in
     snapshot) snapshot "$@" ;;
     moonraker) moonraker ;;
     pip-lock) pip_lock ;;
-    simulavr-tree) simulavr_tree ;;
+    vmcu-tree) vmcu_tree ;;
     tools-page) tools_page "$@" ;;
     build) build_kalisim; build_vp ;;
     fixup) fixup "$@" ;;

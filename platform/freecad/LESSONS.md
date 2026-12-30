@@ -225,9 +225,29 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
   other edge: `shape.mirror(base, normal)` (one mirror across x + y = 0 both turned the front door onto the side face
   and put its hinges at the rear). The copies are reflected, so they can't be App::Links (`dupes.py` reports them
   as reflected); handles and latches become mirrored prints.
+- **A `PartDesign::Mirrored` made with `body.newObject` doesn't become the Tip** (FreeCAD 26.3, 2026-12-15, a part
+  rebuilt from an STL). Pads and Pockets made the same way do. Every feature added after it went in *before* it, and
+  `body.Shape` (the Tip's) left out the mirrored pocket: 65,530 mm3 instead of 31,143, with every check green. Set
+  `body.Tip = m` after making a Mirrored, and check each feature's volume in tree order once.
 - **A mesh becomes a solid in two calls** (lite-57): `sh = Part.Shape(); sh.makeShapeFromMesh(mesh.Topology, 0.05)`,
   then `Part.makeSolid(sh)`. Check `isValid()` and that its volume matches the mesh's: then the usual `common()`
   overlap checks work on it. A 2,200-facet printed part is cheap enough to keep as a solid.
+- **Mesh repair can't undo a fold** (`stl2solid.py`, 2026-12-15). A mesh that is closed and manifold can still cross
+  itself: r6's `loop_arm_bracket.stl` had 712 crossings. `Mesh.fixSelfIntersections()` deletes the crossing facets,
+  and `fillupHoles(10)` can't close what is left: the mesh came out open with 117 crossings. Fix the folded face in
+  the CAD shape (`meshcheck.folded_faces`), then write the STL again. After `makeShapeFromMesh` + `makeSolid`,
+  `removeSplitter()` merges coplanar triangles into flat faces (a box mesh becomes 6 faces) and keeps the volume.
+- **A mesh repair must prove it kept the part** (`platform/mesh/stl_fix.py`, 2026-12-15). MeshFix "repaired" a
+  downloaded holder into one closed shell with +603 % volume and two blocks gone, and r6's bracket into 13 % of
+  itself: it keeps one component and fills what it thinks is a hole. Compare area and box before and after, and the
+  volume only when the input was closed: an open mesh's volume is a number with no meaning (a box missing one
+  triangle reads 5,000 of 6,000). Check the units first: an STL in metres reads as a part 0.2 mm long, and FreeCAD's
+  mm-sized repair tolerances then merge real points.
+- **FreeCAD's mesh fixes segfault on an empty mesh** (`fixIndices` after `fixDegenerations` emptied a 2-facet sliver,
+  2026-12-15): check `CountFacets` before each fix, and drop pieces under 4 facets (no solid has fewer) first.
+- **Several bodies in one STL: fuse solids, don't repair the mesh.** Overlapping closed bodies make the whole mesh
+  "self-intersecting", and a mesh repair deletes the overlap's facets. `getSeparateComponents()`, one solid per clean
+  body, then `multiFuse` (stl2solid.py). Repair each body alone if needed.
 - **An overlap check is how to prove a part sits in a slot** (lite-57 holder keys, lite-58 door sheets): put it where
   the slot should be and check it against the profile. 0 overlap means open slot, so the check guards the design,
   not just the pass.
@@ -548,7 +568,7 @@ and the 45-degree support check didn't show it, because the faces were all at 45
 either: their union leaves a V-notch tooth hanging from the ceiling. Give each band one window: there, the plates'
 chevron runs on through the post.
 
-`platform/freecad/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
+`fc-print-preflight/print_preflight/chain/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
 above the bed that is lower than everything it touches and has a downward face. Pits and hole floors don't count. Give
 it a shape's `tessellate(0.05)` or an STL (`stl_triangles`). The lite-81 pass checks every stack section with it, and
 the wear rig checks its STLs.
@@ -740,7 +760,7 @@ itself: the STL is open and non-manifold, and its volume swings ±1.7 % with the
 derived STLs weren't closed solids, and nothing noticed because slicers repair quietly.
 
 - Check the **STL as written**, read back with `Mesh.Mesh(path)`: `isSolid()`, `hasNonManifolds()`,
-  `hasSelfIntersections()` (`platform/freecad/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
+  `hasSelfIntersections()` (`fc-print-preflight/print_preflight/chain/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
   duplicate points along face seams, so it can read as open where the written file is closed.
 - To find the face at fault, mesh each face alone and ask whether that face's mesh intersects itself
   (`meshcheck.folded_faces`). My first try compared each triangle's winding with `Face.normalAt` at its centre's
@@ -1189,3 +1209,128 @@ Slice-check the part before calling a flat hole done.
   sections where the profile is constant, worked.
 - A probe for the wall above a bore must first check that the bore's top is solid. When it isn't (an open cradle, or
   a bore already pointed), the wall reads 0 and a capped point cuts below its own tangent points, into the walls.
+
+## What a part's own checks don't ask: can it be put together? (2026-12-21, #312 loop arm r7)
+
+- Overlap checks compare parts in their final places, so they can't see whether a part can get there: r6's cable plug
+  (as modelled) is wider than the closed loop it had to pass. Extrude each pin, screw, plug and key along the path it takes
+  and require nothing of the part in it (`loop_arm_r7_fc.py`, "it goes together").
+- **Try every way in before calling a part impossible to assemble.** The first r7 said r6's roller pin couldn't go in, because
+  the front was solid, and drilled a hole through the bar for it. The pin goes in from the other side, before the
+  yoke; the owner saw it at once. The needless hole then weakened the part.
+- Measure the thinnest wall round every bore and groove, as well as clearances: the same arm passed all its checks with a
+  0.2 mm edge under the loaded pin and a groove breaking out through the front wall. A map of the whole surface (from points
+  all over the STL, straight in to the far side) then found legs, wire covers and ridges of 0.3 to 0.5 nobody had looked at.
+- A clearance cut all the way round for a motion that goes one way wastes wall: legs splayed for the arm's tilt were 0.4 thick,
+  though it tilts only front to back. Cutting the obstacle itself, tilted, left them 2.07.
+- Don't draw a bore's point by hand. The owner's spec is the print profile's (0.2 over the circle, `teardrop.py`); 50 deg points
+  were turned down on r6 and drawn again on r7. On a very small bore the slicer may still flag a bridge over it: look at how
+  wide the gap is in that layer before steepening anything.
+- `Shape.BoundBox` is loose round tilted or curved faces: "flat on the bed" failed on a flat part. Use
+  `optimalBoundingBox(False, False)` where the number decides something.
+- Look for stand-ins before trusting a clearance or a weight: r6's chain links were plain boxes, and were 72 % of the
+  moment the ramp has to lift.
+- A PartDesign pocket "through all, both ways" (`pd.pocket` without a depth) cuts the whole body along that line: two wire
+  bores meant for the arm's tip also ran through its connector, 80 mm away. No geometry check failed; the slice's
+  bridge report ("bridge at Z 6.6") showed it. Give a pocket a depth unless it really crosses everything.
+- `slice-check.py` reported this arm's bridges turned 180° in the STL's coordinates (a spot at Y +54 came out as Y −54):
+  its map only looks for 90° turns. Check one known spot before hunting for a reported one.
+
+## A faster sweep with the same answer (2026-12-21, #312 loop arm r7)
+
+- Smallest distance between two sets of parts over many poses: give each part its bounding box in its **own** frame, posed with it. The
+  distance between two such boxes is never more than the parts' own, so sort pairs by it and stop at the first that is further
+  than the smallest found so far. Same 0.83 mm as the full run, about 80 s where it took 220 to 250 (world-axis boxes alone
+  barely helped: a swung arm's box is mostly air).
+- Stages that need nothing from each other can run as separate `freecadcmd` processes inside **one** heavy-run job
+  (`loop_arm_r7_run.sh`): one memory cap, one place in the queue. A slot went from 6.5 min to 1.5.
+
+## Shape faces for the tool path: one surface per wall, and look at the layers (2026-12-21, #312 loop arm r7)
+
+- Two cuts that meet at a few degrees (a groove's cone roof, and the same roof tilted by 10) leave sliver faces and a kink in
+  the outer wall on every layer they cross. The owner marks these: "optimized so the tool path is coherent". First ask
+  whether both cuts are needed. Here the upright roof cleared the tilted ring already, so the tilted cut now stops at it.
+- To stop one cut at another's surface, give the cutter its own body, trim it with that surface, then cut it from the part:
+  `paramdoc.revolve()`, `groove()`, `boolean(body, [tool])`. Editing the sheet still rebuilds it.
+- Slicer totals don't show it (gap fill 121.3 against 121.4 mm). Draw the walls of the layers through the spot, before and
+  after, and check you drew the right end of the part.
+- A V left between two features (a sloped roof beside an ear) is a groove to fill unless something moves through it. Work
+  out what sweeps there before leaving it open, and say so in the script.
+- Show the owner the parts as printed. An assembly built from the history's bodies has no teardrops or chamfers, since those are
+  baked afterwards: it looks as if they were forgotten.
+- `teardrop.py` stopped a point where the bore's wall ends. On a face leaning 7 deg out over the bore that left a 0.025 mm skin
+  across the point; only `missing()`, run on the finished part, saw it. The point now runs out through open ends. Run
+  `missing()` after `teardrop()` on every part, and believe it: a "bore" of length 0 in its list was the real skin.
+- Check the assembly that ships, not just the shapes that went into it: swapping in as-printed parts lost the move to the pivot, and
+  the arm lay 450 mm away while every clearance check passed. Read the finished document back (each part against the
+  next one it joins), and look at a picture of the whole before sending the link.
+
+## Designed-in print support, and a cam as one face (2026-12-21, #312)
+
+- **A support has to come out by hand.** The owner's rule: nothing smaller than needle-nose pliers can get at. r6's
+  bracket had three 1.2 ribs in slits, flush with the back face: nothing to hold. r7's is one block with a solid tail
+  outside the part, 5 mm free on both sides of it, and a straight way out. Check all three on the solids: the tail's size,
+  a box either side of it for the jaws, and the block moved out 1 mm at a time against the part.
+- **Look for the volume the moving part really sweeps before leaving a gap.** Walls, ledges and gaps that "clear the arm"
+  were nowhere near it: the arm's mesh turned through every swing and marked in a 1 mm grid takes 20 s and shows what is
+  free.
+- **A cam surface: two interpolated closed curves and `Part.makeRuledSurface`, not a loft with a section every half
+  degree.** r6's ring had 2477 faces; the same ramp as one face gives 43 for the whole bracket and an identical height
+  (checked at 189 points). Give the curves a parameter range about as long as the face is wide.
+- **`Mesh.hasSelfIntersections()` also flags neighbours that only touch.** ~170 pairs on a good mesh, none deeper than
+  0.002. Measure how far each flagged pair reaches through the other before chasing it.
+- **A bore that ends on a wavy face** (the ring's, on the ramp) can need its teardrop run out past the highest spot:
+  `teardrop.point()` with your own length, before `teardrop()`.
+
+## A slot copied by extruding one section loses its undercut; mesh booleans for checks (2026-12-21, #59 docks)
+
+- lite-68 rebuilt MadMax's keyslot on a pad by extruding the section taken 1 mm down. Upstream's slot is a dovetail, so
+  the copy had straight walls and held nothing, through every later pass. The model's checks looked at outlines and
+  clearances. Test the function: put the screw head in and pull it out, on the original part as well.
+- OCC booleans on these remixed solids left a cut out without an error, or returned a null shape. manifold3d on the
+  exported meshes built and tested five docks in under a minute (`cad/studies/dock_print_fixes.py`). After any cut,
+  measure what is left inside the cutter.
+
+## Size a printed wall in lines, not in round numbers (owner 2026-12-22, #59 docks)
+
+- The owner refused a proposal whose clearances were right and whose walls ignored the printer. With classic walls, 0.42
+  outer, 0.45 inner and 0.2 layers, whole lines come to 0.80 (2), 1.61 (4) and 2.43 mm (6): n lines overlap by 0.2146 x the
+  layer height each. A "thicker" 1.38 was 2 lines and a filler strip. Put the line widths and the layer height on the
+  parameter sheet, derive the walls from them, and count the lines in the G-code afterwards.
+- Heights that matter (a lip, a press fit, a recess) are whole layers. A 0.35 lip can come out as one layer.
+- An inside corner that seats a square part gets a small cylinder (radius 1.0, 0.5 past each face): no bulge in the corner to
+  hold the part off, and no sharp corner for a crack to start.
+- Automatic supports fill a blind magnet hole. Look where the support is, not only how much there is.
+- A round cut exactly through a hexagon's corners is tangent to six edges, and the exported mesh came out self-crossing with a valid
+  solid. Make it 0.05 bigger.
+
+## Built-in supports, and slicing them (2026-12-22, #59 docks)
+
+- **A one-line fin can vanish from the print without a warning** (2026-12-22). With classic walls and thin-wall detection
+  off, Orca laid nothing for a 0.40 fin, only part of a 0.42 one, and the same line twice at 0.44. Two lines (0.80) print.
+  Built-in supports (`builtin_support.py`, PRINT-RULES.md rule 9) take their fin from the profile for this reason.
+- **`slice-check.py` kept its presets in the `--out` folder** and used the first ones again for a later run with another
+  `--orca` file, so a "supports off" slice had them on. Fixed 2026-12-22. The proof is in the G-code: `; enable_support =`.
+- **"Bridge" lines aren't what hangs.** On the docks the longest bridge line (5.4 mm) lay on a wall, while the lip's curved edge
+  hung 7.9 mm in air as an "overhang wall" that no check looked at. `slice-check.py --max-air` measures every strand.
+- Before a break-off support, ask if a build-up would do (owner 2026-12-22: "breakoff supports should be last choice"; "the
+  line is where it interfers with functionality"). The hanger's M5 recesses already had one, a floor closing in steps.
+
+## A slicer's wall lines can be worked out from the solid (2026-12-22)
+
+- `layers.py` cuts the solid at each layer's middle and offsets the outline as classic walls do. On five parts (480 m of wall)
+  98 to 99 % lay within 0.1 mm of Orca's. `platform/parts/layers-vs-gcode.py` measures it: run it for a new print profile.
+- Orca's Arrange turns a part by odd angles (0.45° and 2.9° here), not only by 90. Before comparing its G-code with a model, fit
+  the outer walls to the outer walls: fitted on all walls, it settles exactly one line over and looks half right.
+
+## Adding Part Design features from a script, so that a person can go on with them (2026-12-22)
+
+- **A feature that says it is valid can still be damaged in the Body.** On a real part a 0.6 mm chamfer was valid, with the right
+  volume, and the Body's copy of it crossed itself (2525 mm³ too much). Compare `body.Shape` with `body.Tip.Shape`, not only `isValid()`.
+- **A failed chamfer leaves the Body on its old shape.** After `body.removeObject` + `doc.removeObject`, call `body.touch()` and recompute.
+- **A chamfer keeps its edges** through a changed size, a save, and other features switched off and on (`Suppressed`). FreeCAD renames
+  the edges in `Base` itself, so another list of names doesn't mean that a person picked other edges.
+- `App::DocumentObjectGroup` takes a feature out of its Body. To mark your own features, give them a text property.
+- The sketch solver differs in the last digit from run to run. FreeCAD's PartDesign example gave two different STLs in 10 runs without an edit
+  (5 of each: the same 1074 corners, 63 of 2144 triangles split a flat area the other way). So the same project can give other STL bytes: compare
+  volume, area and size (`print_preflight/chain/receipt.py` in fc-print-preflight), and moments of inertia against their own scale.

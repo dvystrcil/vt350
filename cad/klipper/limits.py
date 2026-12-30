@@ -5,7 +5,7 @@
     python3 cad/klipper/limits.py --cfg       # print cad_values.cfg (committed as cad/klipper/cad_values.cfg, #294)
     python3 cad/klipper/limits.py --gcode     # print the envelope G-code (committed as cad/klipper/envelope.gcode)
 
-The config is printer.cfg with everything it includes (platform/klipper/pinmap.py's loader: later files win, as in
+The config is printer.cfg with everything it includes (platform/klipper/cfgpins.py's loader: later files win, as in
 Kalico). The limits themselves live in the generated cad_values.cfg.
 
 The CAD limits:
@@ -26,7 +26,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "platform", "klipper"))
-import pinmap  # noqa: E402  (the generic include-following config loader)
+import cfgpins  # noqa: E402  (the generic include-following config loader)
 LOGS = os.path.join(ROOT, "cad", "data", "logs")
 AXES = ("x", "y", "z")
 DECIMALS = 4  # G-code coordinates in the envelope file
@@ -56,7 +56,7 @@ def parse_cfg(text):
 
 def load_cfg(path=os.path.join(HERE, "printer.cfg")):
     """printer.cfg and everything it includes, as {section: {option: value}} (later files win, as in Kalico)."""
-    return pinmap.load(path).sections
+    return cfgpins.load(path).sections
 
 
 def cfg_limits(cfg):

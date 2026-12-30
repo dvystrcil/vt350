@@ -64,6 +64,8 @@ def push_bytes(url, name, filename, data, message, timeout=600):
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         raise SystemExit(f"fcvpush: HTTP {e.code} {e.read()[:300]!r}")
+    except urllib.error.URLError as e:
+        raise SystemExit(f"fcvpush: can't reach {url}: {e.reason} (set FC_VIEWER_URL, or the values file's fc_viewer_url)")
 
 
 def link(url, name, rev=None, before=None, mode="overlay"):

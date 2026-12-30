@@ -24,6 +24,8 @@ Steps of --local, in order. It stops at the first failure and names the step and
                    source changed is re-copied, and ONLY its sha256 cell in manifest.csv is rewritten (text edit: the
                    rest of the file, quoting and row order stay byte-identical)
   check_printed    platform/parts/check-printed.py (must print "check-printed: OK")
+  print_rules      platform/parts/print-rules.py (#450): every new or changed part of ours has a passing receipt from
+                   platform/chain/partchain.sh (must print "print-rules: OK")
   orca_projects    platform/parts/orca_projects.py parts/slice/sets.json (#217, needs the Orca flatpak): regenerates
                    the OrcaSlicer projects (parts/slice/projects/) whose STLs, quantities or presets changed, so a
                    PR that changes a part carries its plate ("orca-projects: OK")
@@ -82,7 +84,8 @@ COMPANION_S = 600             # a pass saves its documents seconds apart (finish
 THIS_REPO = "dvystrcil/vt350"
 # Where each step's tool lives (vt350#122: generic tools under platform/, the VT350's own studies under cad/studies/).
 TOOLS = {"part_index": "platform/freecad/part_index.py", "derive_stls": "cad/scripts/derive_stls.py",
-         "check_printed": "platform/parts/check-printed.py", "orca_projects": "platform/parts/orca_projects.py", "sweep": "cad/studies/sweep_toolhead.py",
+         "check_printed": "platform/parts/check-printed.py", "print_rules": "platform/parts/print-rules.py",
+         "orca_projects": "platform/parts/orca_projects.py", "sweep": "cad/studies/sweep_toolhead.py",
          "z_sweep": "cad/studies/z_sweep.py", "print_area": "cad/studies/print_area.py",
          "test_print_area": "cad/studies/test_print_area.py", "dimensions": "cad/studies/printer_dimensions.py",
          "z_travel": "cad/studies/z_travel.py", "reach": "cad/studies/toolhead_reach.py",
@@ -100,13 +103,13 @@ FEM_DONE = r"(?m)frame_fem: OK$"
 DIM_DONE = r"(?m)^printer-dimensions: OK$"
 ZT_DONE = r"(?m)^z-travel: OK$"
 REACH_DONE = r"(?m)^toolhead-reach: OK$"
-ORDER = ["part_index", "derive_stls", "sync_printed", "check_printed", "orca_projects", "sweep", "z_sweep", "print_area",
+ORDER = ["part_index", "derive_stls", "sync_printed", "check_printed", "print_rules", "orca_projects", "sweep", "z_sweep", "print_area",
          "test_print_area", "dimensions", "z_travel", "reach",
          "frame_fem"]
 # The batch lane (homelab#2257): homelab's submit command and the laptop path of its NFS work share.
 SUBMIT = os.environ.get("VT350_GPU_BATCH_SUBMIT", "/home/dan/Code/homelab/bin/gpu-batch-submit.py")
 WORK_ROOT = os.environ.get("GPU_BATCH_WORK_ROOT", "/mnt/nfs/media/gpu-batch")
-LANE_LOCAL = ["derive_stls", "sync_printed", "check_printed", "orca_projects"]      # what the laptop still runs (their output is committed)
+LANE_LOCAL = ["derive_stls", "sync_printed", "check_printed", "print_rules", "orca_projects"]      # what the laptop still runs (their output is committed)
 SUBMIT_LOG = "cad/data/logs/refresh_submit.out"
 CHAIN_RE = r"(?m)^started chain vt350-refresh (\S+)$"              # its first line (pinned by a homelab test)
 # The chain's sweep job runs the sweep, the index and z_sweep under one deadline (lite-32 on the laptop: 1114 s + 3219 s;
@@ -220,7 +223,7 @@ def envelope_docs(model):
 INPUTS_RECORD = "cad/data/logs/refresh_inputs.json"
 STUDY_CODE = ["cad/studies/*.py", "cad/scripts/*.py", "platform/freecad/*.py", "cad/klipper/*.cfg", "cad/klipper/*.json"]
 NOT_CODE = ["test_*", "refresh.py"]           # tests, and this driver, don't change a link's result
-DEPS = {"part_index": [], "derive_stls": [], "sync_printed": ["derive_stls"], "check_printed": ["sync_printed"],
+DEPS = {"part_index": [], "derive_stls": [], "sync_printed": ["derive_stls"], "check_printed": ["sync_printed"], "print_rules": ["sync_printed"],
         "orca_projects": ["sync_printed"], "sweep": ["part_index"], "z_sweep": ["part_index"],
         "print_area": ["sweep", "z_sweep"], "test_print_area": ["print_area"],
         "dimensions": ["part_index", "sweep", "z_sweep"], "z_travel": ["z_sweep"],
@@ -243,6 +246,7 @@ def inputs(n, root=REPO, models=MODELS_DIR):
         "derive_stls": {"always": "reads its own fixed older models and the upstream STLs, not lite-N"},
         "sync_printed": {"always": "compares each row's sha256 by itself"},
         "check_printed": {"always": "seconds"},
+        "print_rules": {"always": "seconds"},
         "orca_projects": {"always": "rebuilds only the projects whose inputs changed"},
         "sweep": {"files": STUDY_CODE, "exclude": NOT_CODE, "indexes": [ix(model)]},
         "z_sweep": {"files": STUDY_CODE, "exclude": NOT_CODE, "indexes": [ix(model)] + [ix(d) for d in env_docs]},
@@ -315,6 +319,8 @@ def plan(n, root=REPO, app=APP, start=None, models=MODELS_DIR):
         Step("sync_printed", fn=sync_printed),
         Step("check_printed", cmd=[sys.executable, os.path.join(root, TOOLS["check_printed"]), "--root", root],
              log=os.path.join(logs, "refresh_check_printed.out"), marker=r"(?m)^check-printed: OK$"),
+        Step("print_rules", cmd=[sys.executable, os.path.join(root, TOOLS["print_rules"]), "--root", root],
+             log=os.path.join(logs, "refresh_print_rules.out"), marker=r"(?m)^print-rules: OK$"),
         Step("orca_projects", cmd=[sys.executable, os.path.join(root, TOOLS["orca_projects"]),
                                    os.path.join(root, SETS)],
              log=os.path.join(logs, "refresh_orca_projects.out"), marker=r"(?m)^orca-projects: OK$"),

@@ -6,7 +6,7 @@
 # iterations (Kabsch), then checked: every sampled upstream vertex within TOL of the transformed old part. Upstream
 # prints are often at non-right angles (the A4Tv2 ducts are). The same transform then takes the REMIXED part from the
 # new model to the print orientation. A part that doesn't match is reported and not written.
-import FreeCAD, Part, Mesh, MeshPart, os, time, traceback
+import FreeCAD, Part, Mesh, os, time, traceback
 import numpy as np
 V = FreeCAD.Vector
 REPO = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
@@ -91,8 +91,10 @@ def log(*a):
     log_f.write(f"[{time.time()-t0:7.1f}s] " + " ".join(str(x) for x in a) + "\n"); log_f.flush()
 import sys; sys.path[:0] = [f"{REPO}/cad/scripts", f"{REPO}/platform/freecad"]   # reglib: beside this (a gpu-batch pod), or platform/ (vt350#122)
 from reglib import mesh_inertia, shape_inertia, mat, moved, dists, register   # noqa: F401 (moved there)
-try: import meshcheck                          # vt350#357: is each written mesh a closed, manifold solid?
-except ImportError: meshcheck = None           # a lane pod staged before the submitter ships it: skip the check
+try:
+    import preflight                           # noqa: F401  finds Print Preflight, where meshcheck is
+except ModuleNotFoundError: pass               # a gpu-batch pod has no preflight.py: meshcheck.py lies beside this script
+import meshcheck                               # vt350#357: is each written mesh a closed, manifold solid? Without it, stop
 MESH_BAD = []                                  # (output, report, folded faces): the written meshes a slicer must repair
 
 
@@ -100,9 +102,6 @@ def write_mesh(out, shape):
     """write shape's STL to out: the finest mesh setting that comes out clean (meshcheck.clean_mesh, vt350#357), log its
     health; a broken one also names the faces that fold (meshcheck.folded_faces). -> the mesh as written"""
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    if meshcheck is None:
-        msh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.01, AngularDeflection=0.1); msh.write(out)
-        log("   mesh check unavailable (meshcheck.py not staged)"); return msh
     # read back from out: writing merges the seams' duplicate points, so the in-memory mesh can look open where
     # the STL is closed
     msh, (ld, ad), r, tried = meshcheck.clean_mesh(shape, out)
@@ -184,10 +183,9 @@ try:
         log(f"   wrote {os.path.relpath(out, REPO)}: {msh.CountFacets} facets, {b.XLength:.2f} x {b.YLength:.2f} x {b.ZLength:.2f} mm, "
             f"volume {r.Volume:.1f}; solid valid {r.isValid()}")
         res.append((out, dict(volume=r.Volume, size=(b.XLength, b.YLength, b.ZLength))))
-    if meshcheck is not None:
-        n = sum(1 for _, x in res if x)
-        log(f"meshes: {n - len(MESH_BAD)} of {n} clean (closed, manifold, no self-intersection); not clean: "
-            + str([m for m, _, _ in MESH_BAD]))
+    n = sum(1 for _, x in res if x)
+    log(f"meshes: {n - len(MESH_BAD)} of {n} clean (closed, manifold, no self-intersection); not clean: "
+        + str([m for m, _, _ in MESH_BAD]))
     log("done:", sum(1 for _, x in res if x), "of", len(res), "written")
 except Exception:
     log("FAILED\n" + traceback.format_exc())

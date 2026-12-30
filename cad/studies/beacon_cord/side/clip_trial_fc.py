@@ -35,6 +35,7 @@ INS_FLANK = 50.0                 # its point's flanks, from horizontal: steeper 
 def main():
     sys.path.insert(0, os.path.join(REPO, "platform", "freecad"))
     import FreeCAD, Part
+    import preflight
     import printchamfer, teardrop as td, floating
     V = FreeCAD.Vector
     PROF = os.path.join(REPO, "cad/data/print-profile.json")

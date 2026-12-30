@@ -3,7 +3,7 @@ a whole-model export (the printer: no selection) on the part indexes of its mode
 
     python3 cad/viewer/test_pages.py
 """
-import json, os, sys, tempfile, unittest
+import contextlib, io, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pages
 
@@ -42,6 +42,29 @@ class LicenceInputs(unittest.TestCase):
         pages.index_problems = lambda models: ["stale    " + models[0]]
         with self.assertRaises(SystemExit):
             pages.licence_inputs(self.run)
+
+
+class OldRuns(unittest.TestCase):
+    """homelab#3258: an old run loses its meshes, not its pictures. The steps that read meshes say so; the others go on."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); self.run_ = t.name
+        self.exp = os.path.join(self.run_, "export"); os.makedirs(self.exp); self.opts = {"--run": self.run_}
+        with open(os.path.join(self.exp, "scene.json"), "w") as f: json.dump({"model": "vt350-lite-71.FCStd"}, f)
+        self.ran = []; self.addCleanup(setattr, pages, "sh", pages.sh)
+        pages.sh = lambda cmd, **kw: self.ran.append(cmd) or 0
+
+    def test_steps_that_read_meshes_refuse_a_run_without_them(self):
+        for step in ("views", "glb", "render"):
+            with self.subTest(step), contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit): pages.STEPS[step]("toolhead", pages.settings("toolhead"), self.opts)
+                self.assertIn("pages.py release toolhead", err.getvalue())
+        self.assertEqual(self.ran, [])
+
+    def test_the_pages_still_build_from_a_run_without_meshes(self):
+        s = {k: v for k, v in pages.settings("toolhead").items() if k != "viewer"}
+        with contextlib.redirect_stdout(io.StringIO()): pages.stage("toolhead", s, self.opts)
+        self.assertEqual([os.path.basename(c[1]) for c in self.ran], ["turntable_page.py"])
 
 
 class PrinterSelection(unittest.TestCase):

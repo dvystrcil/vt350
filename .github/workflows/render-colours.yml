@@ -15,6 +15,14 @@ jobs:
         run: python3 platform/render/test_colours.py 2>&1 | tee test.log
       - name: Confirm every test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test.log && tail -1 test.log | grep -qx 'OK'
+      - name: Test that equal meshes of two runs are stored once (homelab#3258)
+        run: python3 platform/render/test_sharemesh.py 2>&1 | tee test-sharemesh.log
+      - name: Confirm every sharemesh test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-sharemesh.log && tail -1 test-sharemesh.log | grep -qx 'OK'
+      - name: Test which meshes of old runs are removed, and what stays (homelab#3258)
+        run: python3 platform/render/test_prune_meshes.py 2>&1 | tee test-prune-meshes.log
+      - name: Confirm every prune_meshes test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-prune-meshes.log && tail -1 test-prune-meshes.log | grep -qx 'OK'
       - name: Test render_full.sh's export judgement (stub FreeCAD + Blender; the index hook is non-fatal, #90)
         run: python3 cad/render/test_render_full.py 2>&1 | tee test-render-full.log
       - name: Confirm every render_full test ran

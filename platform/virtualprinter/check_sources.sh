@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check that a pinned commit can still be fetched from each of its sources, with the pinned tree (vt350#224): the
-# virtual printer's simulavr from its default mirror and from the fallback fork.
+# virtual printer's virtual MCU (VMCU_SHA) from VMCU_URL, and from any other copy given.
 #
 #   check_sources.sh <commit> <tree sha256> <git URL> [<git URL> ...]
 #
