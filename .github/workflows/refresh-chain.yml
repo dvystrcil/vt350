@@ -11,6 +11,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Get Print Preflight, the release that platform/chain/preflight-release.json expects (fc-print-preflight#16)
+        run: |
+          pp="$(python3 platform/freecad/preflight.py --get "$RUNNER_TEMP/fc-print-preflight")"
+          echo "PRINT_PREFLIGHT=$pp" >> "$GITHUB_ENV"
+      - name: Test how the scripts find Print Preflight (preflight.py; stand-ins, no FreeCAD)
+        run: python3 platform/freecad/test_preflight.py 2>&1 | tee test-find-preflight.log
+      - name: Confirm every test of that ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-find-preflight.log && tail -1 test-find-preflight.log | grep -qx 'OK'
       - name: Test the after-a-model-change chain (sync, step runner, summary)
         run: python3 cad/scripts/test_refresh.py 2>&1 | tee test.log
       - name: Confirm every test ran
@@ -37,42 +45,14 @@ jobs:
         run: python3 platform/freecad/test_outcome.py 2>&1 | tee test-outcome.log
       - name: Confirm every outcome test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-outcome.log && tail -1 test-outcome.log | grep -qx 'OK'
-      - name: Test the print note's rules and the wall arithmetic (printnote.py; the geometry tests need FreeCAD)
-        run: python3 platform/freecad-workbench/tests/test_printnote.py 2>&1 | tee test-printnote.log
-      - name: Confirm every print note test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-printnote.log && tail -1 test-printnote.log | grep -qx 'OK'
-      - name: Test the print chain's receipts and how two compare (receipt.py, #450; the chain itself needs FreeCAD)
-        run: python3 platform/freecad-workbench/tests/test_receipt.py 2>&1 | tee test-receipt.log
-      - name: Confirm every receipt test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-receipt.log && tail -1 test-receipt.log | grep -qx 'OK'
-      - name: Test the suggestion for the print direction (#453)
-        run: python3 platform/freecad-workbench/tests/test_orient.py 2>&1 | tee test-orient.log
-      - name: Confirm every direction test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-orient.log && tail -1 test-orient.log | grep -qx 'OK'
-      - name: Test that the workbench folder stands on its own, with one home for the shared code (#465; plain python3)
-        run: python3 platform/freecad-workbench/tests/test_standalone.py 2>&1 | tee test-standalone.log
-      - name: Confirm every standalone test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-standalone.log && tail -1 test-standalone.log | grep -qx 'standalone: OK'
-      - name: Test which FreeCAD the chain's scripts take (find_freecad.sh, #465; stand-ins, no FreeCAD)
-        run: python3 platform/freecad-workbench/tests/test_find_freecad.py 2>&1 | tee test-find.log
-      - name: Confirm every search test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-find.log && tail -1 test-find.log | grep -qx 'OK'
+      - name: Test that the docs and messages use one name for About Your Part (#453)
+        run: python3 platform/chain/test_names.py 2>&1 | tee test-names.log
+      - name: Confirm every name test ran
+        run: grep -qE '^Ran [1-9][0-9]* tests' test-names.log && tail -1 test-names.log | grep -qx 'OK'
       - name: Test that the chain takes the VT350's own printer file (settings.sh, #465)
         run: python3 platform/chain/test_settings.py 2>&1 | tee test-settings.log
       - name: Confirm every settings test ran
         run: grep -qE '^Ran [1-9][0-9]* tests' test-settings.log && tail -1 test-settings.log | grep -qx 'OK'
-      - name: Test the printer's numbers from a few questions (printer.py, #465)
-        run: python3 platform/freecad-workbench/tests/test_printer.py 2>&1 | tee test-printer.log
-      - name: Confirm every printer test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-printer.log && tail -1 test-printer.log | grep -qx 'OK'
-      - name: Test that the treatments run in the order of the print rules (PRINT-RULES.md, #453)
-        run: python3 platform/freecad/test_order.py 2>&1 | tee test-order.log
-      - name: Confirm every order test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-order.log && tail -1 test-order.log | grep -qx 'OK'
-      - name: Test the logic behind the workbench's Print note form (#453; the buttons themselves need FreeCAD's window)
-        run: python3 platform/freecad-workbench/tests/test_noteform.py 2>&1 | tee test-noteform.log
-      - name: Confirm every form test ran
-        run: grep -qE '^Ran [1-9][0-9]* tests' test-noteform.log && tail -1 test-noteform.log | grep -qx 'OK'
       - name: Test the check workers' pool and worker count (litepool, #45; plain python3 workers)
         run: python3 platform/freecad/test_litepool.py 2>&1 | tee test-litepool.log
       - name: Confirm every litepool test ran

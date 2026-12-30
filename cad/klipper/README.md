@@ -256,9 +256,11 @@ once its checks are green. Every step is `cad/klipper/repin.sh`, which runs the 
   python packages within Moonraker's own ranges at `MOONRAKER_SHA` (a `pip freeze` in the kalisim image, then
   `pip_lock.py`), re-hashes, updates `cad/tools.md`, and builds both images: the build is the test. It opens a PR
   (`repin/virtualprinter-<snapshot>`) only when a pin moved, and closes an older one still open.
-- **Checks on those PRs:** a push or PR made with the workflow's `GITHUB_TOKEN` starts no workflow runs, so both
-  jobs start `test-tmp` and `kalico-batch` themselves (`workflow_dispatch` on the branch; `kalico-batch` builds both
-  images and smoke-tests the virtual printer). Not moved by either: `KALICO_SHA`, `TOOLCHANGER_SHA`, `MOONRAKER_SHA`, Fluidd (the health review watches
+- **Checks on those PRs:** GitHub holds the checks of a push or PR made with the workflow's `GITHUB_TOKEN`, so both
+  jobs start the ones `main` requires themselves: `test-tmp`, `kalico-batch`, `secret-scan` and `reuse`
+  (`workflow_dispatch` on the branch; `kalico-batch` builds both images and smoke-tests the virtual printer). The
+  other checks stay held; close and reopen the PR to run them too. The repin can only open its PR while the repo
+  allows it: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests". Not moved by either: `KALICO_SHA`, `TOOLCHANGER_SHA`, `MOONRAKER_SHA`, Fluidd (the health review watches
   the commits).
 - **By hand:** `bash cad/klipper/repin.sh monthly` (needs docker; the two image builds take minutes), or one step:
   `snapshot [TS]`, `moonraker`, `pip-lock`, `vmcu-tree`, `tools-page <git ref>`, `build`. Each ends with

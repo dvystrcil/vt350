@@ -63,6 +63,7 @@ def cast_bracket():
     os.environ["LITE86_AS_LIB"] = "1"
     _r = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
     sys.path[:0] = [os.path.join(_r, "cad/passes"), os.path.join(_r, "platform/freecad")]
+    import preflight
     import lite86_dock_cast as L, meshcheck
     lab = L.SIDE[{1: 0, 2: 1, 5: 2}[op.SLOT]]
     d_ = FreeCAD.openDocument(REF_SRC)

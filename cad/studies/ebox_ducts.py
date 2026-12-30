@@ -30,6 +30,7 @@
 import FreeCAD, Part, Mesh, MeshPart, json, os, sys, time, math
 _REPO = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
 sys.path[:0] = [os.path.join(_REPO, "platform/freecad")]
+import preflight
 import printchamfer
 
 V = FreeCAD.Vector

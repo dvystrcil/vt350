@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
     os.path.join(os.environ.get("VT350_REPO", "/home/dan/Code/vt350"), "platform/freecad")
 sys.path.insert(0, HERE)
 import FreeCAD, Part, Mesh
+import preflight
 import meshcheck, stl2solid
 
 V = FreeCAD.Vector

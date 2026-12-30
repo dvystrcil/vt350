@@ -1,16 +1,17 @@
 # The print chain: a FreeCAD project in, a checked part out
 
-You draw a part in FreeCAD. The chain gets it ready to print, checks it against the [print rules](../freecad/PRINT-RULES.md),
+You draw a part in FreeCAD. The chain gets it ready to print, checks it against the [print rules](https://github.com/dvystrcil/fc-print-preflight/blob/main/PRINT-RULES.md),
 and writes the STL. It works for any part and any FDM printer, on your own computer, and needs no AI.
 
 ```mermaid
 flowchart LR
-  A[FreeCAD project<br/>sketches] --> B[rebuild] --> C[print note<br/>direction, loads, fits] --> D[add teardrops<br/>and chamfers] --> E[check] --> F[STL, STEP<br/>and a receipt]
+  A[FreeCAD project<br/>sketches] --> B[rebuild] --> C[About Your Part<br/>direction, loads, fits] --> D[add teardrops<br/>and chamfers] --> E[check] --> F[STL, STEP<br/>and a receipt]
 ```
 
-**Rather click than type?** [Print Preflight](../freecad-workbench/README.md), a FreeCAD workbench, has buttons for the print note, the layers, the check and the export.
+**Rather click than type?** [Print Preflight](https://github.com/dvystrcil/fc-print-preflight#readme), a FreeCAD workbench, has buttons for About Your Part, the layers, the check and the export.
 
-The code is in the [workbench's folder](../freecad-workbench/README.md), so a copy of that folder has all of it. `platform/chain/partchain.sh` starts it with
+The code is in [fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight). Clone it beside this repository: `git clone https://github.com/dvystrcil/fc-print-preflight`. Somewhere else works too: name
+the folder in `PRINT_PREFLIGHT`. `platform/chain/preflight-release.json` says which release this repository expects. `platform/chain/partchain.sh` starts it with
 this repository's settings: the VT350's printer, unless you say otherwise.
 
 ## Try it on the example
@@ -22,7 +23,7 @@ You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 2. Run the example, and compare it with the result beside it:
 
    ```bash
-   platform/chain/partchain.sh platform/freecad-workbench/example/wall-hook.FCStd --out /tmp/wall-hook --expect platform/freecad-workbench/example/wall-hook.receipt.json
+   platform/chain/partchain.sh ../fc-print-preflight/example/wall-hook.FCStd --out /tmp/wall-hook --expect ../fc-print-preflight/example/wall-hook.receipt.json
    ```
 
 3. Look for two lines: `same part as the expected receipt` and `partchain: OK`.
@@ -31,23 +32,24 @@ You need FreeCAD 26.3 as an AppImage, bash and Python 3.
 
 1. **Draw it.** Use one Body per printed part. Constrain every sketch fully. Draw round bores as plain circles.
 2. **Leave out the print preparation.** No teardrops and no print chamfers: the chain adds them, in your printer's sizes. To have
-   them in the project as well, use the workbench's [Apply to project](../freecad-workbench/README.md): the chain then gives the same files.
+   them in the project as well, use the workbench's [Add Printing Treatments](https://github.com/dvystrcil/fc-print-preflight#readme): the chain then gives the same files.
    Do draw the shape itself in the project, with its fillets and build-ups. The chain can't know about those.
-3. **Give it your printer's numbers.** `python3 platform/freecad-workbench/print_preflight/printer.py my-printer.json` makes the file
+3. **Give it your printer's numbers.** `python3 ../fc-print-preflight/print_preflight/printer.py my-printer.json` makes the file
    (`--help` shows the numbers it takes). Pass it with `--profile`.
-4. **Make the print note:** `partchain.sh --init my-part.FCStd`. Fill in the file it writes.
+4. **Make the About Your Part file:** `partchain.sh --init my-part.FCStd` writes `my-part.print.json`. Fill it in. It says how your
+   part will be printed and used, and the chain checks the part against it.
    `up` is the direction that points up while it prints, in the project's own axes.
 5. **Run it:** `partchain.sh my-part.FCStd`. Everything goes to `my-part-print/`. Your project is never changed.
 6. **Fix what it reports, in the sketches**, and run it again until the last line is `partchain: OK`.
 
-Two or more bodies in one project? Each gets its own note: `--init my-part.FCStd --body LABEL`.
+Two or more bodies in one project? Each gets its own file: `--init my-part.FCStd --body LABEL`.
 
 ## What it finds
 
 | It says | What it means |
 |---|---|
 | `rebuild` | A feature has an error. Open the project and repair it there |
-| `note` | The print note is incomplete, or a load pulls the layers apart and nothing says why that holds |
+| `note` | The About Your Part file is incomplete, or a load pulls the layers apart and nothing says why that holds |
 | `bed`, `bore`, `wall` | A first-layer edge, a bore's point, or a wall breaks a rule. The place is in the project's own axes |
 | `air` | A piece starts in mid-air. Build the part up to it. If it has a break-off support, say so under `exceptions` |
 | `wall` as a warning | The wall isn't a whole number of printed lines, so a thin strip of filler goes in. It names the widths that are |

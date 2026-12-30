@@ -51,6 +51,7 @@ _REPO = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
 sys.path[:0] = [os.path.join(_REPO, "platform/freecad"), os.path.join(_REPO, "platform/render"),
                 os.path.join(_REPO, "cad/passes"), os.path.join(_REPO, "cad/scripts")]
 os.environ["LITE78_AS_LIB"] = "1"; os.environ["LITE81_AS_LIB"] = "1"
+import preflight
 import litelib, linkgeo, bezier, colours, printchamfer
 import lite78_front17 as l78
 import lite81_arms_dancers as l81

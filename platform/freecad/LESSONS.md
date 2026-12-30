@@ -568,7 +568,7 @@ and the 45-degree support check didn't show it, because the faces were all at 45
 either: their union leaves a V-notch tooth hanging from the ceiling. Give each band one window: there, the plates'
 chevron runs on through the post.
 
-`platform/freecad/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
+`fc-print-preflight/print_preflight/chain/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
 above the bed that is lower than everything it touches and has a downward face. Pits and hole floors don't count. Give
 it a shape's `tessellate(0.05)` or an STL (`stl_triangles`). The lite-81 pass checks every stack section with it, and
 the wear rig checks its STLs.
@@ -760,7 +760,7 @@ itself: the STL is open and non-manifold, and its volume swings ±1.7 % with the
 derived STLs weren't closed solids, and nothing noticed because slicers repair quietly.
 
 - Check the **STL as written**, read back with `Mesh.Mesh(path)`: `isSolid()`, `hasNonManifolds()`,
-  `hasSelfIntersections()` (`platform/freecad/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
+  `hasSelfIntersections()` (`fc-print-preflight/print_preflight/chain/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
   duplicate points along face seams, so it can read as open where the written file is closed.
 - To find the face at fault, mesh each face alone and ask whether that face's mesh intersects itself
   (`meshcheck.folded_faces`). My first try compared each triangle's winding with `Face.normalAt` at its centre's
@@ -1227,7 +1227,7 @@ Slice-check the part before calling a flat hole done.
 - `App::DocumentObjectGroup` takes a feature out of its Body. To mark your own features, give them a text property.
 - The sketch solver differs in the last digit from run to run. FreeCAD's PartDesign example gave two different STLs in 10 runs without an edit
   (5 of each: the same 1074 corners, 63 of 2144 triangles split a flat area the other way). So the same project can give other STL bytes: compare
-  volume, area and size (`platform/freecad-workbench/print_preflight/chain/receipt.py`), and moments of inertia against their own scale.
+  volume, area and size (`print_preflight/chain/receipt.py` in fc-print-preflight), and moments of inertia against their own scale.
 
 ## Top chamfers belong right after the pad they sit on (2026-12-23, lite-92)
 

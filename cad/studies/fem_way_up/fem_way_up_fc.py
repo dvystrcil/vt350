@@ -16,8 +16,9 @@ import math, os, subprocess, sys, time, traceback
 import FreeCAD as App, MeshPart, Part
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../../.."); sys.path[:0] = [os.path.join(ROOT, "platform/freecad-workbench"), os.path.join(ROOT, "platform/fem")]
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../../.."); sys.path[:0] = [os.path.join(ROOT, "platform/freecad"), os.path.join(ROOT, "platform/fem")]
 import solid
+import preflight
 from print_preflight.chain import orient, receipt as rc
 OUT = os.environ["OUT"]; V = App.Vector; PROFILE = rc.load(os.path.join(ROOT, "cad/data/print-profile.json")); MAT = dict(E=2500.0, nu=0.35); AWAY = (3.0, 5.0); K = float(os.environ.get("SIZE_K", 1))
 LOG = open(os.path.join(OUT, "fem_way_up.txt"), "a")
@@ -92,7 +93,7 @@ def bar():
 
 # ---- the parts: (shape, element size, held, loads, [stretch directions for the ranking], where those come from)
 def hook():
-    d = App.openDocument(os.path.join(ROOT, "platform/freecad-workbench/example/wall-hook.FCStd"), True); sh = d.getObject("Hook").Shape.copy(); thick = float(d.getObject("Params").get("THICK")); App.closeDocument(d.Name)
+    d = App.openDocument(os.path.join(preflight.HOME, "example/wall-hook.FCStd"), True); sh = d.getObject("Hook").Shape.copy(); thick = float(d.getObject("Params").get("THICK")); App.closeDocument(d.Name)
     ax = {(round(f.Surface.Center.x, 3), round(f.Surface.Center.z, 3), f.Surface.Radius) for f in sh.Faces if isinstance(f.Surface, Part.Cylinder) and abs(abs(f.Surface.Axis.y) - 1) < 1e-6}
     top = [f.BoundBox for f in sh.Faces if isinstance(f.Surface, Part.Plane) and f.normalAt(0, 0).z > 0.999 and abs(f.CenterOfMass.z - thick) < 1e-6][0]
     return [("hook", sh, 1.5, lambda x, y, z: any(abs(math.hypot(x - a, z - c) - r) < 0.02 for a, c, r in ax), [("a bag of 5 kg on the arm", [(lambda x, y, z: abs(z - thick) < 1e-4 and top.YMin <= y <= top.YMax, (0, 0, -50))])], [(0, 1, 0), (0, 0, 1)], "its print note")]

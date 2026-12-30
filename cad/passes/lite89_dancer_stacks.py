@@ -30,6 +30,7 @@ _REPO = os.environ.get("VT350_REPO") or (os.path.dirname(os.path.dirname(os.path
 sys.path.insert(0, os.path.join(_REPO, "platform/freecad"))
 sys.path.insert(0, os.path.join(_REPO, "cad/passes"))
 sys.path.insert(0, os.path.join(_REPO, "platform/render"))
+import preflight
 import litelib, linkgeo, floating, colours
 import teardrop as td
 from litelib import MODELS

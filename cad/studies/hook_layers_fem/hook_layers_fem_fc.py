@@ -17,7 +17,8 @@ import math, os, shutil, sys, tempfile, time, traceback
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide import QtCore, QtGui, QtWidgets as W
 
-HERE = os.path.dirname(os.path.abspath(__file__)); WB = os.path.join(HERE, "../../../platform/freecad-workbench"); sys.path.insert(0, WB)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../../../platform/freecad"))
+import preflight
 OUT = os.environ["OUT"]; V = App.Vector; LOG = open(os.path.join(OUT, "hook_layers_fem.txt"), "w")
 BAG = 50.0                       # N, a bag of about 5 kg. Everything scales with it, so it doesn't change the comparison
 WAYS = (("Printed standing", (0, 0, 1)), ("Printed on its side", (1, 0, 0)))
@@ -76,7 +77,7 @@ def main():
     from pivy import coin
     from print_preflight.chain import orient
     bar()
-    src = App.openDocument(os.path.join(WB, "example/wall-hook.FCStd")); sh = src.getObject("Hook").Shape.copy(); thick, reach = (src.getObject("Params").get(k) for k in ("THICK", "REACH")); App.closeDocument(src.Name)
+    src = App.openDocument(os.path.join(preflight.HOME, "example/wall-hook.FCStd")); sh = src.getObject("Hook").Shape.copy(); thick, reach = (src.getObject("Params").get(k) for k in ("THICK", "REACH")); App.closeDocument(src.Name)
     up = lambda f, z: f.Surface.TypeId == "Part::GeomPlane" and f.normalAt(0, 0).z > 0.999 and abs(f.CenterOfMass.z - z) < 1e-6
     bore = lambda f: f.Surface.TypeId == "Part::GeomCylinder" and abs(abs(f.Surface.Axis.y) - 1) < 1e-6
     mesh, S = solve("hook", sh, bore, lambda f: up(f, thick), V(0, 0, -BAG), 1.5); P = mesh.FemMesh.Nodes

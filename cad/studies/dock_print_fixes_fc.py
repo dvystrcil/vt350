@@ -6,6 +6,7 @@
 # Reads the breps of cad/studies/dock_extract_fc.py; writes hanger-fixed.stl/.step to ~/Documents/VT350/prints/dock-print-fixes/.
 import FreeCAD, Part, os, sys, traceback
 REPO = os.environ.get("VT350_REPO") or os.getcwd(); sys.path.insert(0, os.path.join(REPO, "platform/freecad"))
+import preflight
 import floating, teardrop as td
 from meshcheck import clean_mesh, report_text
 V = FreeCAD.Vector; W = "hanger"

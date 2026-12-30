@@ -43,4 +43,5 @@ blender -b -P "$ROOT/platform/viewer/glb.py" -- "$EXP" "$GLB" "$@" >"$RUN/blende
     || { echo "export_glb: blender FAILED; see $RUN/blender.out" >&2; exit 1; }
 grep -E "^glb: " "$RUN/blender.out"
 grep -qx "glb-export: OK" "$RUN/blender.out" || { echo "export_glb: no GLB; see $RUN/blender.out" >&2; exit 1; }
+"$ROOT/cad/render/prune_renders.sh" --auto
 echo "glb-export: OK"

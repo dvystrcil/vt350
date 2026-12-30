@@ -74,6 +74,42 @@ class RenderFull(unittest.TestCase):
                         "Traceback (most recent call last):\n" + DONE)
         self.assertEqual(r.returncode, 1); self.assertIn("export FAILED", r.stderr)
 
+    # ---- the clean-up after a render (homelab#3258): cad/render/prune_renders.sh; its rules are test_prune_meshes.py's
+
+    def old_run(self, name="vt350-lite-99-20260101T000000Z"):
+        e = os.path.join(self.docs, "renders", name, "export"); os.makedirs(e)
+        for f, t in (("a.stl", "mesh"), ("scene.json", '{"model": "vt350-lite-99.FCStd", "buckets": {"a": {}}}'),
+                     ("export.log", f"[    0.4s] opened {self.model}\n" + DONE)):
+            open(os.path.join(e, f), "w").write(t); os.utime(os.path.join(e, f), (1767225600,) * 2)   # 2026-01-01
+        os.utime(self.model, (1767000000,) * 2)
+        return e
+
+    def test_a_render_removes_the_meshes_of_old_runs_and_says_so(self):
+        e = self.old_run(); r = self.render("[    0.4s] opened m\n" + DONE)
+        self.assertEqual(r.returncode, 0, r.stderr); self.assertEqual(sorted(os.listdir(e)), ["export.log", "scene.json"])
+        self.assertIn("prune-meshes: COMPLETE runs=1 files=1", r.stdout)
+        self.assertEqual(r.stdout.splitlines()[-1], "render_full: OK")
+
+    def test_the_newest_run_of_a_public_page_keeps_its_meshes(self):
+        e = self.old_run("vt350-lite-99-printer-pages-20260101T000000Z"); self.render("[    0.4s] opened m\n" + DONE)
+        self.assertIn("a.stl", os.listdir(e))
+
+    def test_a_failed_clean_up_is_shown_but_does_not_fail_the_render(self):
+        e = self.old_run(); os.chmod(e, 0o555); self.addCleanup(os.chmod, e, 0o755)
+        r = self.render("[    0.4s] opened m\n" + DONE)
+        self.assertEqual(r.returncode, 0, r.stderr); self.assertIn("WARNING", r.stderr); self.assertIn("render_full: OK", r.stdout)
+
+    def test_a_failed_render_cleans_up_nothing(self):
+        e = self.old_run(); self.render("[    0.4s] opened m\n"); self.assertIn("a.stl", os.listdir(e))
+
+    def test_reusing_an_old_export_keeps_its_meshes(self):
+        e = self.old_run(); self.env["VT350_REUSE_EXPORT"] = e; r = self.render("")
+        self.assertEqual(r.returncode, 0, r.stderr); self.assertIn("a.stl", os.listdir(e))
+
+    def test_reusing_an_export_whose_meshes_are_gone_says_what_to_do(self):
+        e = self.old_run(); os.unlink(os.path.join(e, "a.stl")); self.env["VT350_REUSE_EXPORT"] = e; r = self.render("")
+        self.assertEqual(r.returncode, 1); self.assertIn("without VT350_REUSE_EXPORT", r.stderr)
+
     def test_no_done_line_fails(self):
         r = self.render("[    0.4s] opened m\n[   79.0s] index: fresh /x/m.parts.json\n")
         self.assertEqual(r.returncode, 1); self.assertIn("export FAILED", r.stderr)

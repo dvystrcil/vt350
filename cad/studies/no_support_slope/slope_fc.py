@@ -18,7 +18,8 @@ import FreeCAD as App, Mesh, Part
 import shapely, shapely.ops
 from shapely.geometry import Polygon
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../../.."); sys.path.insert(0, os.path.join(ROOT, "platform/freecad-workbench"))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../../.."); sys.path.insert(0, os.path.join(ROOT, "platform/freecad"))
+import preflight
 from print_preflight.chain import layers, orient, receipt as rc
 OUT = os.environ["OUT"]; V = App.Vector; PROFILE = rc.load(os.path.join(ROOT, "cad/data/print-profile.json")); LEAST, SPECK = 0.42, 0.5      # mm: less than a line out lies on something; mm2
 LOG = open(os.path.join(OUT, "slope.txt"), "w")
