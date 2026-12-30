@@ -24,7 +24,7 @@
 #   Fluidd        fluidd-core/fluidd v1.37.7 release fluidd.zip (GPL-3.0), checked by sha256
 #   nginx, supervisor: Debian trixie packages (the Kalico image's Debian), from the same snapshot
 ARG KALISIM_IMAGE=kalisim:local
-ARG DEBIAN_SNAPSHOT=20261120T000000Z
+ARG DEBIAN_SNAPSHOT=20261229T000000Z
 ARG VMCU_URL=https://github.com/pedrolamas/docker-kalico-virtual-mcu.git
 ARG VMCU_SHA=bedf25cd7682e17b8fe6f62f724c4992050495a3
 ARG VMCU_TREE_SHA256=198b92396ecb5324af5876a87ea4dbaaa20477cff5ffc7bcc81e6af763aca26a
@@ -42,7 +42,7 @@ RUN sh /usr/local/sbin/apt_snapshot.sh "$DEBIAN_SNAPSHOT" \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
         git=1:2.39.5-0+deb12u3 ca-certificates=20250419~deb12u2 make=4.3-4.1 gcc=4:12.2.0-3 \
-        libc6-dev=2.36-9+deb12u14 \
+        libc6-dev=2.36-9+deb12u15 \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=kalisim /opt/dicts/KALICO_SHA /src/KALICO_SHA
 RUN sha=$(cat /src/KALICO_SHA) \
@@ -104,7 +104,7 @@ COPY apt_snapshot.sh /usr/local/sbin/
 RUN sh /usr/local/sbin/apt_snapshot.sh "$DEBIAN_SNAPSHOT" \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-        supervisor=4.2.5-3 nginx-light=1.26.3-3+deb13u11 libsodium23=1.0.18-1+deb13u1 curl=8.14.1-2+deb13u7 \
+        supervisor=4.2.5-3 nginx-light=1.26.3-3+deb13u12 libsodium23=1.0.18-1+deb13u1 curl=8.14.1-2+deb13u7 \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=firmware /out/firmware/ /opt/virtualprinter/firmware/
 COPY --from=firmware /out/fluidd/ /opt/fluidd/
