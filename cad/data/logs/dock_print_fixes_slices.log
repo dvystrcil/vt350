@@ -1,28 +1,28 @@
-slot1-print.stl: support no (0.00 cm3), 32m 43s, 21.10 cm3, 27.22 g, cost 0.38; warnings none; keep-out clear
-  in air at Z 11.6 (STL coordinates), X -490.8, Y -94.4: 4.8 mm of outer wall
-  in air at Z 11.8 (STL coordinates), X -452.2, Y -77.1: 4.3 mm of inner wall
-  in air at Z 13.4 (STL coordinates), X -506.8, Y -79.7: 5.1 mm of outer wall
-  in air at Z 13.6 (STL coordinates), X -507.0, Y -82.1: 5.3 mm of outer wall
+slot1-print.stl: support no (0.00 cm3), 32m 28s, 20.98 cm3, 27.06 g, cost 0.38; warnings none; keep-out clear
+  in air at Z 11.6 (STL coordinates), X -501.8, Y -80.9: 4.9 mm of outer wall
+  in air at Z 11.8 (STL coordinates), X -452.0, Y -77.2: 4.2 mm of inner wall
+  in air at Z 13.4 (STL coordinates), X -488.7, Y -99.7: 5.1 mm of outer wall
+  in air at Z 13.6 (STL coordinates), X -491.2, Y -99.7: 5.2 mm of overhang wall
 slice-check: OK
-slot2-print.stl: support no (0.00 cm3), 32m 43s, 21.10 cm3, 27.22 g, cost 0.38; warnings none; keep-out clear
-  in air at Z 11.6 (STL coordinates), X -490.8, Y -94.4: 4.8 mm of outer wall
-  in air at Z 11.8 (STL coordinates), X -452.2, Y -77.1: 4.3 mm of inner wall
-  in air at Z 13.4 (STL coordinates), X -506.8, Y -79.7: 5.1 mm of outer wall
-  in air at Z 13.6 (STL coordinates), X -507.0, Y -82.1: 5.3 mm of outer wall
+slot2-print.stl: support no (0.00 cm3), 32m 28s, 20.98 cm3, 27.06 g, cost 0.38; warnings none; keep-out clear
+  in air at Z 11.6 (STL coordinates), X -501.8, Y -80.9: 4.9 mm of outer wall
+  in air at Z 11.8 (STL coordinates), X -452.0, Y -77.2: 4.2 mm of inner wall
+  in air at Z 13.4 (STL coordinates), X -488.7, Y -99.7: 5.1 mm of outer wall
+  in air at Z 13.6 (STL coordinates), X -491.2, Y -99.7: 5.2 mm of overhang wall
 slice-check: OK
-slot3-print.stl: support no (0.00 cm3), 18m 27s, 9.25 cm3, 11.93 g, cost 0.17; warnings none; keep-out clear
+slot3-print.stl: support no (0.00 cm3), 18m 16s, 9.17 cm3, 11.82 g, cost 0.17; warnings none; keep-out clear
   in air at Z 11.6 (STL coordinates), X 404.7, Y -77.5: 4.3 mm of inner wall
-  in air at Z 11.8 (STL coordinates), X 452.4, Y -78.7: 4.3 mm of inner wall
+  in air at Z 11.8 (STL coordinates), X 452.3, Y -78.7: 4.2 mm of inner wall
 slice-check: OK
-slot4-print.stl: support no (0.00 cm3), 17m 41s, 8.73 cm3, 11.27 g, cost 0.16; warnings none; keep-out clear
-  in air at Z 11.6 (STL coordinates), X -404.7, Y -77.5: 4.3 mm of inner wall
-  in air at Z 11.8 (STL coordinates), X -452.4, Y -78.7: 4.3 mm of inner wall
+slot4-print.stl: support no (0.00 cm3), 17m 46s, 8.65 cm3, 11.16 g, cost 0.16; warnings none; keep-out clear
+  in air at Z 11.6 (STL coordinates), X -404.7, Y -77.5: 4.1 mm of inner wall
+  in air at Z 11.8 (STL coordinates), X -452.3, Y -78.7: 4.1 mm of inner wall
 slice-check: OK
-slot5-print.stl: support no (0.00 cm3), 33m 23s, 21.54 cm3, 27.78 g, cost 0.39; warnings none; keep-out clear
-  in air at Z 11.6 (STL coordinates), X 490.8, Y -94.5: 4.8 mm of outer wall
-  in air at Z 11.8 (STL coordinates), X 452.1, Y -77.1: 4.3 mm of inner wall
-  in air at Z 13.4 (STL coordinates), X 506.8, Y -79.7: 5.1 mm of outer wall
-  in air at Z 13.6 (STL coordinates), X 507.0, Y -82.1: 5.3 mm of outer wall
+slot5-print.stl: support no (0.00 cm3), 33m 22s, 21.37 cm3, 27.57 g, cost 0.39; warnings none; keep-out clear
+  in air at Z 11.6 (STL coordinates), X 501.8, Y -80.9: 4.9 mm of outer wall
+  in air at Z 11.8 (STL coordinates), X 452.1, Y -77.2: 4.2 mm of inner wall
+  in air at Z 13.4 (STL coordinates), X 488.7, Y -99.7: 5.1 mm of outer wall
+  in air at Z 13.6 (STL coordinates), X 491.2, Y -99.8: 5.2 mm of outer wall
 slice-check: OK
 hanger-fixed.stl: support no (0.00 cm3), 47m 55s, 26.26 cm3, 33.88 g, cost 0.47; warnings none; keep-out clear
   in air at Z 5.4 (STL coordinates), X 7.0, Y 20.1: 7.0 mm of outer wall

@@ -16,13 +16,14 @@ from shapely.ops import unary_union
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.environ.get("DOCK_EXTRACT_OUT", os.path.expanduser("~/Documents/VT350/cache/dock-review"))
 OUT = os.environ.get("DOCK_FIX_OUT", os.path.expanduser("~/Documents/VT350/prints/dock-print-fixes"))
-LAYER, LINE, WALL4 = 0.2, 0.42, 1.611               # parts/slice/orca: classic walls 0.42 / 0.45; 4 lines side by side
+LAYER, LINE, WALL3, WALL4 = 0.2, 0.42, 1.204, 1.611               # parts/slice/orca: classic walls 0.42 / 0.45; 4 lines side by side
 ENTRY, HEX_AF, GRIP, RING_GAP, RELIEF_CUT = 6.0, 5.82, 3.1, 0.25, 0.5
 SCREWS = [(y, z) for z in (469.3, 391.3) for y in (-72.936, -64.586)]      # the four pair screws left (model Y, Z)
 PARTS = {"slot1": ("Part__Feature658", "L", -454.7), "slot2": ("Part__Feature3192", "L", -369.54), "slot3": ("DockPlatePair3", "R", -203.42),
          "slot4": ("Part__Feature3302", "L", -201.42), "slot5": ("Part__Feature1511", "R", -35.3)}       # mesh, side, the back's X
 HOOKS = {"front-top": (-81.261, 452.3, (13.69, 13.69), (11.70, 11.70)), "rear-top": (-61.261, 452.3, (6.0, 10.16), (4.0, 8.16)),
          "rear-bottom": (-79.761, 404.55, (13.42, 13.42), (11.43, 11.43))}      # axis Y, Z; pad face above the back (L, R); the hex's lip
+NEW_H = {"front-top": (13.6, 13.6), "rear-top": (6.0, 10.2), "rear-bottom": (13.4, 13.4)}      # the proposal's pads, whole layers (L, R)
 BAR = (-95.53, -75.53, 479.3, 499.3)
 B = trimesh.boolean
 cut = lambda a, b: B.difference([a, b], engine="manifold")
@@ -83,17 +84,19 @@ def upstream(say):
 
 
 def walls(m, spots):
-    """the thinnest wall on any layer: beside the magnets and keyslots, and anywhere in the part -> (hooks, part, where)"""
-    near, part, where = 9.0, 9.0, None
+    """the thinnest wall on any layer: beside the magnets and keyslots, and anywhere in the part -> (hooks, part, where, tip).
+    tip: the plate's top layer (Z 5.8 to 6.0) on its own: there the 1.0 edge chamfer has taken 0.9 off the wall beside a counterbore"""
+    near, part, where, tip = 9.0, 9.0, None, 9.0
     for k in range(int(m.bounds[1][2] / LAYER)):
         z = (k + 0.5) * LAYER
         for g in polys(section(m, z)):
             hs = [i for i in g.interiors if Polygon(i).area > 0.5]
             for i in hs:
                 w = min([g.exterior.distance(i)] + [i.distance(o) for o in hs if o is not i]); c = Polygon(i).centroid
-                if w < part: part, where = w, (round(c.x, 1), round(c.y, 1), round(z, 1))
+                if abs(z - 5.9) < 0.05: tip = min(tip, w)
+                elif w < part: part, where = w, (round(c.x, 1), round(c.y, 1), round(z, 1))
                 if any(abs(c.x - x) < 1 and -7 < c.y - y < 1 for x, y, *_ in spots.values()): near = min(near, w)
-    return round(near, 2), round(part, 2), where
+    return round(near, 2), round(part, 2), where, round(tip, 2)
 
 
 def grip_layers(m, x, y, lip):
@@ -112,18 +115,19 @@ def one(slot):
     mesh, side, back = PARTS[slot]; k = 0 if side == "L" else 1; M = lambda n: local(trimesh.load(os.path.join(SRC, "stl", n + ".stl")), side, back)
     S = M(mesh); check(S.is_watertight and abs(S.bounds[0][2]) < 0.02, f"{slot}: today's part, watertight, its back on the bed ({S.volume:.0f} mm3)")
     spots = {n: (*spot(y, z, side), h[k], 1) for n, (y, z, h, _) in HOOKS.items()}; lips = {n: v[3][k] for n, v in HOOKS.items()}
+    was, was_lips = spots, lips; spots = {n: (v[0], v[1], NEW_H[n][k], 1) for n, v in was.items()}; lips = {n: v[2] - 2.0 for n, v in spots.items()}
     N = trimesh.load(os.path.join(OUT, f"{slot}-fixed.stl")); N.merge_vertices(); body = N.split(only_watertight=False)
     num["volume"] = [round(S.volume), round(N.volume)]; check(N.is_watertight and len(body) == 1, f"proposal: one closed body, {S.volume:.0f} -> {N.volume:.0f} mm3")
     good = lambda r: all(v["bite_5_5_mm3"] > 1 and v["jam_mm3"] < 0.05 and v["enter_mm3"] < 0.05 and 0 <= v["stops_short_mm"] < 1.7 for v in r.values())
-    say("  today:"); now = hooks(S, spots, say); check(all(v["bite_5_5_mm3"] < 0.05 for v in now.values()), "today no hook holds its head: every one pulls straight out")
+    say("  today:"); now = hooks(S, was, say); check(all(v["bite_5_5_mm3"] < 0.05 for v in now.values()), "today no hook holds its head: every one pulls straight out")
     say("  proposal, as drawn:"); fx = hooks(N, spots, say); check(good(fx), "as drawn: every head goes in, slides home with 0.1 to spare all round, and can't be pulled out")
     say("  proposal, as printed in 0.2 layers:"); pr = {}
     for n, v in spots.items():
         top = round(v[2] / LAYER) * LAYER; pr.update(hooks(as_printed(N, v[0], v[1], v[2], v[2] - 3.4), {n: (v[0], v[1], top, 1)}, say))
     check(good(pr), "as printed: the same, on the stack of layers")
-    gl = {n: grip_layers(N, v[0], v[1], lips[n]) for n, v in spots.items()}; g0 = {n: grip_layers(S, v[0], v[1], lips[n]) for n, v in spots.items()}
+    gl = {n: grip_layers(N, v[0], v[1], lips[n]) for n, v in spots.items()}; g0 = {n: grip_layers(S, v[0], v[1], was_lips[n]) for n, v in was.items()}
     check(all(14 <= q <= 17 for q in gl.values()), f"layers that press on the magnet: {gl} (today {g0})")
-    w0, w1 = walls(S, spots), walls(N, spots); check(min(w1[:2]) >= WALL4 - 0.02, f"thinnest wall on any layer, 4 lines = {WALL4}: beside the hooks {w1[0]}, whole part {w1[1]} at {w1[2]}; today {w0[0]} and {w0[1]} at {w0[2]}")
+    w0, w1 = walls(S, was), walls(N, spots); check(min(w1[:2]) >= WALL4 - 0.02 and w1[3] >= WALL3, f"thinnest wall on any layer, 4 lines = {WALL4}: beside the hooks {w1[0]}, whole part {w1[1]} at {w1[2]}, the plate's chamfered top layer {w1[3]} (3 lines = {WALL3}); today {w0[0]} and {w0[1]} at {w0[2]}")
     if slot in ("slot1", "slot2", "slot5"):
         x0, x1 = sorted(spot(0, z, side)[0] for z in BAR[2:]); H = S.bounds[1][2] + 1; far = x0 if side == "L" else x1; s_ = 1 if side == "L" else -1
         fat = trimesh.creation.box(bounds=[[x0 + 0.01, BAR[0] + 0.01, -1], [x1 - 0.01, BAR[1] + RING_GAP - 0.01, H]])

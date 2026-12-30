@@ -1,22 +1,42 @@
 {
  "dimensions": {
-  "at": "2026-12-01T07:14:18Z",
-  "fingerprint": "3b66bc5915e4ea8718215b572e040013659baba5b4a88cc71ce8e5bb5ec7df6a",
-  "model": "vt350-lite-86"
+  "at": "2026-12-24T07:22:32Z",
+  "fingerprint": "ccd3bb8a5283daee20ab09189913d414c002cd239003522bb9cb69d9afb3f206",
+  "model": "vt350-lite-92"
  },
  "frame_fem": {
-  "at": "2026-11-29T18:43:15Z",
-  "fingerprint": "bb0ba28bdbe83adbe7c64de9f057ed58c86a091b54f7187e3f9f5fbab206472f",
-  "model": "vt350-lite-81"
+  "at": "2026-12-24T07:22:45Z",
+  "fingerprint": "586b7f0fcbe44087bd5b341b2ac36ce04905fbc6f8b5a7be1c4847a6982de66b",
+  "model": "vt350-lite-92"
+ },
+ "print_area": {
+  "at": "2026-12-24T07:22:31Z",
+  "fingerprint": "848d3e0f8f0fa314b4596ddd3cdc34b1ab82b91e55c473ea9f2335d4eb714a2b",
+  "model": "vt350-lite-92"
  },
  "reach": {
-  "at": "2026-12-01T07:23:09Z",
-  "fingerprint": "b4bcf3cc8ce6cb07a5c78e336abe149414b37ea28df7751337953cfce8aa2f75",
-  "model": "vt350-lite-86"
+  "at": "2026-12-24T07:22:32Z",
+  "fingerprint": "2cf3f314f1c8ffb8f18ceac8cb11e9679bd8acd9726816bf972349870ad29a21",
+  "model": "vt350-lite-92"
+ },
+ "sweep": {
+  "at": "2026-12-24T06:47:29Z",
+  "fingerprint": "9b2cf87a212be1a1f793fbecb1ccb9aaa45dd7886248ce1c5bedf755f6e0962d",
+  "model": "vt350-lite-92"
+ },
+ "test_print_area": {
+  "at": "2026-12-24T07:22:31Z",
+  "fingerprint": "5c074224476752d1041b19ff248bfed2230e06b1f055ec70ce4f855ff8f2dd63",
+  "model": "vt350-lite-92"
+ },
+ "z_sweep": {
+  "at": "2026-12-24T07:22:31Z",
+  "fingerprint": "d31979b41b04de19287a995841aa46be20cb9761bdb09153f0198545df3b3333",
+  "model": "vt350-lite-92"
  },
  "z_travel": {
-  "at": "2026-12-01T07:20:17Z",
-  "fingerprint": "5ab4e86eafd68897ede748f78fc8b449eaf4637297852352bbe2e3ecf5575268",
-  "model": "vt350-lite-86"
+  "at": "2026-12-24T07:22:32Z",
+  "fingerprint": "00708461e6467efe52af3daade9db1f16640b6502ee9ec709c8a38b1859297c4",
+  "model": "vt350-lite-92"
  }
 }
