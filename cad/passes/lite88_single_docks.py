@@ -10,7 +10,7 @@
 #  - Per dock 2 x M5x10 SHCS (ISO 4762), heads flush in D9.5 x 5.2 counterbores, into drop-in T-nuts: one through the
 #    front plate into the bar's front slot, one down through the cap into its top slot (as lite-87's pair hanger).
 #  - The M5 bores and counterbores lie flat in print: #364's shallow point (print-profile.json "teardrop": straight
-#    flanks tangent to the circle, a sharp tip 0.2 above it, no flat; platform/freecad/teardrop.py, #369) instead of
+#    flanks tangent to the circle, a sharp tip 0.2 above it, no flat; fc-print-preflight/print_preflight/chain/teardrop.py, #369) instead of
 #    rev F's full 45 deg point.
 #  - lite-86's cast treatment on the holder only (owner 2026-12-02): upstream's plate and every edge on it kept as
 #    upstream drew it (cast(keep=plate, protect=keyslots)); the plate's surface is unchanged within 0.01 mm but for

@@ -25,17 +25,19 @@ STUBS = {
     "Part.py": "",
     "Mesh.py": "",
     "MeshPart.py": "",
+    "meshcheck.py": "",
     "numpy.py": "",
     "reglib.py": "mesh_inertia = shape_inertia = mat = moved = dists = register = None\n",
 }
 
 
 class ModelsDir(unittest.TestCase):
-    def run_script(self, env_extra):
+    def run_script(self, env_extra, without=()):
         with tempfile.TemporaryDirectory() as tmp:
             stubs = os.path.join(tmp, "stubs")
             os.makedirs(stubs)
             for name, body in STUBS.items():
+                if name in without: continue
                 with open(os.path.join(stubs, name), "w") as f:
                     f.write(textwrap.dedent(body))
             repo = os.path.join(tmp, "repo")
@@ -43,7 +45,7 @@ class ModelsDir(unittest.TestCase):
             env = dict(os.environ, PYTHONPATH=stubs, VT350_REPO=repo, **env_extra)
             env.pop("VT350_MODELS", None) if "VT350_MODELS" not in env_extra else None
             env.pop("VT350_ONLY", None)
-            subprocess.run([sys.executable, SCRIPT], env=env, check=False, timeout=60)
+            self.proc = subprocess.run([sys.executable, SCRIPT], env=env, check=False, timeout=60, capture_output=True, text=True)
             with open(os.path.join(repo, "cad", "data", "logs", "derive_stls.log")) as f:
                 return f.read()
 
@@ -54,6 +56,13 @@ class ModelsDir(unittest.TestCase):
     def test_default_is_the_laptop_models_dir(self):
         log = self.run_script({})
         self.assertIn("OPENED /home/dan/Documents/VT350/vt350-lite-22.FCStd", log)
+
+    def test_without_the_mesh_check_it_stops(self):
+        """it used to go on and write meshes nobody had checked (fc-print-preflight#16)"""
+        log = self.run_script({}, without=("meshcheck.py",))
+        self.assertNotEqual(self.proc.returncode, 0)
+        self.assertIn("No module named 'meshcheck'", self.proc.stderr)
+        self.assertNotIn("OPENED", log)
 
 
 if __name__ == "__main__":

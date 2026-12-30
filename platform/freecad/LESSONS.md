@@ -568,7 +568,7 @@ and the 45-degree support check didn't show it, because the faces were all at 45
 either: their union leaves a V-notch tooth hanging from the ceiling. Give each band one window: there, the plates'
 chevron runs on through the post.
 
-`platform/freecad/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
+`fc-print-preflight/print_preflight/chain/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
 above the bed that is lower than everything it touches and has a downward face. Pits and hole floors don't count. Give
 it a shape's `tessellate(0.05)` or an STL (`stl_triangles`). The lite-81 pass checks every stack section with it, and
 the wear rig checks its STLs.
@@ -760,7 +760,7 @@ itself: the STL is open and non-manifold, and its volume swings ±1.7 % with the
 derived STLs weren't closed solids, and nothing noticed because slicers repair quietly.
 
 - Check the **STL as written**, read back with `Mesh.Mesh(path)`: `isSolid()`, `hasNonManifolds()`,
-  `hasSelfIntersections()` (`platform/freecad/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
+  `hasSelfIntersections()` (`fc-print-preflight/print_preflight/chain/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
   duplicate points along face seams, so it can read as open where the written file is closed.
 - To find the face at fault, mesh each face alone and ask whether that face's mesh intersects itself
   (`meshcheck.folded_faces`). My first try compared each triangle's winding with `Face.normalAt` at its centre's

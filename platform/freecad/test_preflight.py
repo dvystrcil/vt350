@@ -6,13 +6,10 @@ import json, os, re, shutil, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.realpath(os.path.join(HERE, "../.."))
 NAMES = ("floating", "meshcheck", "printchamfer", "printnote", "teardrop", "builtin_support", "paramdoc")
-USES = re.compile(r"^[ \t]*(?:import|from)[ \t][^#\n]*\b(?:%s|print_preflight)\b" % "|".join(NAMES), re.M)
+USES = re.compile(r"^[ \t]*(?:try:[ \t]*)?(?:import|from)[ \t][^#\n]*\b(?:%s|print_preflight)\b" % "|".join(NAMES), re.M)
 FINDS = re.compile(r"^[ \t]*import preflight\b", re.M)
 # Studies that are finished: they load everything from the worktree they were made in, at its old commit
 FROZEN = "cad/studies/meshfix/carriage_refine/"
-# The copy and what tests it. They go when the copy goes (fc-print-preflight#16, step 5)
-OLD = ("platform/freecad-workbench/", "platform/chain/test_preflight_release.py", "platform/freecad/builtin_support.py", "platform/freecad/preflight_projects_fc.py", "platform/freecad/test_order.py",
-       *(f"platform/freecad/test_{n}.py" for n in ("builtin_support_fc", "floating", "meshcheck_fc", "paramdoc_fc", "printchamfer_fc", "teardrop_fc")))
 
 
 class Finds(unittest.TestCase):
@@ -21,7 +18,7 @@ class Finds(unittest.TestCase):
         self.old = os.path.join(self.repo, "platform/freecad"); os.makedirs(self.old); os.makedirs(os.path.join(self.repo, "platform/chain"))
         shutil.copy(os.path.join(HERE, "preflight.py"), self.old)
         with open(os.path.join(self.repo, "platform/chain/preflight-release.json"), "w") as f: json.dump({"repository": "https://example.org/pp", "expects": "v0.8.0"}, f)
-        for n in NAMES: self.write(os.path.join(self.old, n + ".py"), "WHO = 'the copy'\n")      # while the links are still there
+        for n in NAMES: self.write(os.path.join(self.old, n + ".py"), "WHO = 'the copy'\n")      # a file of the same name left here changes nothing
 
     def write(self, p, text):
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -46,7 +43,7 @@ class Finds(unittest.TestCase):
     def test_print_preflight_names_another_one(self):
         self.pp(); d = self.pp("elsewhere"); self.says("import preflight, meshcheck; print(preflight.HOME, meshcheck.WHO)", f"{d} elsewhere", PRINT_PREFLIGHT=d)
 
-    def test_the_old_names_are_the_modules_of_print_preflight_not_the_copys(self):
+    def test_the_old_names_are_the_modules_of_print_preflight_whatever_lies_here(self):
         self.pp(); self.says("import preflight\n" + "".join(f"import {n}\n" for n in NAMES) + f"print({{m.WHO for m in ({', '.join(NAMES)})}})", "{'fc-print-preflight'}")
 
     def test_a_path_added_later_changes_nothing(self):
@@ -89,7 +86,7 @@ class Finds(unittest.TestCase):
 class Everyone(unittest.TestCase):
     def files(self, *p):
         out = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard", "--", *p], capture_output=True, text=True, check=True).stdout.split("\n")
-        return [f for f in out if f and not f.startswith(OLD) and f != "platform/freecad/test_preflight.py" and os.path.isfile(os.path.join(ROOT, f)) and not os.path.islink(os.path.join(ROOT, f))]
+        return [f for f in out if f and f != "platform/freecad/test_preflight.py" and os.path.isfile(os.path.join(ROOT, f)) and not os.path.islink(os.path.join(ROOT, f))]
 
     def read(self, f):
         with open(os.path.join(ROOT, f), encoding="utf-8") as h: return h.read()
@@ -101,8 +98,13 @@ class Everyone(unittest.TestCase):
             if not p or p.start() > USES.search(t).start(): bad.append(f)
         self.assertEqual(bad, [], "add `import preflight` above the first import from Print Preflight")
 
-    def test_nothing_that_runs_reaches_into_the_copy(self):
-        self.assertEqual([f for f in self.files("*.py", "*.sh") if "freecad-workbench" in self.read(f) and f != "platform/chain/preflight_release.sh"], [])
+    def test_no_part_of_print_preflight_is_kept_here(self):
+        """one copy, in its own repository. Two caused confusion (fc-print-preflight#16)"""
+        own = re.compile(r"(?:^|/)(?:freecad-workbench/|print_preflight/|(?:%s)\.py$)" % "|".join(NAMES))
+        out = subprocess.run(["git", "-C", ROOT, "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True, check=True).stdout.split("\n")
+        self.assertEqual([f for f in out if own.search(f) and os.path.lexists(os.path.join(ROOT, f))], [], "change it in https://github.com/dvystrcil/fc-print-preflight")
+
+    def test_nothing_that_runs_looks_for_the_old_copy(self): self.assertEqual([f for f in self.files("*.py", "*.sh", "*.yml", "*.json", "*.toml") if "freecad-workbench" in self.read(f)], [])
 
 
 if __name__ == "__main__": unittest.main()
