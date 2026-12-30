@@ -1,0 +1,13 @@
+{
+  "_doc": "As orca.json, for parts with their supports built in (cad/parts/dock_plates_fc.py): the slicer adds none.",
+  "vendors": [
+    "Elegoo",
+    "OrcaFilamentLibrary"
+  ],
+  "machine": "machine/Elegoo Neptune 4 Pro (0.4 nozzle) -  MMU.json",
+  "process": "process/0.20mm Standard @Elegoo Neptune4Pro (0.4 nozzle) - MMU.json",
+  "filament": "filament/E RPETG Red - MMU - cht-mze + bimetal.json",
+  "support_check": {
+    "enable_support": "0"
+  }
+}

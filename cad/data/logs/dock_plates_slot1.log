@@ -1,0 +1,10 @@
+ok   slot1: 29 sketches fully constrained, 29 features, one valid solid, 45923 mm3 BoundBox (-57, -44.269, -5.67073e-12, 66, 6, 20.5) ([])
+     4 lines = 1.611 mm, 6 lines = 2.425 mm, press fit 3.10 mm
+ok   slot1: first-layer chamfer on 15 edges (failed [], skipped 5); bores without a point: []
+ok   slot1: the bar's window is 20.25 wide, 21.17 at the bed
+ok   slot1-fixed.stl: mesh closed True, manifold True, self-intersecting False (facets 14160, volume 45877.24)
+ok   slot1: nothing starts in mid air ([])
+     supports: [{'name': 'Support_FT', 'min': [-2.9, -22.9, 0.0], 'max': [2.9, -17.1, 11.49]}, {'name': 'Support_RB', 'min': [44.85, -21.4, 0.0], 'max': [50.65, -15.6, 11.22]}]
+ok   slot1: 2 built-in supports: on the bed, one empty layer under the part, clear at the sides, and they come out of the back ([])
+ok   slot1-print.stl: mesh closed True, manifold True, self-intersecting False (facets 17032, volume 46167.28)
+dock plates slot1: OK

@@ -35,8 +35,8 @@ class FromTheConfig(unittest.TestCase):
 
     def test_printer_cfg_does_not_include_beacon_cfg_yet(self):
         """Kalico batch mode can't load [beacon]; printer.cfg includes beacon.cfg when the Beacon is wired."""
-        import pinmap
-        self.assertNotIn(os.path.abspath(bs.BEACON_CFG), pinmap.load(bs.PRINTER_CFG).files)
+        import cfgpins
+        self.assertNotIn(os.path.abspath(bs.BEACON_CFG), cfgpins.load(bs.PRINTER_CFG).files)
 
 
 class Overscan(unittest.TestCase):

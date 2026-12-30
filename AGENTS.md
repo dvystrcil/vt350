@@ -19,6 +19,11 @@ it doesn't repeat them, so they can't drift apart.
     the day you learn something, in the same branch.
   - `notes/status.md`: the current state of the build.
 
+- **The print chain is in [fc-print-preflight](https://github.com/dvystrcil/fc-print-preflight), checked out beside this repository.** A script puts
+  `platform/freecad` on its path and says `import preflight` before the first module of the chain (`teardrop`, `meshcheck`, `print_preflight.chain`...).
+  `platform/chain/preflight-release.json` names the release we expect (`expects`). Need a newer one? Change it there.
+- **Nothing of Print Preflight is kept here,** not even one file of it: `platform/freecad/test_preflight.py` fails if it is. Change the code in its own repository.
+
 ## The model
 
 - The FreeCAD models are **not in git** (100+ MB). They live in `~/Documents/VT350/`. The newest `vt350-lite-N.FCStd`
@@ -36,8 +41,13 @@ it doesn't repeat them, so they can't drift apart.
 
 ## Printed parts
 
+- **Read [the print rules](https://github.com/dvystrcil/fc-print-preflight/blob/main/PRINT-RULES.md) before you shape a part**, and `parts/printed/README.md` for the VT350's own
+  rules. Print direction against load, bed chamfers, shallow teardrops, walls in whole lines, fits.
+- **Bringing an older part up to those rules** goes one part at a time, from `parts/printed/RULES-STATUS.md`. Every
+  changed face gets a reason. Fits and mating faces stay as they are unless the owner approves. Upstream parts stay
+  untouched.
 - **A new printed part is built as an editable history** (owner 2026-12-04): a parameter sheet, fully constrained
-  sketches driven by it and PartDesign pads/pockets, with `platform/freecad/paramdoc.py`; print preparation
+  sketches driven by it and PartDesign pads/pockets, with `fc-print-preflight/print_preflight/chain/paramdoc.py`; print preparation
   (teardrops, print chamfers, the cast rounds) is baked onto the result outside the tree. The saved `.FCStd` is then
   something the owner can edit by hand, and the part's script re-checks an edited file. An existing part built as
   plain solids (`cad/studies/*_fc.py`, `parts/printed/`) is converted when it is next changed. The printer model's

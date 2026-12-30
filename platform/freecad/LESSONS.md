@@ -225,9 +225,29 @@ Five copies of a part as separate Part::Features vs one part plus `App::Link`s t
   other edge: `shape.mirror(base, normal)` (one mirror across x + y = 0 both turned the front door onto the side face
   and put its hinges at the rear). The copies are reflected, so they can't be App::Links (`dupes.py` reports them
   as reflected); handles and latches become mirrored prints.
+- **A `PartDesign::Mirrored` made with `body.newObject` doesn't become the Tip** (FreeCAD 26.3, 2026-12-15, a part
+  rebuilt from an STL). Pads and Pockets made the same way do. Every feature added after it went in *before* it, and
+  `body.Shape` (the Tip's) left out the mirrored pocket: 65,530 mm3 instead of 31,143, with every check green. Set
+  `body.Tip = m` after making a Mirrored, and check each feature's volume in tree order once.
 - **A mesh becomes a solid in two calls** (lite-57): `sh = Part.Shape(); sh.makeShapeFromMesh(mesh.Topology, 0.05)`,
   then `Part.makeSolid(sh)`. Check `isValid()` and that its volume matches the mesh's: then the usual `common()`
   overlap checks work on it. A 2,200-facet printed part is cheap enough to keep as a solid.
+- **Mesh repair can't undo a fold** (`stl2solid.py`, 2026-12-15). A mesh that is closed and manifold can still cross
+  itself: r6's `loop_arm_bracket.stl` had 712 crossings. `Mesh.fixSelfIntersections()` deletes the crossing facets,
+  and `fillupHoles(10)` can't close what is left: the mesh came out open with 117 crossings. Fix the folded face in
+  the CAD shape (`meshcheck.folded_faces`), then write the STL again. After `makeShapeFromMesh` + `makeSolid`,
+  `removeSplitter()` merges coplanar triangles into flat faces (a box mesh becomes 6 faces) and keeps the volume.
+- **A mesh repair must prove it kept the part** (`platform/mesh/stl_fix.py`, 2026-12-15). MeshFix "repaired" a
+  downloaded holder into one closed shell with +603 % volume and two blocks gone, and r6's bracket into 13 % of
+  itself: it keeps one component and fills what it thinks is a hole. Compare area and box before and after, and the
+  volume only when the input was closed: an open mesh's volume is a number with no meaning (a box missing one
+  triangle reads 5,000 of 6,000). Check the units first: an STL in metres reads as a part 0.2 mm long, and FreeCAD's
+  mm-sized repair tolerances then merge real points.
+- **FreeCAD's mesh fixes segfault on an empty mesh** (`fixIndices` after `fixDegenerations` emptied a 2-facet sliver,
+  2026-12-15): check `CountFacets` before each fix, and drop pieces under 4 facets (no solid has fewer) first.
+- **Several bodies in one STL: fuse solids, don't repair the mesh.** Overlapping closed bodies make the whole mesh
+  "self-intersecting", and a mesh repair deletes the overlap's facets. `getSeparateComponents()`, one solid per clean
+  body, then `multiFuse` (stl2solid.py). Repair each body alone if needed.
 - **An overlap check is how to prove a part sits in a slot** (lite-57 holder keys, lite-58 door sheets): put it where
   the slot should be and check it against the profile. 0 overlap means open slot, so the check guards the design,
   not just the pass.
@@ -548,7 +568,7 @@ and the 45-degree support check didn't show it, because the faces were all at 45
 either: their union leaves a V-notch tooth hanging from the ceiling. Give each band one window: there, the plates'
 chevron runs on through the post.
 
-`platform/freecad/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
+`fc-print-preflight/print_preflight/chain/floating.py` finds these in a mesh in plain python. A floating start is a vertex, edge or flat patch
 above the bed that is lower than everything it touches and has a downward face. Pits and hole floors don't count. Give
 it a shape's `tessellate(0.05)` or an STL (`stl_triangles`). The lite-81 pass checks every stack section with it, and
 the wear rig checks its STLs.
@@ -740,7 +760,7 @@ itself: the STL is open and non-manifold, and its volume swings ±1.7 % with the
 derived STLs weren't closed solids, and nothing noticed because slicers repair quietly.
 
 - Check the **STL as written**, read back with `Mesh.Mesh(path)`: `isSolid()`, `hasNonManifolds()`,
-  `hasSelfIntersections()` (`platform/freecad/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
+  `hasSelfIntersections()` (`fc-print-preflight/print_preflight/chain/meshcheck.py`). The in-memory mesh from `MeshPart.meshFromShape` keeps
   duplicate points along face seams, so it can read as open where the written file is closed.
 - To find the face at fault, mesh each face alone and ask whether that face's mesh intersects itself
   (`meshcheck.folded_faces`). My first try compared each triangle's winding with `Face.normalAt` at its centre's
@@ -1261,3 +1281,56 @@ Slice-check the part before calling a flat hole done.
   0.002. Measure how far each flagged pair reaches through the other before chasing it.
 - **A bore that ends on a wavy face** (the ring's, on the ramp) can need its teardrop run out past the highest spot:
   `teardrop.point()` with your own length, before `teardrop()`.
+
+## A slot copied by extruding one section loses its undercut; mesh booleans for checks (2026-12-21, #59 docks)
+
+- lite-68 rebuilt MadMax's keyslot on a pad by extruding the section taken 1 mm down. Upstream's slot is a dovetail, so
+  the copy had straight walls and held nothing, through every later pass. The model's checks looked at outlines and
+  clearances. Test the function: put the screw head in and pull it out, on the original part as well.
+- OCC booleans on these remixed solids left a cut out without an error, or returned a null shape. manifold3d on the
+  exported meshes built and tested five docks in under a minute (`cad/studies/dock_print_fixes.py`). After any cut,
+  measure what is left inside the cutter.
+
+## Size a printed wall in lines, not in round numbers (owner 2026-12-22, #59 docks)
+
+- The owner refused a proposal whose clearances were right and whose walls ignored the printer. With classic walls, 0.42
+  outer, 0.45 inner and 0.2 layers, whole lines come to 0.80 (2), 1.61 (4) and 2.43 mm (6): n lines overlap by 0.2146 x the
+  layer height each. A "thicker" 1.38 was 2 lines and a filler strip. Put the line widths and the layer height on the
+  parameter sheet, derive the walls from them, and count the lines in the G-code afterwards.
+- Heights that matter (a lip, a press fit, a recess) are whole layers. A 0.35 lip can come out as one layer.
+- An inside corner that seats a square part gets a small cylinder (radius 1.0, 0.5 past each face): no bulge in the corner to
+  hold the part off, and no sharp corner for a crack to start.
+- Automatic supports fill a blind magnet hole. Look where the support is, not only how much there is.
+- A round cut exactly through a hexagon's corners is tangent to six edges, and the exported mesh came out self-crossing with a valid
+  solid. Make it 0.05 bigger.
+
+## Built-in supports, and slicing them (2026-12-22, #59 docks)
+
+- **A one-line fin can vanish from the print without a warning** (2026-12-22). With classic walls and thin-wall detection
+  off, Orca laid nothing for a 0.40 fin, only part of a 0.42 one, and the same line twice at 0.44. Two lines (0.80) print.
+  Built-in supports (`builtin_support.py`, PRINT-RULES.md rule 9) take their fin from the profile for this reason.
+- **`slice-check.py` kept its presets in the `--out` folder** and used the first ones again for a later run with another
+  `--orca` file, so a "supports off" slice had them on. Fixed 2026-12-22. The proof is in the G-code: `; enable_support =`.
+- **"Bridge" lines aren't what hangs.** On the docks the longest bridge line (5.4 mm) lay on a wall, while the lip's curved edge
+  hung 7.9 mm in air as an "overhang wall" that no check looked at. `slice-check.py --max-air` measures every strand.
+- Before a break-off support, ask if a build-up would do (owner 2026-12-22: "breakoff supports should be last choice"; "the
+  line is where it interfers with functionality"). The hanger's M5 recesses already had one, a floor closing in steps.
+
+## A slicer's wall lines can be worked out from the solid (2026-12-22)
+
+- `layers.py` cuts the solid at each layer's middle and offsets the outline as classic walls do. On five parts (480 m of wall)
+  98 to 99 % lay within 0.1 mm of Orca's. `platform/parts/layers-vs-gcode.py` measures it: run it for a new print profile.
+- Orca's Arrange turns a part by odd angles (0.45° and 2.9° here), not only by 90. Before comparing its G-code with a model, fit
+  the outer walls to the outer walls: fitted on all walls, it settles exactly one line over and looks half right.
+
+## Adding Part Design features from a script, so that a person can go on with them (2026-12-22)
+
+- **A feature that says it is valid can still be damaged in the Body.** On a real part a 0.6 mm chamfer was valid, with the right
+  volume, and the Body's copy of it crossed itself (2525 mm³ too much). Compare `body.Shape` with `body.Tip.Shape`, not only `isValid()`.
+- **A failed chamfer leaves the Body on its old shape.** After `body.removeObject` + `doc.removeObject`, call `body.touch()` and recompute.
+- **A chamfer keeps its edges** through a changed size, a save, and other features switched off and on (`Suppressed`). FreeCAD renames
+  the edges in `Base` itself, so another list of names doesn't mean that a person picked other edges.
+- `App::DocumentObjectGroup` takes a feature out of its Body. To mark your own features, give them a text property.
+- The sketch solver differs in the last digit from run to run. FreeCAD's PartDesign example gave two different STLs in 10 runs without an edit
+  (5 of each: the same 1074 corners, 63 of 2144 triangles split a flat area the other way). So the same project can give other STL bytes: compare
+  volume, area and size (`print_preflight/chain/receipt.py` in fc-print-preflight), and moments of inertia against their own scale.

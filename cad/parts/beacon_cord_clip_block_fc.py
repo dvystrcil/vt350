@@ -16,6 +16,7 @@ import FreeCAD, Part, MeshPart, math, os, subprocess, sys, time, traceback
 _REPO = os.environ.get("VT350_REPO") or (os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
                                          if "__file__" in globals() else "/home/dan/Code/vt350")
 sys.path.insert(0, os.path.join(_REPO, "platform/freecad"))
+import preflight
 import paramdoc as pd, printchamfer, floating
 import teardrop as td
 from meshcheck import clean_mesh, report_text

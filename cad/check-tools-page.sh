@@ -25,7 +25,7 @@ while read -r pkg; do need "kalisim apt package" "$pkg"; done < <(
 need "Kalico commit" "$(sed -n 's/^ARG KALICO_SHA=//p' "$DF")"
 need "klipper-toolchanger commit" "$(sed -n 's/^ARG TOOLCHANGER_SHA=//p' "$DF")"
 while read -r img; do need "image" "$img"; done < <(sed -n 's/^FROM \([^ ]*\).*/\1/p' "$DF")
-for arg in DEBIAN_SNAPSHOT SIMULAVR_SHA SIMULAVR_TREE_SHA256 MOONRAKER_SHA FLUIDD_VERSION FLUIDD_SHA256; do
+for arg in DEBIAN_SNAPSHOT VMCU_SHA VMCU_TREE_SHA256 MOONRAKER_SHA FLUIDD_VERSION FLUIDD_SHA256; do
     need "virtual printer $arg" "$(sed -n "s/^ARG $arg=//p" "$VP/Dockerfile")"
 done
 while read -r img; do need "virtual printer image" "$img"; done < <(sed -n 's/^FROM \([^ $]*@sha256:[^ ]*\).*/\1/p' "$VP/Dockerfile")

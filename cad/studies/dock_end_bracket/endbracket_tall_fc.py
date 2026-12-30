@@ -11,6 +11,7 @@ R = os.environ.get("VT350_REPO", "/home/dan/Code/vt350")
 sys.path[:0] = [os.path.join(R, "platform/freecad"), os.path.join(R, "cad/passes")]
 os.environ.setdefault("LITE86_AS_LIB", "1")
 from linkgeo import gshape, is_leaf
+import preflight
 import teardrop as td
 import lite86_dock_cast as l86
 V = FreeCAD.Vector

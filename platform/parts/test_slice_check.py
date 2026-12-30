@@ -4,6 +4,7 @@
 Run: python3 platform/parts/test_slice_check.py
 """
 import importlib.util
+import inspect
 import json
 import os
 import tempfile
@@ -100,6 +101,21 @@ G1 X10 Y40 E1
         b = sc.bridges(g["segments"], lambda x, y, z: (x - 100.0, y - 50.0, z))
         self.assertEqual(b, [(4.2, (-95.0, -93.0), (-48.0, -21.0), 27.0)])
 
+    def test_strands_in_air(self):
+        # layers at 0.6, 0.8, 1.0; an 8 mm strand at Z 1.0 between two walls
+        same = lambda x, y, z: (x, y, z); ends = [("Outer wall", x, -2, x, 2, z) for x in (0, 8) for z in (0.6, 0.8)]
+        line = lambda t: [(t, 0, 0, 5, 0, 1.0), (t, 5, 0, 8, 0, 1.0)]
+        one = lambda segs: [r[3] for r in sc.air_spans(segs, same)]
+        for t in ("Bridge", "Overhang wall"): self.assertTrue(7.0 <= one(ends + line(t))[0] <= 7.6, t)
+        # a fin one empty layer under it splits it; two empty layers, or the slicer's own support, don't
+        fin = ("Outer wall", 3, -2, 3, 2, 0.6)
+        self.assertTrue(4.2 <= one(ends + [fin] + line("Bridge"))[0] <= 4.8)
+        self.assertGreater(one(ends + [("Support",) + fin[1:]] + line("Bridge"))[0], 7.0)
+        self.assertGreater(one([("Outer wall", 3, -2, 3, 2, 0.4)] + ends + line("Bridge"))[0], 7.0)
+        # lying along a wall isn't in air; a layer with no overhang isn't looked at
+        self.assertEqual(one(ends + [("Outer wall", 0, 0.1, 8, 0.1, 0.8)] + line("Bridge")), [])
+        self.assertEqual(one(ends + line("Outer wall")), [])
+
     def test_a_part_turned_on_the_bed_maps_back(self):
         # an L-shaped STL, 40 x 10 with a stub at +X +Y; on the bed turned +90 deg: 10 x 40, centred at (100, 100)
         stl = [(0, 0, 0), (40, 0, 0), (40, 10, 0), (0, 10, 0), (36, 10, 0), (40, 10, 5), (38, 9, 5), (39, 9, 5)]
@@ -109,6 +125,15 @@ G1 X10 Y40 E1
         self.assertEqual(turn, 90)
         x, y, z = f(*rot(38, 9), 4.2)
         self.assertAlmostEqual(x, 38); self.assertAlmostEqual(y, 9); self.assertAlmostEqual(z, 4.2)
+
+    def test_a_nearly_symmetric_part_maps_back_the_right_way(self):
+        # 40 x 10 with a notch in one end, and a crowd of small-round points at the other that drags the points' mean over
+        ring = [(0, 0), (40, 0), (40, 4), (37, 4), (37, 6), (40, 6), (40, 10), (0, 10), (0, 0)]
+        stl = [(x, y, z) for x, y in ring for z in (0, 5)] + [(37 + i * 0.01, 4.0, 2.0) for i in range(60)]
+        rot = lambda x, y: (100 - (y - 5), 100 + (x - 20)); segs = []
+        for z in (0.2, 2.0, 5.0): segs += [("Outer wall", *rot(*a), *rot(*b), z) for a, b in zip(ring, ring[1:])]
+        segs += [("Inner wall", *rot(1, 1 + i * 0.01), *rot(1, 1.5), 2.0) for i in range(60)]
+        f, turn = sc.to_stl_map(stl, segs); self.assertEqual(turn, 90)
 
     def test_internal_bridges_are_not_reported(self):
         g = sc.parse_gcode(self.GC.split(";TYPE:Bridge")[0] + ";TYPE:Internal Bridge\nG1 X1 Y1\nG1 X1 Y9 E1\n")
@@ -320,6 +345,11 @@ class Orca(unittest.TestCase):
             self.assertNotEqual(proc["name"], "P")                               # not the user's preset any more
             self.assertEqual(proc["inherits"], "parent")
             self.assertEqual(json.load(open(p["filament"]))["enable_support"], "0")   # only the process is changed
+            # an --out folder used again with another preset slices with the new one (2026-12-22: it kept the first)
+            p = sc.orca_datadir(dd, dict(manifest, support_check={"enable_support": "0"}), src, prof)
+            self.assertEqual(json.load(open(p["process"]))["enable_support"], "0")
+            self.assertIn("orca_datadir(dd, manifest", inspect.getsource(sc.check_orca))
+            self.assertNotIn("isdir", inspect.getsource(sc.check_orca))
             with self.assertRaises(FileNotFoundError):
                 sc.orca_datadir(os.path.join(d, "dd2"), dict(manifest, vendors=["Missing"]), src, prof)
 

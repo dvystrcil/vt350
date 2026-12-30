@@ -16,6 +16,7 @@ import os, sys, traceback
 
 REPO = os.environ.get("VT350_REPO", os.path.expanduser("~/Code/vt350"))
 sys.path.insert(0, os.path.join(REPO, "platform/freecad"))
+import preflight  # noqa: E402,F401  finds Print Preflight: paramdoc, printchamfer, teardrop, floating
 IN = os.path.expanduser(os.environ.get("LOOP_ARM_IN", "~/Documents/VT350/parts/loop-arm-concept/r6/slot3"))
 OUT = os.path.expanduser(os.environ.get("LOOP_ARM_PRINT_OUT", os.path.join(IN, "print")))
 os.makedirs(os.path.join(REPO, "cad/data/logs"), exist_ok=True)

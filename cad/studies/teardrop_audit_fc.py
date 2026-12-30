@@ -10,6 +10,7 @@ import FreeCAD, Part, os, sys, re, time, json
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [os.path.join(REPO, "platform", "freecad")]
+import preflight
 import teardrop as td
 from linkgeo import gshape, is_leaf
 V = FreeCAD.Vector

@@ -36,6 +36,7 @@ import json, math, os, sys, time, traceback
 
 REPO = os.environ.get("VT350_REPO", os.getcwd())
 sys.path[:0] = [os.path.join(REPO, "platform/freecad")]
+import preflight  # noqa: E402,F401  finds Print Preflight: paramdoc, printchamfer, teardrop, floating
 SLOT = int(os.environ.get("LOOP_ARM_SLOT", "3"))
 BASE = os.path.expanduser(os.environ.get("LOOP_ARM_BASE", "~/Documents/VT350/parts/loop-arm-concept"))
 R6 = os.path.join(BASE, f"r6/slot{SLOT}")

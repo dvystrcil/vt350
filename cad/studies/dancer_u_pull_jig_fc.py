@@ -6,7 +6,7 @@
 #
 #   ~/.claude/scripts/heavy-run.sh $APP freecadcmd $PWD/cad/studies/dancer_u_pull_jig_fc.py
 #
-# Built as a history (platform/freecad/paramdoc.py): the saved FCStd opens with its parameter sheet, sketches and
+# Built as a history (fc-print-preflight/print_preflight/chain/paramdoc.py): the saved FCStd opens with its parameter sheet, sketches and
 # pads; edit it there and run again with UJIG_FROM=<edited FCStd>. The print preparation (the tunnels' peaked roofs,
 # the print chamfers) is baked after the tree, as Baked_Jig. Out ($UJIG_OUT, default ~/Documents/VT350/prints/
 # dancer-u-pull-jig/, not in git): dancer_u_pull_jig.FCStd, jig.stl (as printed), jig.step, the slice report, and a
@@ -70,6 +70,7 @@ BRIDGE_MAX = 5.0
 def main():
     import FreeCAD, Part
     sys.path.insert(0, os.path.join(REPO, "platform", "freecad"))
+    import preflight
     import paramdoc as pd, printchamfer, floating
     V = FreeCAD.Vector
     os.makedirs(OUT, exist_ok=True)
