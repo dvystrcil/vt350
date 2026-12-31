@@ -191,6 +191,7 @@ edit and re-runs every check. The STL in `parts/printed/` is still derived from 
 | Script | Part | Notes |
 | --- | --- | --- |
 | `cad/parts/beacon_cord_clip_block_fc.py` | Beacon cord clip block (#357, #408) | `CLIP_BLOCK_FROM`; as built, equal to lite-91's block before print preparation (0.0000 mm³); its own bake cuts 3 top chamfers a layer or two smaller at the R3 corner, where OCC refuses the full 1.0 on this topology |
+| `cad/parts/cowl_insert_cradle_fc.py` (run all: `cowl_insert_cradle_run.sh`) | Cradles that hold an A4Tv2 cowl under a heat-set insert press, left and right, with a practice block and its holder (#442) | `CRADLE_FROM`, `CRADLE_PART`, `CRADLE_RED`; reads the cowls as breps from `cad/studies/dock_extract_fc.py`; tilts the cowl 10° so its three insert pockets point straight up; output in `~/Documents/VT350/prints/cowl-insert-cradle/` |
 
 ## Running the scripts
 
