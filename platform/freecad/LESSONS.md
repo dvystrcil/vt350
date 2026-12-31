@@ -1228,3 +1228,14 @@ Slice-check the part before calling a flat hole done.
 - The sketch solver differs in the last digit from run to run. FreeCAD's PartDesign example gave two different STLs in 10 runs without an edit
   (5 of each: the same 1074 corners, 63 of 2144 triangles split a flat area the other way). So the same project can give other STL bytes: compare
   volume, area and size (`print_preflight/chain/receipt.py` in fc-print-preflight), and moments of inertia against their own scale.
+
+## Fit checks against an imported cowl (2026-12-21 and 2026-12-31, #442)
+
+- **Place an imported solid with `Placement`, not `transformShape`.** `transformShape(matrix, True, False)` on the A4Tv2 cowl kept its volume but
+  broke its booleans: `common()` with a part beside it returned 370 to 1160 mm³, in a box 8 mm outside both parts. Setting `Placement` gave a true zero.
+- **`Shape.isInside` took minutes** for the few thousand points of a fit check. Counting how often a ray crosses the tessellation, with numpy, took
+  seconds (`inside()` in `cad/parts/cowl_insert_cradle_fc.py`). Give such a check a control pose that must collide.
+- **One ray can miscount.** With a vertical ray alone, one point in about 100,000 was "inside" the right cowl, at a different height in each run. A
+  point now counts only when a vertical and a level ray agree; the rest go to the log.
+- **`freecadcmd script.py` exits 0 even when the script doesn't parse**, and leaves the last run's log in place. A runner must delete the log first and
+  pass only on this run's own last line.

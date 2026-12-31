@@ -1,0 +1,25 @@
+ok   cowl_cradle_left: the cowl's three pockets are where the sheet has them, mirrored and 0.0 along (0.0005 mm off)
+ok   cowl_cradle_left: history: 8 sketches fully constrained, every feature recomputes, one valid solid ([])
+ok   cowl_cradle_left: all three pockets point straight up at the iron (0.000 deg off)
+ok   cowl_cradle_left: lead-ins on 9 edges (want 9)
+ok   cowl_cradle_left: baked: one valid solid 37.31 cm3; 8 bed chamfers, failed [], skipped []
+ok   cowl_cradle_left: no bore needs a point ([])
+ok   cowl_cradle_left.stl: mesh closed True, manifold True, self-intersecting False (facets 2644, volume 37307.7)
+ok   cowl_cradle_left: nothing starts in mid air ([]), no hanging edge ([])
+ok   cowl_cradle_left: the cowl's mesh is the cowl (10250 / 10245 mm3)
+ok   cowl_cradle_left: control: pushed 1 mm into the cradle, the fit check sees it (65488 points inside)
+ok   cowl_cradle_left: the cowl sits on it and lifts straight off its face without touching ([0, 0, 0, 0, 0, 0, 0])
+     cowl_cradle_left: points the two rays disagree on while lifting: []
+ok   cowl_cradle_left: the cowl can't wander: it touches after {'uphill': 0.2, 'downhill': 0.3, '+y': 0.2, '-y': 0.2} mm
+ok   cowl_cradle_left: it can't turn more than 0.7 deg
+ok   cowl_cradle_left: pocket A: a push goes straight down: 32 of 36 points under it rest on the jig (gap -0.01 to 3.49), solid to the bench
+ok   cowl_cradle_left: pocket A is 10.7 inside the base's edge (>= 8): pushing there can't tip it
+ok   cowl_cradle_left: pocket A: with the insert home, an iron 16 wide above the 4.6 tip touches neither cowl nor cradle
+ok   cowl_cradle_left: pocket B: a push goes straight down: 36 of 36 points under it rest on the jig (gap -0.01 to -0.01), solid to the bench
+ok   cowl_cradle_left: pocket B is 9.6 inside the base's edge (>= 8): pushing there can't tip it
+ok   cowl_cradle_left: pocket B: with the insert home, an iron 16 wide above the 4.6 tip touches neither cowl nor cradle
+ok   cowl_cradle_left: pocket C: a push goes straight down: 36 of 36 points under it rest on the jig (gap -0.01 to 0.02), solid to the bench
+ok   cowl_cradle_left: pocket C is 9.6 inside the base's edge (>= 8): pushing there can't tip it
+ok   cowl_cradle_left: pocket C: with the insert home, an iron 16 wide above the 4.6 tip touches neither cowl nor cradle
+ok   slice: cowl_cradle_left.stl: support no (0.00 cm3), 25m 34s, 15.55 cm3, 20.05 g, cost 0.28; warnings none; keep-out clear
+cowl insert cradle: OK

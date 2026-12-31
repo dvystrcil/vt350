@@ -1,0 +1,20 @@
+ok   practice_block: history: 11 sketches fully constrained, every feature recomputes, one valid solid ([])
+ok   practice_block: baked: one valid solid 8.81 cm3; 4 bed chamfers, failed [], skipped []
+ok   practice_block: no bore needs a point ([])
+ok   practice_block.stl: mesh closed True, manifold True, self-intersecting False (facets 5100, volume 8807.3)
+ok   practice_block: nothing starts in mid air ([]), no hanging edge ([])
+ok   practice_holder: history: 3 sketches fully constrained, every feature recomputes, one valid solid ([])
+ok   practice_holder: baked: one valid solid 16.45 cm3; 4 bed chamfers, failed [], skipped []
+ok   practice_holder: no bore needs a point ([])
+ok   practice_holder.stl: mesh closed True, manifold True, self-intersecting False (facets 44, volume 16453.72)
+ok   practice_holder: nothing starts in mid air ([]), no hanging edge ([])
+ok   practice: its 5 pockets point straight up in the holder
+ok   practice: the block sits in the holder and lifts off ([0, 0, 0, 0, 0]); control pushed in 1 mm touches
+ok   practice: pocket 1: a push goes straight down: 36 of 36 points under it rest on the jig (gap -0.00 to 0.00), solid to the bench
+ok   practice: pocket 2: a push goes straight down: 36 of 36 points under it rest on the jig (gap 0.00 to 0.00), solid to the bench
+ok   practice: pocket 3: a push goes straight down: 36 of 36 points under it rest on the jig (gap 0.00 to 0.00), solid to the bench
+ok   practice: pocket 4: a push goes straight down: 36 of 36 points under it rest on the jig (gap 0.00 to 0.00), solid to the bench
+ok   practice: pocket 5: a push goes straight down: 36 of 36 points under it rest on the jig (gap 0.00 to 0.00), solid to the bench
+ok   slice: practice_block.stl: support no (0.00 cm3), 8m 52s, 4.54 cm3, 5.86 g, cost 0.08; warnings none; keep-out clear
+ok   slice: practice_holder.stl: support no (0.00 cm3), 15m 49s, 7.35 cm3, 9.48 g, cost 0.13; warnings none; keep-out clear
+cowl insert cradle: OK
