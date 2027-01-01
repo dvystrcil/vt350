@@ -87,13 +87,15 @@ not measured. "Stays in" = the share of head positions where the loop is too wea
 |---|---|---|---|---|---|
 | 0.8 wire, springy C | 0.1–0.2 N | 2.8 / 6.9 N | 50 / 83 / 94 % | 0.9 N | 353 mm |
 | 1.0 wire, springy C | 0.1–0.3 N | 4.4 / 10.8 N | 72 / 89 / 97 % | 1.3 N | 366 mm |
-| 0.8 wire, hanging U | 0.4–0.5 N | 4.1 / 11.3 N | 6 / 47 / 75 % | 1.5 N | 285 mm |
-| no wire, hanging U | 0.2–0.4 N | 2.4 / 4.2 N | 0 / 35 / 93 % | 0.7 N | 225 mm |
+| 0.8 wire, hanging U | 0.4 N | 4.7 / 11.3 N | 12 / 62 / 90 % | 1.5 N | 285 mm |
+| no wire, hanging U | 0.2–0.3 N | 3.5 / 5.3 N | 2 / 100 / 100 % | 0.8 N | 210 mm |
 
 (Loops with 400 mm left outside when the head is farthest. 300 mm pulls up to 2.6 N with 0.8 wire; 500 mm is no better.)
 
 - **Why it drags:** the tube has to hold the bent bundle straight. It does that with a pair of opposite wall loads, and
-  those grow with stiffness. Wire adds stiffness, so it adds friction faster than it adds pull.
+  those grow with stiffness. Wire adds pull, but it adds friction too, and the head feels both.
+- At μ 0.1, every loop tried fails to draw the bundle back in at least a third of positions, whatever its length.
+- A hanging U has two stable shapes. The table uses the one with the least energy; the springy C has only one.
 - So the wire is best left out of any part that slides. This is the same rule #312 found on 2026-12-08.
 
 **The other ways (`rear_dock_ways.py`, all five slots, EI 2000, no wire unless noted).** D, F and G replace the tube with a
@@ -108,6 +110,7 @@ rounded mouth, like a trumpet bell (R 35 or more). It carries no lever load, so 
 | G. Mouths at Y 50 | today's | **0 %**, 14 mm | R 47 (30) | 0.4 N | 407 mm | the EMU |
 | G. Mouths at Y 230, just behind the EMU | today's | 4 %, misses by 2 mm | R 49 (32) | 0.4 N | 299 mm | nothing found on the roof |
 
+- D, F and G settle at the same shape at every head position, whether walked forwards, backwards or solved cold (EI 2000).
 - G at Y 230 with the exits spread 8 % wider: 3 %. With wire: 16 %, worse.
 - #3 had this idea on 2026-11-15 ("an exit above each dock, with a hidden take-up above the roof"), from straight lines
   only. It wasn't taken further. This is the first solved version.

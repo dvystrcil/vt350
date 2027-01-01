@@ -31,6 +31,13 @@ class Loop(unittest.TestCase):
         o = ro.outside("U", "none", [500.0, 700.0])
         self.assertGreater(o[1]["depth"], o[0]["depth"]); self.assertGreater(o[1]["pull"], o[0]["pull"])
 
+    def test_the_loop_takes_its_lowest_energy_shape(self):
+        """a hanging U has two stable shapes: grown from short it hangs 203 deep at 500, shrunk from long only 132"""
+        R = ro._rod("U", "none"); a, b = ro.ends("U"); x = None
+        for l in (300.0, 350.0, 400.0, 450.0, 500.0): x = ro.rb.settle(R, a, b, l, x)
+        grown = ro.GLAND_Z - R.unpack(x, a, b, 500.0)[0][:, 2].min()
+        self.assertAlmostEqual(ro.outside("U", "none", [500.0])[0]["depth"], grown, delta=2)
+
     def test_pull_matches_finite_difference(self):
         R = ro._rod("C", "0.8"); a, b = ro.ends("C"); e = []
         x = ro.rb.settle(R, a, b, 600.0)

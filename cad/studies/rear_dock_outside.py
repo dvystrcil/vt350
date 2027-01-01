@@ -40,13 +40,27 @@ def pull_of(R, v, a, b, L):
     return float(-(dE - 2 * lam.sum() / R.n) + R.w * a[2])
 
 
+def shapes(R, a, b, lengths):
+    """{length: least-energy solution}. A hanging U has two stable shapes, so each length is solved from a cold start,
+    along the loop as it shortens, and as it grows from 300."""
+    best = {}
+    def keep(L, x):
+        if x is not None and L in lengths:
+            e = R.energy(x, a, b, L, 0.0)[0]
+            if L not in best or e < best[L][0]: best[L] = (e, x)
+        return x
+    for L in lengths: keep(L, rb.settle(R, a, b, L, None))
+    for walk in (sorted(lengths, reverse=True), sorted({*np.arange(300.0, max(lengths), 50.0), *lengths})):
+        x = None
+        for L in walk: x = keep(L, rb.settle(R, a, b, L, x))
+    return {L: x for L, (_, x) in best.items()}
+
+
 def outside(kind, wire, lengths):
     """One dict per length: pull, and at the gland the rod's force and moment on it (+y = into the printer)."""
-    R = _rod(kind, wire); a, b = ends(kind); out, prev = {}, None
-    for L in sorted(lengths, reverse=True):
-        x = rb.settle(R, a, b, L, prev)
-        if x is None: prev = None; continue
-        prev = x; X = R.unpack(x, a, b, L)[0]
+    R = _rod(kind, wire); a, b = ends(kind); out = {}
+    for L, x in shapes(R, a, b, lengths).items():
+        X = R.unpack(x, a, b, L)[0]
         F, M = gland_side(R, X, rb.head_force(R, x, a, b, L), L)
         out[L] = dict(L=L, pull=pull_of(R, x, a, b, L), F=F.tolist(), M=M.tolist(), R=rb.bend_r(R, X), X=X.round(1).tolist(),
                       back=float(W0 - X[:, 1].min()), depth=float(GLAND_Z - X[:, 2].min()), rise=float(X[:, 2].max() - GLAND_Z))
