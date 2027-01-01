@@ -23,5 +23,14 @@ class Slide(unittest.TestCase):
             self.assertLess(P[-1]["q"][0], 112); self.assertGreater(P[-1]["q"][1], 664)
             self.assertTrue(all(p["q"][1] >= ch.RAIL(p["q"][0]) - .05 for p in P if p["q"][0] <= ch.LIP[0]))
 
+    def test_a_solver_that_gives_up_early_is_restarted_not_dropped(self):
+        real, n = ch.minimize, []                                       # CI's scipy did this on one head position
+        def tired(f, x, **k):
+            n.append(1); r = real(f, x, **{**k, "options": dict(k["options"], maxiter=25)} if len(n) == 1 else k); r.success = False; return r
+        ch.minimize = tired
+        try: r = ch.solve(2000.0, 0.42, 167.5, 0)
+        finally: ch.minimize = real
+        self.assertIsNotNone(r); self.assertLess(abs(r["q"][0] - 124.1), 1.5)
+
 
 if __name__ == "__main__": unittest.main()

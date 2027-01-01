@@ -44,13 +44,21 @@ def solve(EI, T, arc, dy, rail=None, at=None, prev=None, entry=EXIT):
         def drail(x): J, y = dq(x), q(x)[0]; return J[1] - (rail(y + .01) - rail(y - .01)) / .02 * J[0]
         cons.append({"type": "eq", "fun": lambda x: q(x)[1] - rail(q(x)[0]), "jac": drail})
     if at is not None: cons.append({"type": "eq", "fun": lambda x: q(x) - np.array(at, float), "jac": dq})
-    if prev is None:
-        g = np.linspace(math.pi / 2, 0.05, NB); prev = np.r_[g, np.full(NA, 0.05), max(np.linalg.norm(e - a) - 110, 60)]
+    far = np.linalg.norm(e - a); fresh = [np.r_[np.linspace(math.pi / 2, t, NB), np.full(NA, t), max(far - d, 60)] for t, d in ((.05, 110), (.2, 90), (-.05, 130))]
     k = np.r_[np.ones(NB + NA), arc]; e0 = EI / arc           # all unknowns and the energy near 1: stiff bundles then converge too
     c2 = [dict(c, fun=lambda u, f=c["fun"]: f(u * k) / arc, jac=lambda u, f=c["jac"]: f(u * k) * k / arc) for c in cons]
-    r = minimize(lambda u: E(u * k) / e0, prev / k, jac=lambda u: jac(u * k) * k / e0, method="SLSQP", constraints=c2, options={"maxiter": 600, "ftol": 1e-10})
-    r.x, r.fun = r.x * k, r.fun * e0
-    if np.abs(end(r.x)).max() > .01 or not r.success: return None
+    def off(u):                                              # how far from balanced: the energy's slope no constraint carries, and the constraints' own error
+        g = jac(u * k) * k / e0; J = np.vstack([np.atleast_2d(c["jac"](u)) for c in c2])
+        return np.abs(g - J.T @ np.linalg.lstsq(J.T, g, rcond=None)[0]).max() + 1e3 * max(np.abs(c["fun"](u)).max() for c in c2)
+    bounds = [(-4, 4)] * (NB + NA) + [(.2, far / arc + 2)]
+    for u in [x / k for x in ([] if prev is None else [prev]) + fresh]:
+        for _ in range(4):                                   # the solver may stop early and say so, or not: only the balance counts
+            r = minimize(lambda u: E(u * k) / e0, u, jac=lambda u: jac(u * k) * k / e0, method="SLSQP", bounds=bounds, constraints=c2, options={"maxiter": 600, "ftol": 1e-10})
+            u = r.x; ok = np.isfinite(u).all() and off(u) < 2e-3
+            if ok or not np.isfinite(u).all(): break
+        if ok: break
+    else: return None
+    r.x, r.fun = u * k, E(u * k)
     return dict(q=q(r.x), E=r.fun, L=float(r.x[-1]), x=r.x, tilt=math.degrees((r.x[NB - 1] + r.x[NB]) / 2))
 
 
