@@ -26,7 +26,7 @@
 ARG KALISIM_IMAGE=kalisim:local
 ARG DEBIAN_SNAPSHOT=20261229T000000Z
 ARG VMCU_URL=https://github.com/pedrolamas/docker-kalico-virtual-mcu.git
-ARG VMCU_SHA=bedf25cd7682e17b8fe6f62f724c4992050495a3
+ARG VMCU_SHA=a13d372198511109e28ef2ae3cd36bc7238d37ae
 ARG VMCU_TREE_SHA256=198b92396ecb5324af5876a87ea4dbaaa20477cff5ffc7bcc81e6af763aca26a
 ARG MOONRAKER_SHA=985c1d0bbeb90bc057d34a232c9dc3b05e0c6c8d
 ARG FLUIDD_VERSION=v1.37.7
@@ -35,7 +35,7 @@ ARG FLUIDD_SHA256=e45889071dae4e79f22e38bfb28cad0ce0c89e134c09d174cd447c4c93bd95
 FROM ${KALISIM_IMAGE} AS kalisim
 
 # --- the simulated boards' firmware: Kalico's virtual MCU, at the kalisim image's commit --------------------------
-FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS firmware
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS firmware
 ARG DEBIAN_SNAPSHOT
 COPY apt_snapshot.sh /usr/local/sbin/
 RUN sh /usr/local/sbin/apt_snapshot.sh "$DEBIAN_SNAPSHOT" \
