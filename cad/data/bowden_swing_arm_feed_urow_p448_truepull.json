@@ -1,0 +1,405 @@
+{
+ "pivot_y": 448.0,
+ "levels": [
+  650.0
+ ],
+ "configs": [
+  "ramp 112 20 6 18"
+ ],
+ "T": 0.42,
+ "wire_d": 0.0,
+ "wire_EI": 0,
+ "EIs": [
+  700,
+  2000,
+  7000
+ ],
+ "A": [
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 0,
+   "L_max": 530,
+   "slack": 350
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 1,
+   "L_max": 480,
+   "slack": 301
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 2,
+   "L_max": 476,
+   "slack": 297
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 3,
+   "L_max": 479,
+   "slack": 301
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 4,
+   "L_max": 530,
+   "slack": 350
+  }
+ ],
+ "B": [
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 0,
+   "EI": 700,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 168.9,
+   "body_R": 126.0,
+   "lock_R": 29.4,
+   "turn": 143,
+   "low": 0.0,
+   "pull_up": -0.072,
+   "swing": [
+    -10,
+    84
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 0,
+   "EI": 2000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 173.3,
+   "body_R": 98.2,
+   "lock_R": 42.7,
+   "turn": 147,
+   "low": 0.0,
+   "pull_up": -0.001,
+   "swing": [
+    -10,
+    84
+   ],
+   "stress_lock": 0,
+   "stress_span": 0,
+   "arm_arm": 7.0,
+   "arm_span": 17.9,
+   "span_arm": 5.5,
+   "span_span": -0.5,
+   "hub": -11.4,
+   "touch_pct": 0.7
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 0,
+   "EI": 7000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 183.2,
+   "body_R": 84.1,
+   "lock_R": 48.2,
+   "turn": 149,
+   "low": 0.0,
+   "pull_up": 0.082,
+   "swing": [
+    -10,
+    84
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 1,
+   "EI": 700,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 148.3,
+   "body_R": 128.0,
+   "lock_R": 29.7,
+   "turn": 143,
+   "low": 0.0,
+   "pull_up": -0.072,
+   "swing": [
+    -70,
+    82
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 1,
+   "EI": 2000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 152.5,
+   "body_R": 97.4,
+   "lock_R": 42.7,
+   "turn": 147,
+   "low": 0.0,
+   "pull_up": -0.001,
+   "swing": [
+    -70,
+    82
+   ],
+   "stress_lock": 0,
+   "stress_span": 0,
+   "arm_arm": 5.5,
+   "arm_span": 16.4,
+   "span_arm": 4.0,
+   "span_span": -1.5,
+   "hub": -9.8,
+   "touch_pct": 0.7
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 1,
+   "EI": 7000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 161.1,
+   "body_R": 84.8,
+   "lock_R": 48.2,
+   "turn": 150,
+   "low": 0.0,
+   "pull_up": 0.082,
+   "swing": [
+    -70,
+    82
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 2,
+   "EI": 700,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 148.3,
+   "body_R": 128.3,
+   "lock_R": 30.0,
+   "turn": 144,
+   "low": 0.0,
+   "pull_up": -0.072,
+   "swing": [
+    -79,
+    79
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 2,
+   "EI": 2000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 152.5,
+   "body_R": 97.5,
+   "lock_R": 42.7,
+   "turn": 147,
+   "low": 0.0,
+   "pull_up": -0.001,
+   "swing": [
+    -79,
+    79
+   ],
+   "stress_lock": 0,
+   "stress_span": 0,
+   "arm_arm": 5.6,
+   "arm_span": 16.7,
+   "span_arm": 3.6,
+   "span_span": -1.4,
+   "hub": -4.9,
+   "touch_pct": 2.0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 2,
+   "EI": 7000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 161.1,
+   "body_R": 84.2,
+   "lock_R": 48.2,
+   "turn": 150,
+   "low": 0.0,
+   "pull_up": 0.082,
+   "swing": [
+    -79,
+    79
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 3,
+   "EI": 700,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 148.3,
+   "body_R": 126.4,
+   "lock_R": 29.7,
+   "turn": 143,
+   "low": 0.0,
+   "pull_up": -0.072,
+   "swing": [
+    -83,
+    68
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 3,
+   "EI": 2000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 152.5,
+   "body_R": 97.2,
+   "lock_R": 42.7,
+   "turn": 147,
+   "low": 0.0,
+   "pull_up": -0.001,
+   "swing": [
+    -83,
+    68
+   ],
+   "stress_lock": 0,
+   "stress_span": 0,
+   "arm_arm": 6.4,
+   "arm_span": 16.4,
+   "span_arm": 4.5,
+   "span_span": -0.2,
+   "hub": -8.1,
+   "touch_pct": 0.7
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 3,
+   "EI": 7000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 161.1,
+   "body_R": 84.7,
+   "lock_R": 48.2,
+   "turn": 149,
+   "low": 0.0,
+   "pull_up": 0.082,
+   "swing": [
+    -83,
+    68
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 4,
+   "EI": 700,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 168.7,
+   "body_R": 126.0,
+   "lock_R": 29.4,
+   "turn": 143,
+   "low": 0.0,
+   "pull_up": -0.072,
+   "swing": [
+    -84,
+    11
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 4,
+   "EI": 2000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 173.1,
+   "body_R": 96.7,
+   "lock_R": 42.7,
+   "turn": 147,
+   "low": 0.0,
+   "pull_up": -0.001,
+   "swing": [
+    -84,
+    11
+   ],
+   "stress_lock": 0,
+   "stress_span": 0,
+   "arm_arm": 5.4,
+   "arm_span": 16.9,
+   "span_arm": 3.2,
+   "span_span": -1.0,
+   "hub": -12.3,
+   "touch_pct": 0.7
+  },
+  {
+   "config": "ramp 112 20 6 18",
+   "tool": 4,
+   "EI": 7000,
+   "z": 650.0,
+   "solved": true,
+   "wall": 0,
+   "unsolved": 0,
+   "travel": 182.9,
+   "body_R": 84.3,
+   "lock_R": 48.2,
+   "turn": 150,
+   "low": 0.0,
+   "pull_up": 0.082,
+   "swing": [
+    -84,
+    11
+   ],
+   "stress_lock": 0,
+   "stress_span": 0
+  }
+ ],
+ "orders": {
+  "ramp 112 20 6 18": [
+   650.0,
+   650.0,
+   650.0,
+   650.0,
+   650.0
+  ]
+ }
+}

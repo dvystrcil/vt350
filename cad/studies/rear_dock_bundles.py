@@ -49,7 +49,8 @@ def path(slot, step):
 
 
 def settle(R, a, b, L, prev=None):
-    s = ba.solve_span(R, a, b, L or None, 0.0 if L else PULL, prev=prev)
+    """L = 0: slides. Span counts weight from Z 0, so its T is the pull at the gland less the weight x the gland's height."""
+    s = ba.solve_span(R, a, b, L or None, 0.0 if L else PULL - R.w * a[2], prev=prev)
     return None if s is None else s[0]
 
 
@@ -66,13 +67,13 @@ def head_force(R, v, a, b, L):
 
 def bend_r(R, X):
     D = np.diff(X, axis=0); ds = np.linalg.norm(D, axis=1).mean(); t = D / np.linalg.norm(D, axis=1)[:, None]
-    t = np.vstack([R.g0, t, R.g1]); return float((ds / np.maximum(np.arccos(np.clip((t[1:] * t[:-1]).sum(1), -1, 1)), 1e-9)).min())
+    t = np.vstack(([] if R.g0 is None else [R.g0]) + [t, R.g1]); return float((ds / np.maximum(np.arccos(np.clip((t[1:] * t[:-1]).sum(1), -1, 1)), 1e-9)).min())
 
 
 def walk(job):
     c, slot, EI, step = job; R = c.rod(EI); a = c.exit(slot); d = WIRES[c.wire][2]
     prev, out = None, []
-    for b in path(slot, step):
+    for b in getattr(c, "path", path)(slot, step):      # a design may bring its own docks (rear_dock_ways G)
         x = settle(R, a, b, c.L, prev)
         if x is None: out.append(dict(b=b.tolist(), ok=False)); prev = None; continue
         prev = x; X, L = R.unpack(x, a, b, c.L or None); F = head_force(R, x[:3 * (N - 1)], a, b, L)

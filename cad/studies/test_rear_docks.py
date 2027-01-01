@@ -68,6 +68,14 @@ class Bundle(unittest.TestCase):
             h.append(R.unpack(s.rb.settle(R, a, b, L), a, b, L)[0][:, 2].max())
         s.assertGreater(h[1], h[0] + 40)
 
+    def test_sliding_bundle_does_not_care_how_high_the_printer_stands(s):
+        """the pull is at the gland: raising gland and head together must not change the length it settles at"""
+        L = []
+        for up in (0, 500):
+            c = s.rb.Cfg(470, 660 + up, 0, 0, "none", 3000); a = c.exit(3); b = s.np.array([-245.0, 150, s.rb.LOCK_Z + up])
+            L.append(s.rb.settle(c.rod(2000), a, b, 0)[-1])
+        s.assertAlmostEqual(L[0], L[1], delta=0.5)
+
     def test_neighbours_measures_active_against_parked(s):
         line = lambda x, z=600: dict(ok=True, X=[[x, y, z] for y in range(0, 401, 20)])
         r = s.rb.neighbours({1: [line(0), line(20)], 2: [line(30), line(200)]})     # 1 active: 10 off parked 2

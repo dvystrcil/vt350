@@ -208,10 +208,11 @@ def sane(R, a, b, prev, ta=None, tb=None):
     """solve_span warm-started along the walk. A warm start, or the Bezier leaving along the arm, can land in a long
     looping shape (seen at arm 220, T1/T3 at the rear corners, where the tip is past the side frame). One far longer
     than its chord is solved again from the Bezier along the arm and from the straight chord; the least energy wins."""
-    s = ba.solve_span(R, a, b, None, T_PULL, prev, ta=ta, tb=tb)
+    T = T_PULL - R.w * a[2]      # Span counts weight from Z 0: without this the bundle is pulled w x Z (0.38 N at Z 650) too hard
+    s = ba.solve_span(R, a, b, None, T, prev, ta=ta, tb=tb)
     if s is not None and s[0][-1] <= 1.6 * np.linalg.norm(b - a) + 150.0: return s
-    c = [s, ba.solve_span(R, a, b, None, T_PULL, None, ta=ta, tb=tb),
-         ba.solve_span(R, a, b, None, T_PULL, None)]
+    c = [s, ba.solve_span(R, a, b, None, T, None, ta=ta, tb=tb),
+         ba.solve_span(R, a, b, None, T, None)]
     c = [x for x in c if x is not None]
     return min(c, key=lambda x: x[2].fun) if c else None
 
