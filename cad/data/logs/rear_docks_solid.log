@@ -1,0 +1,13 @@
+[   9.3s] open
+[  13.3s] CLASH       2.6 mm3 | Toolhead slot 3 (R) / A4Tv2 (DW-Tas, CC  | [t]_LED_diffuser003 x SOLID035
+[  14.6s] CLASH      34.2 mm3 | Toolhead slot 3 (R) / A4Tv2 (DW-Tas, CC  | hex-main-body_DAV_o2_xol003 x M3x8-Screw021
+[  15.6s] CLASH      81.0 mm3 | Toolhead slot 3 (R) / A4Tv2 (DW-Tas, CC  | hex-main-body_DAV_o2_xol003 x SOLID035
+[  16.5s] CLASH    2687.9 mm3 | Dock slot 3 (R) | Dock pair hanger slots 3+4 (tongue between th x 2020
+[  17.3s] CLASH      72.7 mm3 | Dock slot 3 (R) / MadMax 4 XOL v11 v1(Mi | Dock Asembly, pair slot 3 (R) (MadMax remix,  x 2020
+[  22.9s] CLASH       0.4 mm3 | Monolith gantry (LDO milled, 2WD VT 9mm) | VT_NP_spacer x 2040 (3)001
+[  23.1s] CLASH       0.4 mm3 | Monolith gantry (LDO milled, 2WD VT 9mm) | VT_NP_spacer001 x 2040 (3)001
+[  24.6s] CLASH       0.4 mm3 | Monolith gantry (LDO milled, 2WD VT 9mm) | VT_NP_spacer002 x 2040 (3)
+[  24.8s] CLASH       0.4 mm3 | Monolith gantry (LDO milled, 2WD VT 9mm) | VT_NP_spacer003 x 2040 (3)
+[  27.1s] CLASH    1538.9 mm3 | Dock slot 2 (L) / MadMax 4 XOL v11 v001 | Dock Asembly, one piece with holder, slot 2 ( x 2020
+[  28.2s] CLASH      72.7 mm3 | Dock slot 4 (L) / MadMax 4 XOL v11 v002 | Dock Asembly, standoff pads left Dock slot 4  x 2020
+[  28.2s] pairs 73 solid-turn: OK

@@ -1,0 +1,32 @@
+[    0.0s] vt350#312 swing arms (GalvanicGlaze's PTFE arm) and fixed brackets on five heads (read-only; bowden_swing_arm.py)
+[    0.0s] pivots over the roof exits at Y 448.0; levels [650.0]; configurations ['ramp 112 20 6 18']; pull at the tip 0.42 N; locks +10.0 (lite-80); walk step 34.0
+[    0.0s] wire along the bundle: none
+[   86.8s] EI 2000: 748 of 748 positions solved
+[   86.8s] A, as published (exit -> slides through the tip -> head; static lines, so the exit-to-lock length is fixed): the slack left at each position, EI 2000, at Z 650
+[   86.8s]    ramp 112 20 6 18 T0: exit-to-lock 180..530, slack to hold up to 350 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   86.8s]    ramp 112 20 6 18 T1: exit-to-lock 180..480, slack to hold up to 301 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   86.8s]    ramp 112 20 6 18 T2: exit-to-lock 179..476, slack to hold up to 297 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   86.8s]    ramp 112 20 6 18 T3: exit-to-lock 178..479, slack to hold up to 301 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   86.8s]    ramp 112 20 6 18 T4: exit-to-lock 180..530, slack to hold up to 350 mm (lite-81's dancer holds it behind the gantry; without one it hangs in the chamber)
+[   89.1s] pair gaps: 20 (active, parked) level pairs
+[   89.1s] B, ramp 112 20 6 18: best of 1 level orders: T0..T4 at Z [650.0, 650.0, 650.0, 650.0, 650.0], positions touching (sum over tools) 4.7 %, worst gap -1.5; worst order 4.7 %
+[  235.7s] B, on lite-81's dancers, best level order per configuration:
+[  235.7s]    ramp 112 20 6 18 T0 EI   700 Z 650: travel 169; bends: span 126, lock 29.4; tip turn up to 143 deg; lowest +0.0; swing -10..84 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T0 EI  2000 Z 650: travel 173; bends: span 98, lock 42.7; tip turn up to 147 deg; lowest +0.0; swing -10..84 deg; 0 unsolved; vs parked: arm/arm 7.0, arm/span 17.9, span/arm 5.5, span/span -0.5, brackets -11.4; touching 1 %
+[  235.7s]    ramp 112 20 6 18 T0 EI  7000 Z 650: travel 183; bends: span 84, lock 48.2; tip turn up to 149 deg; lowest +0.0; swing -10..84 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T1 EI   700 Z 650: travel 148; bends: span 128, lock 29.7; tip turn up to 143 deg; lowest +0.0; swing -70..82 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T1 EI  2000 Z 650: travel 152; bends: span 97, lock 42.7; tip turn up to 147 deg; lowest +0.0; swing -70..82 deg; 0 unsolved; vs parked: arm/arm 5.5, arm/span 16.4, span/arm 4.0, span/span -1.5, brackets -9.8; touching 1 %
+[  235.7s]    ramp 112 20 6 18 T1 EI  7000 Z 650: travel 161; bends: span 85, lock 48.2; tip turn up to 150 deg; lowest +0.0; swing -70..82 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T2 EI   700 Z 650: travel 148; bends: span 128, lock 30.0; tip turn up to 144 deg; lowest +0.0; swing -79..79 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T2 EI  2000 Z 650: travel 152; bends: span 98, lock 42.7; tip turn up to 147 deg; lowest +0.0; swing -79..79 deg; 0 unsolved; vs parked: arm/arm 5.6, arm/span 16.7, span/arm 3.6, span/span -1.4, brackets -4.9; touching 2 %
+[  235.7s]    ramp 112 20 6 18 T2 EI  7000 Z 650: travel 161; bends: span 84, lock 48.2; tip turn up to 150 deg; lowest +0.0; swing -79..79 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T3 EI   700 Z 650: travel 148; bends: span 126, lock 29.7; tip turn up to 143 deg; lowest +0.0; swing -83..68 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T3 EI  2000 Z 650: travel 152; bends: span 97, lock 42.7; tip turn up to 147 deg; lowest +0.0; swing -83..68 deg; 0 unsolved; vs parked: arm/arm 6.4, arm/span 16.4, span/arm 4.5, span/span -0.2, brackets -8.1; touching 1 %
+[  235.7s]    ramp 112 20 6 18 T3 EI  7000 Z 650: travel 161; bends: span 85, lock 48.2; tip turn up to 149 deg; lowest +0.0; swing -83..68 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T4 EI   700 Z 650: travel 169; bends: span 126, lock 29.4; tip turn up to 143 deg; lowest +0.0; swing -84..11 deg; 0 unsolved
+[  235.7s]    ramp 112 20 6 18 T4 EI  2000 Z 650: travel 173; bends: span 97, lock 42.7; tip turn up to 147 deg; lowest +0.0; swing -84..11 deg; 0 unsolved; vs parked: arm/arm 5.4, arm/span 16.9, span/arm 3.2, span/span -1.0, brackets -12.3; touching 1 %
+[  235.7s]    ramp 112 20 6 18 T4 EI  7000 Z 650: travel 183; bends: span 84, lock 48.2; tip turn up to 150 deg; lowest +0.0; swing -84..11 deg; 0 unsolved
+[  235.7s] summary per configuration (all tools):
+[  235.7s]    ramp 112 20 6 18: travel up to 183 (lite-81: 161); span R >= 84; lock R 29.4 / 42.7 / 48.2 at EI 700 / 2000 / 7000 (lite-81: 38.1 at 2000, no wire); tip turn up to 150; touching 2 % (worst tool); brackets -12.3; slack as published up to 350; the arm meets the frame at 0 positions
+[  236.1s] wrote /home/dan/Code/vt350-rear-docks/cad/data/bowden_swing_arm_feed_urow_p448_truepull_shapes.json
+[  236.1s] wrote /home/dan/Code/vt350-rear-docks/cad/data/bowden_swing_arm_feed_urow_p448_truepull.json
