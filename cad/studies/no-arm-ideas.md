@@ -13,7 +13,7 @@ today's gantry and front docks, and none goes outside today's outline (the EMU a
 |---|---|---|---|---|---|
 | – | No arms, nothing else | 0 | – | 27 % / 37 % | same |
 | – | Today's plan: swinging arms | 14 | arm, roller, chain | 2 % / 20 % (worst tool) | same |
-| **1** | **Coat hook** | collar + 2 rails, open hump | **none** | **0 % / 6 % with a heavier wheel** (37 % without) | same |
+| **1** | **Coat hook** | collar + 2 rails, open hump | **none** | **0 % / 13 % with a heavier wheel** (37 % without) | same |
 | 2 | Runway | channel + mouth | none | 0 % / 4 % | same |
 | 3 | Ceiling drawer | tray lane, sled, wheel, spring | sled | 0 % / 4 % (as 2) | same |
 | 4 | Breathing loop | tray | none | 4 % / 7 % | same (25 mm, behind the EMU) |
@@ -38,19 +38,23 @@ The arms' real job is to hold four *parked* bundles up at the ceiling. That need
 | Bundle stiffness | Pull | No hook | Hook at Y 100, Z 670 |
 |---|---|---|---|
 | EI 700 | 0.42 N | 28 % | **0 %**, 22 mm between centres |
-| EI 2000 | 0.42 N | 27 % | **0 %**, 11 mm |
+| EI 2000 | 0.42 N | 27 % | **0 %**, 10.2 mm |
 | EI 4000 | 0.42 N | 35 % | 35 %: **fails** |
-| EI 4000 | 0.84 N | 25 % | **0 %**, 9.4 mm |
-| EI 6000 | 1.26 N | 24 % | 6 %, 8.0 mm (touch is 9.2) |
+| EI 4000 | 0.84 N | 25 % | 3 %, 8.7 mm |
+| EI 6000 | 1.26 N | 25 % | 13 %, 7.2 mm (touch is 9.2) |
+
+The rows at 2000 / 0.42, 4000 / 0.84 and 6000 / 1.26 are from the finer run (`FINE=2`, twice the points). The first run was 0.7 to 0.8 mm too kind.
 
 - **The rule:** a stiff bundle bows up to the ceiling and meets the parked ones. Its shape depends on EI divided by pull, so the
-  wheel's weight has to match: keep EI / pull under about 4,800 mm². The cost is more drag on the head.
+  wheel's weight has to match: keep EI / pull **well** under 4,800 mm²: at that value it just works at EI 2000 and no longer at 4000. The cost is more drag on the head.
 - Lowering the entry (Z 620, 640) or pointing it 45° down makes it worse, not better.
-- **Tight spot:** passing bundles come within 5.2 mm (to their centre) of a neighbour's rails at EI 2000, so about 0.6 mm of air. The
+- **Tight spot:** passing bundles come within 5.0 mm (to their centre) of a neighbour's rails at EI 2000, so about 0.4 mm of air. The
   rails' low ends need flaring or thinning. Stiff bundles overlap them by 1 mm.
 - **The collar must pass over the rear hump.** When a head works in the rear rows, its bundle is as short as 124 mm, so the collar
   goes into the entry: at 19 % of positions, up to 54 mm past it. The planned hump is an open saddle, so a low collar with two
   side pins can ride over it. A closed tube or ring there would jam.
+- **Does the collar really climb?** Yes, in a model where it slides freely on the rail: [coat-hook-bench.md](coat-hook-bench.md). It stops 8 mm short
+  of the top. That page also has a printable test kit.
 - Different from the retired dock lever (#338): no lever, no cable, nothing to break and leave an arm down.
 
 ## 2. Runway
@@ -126,12 +130,15 @@ Plain bends at μ 0.2, wheels at 0.03, both assumed. Source pull 0.42 N, except 
 
 With the heavier wheel for a stiff bundle, multiply by the pull: the hook at 1.26 N gives about 2.3 N.
 
-## The bundle is probably stiffer than we assumed
+## How stiff is the bundle?
 
-PTFE's flexural modulus is 345–620 MPa at 23 °C (Teflon handbook). A 4 × 2.5 mm tube alone then has EI of about 3,700–6,600 N mm², before the
-cable. It softens as the chamber warms, by how much isn't known here. **The accepted arms were only scored at 2000. At 7000
-they touch at 20 % of positions** (worst tool), not 2 %. So the stiffness test (#3) now decides between the ideas, and it
-matters for the arms as well.
+**First look at the real one (owner's photos, 2027-01-01): about 1,800–2,800 N mm² with filament in it.** So it is near the 2000 we assumed. An
+earlier version of this page expected more, from PTFE's data sheet (345–620 MPa). That was wrong or doesn't apply to this tube.
+
+- The range is an estimate: the filament's stiffness and curl are assumed, and most of the bend in the photos is curl, not weight.
+  [coat-hook-bench.md](coat-hook-bench.md) has a test that cancels the curl.
+- **Curl isn't in any shape on this page.** The filament wants to lie in a circle of about 60 mm radius and can turn inside the tube.
+- It still matters for the arms: they were accepted at 2000, where they touch at 2 % of positions. At 7000 it is 20 % (worst tool).
 
 ## Tried and dropped
 
@@ -150,8 +157,8 @@ matters for the arms as well.
 
 ## Cheapest next test
 
-1. Clamp 300 mm of the real bundle over a table edge. Measure the tip's drop δ. EI = w L⁴ / 8δ (#3).
-2. For the coat hook: put a zip tie on the bundle 168 mm above the lock. Hold two bent wires over one dock. Push the head in by hand.
+1. Measure the bundle's stiffness on a kitchen scale, as in [coat-hook-bench.md](coat-hook-bench.md) (#3).
+2. For the coat hook: print the bench kit from the same page.
 
 ## Run it again
 

@@ -47,6 +47,13 @@ class Hook(unittest.TestCase):
         pct, past = na.in_entry({1: [None, dict(L=124.0), dict(L=400.0)]}, 168.0)
         self.assertEqual(pct, 50.0); self.assertAlmostEqual(past, 54.0)          # its leading edge, 10 mm ahead of its middle
 
+class Fine(unittest.TestCase):
+    def test_fine_setting_doubles_the_points_everywhere(self):
+        import subprocess
+        c = "import no_arm_ideas as n; print(n.Idea(449, 678).rod().n, n.HOOK_N)"
+        o = subprocess.run([sys.executable, "-c", c], cwd=os.path.dirname(os.path.abspath(na.__file__)), env=dict(os.environ, FINE="2"), capture_output=True, text=True).stdout
+        self.assertEqual(o.split(), ["72", "48"])
+
 class Scaling(unittest.TestCase):
     def test_same_stiffness_over_pull_gives_nearly_the_same_shape(self):
         b = na.ba.path(3, 85, dz=10.0)[6]; X = []

@@ -17,8 +17,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import rear_dock_bundles as rb
 import numpy as np
 from collections import namedtuple
+FINE = int(os.environ.get("FINE", "1"))                     # 2: twice the points along every bundle (slower; the shapes move a few mm)
+rb.N, HOOK_N = rb.N * FINE, 24 * FINE
 STEP = 85                                                   # mm between head positions
-ba, OUT = rb.ba, os.path.join(rb.DATA, "no_arm_ideas.json")
+ba, OUT = rb.ba, os.path.join(rb.DATA, "no_arm_ideas.json" if os.environ.get("FINE", "1") == "1" else "no_arm_ideas_fine.json")
 W_TUBE = math.pi / 4 * (4.0**2 - 2.5**2) * 2.2e-6 * 9.81     # PTFE 4 x 2.5 with no filament in it (N/mm)
 LOOP_RMIN = 32.0                                            # the breathing loop's radius with the head farthest away
 
@@ -86,7 +88,7 @@ def crossing(A, B):
 def parked_on_hook(i, slot, hy, hz):
     """Exit -> collar held level at (hy, hz) over its own lane -> lock, at the dancer's pull."""
     a, b = i.exit(slot), ba.path(slot, 85, dz=10.0)[0]; c = np.array([a[0], hy, hz]); f = np.array([0, -1.0, 0])
-    A = ba.Span(i.EI, 24, g0=i.g0(), g1=f, w=i.w, z_ceil=679.0); B = ba.Span(i.EI, 24, g0=f, g1=ba.DOWN, w=i.w, z_ceil=679.0)
+    A = ba.Span(i.EI, HOOK_N, g0=i.g0(), g1=f, w=i.w, z_ceil=679.0); B = ba.Span(i.EI, HOOK_N, g0=f, g1=ba.DOWN, w=i.w, z_ceil=679.0)
     x, y = solve(A, a, c, i.pull), solve(B, c, b, i.pull)
     return np.vstack([A.unpack(x, a, c, None)[0], B.unpack(y, c, b, None)[0][1:]])
 
@@ -95,7 +97,7 @@ def climb(i, slot, hy, hz):
     """Docking: where the loose bundle's collar point is as the head comes in, and the work to lift it onto the hook.
     The collar sits on the bundle where the hook holds it: the length of the hook -> lock span above the lock."""
     a, lock = i.exit(slot), ba.path(slot, 85, dz=10.0)[0]; R = i.rod(); c = np.array([a[0], hy, hz]); f = np.array([0, -1.0, 0])
-    A = ba.Span(i.EI, 24, g0=i.g0(), g1=f, w=i.w, z_ceil=679.0); B = ba.Span(i.EI, 24, g0=f, g1=ba.DOWN, w=i.w, z_ceil=679.0)
+    A = ba.Span(i.EI, HOOK_N, g0=i.g0(), g1=f, w=i.w, z_ceil=679.0); B = ba.Span(i.EI, HOOK_N, g0=f, g1=ba.DOWN, w=i.w, z_ceil=679.0)
     x, y = solve(A, a, c, i.pull), solve(B, c, lock, i.pull); arc = float(y[-1]); free, xs, v = [], [], None
     for dy in (120, 100, 80, 60, 40, 20, 0):
         b = lock + [0, dy, 0]; v = solve(R, a, b, i.pull, v); X, L = R.unpack(v, a, b, None)
