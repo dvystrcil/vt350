@@ -17,7 +17,7 @@ today's gantry and front docks, and none goes outside today's outline (the EMU a
 | 2 | Runway | channel + mouth | none | 0 % / 4 % | same |
 | 3 | Ceiling drawer | tray lane, sled, wheel, spring | sled | 0 % / 4 % (as 2) | same |
 | 4 | Breathing loop | tray | none | 4 % / 7 % | same (25 mm, behind the EMU) |
-| 5 | One tube | joint and cutter, once | cutter | tube: 0 %, there is only one | same |
+| 5 | One tube (**dropped by the owner**) | joint and cutter, once | cutter | tube: 0 %, there is only one | same |
 | 6 | Swap the roof round | mouth, flat take-up | sled | 0 % / 4 % (as 2) | 25–30 mm lid in front of the EMU |
 
 "Soft" is EI 2000, "stiff" 6000 (arms: 7000). Ideas 1 and 2 keep the plan's U and weighted wheel behind the gantry.
@@ -86,7 +86,10 @@ bundle's own stiffness makes it grow again, so there is no wheel, weight or spri
 - With the coat hook and today's exits it would need 205 mm loops and roof holes the collar fits through: 2 % touching, no arms,
   no wheels, no weights.
 
-## 5. One tube
+## 5. One tube (dropped)
+
+**Owner, 2027-01-01: no.** It works against the reasons for having several heads: fast colour changes, preheated heads, less waste.
+Kept here for the record.
 
 Don't route five bundles; route one. A single tube goes to the **carriage**. Parked heads keep a stub of their own filament. At a tool
 change the filament is cut at a joint above the head, the EMU pulls it back and sends the next one.
