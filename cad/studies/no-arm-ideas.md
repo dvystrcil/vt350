@@ -9,24 +9,28 @@ today's gantry and front docks, and none goes outside today's outline (the EMU a
 
 ## Answer
 
-**Corrected 2027-01-01, after the owner asked how the other tools miss the hanger: they don't.** The table below counts bundles against *bundles*.
-Against the other tools' *parts*, the coat hook fails and the runway passes, if its bell is small. See [With real parts in the way](#with-real-parts-in-the-way).
+**Keep the arms.** Corrected a second time, 2027-01-01: the runway and the roof mouths clear the other tools, but **the bundle won't slide through them**.
+A guide that forces a stiff bundle round a tight bend pinches it, and the weight behind the gantry can't pull the slack back. See [Drag with a stiff bundle](#drag-with-a-stiff-bundle).
+None of the six ideas is recommended.
+
+**First correction, the same day, after the owner asked how the other tools miss the hanger: they don't.** The table below counts bundles against *bundles*.
+Against the other tools' *parts*, the coat hook fails and the runway clears, if its bell is small. See [With real parts in the way](#with-real-parts-in-the-way).
 
 | | Idea | New parts per tool | Moving parts | Touches a parked bundle, soft / stiff bundle | Outside size |
 |---|---|---|---|---|---|
 | – | No arms, nothing else | 0 | – | 27 % / 37 % | same |
 | – | Today's plan: swinging arms | 14 | arm, roller, chain | 2 % / 20 % (worst tool) | same |
 | 1 | Coat hook: **fails**, 18–23 % hit another tool's hanger | collar + 2 rails, open hump | none | 0 % / 13 % with a heavier wheel (37 % without) | same |
-| **2** | **Runway, R 25 bell** | channel + bell | **none** | **0 % / 0 %**; hits a bell: 0 % / 1 % | same |
-| 3 | Ceiling drawer | tray lane, sled, wheel, spring | sled | 0 % / 4 % (as 2) | same |
+| 2 | Runway, R 25 bell: **fails**, pinches the bundle | channel + bell | none | 0 % / 0 %; hits a bell: 0 % / 1 % | same |
+| 3 | Ceiling drawer: **fails**, it has the runway's elbow | tray lane, sled, wheel, spring | sled | 0 % / 4 % (as 2) | same |
 | 4 | Breathing loop | tray | none | 4 % / 7 % | same (25 mm, behind the EMU) |
 | 5 | One tube (**dropped by the owner**) | joint and cutter, once | cutter | tube: 0 %, there is only one | same |
-| 6 | Swap the roof round, R 35 bell | bell, flat take-up | sled | 0 % / 0 %; hits a bell: 0 % / 0 % | 25–30 mm lid in front of the EMU |
+| 6 | Swap the roof round, R 35 bell: **fails as drawn**, pinches the bundle | bell, flat take-up | sled | 0 % / 0 %; hits a bell: 0 % / 0 % | 25–30 mm lid in front of the EMU |
 
 "Soft" is EI 2000, "stiff" 6000 (arms: 7000). Ideas 1 and 2 keep the plan's U and weighted wheel behind the gantry.
 
-**I'd try 2, the runway, first.** It has no moving parts, and clears everything at the stiffness the owner's bundle seems to have. Its price is
-friction and a tight elbow (R 25), which a hand test can check. **6 is the roomiest**, but it moves the EMU.
+**What is left without arms:** 4 (the breathing loop) was already weak on pull and hasn't been recalculated. 6 could work with a *wheel* at the bend instead of
+a tunnel (R 53 or so, as on the old dancers), but that needs more height on the roof, and the EMU still has to move. Neither is worth it while the arms work.
 
 ## With real parts in the way
 
@@ -52,6 +56,31 @@ Percent of head positions; a range is from grids of 85 and 30 mm (hook: 85 and 5
   An elbow plus a bell of R 35 reach down to Z 603, where the other bundles pass. At R 25 they end at Z 623.
 - **No bundle touches a bundle** in any bell case. The closest pair at EI 2000 has 16 mm of air or more.
 - **Space:** in lite-92 only the arms (which go), today's bundles and the camera are in the way of the channels. The camera's top is Z 649, the channel's underside Z 661.
+
+## Drag with a stiff bundle
+
+The December work on #312 had a rule this study missed: **the sliding side may bend only where it is free or rolling.** The drag table further down counts a limp
+cord, which presses on a bend with pull × angle only. `guide_drag.py` adds the stiffness.
+
+| Guide, pull 0.42 N | Limp cord | EI 700 | EI 2000 | EI 2800 | EI 6000 |
+|---|---|---|---|---|---|
+| Arms: hump, open saddle, 107° | 0.8 N | 0.8 | 0.8 | 0.8 | 0.8 |
+| Arms: chain at the tip, 150° | 1.1 N | 1.1 | 1.1 | 1.1 | 1.1 |
+| **Runway: elbow R 25 and bell** | 0.8 N | 5.7 | **18** | **26** | 58 |
+| **Roof mouth: elbow R 35 and bell** | 0.8 N | 3.2 | **10** | **15** | 33 |
+
+That is how hard the bundle presses on the walls. Times the friction, it is the drag.
+
+- **Why a tunnel is different:** left to itself, a pull of 0.42 N bends a bundle of EI 2000 no tighter than about R 49 in a quarter turn. Anything tighter has to be forced, by
+  pushing on both walls. An open saddle has no outer wall, so stiffness adds nothing.
+- **Going back is what fails.** The weight has 0.42 N. At a friction of only 0.1, the runway's elbow alone holds 1.8 N and the roof mouth 1.0 N. The slack would stay out.
+- **Drawing out**, at friction 0.2 and EI 2000: runway 3.6 N on the head, roof mouth 2.2, arms 1.05.
+- **More room in the elbow helps, but not enough:** 2 mm spare each side instead of 0.3 gives 5.6 N, so 0.6 N of drag at friction 0.1.
+- **A wider tunnel isn't a way out either:** R 70 still presses with 4.7 N, R 100 with 3.0.
+- **The arms aren't free of sliding.** The bundle slides over the hump and through the chain; only the wheels behind the gantry roll. They escape the pinch because the hump is open
+  and the chain turns with the bundle. That last part is an assumption: joint friction and the grip of the chain's slit aren't counted.
+- **If the bundle stays bent instead of springing back** (the owner says it isn't elastic), these numbers don't describe it well. It still has to be bent and straightened each time
+  it passes a fixed bend, which also takes force. So that doesn't rescue the elbows.
 
 ## 1. Coat hook (fails)
 
@@ -87,18 +116,20 @@ The rows at 2000 / 0.42, 4000 / 0.84 and 6000 / 1.26 are from the finer run (`FI
   of the top. That page also has a printable test kit.
 - Different from the retired dock lever (#338): no lever, no cable, nothing to break and leave an arm down.
 
-## 2. Runway
+## 2. Runway (fails: it pinches)
+
+**The bundle won't slide back through the elbow; see the section above.** What follows is about clearance, and still holds for that.
 
 #312 tried fixed brackets up to 228 mm forward and still had 5 % touching. Nobody went all the way. A fixed channel under the
 ceiling (Z 668) carries each bundle from today's rear entry to an elbow and a trumpet bell **above its own dock** (Y 50).
 
 - With a real R 25 bell: nothing touches at EI 2000 or 2800. At 6000 it brushes a bell at 1 % of positions.
 - The first numbers took the mouth as a point: 0 % touching at EI 2000 (12.5 mm between centres), 4 % at 6000. At Y 90: 2 %.
-- **Not known:** whether the cable, tube and filament slide well round R 25 (a lip of 41 mm across). The tightest bend in the free part is also about R 30.
+- The tightest bend in the free part is also about R 30.
 - The ceiling is empty there. Only the LED channels are near, at the side walls and lower down.
-- Cost: two plain bends, the hump and the mouth, so the most drag of the six.
+- Cost: two plain bends, the hump and the mouth, so the most drag of the six even for a limp cord.
 
-## 3. Ceiling drawer
+## 3. Ceiling drawer (fails with the runway)
 
 The runway, with the slack stored **in** it. The bundle comes in from the rear exit, runs forward, goes back round a flat wheel
 (R 30) on a sled, and forward again to the mouth. A light constant-force spring pulls the sled back: a badge reel, #218's idea.
@@ -138,16 +169,20 @@ change the filament is cut at a joint above the head, the EMU pulls it back and 
 - A tube alone is not enough to skip the hook: PTFE only, from today's exits, still touches at 21 %.
 - The tool change gains a cutter and a filament joint, each a new way to fail. The biggest change of the six.
 
-## 6. Swap the roof round
+## 6. Swap the roof round (fails as drawn)
+
+**Its elbow pinches the bundle too, a little less; see [Drag with a stiff bundle](#drag-with-a-stiff-bundle).**
 
 Way G of the last study, finished. Move the EMU back by 280 mm (Y 195–489), which frees the front of the roof. Put the mouths at Y 50
 and a flat take-up (the drawer of idea 3) on the roof under a low lid.
 
-- Clears everything with a full R 35 bell, at every stiffness tried, because the elbow is above the roof. Only one plain bend: the least drag of the six. Everything that slides is outside the heat.
+- Clears everything with a full R 35 bell, at every stiffness tried, because the elbow is above the roof. Only one plain bend. Everything that slides is outside the heat.
 - Costs: the spools move 280 mm further from the door side, behind a 25–30 mm step. The tubes from the EMU's rear must come forward again.
   The Hexa board and the cable exits at the rear have to be fitted around it.
 
-## Drag, compared by hand
+## Drag, compared by hand (limp cord only)
+
+**Too kind to 2, 3 and 6:** this counts no stiffness. Kept for the arms, the hook and the wheels.
 
 Plain bends at μ 0.2, wheels at 0.03, both assumed. Source pull 0.42 N, except the loop. Worst position.
 
@@ -168,7 +203,7 @@ With the heavier wheel for a stiff bundle, multiply by the pull: the hook at 1.2
 earlier version of this page expected more, from PTFE's data sheet (345–620 MPa). That was wrong or doesn't apply to this tube.
 
 - The range is an estimate: the filament's stiffness and curl are assumed, and most of the bend in the photos is curl, not weight.
-  [coat-hook-bench.md](coat-hook-bench.md) has a test that cancels the curl.
+  The scale test in [coat-hook-bench.md](coat-hook-bench.md) was dropped: the bundle doesn't spring back, so one stiffness number doesn't describe it well.
 - **Curl isn't in any shape on this page.** The filament wants to lie in a circle of about 60 mm radius and can turn inside the tube.
 - It still matters for the arms: they were accepted at 2000, where they touch at 2 % of positions. At 7000 it is 20 % (worst tool).
 
@@ -187,17 +222,17 @@ earlier version of this page expected more, from PTFE's data sheet (345–620 MP
 - The collar was checked while docking straight in. Catching it at speed, or with a wobbling bundle, needs a real test.
 - Ideas 3, 5 and 6 are worked out from sizes and idea 2's shapes; their mechanisms aren't modelled. Two layers of loops (4) aren't either.
 
-## Cheapest next test
+## Next
 
-1. Measure the bundle's stiffness on a kitchen scale, as in [coat-hook-bench.md](coat-hook-bench.md) (#3).
-2. For the runway: lay the bundle a quarter turn round something smooth and fixed, 41 mm across. Hang 43 g on one end (the wheel's pull), then add weight to
-   the other end until the bundle slides. About 65 g is what friction 0.2 predicts for the elbow and the bell. Also pull the filament through by itself.
-3. Don't print the coat hook's bench kit.
+**Print the arm (#312): the chain links first, then one arm**, and pull the real bundle through it. That tests the real thing, so the bench tests this page used to ask for
+(stiffness on a scale, sliding round a 41 mm pipe) aren't needed. The owner pointed out that the stiffness test didn't suit this bundle anyway.
+Don't print the coat hook's bench kit.
 
 ## Run it again
 
 ```bash
-python3 cad/studies/test_no_arm_ideas.py; python3 cad/studies/test_no_arm_solids.py
+python3 cad/studies/test_no_arm_ideas.py; python3 cad/studies/test_no_arm_solids.py; python3 cad/studies/test_guide_drag.py
+python3 cad/studies/guide_drag.py                   # the pinch in tunnels; about a minute
 python3 cad/studies/no_arm_solids.py                # real parts in the way; about a minute. STEP=30 for a finer grid
 python3 cad/studies/no_arm_solids_fig.py
 python3 cad/studies/no_arm_ideas.py rub rub_ei4000_pull0.84 rub_ei6000_pull1.26     # any names in IDEAS; about 20 s each with 6 workers
