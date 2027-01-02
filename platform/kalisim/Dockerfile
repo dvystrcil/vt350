@@ -20,7 +20,7 @@ ARG TOOLCHANGER_SHA=94756dfde9b729fd69f9b8780067821c5c99a528
 ARG DEBIAN_SNAPSHOT=20261229T000000Z
 
 # --- build the dictionaries from source -------------------------------------------------------------------------
-FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS dicts
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS dicts
 ARG KALICO_SHA
 ARG DEBIAN_SNAPSHOT
 COPY apt_snapshot.sh /usr/local/sbin/
