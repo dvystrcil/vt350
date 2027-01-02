@@ -1,0 +1,48 @@
+ok   history: 25 sketches fully constrained
+ok   history: every feature recomputes []
+     cheek_post: bed chamfer on 18 edges, skipped [('bottom', (224.8, 600.4, 0.0), 0.39)], failed []
+ok   cheek_post: one solid on the bed, 143.0 x 118.0 x 21.4, 49 g solid
+ok   cheek_post: nothing starts in mid air
+ok   cheek_post: no edge hangs by its ends []
+     cheek: bed chamfer on 18 edges, skipped [('bottom', (224.8, 600.4, 0.0), 0.39)], failed []
+ok   cheek: one solid on the bed, 143.0 x 118.0 x 5.0, 45 g solid
+ok   cheek: nothing starts in mid air
+ok   cheek: no edge hangs by its ends []
+     collar: bed chamfer on 10 edges, skipped [('bottom', (0.0, 10.0, 0.0), 0.45), ('bottom', (0.0, -10.0, 0.0), 0.45)], failed []
+ok   collar: one solid on the bed, 24.7 x 20.0 x 6.8, 1 g solid
+ok   collar: nothing starts in mid air
+ok   collar: no edge hangs by its ends []
+     head_block: bed chamfer on 8 edges, skipped [], failed []
+ok   head_block: one solid on the bed, 30.0 x 50.0 x 13.6, 22 g solid
+ok   head_block: nothing starts in mid air
+ok   head_block: no edge hangs by its ends [(15.0, -13.0, 3.2, 4.0), (15.0, 15.0, 3.2, 4.0), (-15.0, 15.0, 3.2, 4.0), (-15.0, -13.0, 3.2, 4.0)]
+ok   head_block: only the two tie tunnels' roofs hang, 4 mm wide (the profile allows 5): [(15.0, -13.0, 3.2, 4.0), (15.0, 15.0, 3.2, 4.0), (-15.0, 15.0, 3.2, 4.0), (-15.0, -13.0, 3.2, 4.0)]
+     ledge: bed chamfer on 8 edges, skipped [], failed []
+ok   ledge: one solid on the bed, 179.0 x 54.0 x 24.0, 79 g solid
+ok   ledge: nothing starts in mid air
+ok   ledge: no edge hangs by its ends []
+     guide: bed chamfer on 8 edges, skipped [], failed []
+ok   guide: one solid on the bed, 30.0 x 62.0 x 22.0, 14 g solid
+ok   guide: nothing starts in mid air
+ok   guide: no edge hangs by its ends []
+     roller: bed chamfer on 1 edges, skipped [], failed []
+ok   roller: one solid on the bed, 24.0 x 24.0 x 20.0, 10 g solid
+ok   roller: nothing starts in mid air
+ok   roller: no edge hangs by its ends []
+ok   docked: the block stands on the ledge, against its stop
+ok   the block's top is the lock, height 560.11
+ok   the rail is the one coat_hook_slide.py walked
+ok   EI 700: the collar never runs into the cheeks at 12 head positions (most overlap 0.07 mm3, a pin's edge on the rail)
+ok   EI 700: bundle 14.4 and collar 15.6 mm clear of the posts
+ok   EI 700: docked, the pin stops 11.7 mm short of the slot's end
+ok   EI 2000: the collar never runs into the cheeks at 12 head positions (most overlap 0.00 mm3, a pin's edge on the rail)
+ok   EI 2000: bundle 9.2 and collar 18.0 mm clear of the posts
+ok   EI 2000: docked, the pin stops 11.7 mm short of the slot's end
+ok   EI 4000: the collar never runs into the cheeks at 12 head positions (most overlap 0.00 mm3, a pin's edge on the rail)
+ok   EI 4000: bundle 5.3 and collar 18.1 mm clear of the posts
+ok   EI 4000: docked, the pin stops 11.6 mm short of the slot's end
+ok   EI 6000: the collar never runs into the cheeks at 12 head positions (most overlap 0.00 mm3, a pin's edge on the rail)
+ok   EI 6000: bundle 4.1 and collar 18.2 mm clear of the posts
+ok   EI 6000: docked, the pin stops 11.7 mm short of the slot's end
+ok   pins reach 4.0 into each 5.0 cheek; off centre at the worst 2.16
+coat-hook-bench: OK

@@ -75,7 +75,7 @@ SLOTS = range(1, 6)
 SPINE = float(os.environ.get("SWING_SPINE_L", "0") or 0)    # mm: the wire only over the last SPINE mm above the lock
 if SPINE: SUFFIX += f"_spine{SPINE:.0f}"; LOG = LOG.replace(".log", f"_spine{SPINE:.0f}.log"); OUT = OUT.replace(".json", f"_spine{SPINE:.0f}.json")
 EIS = list(ba.EIS) if SPINE else [e + EI_W for e in ba.EIS]  # the bundle's three guesses (#3), plus a full-length wire
-EI_MAIN = EIS[1]
+EI_MAIN = EIS[int(os.environ.get("SWING_EI_INDEX", "1"))]     # the stiffness the clashes are scored at: 0, 1, 2 = 700, 2000, 7000
 
 
 class SpineSpan(ba.Span):
