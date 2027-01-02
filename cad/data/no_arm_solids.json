@@ -1,0 +1,230 @@
+{
+ "hook kit": {
+  "n": 187,
+  "touch_pct": 18.2,
+  "clear_mm": -14.2
+ },
+ "hook no flare": {
+  "n": 187,
+  "touch_pct": 8.0,
+  "clear_mm": -10.9
+ },
+ "hook slim rail": {
+  "n": 187,
+  "touch_pct": 8.0,
+  "clear_mm": -6.7
+ },
+ "runway R35 2000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 4.3,
+   "channel": 0.0,
+   "any": 4.3
+  },
+  "clear_mm": {
+   "bundle": 15.8,
+   "bell": -5.3,
+   "channel": 22.2
+  },
+  "th_max": 61,
+  "lowest": 552.4,
+  "R": 24.9
+ },
+ "runway R35 2800": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 5.9,
+   "channel": 0.0,
+   "any": 5.9
+  },
+  "clear_mm": {
+   "bundle": 14.1,
+   "bell": -5.4,
+   "channel": 19.1
+  },
+  "th_max": 61,
+  "lowest": 551.3,
+  "R": 25.1
+ },
+ "runway R35 6000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 8.0,
+   "channel": 0.0,
+   "any": 8.0
+  },
+  "clear_mm": {
+   "bundle": 11.3,
+   "bell": -5.4,
+   "channel": 13.7
+  },
+  "th_max": 61,
+  "lowest": 547.6,
+  "R": 25.5
+ },
+ "runway R30 2000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 0.0,
+   "channel": 0.0,
+   "any": 0.0
+  },
+  "clear_mm": {
+   "bundle": 18.2,
+   "bell": 1.1,
+   "channel": 25.4
+  },
+  "th_max": 39,
+  "lowest": 558.0,
+  "R": 27.9
+ },
+ "runway R30 2800": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 1.6,
+   "channel": 0.0,
+   "any": 1.6
+  },
+  "clear_mm": {
+   "bundle": 16.3,
+   "bell": -2.5,
+   "channel": 22.2
+  },
+  "th_max": 39,
+  "lowest": 556.5,
+  "R": 28.2
+ },
+ "runway R30 6000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 4.3,
+   "channel": 0.0,
+   "any": 4.3
+  },
+  "clear_mm": {
+   "bundle": 13.0,
+   "bell": -5.3,
+   "channel": 16.5
+  },
+  "th_max": 39,
+  "lowest": 551.8,
+  "R": 28.7
+ },
+ "runway R25 2000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 0.0,
+   "channel": 0.0,
+   "any": 0.0
+  },
+  "clear_mm": {
+   "bundle": 19.0,
+   "bell": 9.8,
+   "channel": 28.7
+  },
+  "th_max": 20,
+  "lowest": 560.1,
+  "R": 29.6
+ },
+ "runway R25 2800": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 0.0,
+   "channel": 0.0,
+   "any": 0.0
+  },
+  "clear_mm": {
+   "bundle": 17.9,
+   "bell": 6.2,
+   "channel": 25.4
+  },
+  "th_max": 18,
+  "lowest": 560.1,
+  "R": 29.9
+ },
+ "runway R25 6000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 1.1,
+   "channel": 0.0,
+   "any": 1.1
+  },
+  "clear_mm": {
+   "bundle": 14.6,
+   "bell": -0.3,
+   "channel": 19.7
+  },
+  "th_max": 16,
+  "lowest": 555.9,
+  "R": 30.4
+ },
+ "roof R35 2000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 0.0,
+   "channel": 0.0,
+   "any": 0.0
+  },
+  "clear_mm": {
+   "bundle": 20.9,
+   "bell": 12.6
+  },
+  "th_max": 19,
+  "lowest": 560.1,
+  "R": 40.7
+ },
+ "roof R35 2800": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 0.0,
+   "channel": 0.0,
+   "any": 0.0
+  },
+  "clear_mm": {
+   "bundle": 21.1,
+   "bell": 12.8
+  },
+  "th_max": 19,
+  "lowest": 560.1,
+  "R": 41.8
+ },
+ "roof R35 6000": {
+  "n": 187,
+  "unsolved": 0,
+  "touch_pct": {
+   "bundle": 0.0,
+   "bell": 0.0,
+   "channel": 0.0,
+   "any": 0.0
+  },
+  "clear_mm": {
+   "bundle": 21.4,
+   "bell": 13.2
+  },
+  "th_max": 16,
+  "lowest": 560.1,
+  "R": 43.2
+ }
+}

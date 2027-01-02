@@ -1,5 +1,8 @@
 # Study: a bench kit for the coat hook
 
+> **Stopped 2027-01-01: don't print this.** On the printer, other tools' bundles would hit the hanger at 18–23 % of head positions. This kit has one dock, so it
+> can't show that. See [With real parts in the way](no-arm-ideas.md#with-real-parts-in-the-way). The stiffness test at the end is still wanted.
+
 Idea 1 of [no-arm-ideas.md](no-arm-ideas.md): a collar on the bundle rides up two fixed rails as the head docks, so a parked bundle hangs near the
 ceiling. The frame isn't built, so this kit copies **one dock** on an upright board: the lock, the rails and the rear entry sit at the printer's
 own heights and distances. Your hand is the gantry. A weight on a string is the wheel behind it.
